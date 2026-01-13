@@ -1,0 +1,11 @@
+export { authController } from './auth.controller.js';
+export { userController } from './user.controller.js';
+export { postController } from './post.controller.js';
+export { primerController } from './primer.controller.js';
+export { propositionController } from './proposition.controller.js';
+export { messagingController } from './messaging.controller.js';
+export { feedController } from './feed.controller.js';
+export { notificationController } from './notification.controller.js';
+export { storyController } from './story.controller.js';
+export { searchController } from './search.controller.js';
+export { commentController } from './comment.controller.js';

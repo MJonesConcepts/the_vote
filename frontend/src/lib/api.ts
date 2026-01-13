@@ -1,0 +1,938 @@
+/* frontend/src/lib/api.ts */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
+
+/* =====================================================
+   Core Types
+===================================================== */
+export interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+}
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext?: boolean;
+  hasMore?: boolean;
+}
+
+export interface PaginatedResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T[];
+  pagination: Pagination;
+}
+
+export class ApiError extends Error {
+  status: number;
+  body?: any;
+
+  constructor(status: number, message: string, body?: any) {
+    super(message);
+    this.status = status;
+    this.body = body;
+  }
+}
+
+/* =====================================================
+   Token Helpers
+===================================================== */
+const ACCESS_TOKEN_KEY = "accessToken";
+const REFRESH_TOKEN_KEY = "refreshToken";
+
+export function getToken() {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(ACCESS_TOKEN_KEY);
+}
+
+export function getRefreshToken() {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+export function setTokens(accessToken?: string, refreshToken?: string) {
+  if (typeof window === "undefined") return;
+  if (accessToken) localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  if (refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+}
+
+export function clearTokens() {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+}
+
+/* =====================================================
+   Safe response helpers
+===================================================== */
+function safeJsonParse(text: string) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// Canonical backend: { success, data: { accessToken, refreshToken } }
+function extractTokens(payload: any): { accessToken?: string; refreshToken?: string } {
+  if (!payload) return {};
+  const a1 = payload?.data?.accessToken;
+  const r1 = payload?.data?.refreshToken;
+  if (a1) return { accessToken: a1, refreshToken: r1 };
+
+  const a2 = payload?.accessToken;
+  const r2 = payload?.refreshToken;
+  if (a2) return { accessToken: a2, refreshToken: r2 };
+
+  const a3 = payload?.token;
+  if (a3) return { accessToken: a3 };
+
+  return {};
+}
+
+// normalize helpers (prevents “Expected array, got string”)
+function toStringArray(value: any): string[] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map((v) => String(v)).filter(Boolean);
+  return [String(value)];
+}
+
+/* =====================================================
+   Refresh + Fetch Wrapper (1 retry on 401)
+===================================================== */
+let refreshInFlight: Promise<boolean> | null = null;
+
+async function refreshAccessToken(): Promise<boolean> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return false;
+
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${API_URL}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken }),
+      });
+
+      const text = await res.text();
+      const json = text ? safeJsonParse(text) : null;
+
+      if (!res.ok || !json?.success) return false;
+
+      const tokens = extractTokens(json);
+      if (!tokens.accessToken) return false;
+
+      setTokens(tokens.accessToken, tokens.refreshToken);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+}
+
+export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const url = `${API_URL}${endpoint}`;
+
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
+
+  const makeHeaders = () => {
+    const token = getToken();
+    return {
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    } as HeadersInit;
+  };
+
+  let res = await fetch(url, { ...options, headers: makeHeaders() });
+
+  // retry once if unauthorized
+  if (res.status === 401) {
+    const ok = await refreshAccessToken();
+    if (ok) {
+      res = await fetch(url, { ...options, headers: makeHeaders() });
+    }
+  }
+
+  const text = await res.text();
+  const body = text ? safeJsonParse(text) : null;
+
+  if (!res.ok) {
+    // Only clear tokens if we are STILL unauthorized after refresh attempt.
+    if (res.status === 401) clearTokens();
+
+    const message =
+      body?.message ||
+      body?.error ||
+      body?.msg ||
+      `Request failed (${res.status})`;
+
+    throw new ApiError(res.status, message, body);
+  }
+
+  // allow 204 / empty bodies
+  return body as T;
+}
+
+/* =====================================================
+   Domain Types
+===================================================== */
+export interface User {
+  id: string;
+  email?: string;
+  username: string;
+  displayName: string;
+  avatar?: string;
+  isVerified?: boolean;
+  isPrivate?: boolean;
+  createdAt?: string;
+  coverImage?: string | null;
+  bio?: string | null;
+  location?: string | null;
+  website?: string | null;
+}
+
+export interface UserProfile extends User {
+  followersCount?: number;
+  followingCount?: number;
+  postsCount?: number;
+  propositionsCount?: number;
+  votesCount?: number;
+  associatesCount?: number;
+  isFollowing?: boolean;
+  isBlocked?: boolean;
+}
+
+export interface Comment {
+  id: string;
+  content: string;
+  createdAt: string;
+  isAnonymous?: boolean;
+  yayCount?: number;
+  nayCount?: number;
+  author?: {
+    id?: string;
+    username?: string;
+    displayName?: string;
+    avatar?: string;
+  };
+}
+
+export interface Post {
+  id: string;
+  content: string;
+  createdAt: string;
+  updatedAt?: string;
+  author?: User;
+  isAnonymous?: boolean;
+  visibility?: string;
+  yayCount?: number;
+  nayCount?: number;
+  commentCount?: number;
+  shareCount?: number;
+  viewCount?: number;
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+  hasBookmarked?: boolean;
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+}
+
+export type PrimerStatus = "ACTIVE" | "CONVERTED" | "ARCHIVED";
+
+export interface Primer {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+
+  tags?: string[];
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+
+  visibility?: string;
+  createdAt: string;
+  updatedAt?: string;
+
+  author?: User;
+  isAnonymous?: boolean;
+
+  yayCount?: number;
+  nayCount?: number;
+  commentCount?: number;
+  shareCount?: number;
+  viewCount?: number;
+
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+  hasBookmarked?: boolean;
+
+  // ✅ must exist (backend returns it)
+  status: PrimerStatus;
+  isArchived?: boolean;
+  archivedAt?: string | null;
+
+  // ✅ if converted
+  convertedToPropositionId?: string | null;
+}
+
+export type PropositionStatus = "DRAFT" | "VOTING" | "ENDED";
+
+export interface Proposition {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  options?: any[];
+  tags?: string[];
+  shareCount?: number;
+  viewCount?: number;
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+  visibility?: string;
+  createdAt: string;
+  author?: User;
+  yayCount?: number;
+  nayCount?: number;
+  commentCount?: number;
+  status?: PropositionStatus;
+  votingEndsAt?: string;
+}
+
+export interface Notification {
+  id: string;
+  type: string;
+  title?: string;
+  body: string;
+  createdAt: string;
+  isRead: boolean;
+
+  sender?: {
+    id?: string;
+    email?: string;
+    username?: string;
+    displayName?: string;
+    avatar?: string;
+  };
+
+  // backend returns nested "data": { requestId: ... }
+  data?: {
+    requestId?: string;
+    [key: string]: any;
+  };
+}
+
+/* =====================================================
+   AUTH (NO TOKENS OBJECT)
+===================================================== */
+export type AuthPayload = {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+};
+
+export const auth = {
+  login: (emailOrUsername: string, password: string) =>
+    fetchAPI<ApiResponse<AuthPayload>>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ emailOrUsername, password }),
+    }),
+
+  register: (email: string, username: string, displayName: string, password: string) =>
+    fetchAPI<ApiResponse<AuthPayload>>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, username, displayName, password }),
+    }),
+
+  me: () => fetchAPI<ApiResponse<User>>("/auth/me"),
+
+  logout: () => fetchAPI<ApiResponse<null>>("/auth/logout", { method: "POST" }),
+};
+
+/* =====================================================
+   USERS
+===================================================== */
+export const users = {
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<UserProfile>>(`/users/${encodeURIComponent(id)}`),
+
+  getByUsername: (username: string) =>
+    fetchAPI<ApiResponse<UserProfile>>(
+      `/users/username/${encodeURIComponent(username)}`
+    ),
+
+  updateProfile: (payload: Partial<User>) =>
+    fetchAPI<ApiResponse<User>>(`/users/profile`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  // ✅ Follow / Unfollow (matches your backend routes)
+  follow: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/follow`, {
+      method: "POST",
+    }),
+
+  unfollow: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/follow`, {
+      method: "DELETE",
+    }),
+
+  // ✅ Associates (matches your backend routes)
+  sendAssociateRequest: (userId: string) =>
+    fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(userId)}/associate`, {
+      method: "POST",
+    }),
+
+  acceptAssociateRequest: (requestId: string) =>
+    fetchAPI<ApiResponse<null>>(
+      `/users/associate/${encodeURIComponent(requestId)}/accept`,
+      { method: "POST" }
+    ),
+
+  rejectAssociateRequest: (requestId: string) =>
+    fetchAPI<ApiResponse<null>>(
+      `/users/associate/${encodeURIComponent(requestId)}/reject`,
+      { method: "POST" }
+    ),
+
+  removeAssociate: (userId: string) =>
+    fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(userId)}/associate`, {
+      method: "DELETE",
+    }),
+
+  getPendingAssociateRequests: () =>
+    fetchAPI<ApiResponse<any[]>>(`/users/associate/pending`),
+
+  // (optional but useful later)
+  block: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/block`, {
+      method: "POST",
+    }),
+
+  unblock: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/block`, {
+      method: "DELETE",
+    }),
+};
+
+/* =====================================================
+   PRIMERS
+===================================================== */
+export type CreatePrimerPayload = {
+  title: string;
+  content: string;
+  category: string;
+  tags?: string[] | string;
+  mediaUrls?: string[] | string;
+  mediaTypes?: string[] | string;
+  visibility?: string;
+  isAnonymous?: boolean;
+};
+
+export const primers = {
+  create: (payload: CreatePrimerPayload) => {
+    const normalized: CreatePrimerPayload = {
+      ...payload,
+      tags: toStringArray(payload.tags),
+      mediaUrls: toStringArray(payload.mediaUrls),
+      mediaTypes: toStringArray(payload.mediaTypes),
+      visibility: payload.visibility ?? "PUBLIC",
+      isAnonymous: payload.isAnonymous ?? false,
+    };
+
+    return fetchAPI<ApiResponse<Primer>>("/primers", {
+      method: "POST",
+      body: JSON.stringify(normalized),
+    });
+  },
+
+  getById: (id: string) => fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}`),
+
+  getFeed: (page = 1, limit = 20, category?: string) =>
+    fetchAPI<PaginatedResponse<Primer>>(
+      `/primers?page=${page}&limit=${limit}${
+        category ? `&category=${encodeURIComponent(category)}` : ""
+      }`
+    ),
+
+  yay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; converted: boolean; propositionId?: string }>>(
+      `/primers/${encodeURIComponent(id)}/yay`,
+      { method: "POST" }
+    ),
+
+  removeYay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number }>>(`/primers/${encodeURIComponent(id)}/yay`, { method: "DELETE" }),
+
+  nay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/primers/${encodeURIComponent(id)}/nay`, { method: "POST" }),
+
+  removeNay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/primers/${encodeURIComponent(id)}/nay`, { method: "DELETE" }),
+
+  // ✅ backend exists (you’re already aggregating Comment by primerId)
+  getComments: (id: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<Comment>>(
+      `/primers/${encodeURIComponent(id)}/comments?page=${page}&limit=${limit}`
+    ),
+
+  createComment: (id: string, content: string, parentId?: string) =>
+    fetchAPI<ApiResponse<Comment>>(`/primers/${encodeURIComponent(id)}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ content, parentId }),
+    }),
+};
+
+/* =====================================================
+   POSTS (kept minimal here — add others as you need)
+===================================================== */
+export type CreatePostPayload = {
+  content: string;
+  mediaUrls?: string[] | string;
+  mediaTypes?: string[] | string;
+  visibility?: string;
+  isAnonymous?: boolean;
+};
+
+export const posts = {
+  create: (payload: CreatePostPayload) => {
+    const normalized: CreatePostPayload = {
+      ...payload,
+      mediaUrls: toStringArray(payload.mediaUrls),
+      mediaTypes: toStringArray(payload.mediaTypes),
+      visibility: payload.visibility ?? "PUBLIC",
+      isAnonymous: payload.isAnonymous ?? false,
+    };
+
+    return fetchAPI<ApiResponse<Post>>("/posts", {
+      method: "POST",
+      body: JSON.stringify(normalized),
+    });
+  },
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}`),
+
+  getUserPosts: (userId: string, page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Post>>(
+      `/posts/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
+    ),
+
+  getFeed: (page = 1, limit = 20, category?: string) =>
+    fetchAPI<PaginatedResponse<Post>>(
+      `/posts?page=${page}&limit=${limit}${
+        category ? `&category=${encodeURIComponent(category)}` : ""
+      }`
+    ),
+
+  // ----------------------------
+  // Votes / reactions
+  // ----------------------------
+  yay: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}/yay`, {
+      method: "POST",
+    }),
+
+  removeYay: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}/yay`, {
+      method: "DELETE",
+    }),
+
+  nay: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}/nay`, {
+      method: "POST",
+    }),
+
+  removeNay: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}/nay`, {
+      method: "DELETE",
+    }),
+
+  bookmark: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}/bookmark`, {
+      method: "POST",
+    }),
+
+  removeBookmark: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}/bookmark`, {
+      method: "DELETE",
+    }),
+
+  // ----------------------------
+  // Comments
+  // ----------------------------
+  getComments: (postId: string, page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Comment>>(
+      `/posts/${encodeURIComponent(postId)}/comments?page=${page}&limit=${limit}`
+    ),
+
+  createComment: (postId: string, content: string, parentId?: string) =>
+    fetchAPI<ApiResponse<Comment>>(`/posts/${encodeURIComponent(postId)}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ content, parentId }),
+    }),
+};
+
+/* =====================================================
+   PROPOSITIONS (minimal)
+===================================================== */
+export type CreatePropositionPayload = {
+  title: string;
+  content: string;
+  category: string;
+  options: string[];
+  tags?: string[] | string;
+  mediaUrls?: string[] | string;
+  mediaTypes?: string[] | string;
+  visibility?: string;
+  isAnonymous?: boolean;
+};
+
+export const propositions = {
+  create: (payload: CreatePropositionPayload) => {
+    const normalized: CreatePropositionPayload = {
+      ...payload,
+      options: Array.isArray(payload.options) ? payload.options : [],
+      tags: toStringArray(payload.tags),
+      mediaUrls: toStringArray(payload.mediaUrls),
+      mediaTypes: toStringArray(payload.mediaTypes),
+      visibility: payload.visibility ?? "PUBLIC",
+      isAnonymous: payload.isAnonymous ?? false,
+    };
+
+    return fetchAPI<ApiResponse<Proposition>>("/propositions", {
+      method: "POST",
+      body: JSON.stringify(normalized),
+    });
+  },
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Proposition>>(`/propositions/${encodeURIComponent(id)}`),
+
+  getFeed: (page = 1, limit = 20, category?: string, status?: string) =>
+    fetchAPI<PaginatedResponse<Proposition>>(
+      `/propositions?page=${page}&limit=${limit}${
+        category ? `&category=${encodeURIComponent(category)}` : ""
+      }${status ? `&status=${encodeURIComponent(status)}` : ""}`
+    ),
+};
+
+/* =====================================================
+   FEED (minimal)
+===================================================== */
+
+/**
+ * RAW items can come in multiple legacy shapes:
+ * - { type: "PRIMER", data: {...}, createdAt }
+ * - { type: "PRIMER", item: {...}, createdAt }
+ * - already-normalized { type: "primer", id, author, createdAt, ... }
+ */
+type RawFeedItem =
+  | { type: "POST" | "PRIMER" | "PROPOSITION"; data?: any; item?: any; createdAt?: string }
+  | any;
+
+/**
+ * ✅ FRONTEND CONTRACT (what ExplorePage / FeedItem component should use)
+ * DO NOT REMOVE legacy fields—kept as optional to avoid breaking older code.
+ */
+export interface FeedItem {
+  // ✅ required normalized type
+  type: "post" | "primer" | "proposition";
+  id: string;
+  author: User;
+  createdAt: string;
+
+  content?: string;
+  title?: string;
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+  yayCount?: number;
+  nayCount?: number;
+  commentCount?: number;
+  shareCount?: number;
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+  hasBookmarked?: boolean;
+
+  // proposition-only
+  options?: { id: string; text: string; voteCount: number; percentage: number }[];
+  hasVoted?: boolean;
+  userVoteOptionId?: string;
+  votingEndsAt?: string;
+
+  // ------------------------
+  // legacy compatibility (kept, not removed)
+  // ------------------------
+  data?: any;
+  item?: any;
+  legacyType?: "POST" | "PRIMER" | "PROPOSITION";
+}
+
+/**
+ * ✅ Required frontend shape:
+ * { id, tag, usageCount }
+ * We keep `count` as optional for older UI snippets that used it.
+ */
+export interface TrendingHashtag {
+  id: string;
+  tag: string;
+  usageCount: number;
+  count?: number; // legacy support
+}
+
+/* ---------- FEED NORMALIZERS (client-side) ---------- */
+function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
+  if (!t) return "post";
+  const s = String(t);
+  if (s === "POST" || s === "post") return "post";
+  if (s === "PRIMER" || s === "primer") return "primer";
+  if (s === "PROPOSITION" || s === "proposition") return "proposition";
+  return "post";
+}
+
+function normalizeFeedItem(raw: RawFeedItem): FeedItem {
+  // already normalized (new backend)
+  if (raw && typeof raw === "object" && raw.id && (raw.type === "post" || raw.type === "primer" || raw.type === "proposition")) {
+    return raw as FeedItem;
+  }
+
+  const legacyType = raw?.type as "POST" | "PRIMER" | "PROPOSITION" | undefined;
+  const type = normalizeFeedType(raw?.type);
+
+  // backend wrapper usually uses `.data`, but some code used `.item`
+  const payload = raw?.data ?? raw?.item ?? raw ?? {};
+
+  const id = String(payload?.id ?? raw?.id ?? "");
+  const createdAt = String(payload?.createdAt ?? raw?.createdAt ?? "");
+
+  const author = (payload?.author ?? {}) as User;
+
+  const out: FeedItem = {
+    type,
+    id,
+    author,
+    createdAt,
+
+    content: payload?.content ?? undefined,
+    title: payload?.title ?? undefined,
+    mediaUrls: Array.isArray(payload?.mediaUrls) ? payload.mediaUrls : undefined,
+    mediaTypes: Array.isArray(payload?.mediaTypes) ? payload.mediaTypes : undefined,
+
+    yayCount: payload?.yayCount ?? undefined,
+    nayCount: payload?.nayCount ?? undefined,
+    commentCount: payload?.commentCount ?? undefined,
+    shareCount: payload?.shareCount ?? undefined,
+
+    hasYayed: payload?.hasYayed ?? undefined,
+    hasNayed: payload?.hasNayed ?? undefined,
+    hasBookmarked: payload?.hasBookmarked ?? undefined,
+
+    // proposition-only fields
+    options: Array.isArray(payload?.options)
+      ? payload.options.map((o: any) => ({
+          id: String(o?.id ?? ""),
+          text: String(o?.text ?? ""),
+          voteCount: Number(o?.voteCount ?? 0),
+          percentage: Number(o?.percentage ?? 0),
+        }))
+      : undefined,
+    hasVoted: payload?.hasVoted ?? undefined,
+    userVoteOptionId: payload?.userVoteOptionId ?? undefined,
+    votingEndsAt: payload?.votingEndsAt ?? undefined,
+
+    // keep legacy fields (do not remove)
+    data: raw?.data,
+    item: raw?.item,
+    legacyType,
+  };
+
+  return out;
+}
+
+function normalizeFeedResponse(raw: any, page: number, limit: number): PaginatedResponse<FeedItem> {
+  // Your backend uses PaginatedResponse already, but we normalize items inside `data`.
+  const base = normalizePaginated<RawFeedItem>(raw, page, limit);
+
+  return {
+    ...base,
+    data: (base.data || []).map(normalizeFeedItem),
+    pagination: {
+      ...base.pagination,
+      // unify hasMore for the frontend (supports both)
+      hasMore: base.pagination?.hasMore ?? base.pagination?.hasNext ?? false,
+    },
+  };
+}
+
+function normalizeTrendingHashtags(raw: any): ApiResponse<TrendingHashtag[]> {
+  // raw should already be ApiResponse<Hashtag[]>, but we normalize fields to required shape
+  const success = !!raw?.success;
+  const dataRaw = raw?.data ?? [];
+  const data: TrendingHashtag[] = Array.isArray(dataRaw)
+    ? dataRaw.map((h: any) => ({
+        id: String(h?.id ?? h?._id ?? ""),
+        tag: String(h?.tag ?? ""),
+        usageCount: Number(h?.usageCount ?? h?.count ?? 0),
+        count: h?.count != null ? Number(h.count) : undefined, // legacy keep
+      }))
+    : [];
+
+  return { success, message: raw?.message, data };
+}
+
+/* ---------- FEED API (keeps the same exported names) ---------- */
+export const feed = {
+  getHome: async (page = 1, limit = 20) => {
+    const raw = await fetchAPI<any>(`/feed/home?page=${page}&limit=${limit}`);
+    return normalizeFeedResponse(raw, page, limit);
+  },
+
+  getExplore: async (page = 1, limit = 20) => {
+    const raw = await fetchAPI<any>(`/feed/explore?page=${page}&limit=${limit}`);
+    return normalizeFeedResponse(raw, page, limit);
+  },
+
+  getHashtag: async (tag: string, page = 1, limit = 20) => {
+    const raw = await fetchAPI<any>(
+      `/feed/hashtag/${encodeURIComponent(tag)}?page=${page}&limit=${limit}`
+    );
+    return normalizeFeedResponse(raw, page, limit);
+  },
+
+  getTrendingHashtags: async (limit = 10) => {
+    const raw = await fetchAPI<any>(`/feed/trending/hashtags?limit=${limit}`);
+    return normalizeTrendingHashtags(raw);
+  },
+};
+
+/* =====================================================
+   NOTIFICATIONS
+===================================================== */
+export type NotificationType =
+  | "YAY"
+  | "COMMENT"
+  | "FOLLOW"
+  | "VOTE"
+  | "PRIMER_CONVERTED"
+  | "PROPOSITION_ENDED"
+  | "ASSOCIATE_REQUEST"
+  | "ASSOCIATE_ACCEPTED"
+  | "MENTION";
+
+/**
+ * Normalize anything into PaginatedResponse<T>.
+ * Supports:
+ * 1) PaginatedResponse<T>
+ * 2) ApiResponse<PaginatedResponse<T>>
+ * 3) ApiResponse<T[]>
+ * 4) raw T[]
+ */
+function normalizePaginated<T>(
+  raw: any,
+  page: number,
+  limit: number
+): PaginatedResponse<T> {
+  // Case: Axios-ish wrappers are already removed by fetchAPI, so raw is JSON.
+
+  // ApiResponse<PaginatedResponse<T>>
+  if (raw?.success && raw?.data?.data && raw?.data?.pagination) {
+    return {
+      success: !!raw.success,
+      message: raw.message,
+      data: Array.isArray(raw.data.data) ? raw.data.data : [],
+      pagination: raw.data.pagination,
+    };
+  }
+
+  // PaginatedResponse<T>
+  if (raw?.data && raw?.pagination && Array.isArray(raw.data)) {
+    return raw as PaginatedResponse<T>;
+  }
+
+  // ApiResponse<T[]>
+  if (raw?.success && Array.isArray(raw?.data)) {
+    const total = raw.data.length;
+    return {
+      success: true,
+      message: raw.message,
+      data: raw.data,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: 1,
+        hasNext: false,
+      },
+    };
+  }
+
+  // raw T[]
+  if (Array.isArray(raw)) {
+    const total = raw.length;
+    return {
+      success: true,
+      data: raw,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: 1,
+        hasNext: false,
+      },
+    };
+  }
+
+  // fallback empty
+  return {
+    success: !!raw?.success,
+    message: raw?.message,
+    data: [],
+    pagination: {
+      page,
+      limit,
+      total: 0,
+      totalPages: 0,
+      hasNext: false,
+    },
+  };
+}
+
+export const notifications = {
+  getFeed: (page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Notification>>(
+      `/notifications?page=${page}&limit=${limit}`
+    ),
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Notification>>(
+      `/notifications/${encodeURIComponent(id)}`
+    ),
+
+  markAsRead: (id: string) =>
+    fetchAPI<ApiResponse<null>>(
+      `/notifications/${encodeURIComponent(id)}/read`,
+      { method: "POST" }
+    ),
+
+  markAllAsRead: () =>
+    fetchAPI<ApiResponse<null>>(`/notifications/read-all`, { method: "POST" }),
+
+  delete: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/notifications/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+};

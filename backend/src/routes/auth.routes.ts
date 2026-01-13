@@ -1,0 +1,32 @@
+import { Router } from "express";
+import { authController } from "../controllers/auth.controller.js";
+import { authenticate } from "../middleware/auth.js";
+import { validate, registerSchema, loginSchema, refreshTokenSchema } from "../middleware/validation.js";
+
+const router = Router();
+
+// Register
+router.post("/register", validate(registerSchema), authController.register);
+
+// Login
+router.post("/login", validate(loginSchema), authController.login);
+
+// Refresh token
+router.post("/refresh", validate(refreshTokenSchema), authController.refreshToken);
+
+// Logout
+router.post("/logout", authenticate, authController.logout);
+
+// Logout all sessions
+router.post("/logout-all", authenticate, authController.logoutAll);
+
+// Change password
+router.post("/change-password", authenticate, authController.changePassword);
+
+// Forgot password
+router.post("/forgot-password", authController.forgotPassword);
+
+// Get current user
+router.get("/me", authenticate, authController.me);
+
+export default router;

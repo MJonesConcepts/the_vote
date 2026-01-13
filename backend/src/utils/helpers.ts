@@ -1,0 +1,175 @@
+import { User } from '@prisma/client';
+import { SafeUser } from '../types/index.js';
+
+// Remove sensitive fields from user object
+export const sanitizeUser = (user: User): SafeUser => ({
+  id: user.id,
+  email: user.email,
+  username: user.username,
+  displayName: user.displayName,
+  avatar: user.avatar,
+  coverImage: user.coverImage,
+  bio: user.bio,
+  location: user.location,
+  website: user.website,
+  isVerified: user.isVerified,
+  isPrivate: user.isPrivate,
+  createdAt: user.createdAt,
+});
+
+// Extract hashtags from content
+export const extractHashtags = (content: string): string[] => {
+  const regex = /#(\w+)/g;
+  const matches = content.match(regex);
+  if (!matches) return [];
+  return [...new Set(matches.map(tag => tag.slice(1).toLowerCase()))];
+};
+
+// Extract mentions from content
+export const extractMentions = (content: string): string[] => {
+  const regex = /@(\w+)/g;
+  const matches = content.match(regex);
+  if (!matches) return [];
+  return [...new Set(matches.map(mention => mention.slice(1).toLowerCase()))];
+};
+
+// Generate random invite code
+export const generateInviteCode = (): string => {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let code = '';
+  for (let i = 0; i < 10; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+};
+
+// Calculate percentage
+export const calculatePercentage = (value: number, total: number): number => {
+  if (total === 0) return 0;
+  return Math.round((value / total) * 100 * 100) / 100;
+};
+
+// Parse pagination parameters
+export const parsePagination = (
+  page?: string | number,
+  limit?: string | number,
+  defaultLimit: number = 20,
+  maxLimit: number = 100
+): { skip: number; take: number; page: number; limit: number } => {
+  const parsedPage = Math.max(1, parseInt(String(page || '1'), 10));
+  const parsedLimit = Math.min(maxLimit, Math.max(1, parseInt(String(limit || defaultLimit), 10)));
+  
+  return {
+    skip: (parsedPage - 1) * parsedLimit,
+    take: parsedLimit,
+    page: parsedPage,
+    limit: parsedLimit,
+  };
+};
+
+// Create pagination metadata
+export const createPaginationMeta = (
+  total: number,
+  page: number,
+  limit: number
+) => ({
+  page,
+  limit,
+  total,
+  totalPages: Math.ceil(total / limit),
+  hasMore: page * limit < total,
+});
+
+// Format relative time
+export const formatRelativeTime = (date: Date): string => {
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  
+  const seconds = Math.floor(diff / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const weeks = Math.floor(days / 7);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+
+  if (years > 0) return `${years}y`;
+  if (months > 0) return `${months}mo`;
+  if (weeks > 0) return `${weeks}w`;
+  if (days > 0) return `${days}d`;
+  if (hours > 0) return `${hours}h`;
+  if (minutes > 0) return `${minutes}m`;
+  return `${seconds}s`;
+};
+
+// Validate email format
+export const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+// Validate username format
+export const isValidUsername = (username: string): boolean => {
+  // 3-30 characters, alphanumeric and underscores only
+  const usernameRegex = /^[a-zA-Z0-9_]{3,30}$/;
+  return usernameRegex.test(username);
+};
+
+// Generate slug from text
+export const generateSlug = (text: string): string => {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+};
+
+// Async error wrapper
+export const asyncHandler = (fn: Function) => {
+  return (req: any, res: any, next: any) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+};
+
+// API response helpers
+export class ApiResponse {
+  static success<T>(data: T, message: string = 'Success') {
+    return {
+      success: true,
+      message,
+      data,
+    };
+  }
+
+  static error(message: string, errors?: any) {
+    return {
+      success: false,
+      message,
+      errors,
+    };
+  }
+
+  static paginated<T>(data: T[], pagination: ReturnType<typeof createPaginationMeta>, message: string = 'Success') {
+    return {
+      success: true,
+      message,
+      data,
+      pagination,
+    };
+  }
+}
+
+// Custom error class
+export class AppError extends Error {
+  statusCode: number;
+  isOperational: boolean;
+
+  constructor(message: string, statusCode: number = 500) {
+    super(message);
+    this.statusCode = statusCode;
+    this.isOperational = true;
+
+    Error.captureStackTrace(this, this.constructor);
+  }
+}

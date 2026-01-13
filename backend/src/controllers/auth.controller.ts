@@ -1,0 +1,82 @@
+import { Request, Response, NextFunction } from "express";
+import { authService } from "../services/auth.service.js";
+import { userService } from "../services/user.service.js";
+import { ApiResponse } from "../utils/helpers.js";
+
+export const authController = {
+  async register(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.register(req.body);
+      res.status(201).json(ApiResponse.success(result, "Registration successful"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async login(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.login(req.body);
+      res.json(ApiResponse.success(result, "Login successful"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async refreshToken(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { refreshToken } = req.body;
+      const tokens = await authService.refreshToken(refreshToken);
+      res.json(ApiResponse.success(tokens, "Token refreshed"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async logout(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { refreshToken } = req.body;
+      await authService.logout(req.user!.userId, refreshToken);
+      res.json(ApiResponse.success(null, "Logged out successfully"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async logoutAll(req: Request, res: Response, next: NextFunction) {
+    try {
+      await authService.logout(req.user!.userId);
+      res.json(ApiResponse.success(null, "Logged out from all sessions"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async changePassword(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      await authService.changePassword(req.user!.userId, currentPassword, newPassword);
+      res.json(ApiResponse.success(null, "Password changed successfully"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async forgotPassword(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { email } = req.body;
+      await authService.forgotPassword(email);
+      res.json(ApiResponse.success(null, "If the email exists, a reset link has been sent"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async me(req: Request, res: Response, next: NextFunction) {
+    try {
+      const user = await userService.getById(req.user!.userId);
+      res.json(ApiResponse.success(user));
+    } catch (error) {
+      next(error);
+    }
+  },
+};

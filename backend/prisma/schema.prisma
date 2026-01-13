@@ -1,0 +1,852 @@
+// This is your Prisma schema file for MongoDB
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGO_URI")
+}
+
+// ============================================
+// USER & AUTHENTICATION
+// ============================================
+
+model User {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  email            String    @unique
+  username         String    @unique
+  displayName      String
+  password         String
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+  avatar           String?
+  coverImage       String?
+  bio              String?
+  location         String?
+  website          String?
+  dateOfBirth      DateTime?
+  isVerified       Boolean   @default(false)
+  isPrivate        Boolean   @default(false)
+  isAnonymousMode  Boolean   @default(false)
+  emailVerified    Boolean   @default(false)
+  phoneNumber      String?
+  phoneVerified    Boolean   @default(false)
+  twoFactorEnabled Boolean   @default(false)
+  twoFactorSecret  String?
+  lastSeen         DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Relations
+  posts        Post[]
+  primers      Primer[]
+  propositions Proposition[]
+  votes        Vote[]
+  yays         Yay[]
+  nays         Nay[]
+  comments     Comment[]
+  shares       Share[]
+  bookmarks    Bookmark[]
+
+  // Associates (friends)
+  associatesInitiated Associate[] @relation("AssociateInitiator")
+  associatesReceived  Associate[] @relation("AssociateReceiver")
+
+  // Followers
+  following Follow[] @relation("Follower")
+  followers Follow[] @relation("Following")
+
+  // Blocking
+  blocking  Block[] @relation("Blocker")
+  blockedBy Block[] @relation("Blocked")
+
+  // Messaging
+  conversationsInitiated Conversation[] @relation("ConversationInitiator")
+  conversationsReceived  Conversation[] @relation("ConversationReceiver")
+  messagesSent           Message[]
+  groupMemberships       GroupMember[]
+  groupsCreated          Group[]        @relation("GroupCreator")
+
+  // Notifications
+  notifications     Notification[] @relation("NotificationReceiver")
+  notificationsSent Notification[] @relation("NotificationSender")
+
+  // Stories
+  stories    Story[]
+  storyViews StoryView[]
+
+  // Reports
+  reportsMade     Report[] @relation("Reporter")
+  reportsReceived Report[] @relation("Reported")
+
+  // Sessions
+  sessions      Session[]
+  refreshTokens RefreshToken[]
+
+  // Poll participation
+  pollResponses PollResponse[]
+  Mention       Mention[]
+
+  @@index([createdAt])
+}
+
+model Session {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ============================================
+// SOCIAL CONNECTIONS
+// ============================================
+
+model Associate {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  initiatorId String          @db.ObjectId
+  initiator   User            @relation("AssociateInitiator", fields: [initiatorId], references: [id], onDelete: Cascade)
+  receiverId  String          @db.ObjectId
+  receiver    User            @relation("AssociateReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  status      AssociateStatus @default(PENDING)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@unique([initiatorId, receiverId])
+  @@index([initiatorId])
+  @@index([receiverId])
+  @@index([status])
+}
+
+enum AssociateStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  BLOCKED
+}
+
+model Follow {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  followerId  String   @db.ObjectId
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String   @db.ObjectId
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+}
+
+model Block {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  blockerId String   @db.ObjectId
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String   @db.ObjectId
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+}
+
+// ============================================
+// CONTENT: POSTS, PRIMERS, PROPOSITIONS
+// ============================================
+
+model Post {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  authorId    String     @db.ObjectId
+  author      User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content     String
+  mediaUrls   String[]
+  mediaTypes  String[]
+  visibility  Visibility @default(PUBLIC)
+  isAnonymous Boolean    @default(false)
+  isPinned    Boolean    @default(false)
+  viewCount   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  yays      Yay[]
+  nays      Nay[]
+  comments  Comment[]
+  shares    Share[]
+  bookmarks Bookmark[]
+  mentions  Mention[]
+
+  // ✅ join table relation (instead of storing hashtagIds array)
+  postHashtags PostHashtag[]
+
+  @@index([authorId])
+  @@index([createdAt])
+  @@index([visibility])
+}
+
+model Primer {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  authorId String @db.ObjectId
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  title       String
+  content     String
+  mediaUrls   String[]
+  mediaTypes  String[]
+  category    Category
+  tags        String[]
+  visibility  Visibility @default(PUBLIC)
+  isAnonymous Boolean    @default(false)
+
+  viewCount  Int          @default(0)
+  status     PrimerStatus @default(ACTIVE)
+  isArchived Boolean      @default(false)
+  archivedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  yays      Yay[]
+  nays      Nay[]
+  comments  Comment[]
+  shares    Share[]
+  bookmarks Bookmark[]
+  mentions  Mention[]
+
+  // Back relation of Proposition.primer (1:1). Prisma infers this from Proposition.primerId @unique
+  proposition Proposition?
+
+  // ✅ join table relation (instead of storing hashtagIds array)
+  primerHashtags PrimerHashtag[]
+
+  @@index([authorId])
+  @@index([status])
+  @@index([category])
+  @@index([createdAt])
+}
+
+enum PrimerStatus {
+  ACTIVE
+  ARCHIVED
+  EXPIRED
+  CLOSED
+}
+
+model Proposition {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  propositionCode String @unique
+  authorId        String @db.ObjectId
+  author          User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  primerId String @unique @db.ObjectId
+  primer   Primer @relation(fields: [primerId], references: [id], onDelete: Cascade)
+
+  title          String
+  content        String
+  mediaUrls      String[]
+  mediaTypes     String[]
+  category       Category
+  tags           String[]
+  visibility     Visibility        @default(PUBLIC)
+  isAnonymous    Boolean           @default(false)
+  viewCount      Int               @default(0)
+  status         PropositionStatus @default(VOTING)
+  votingStartsAt DateTime          @default(now())
+  votingEndsAt   DateTime
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  options VoteOption[]
+  votes   Vote[]
+
+  yays      Yay[]
+  nays      Nay[]
+  comments  Comment[]
+  shares    Share[]
+  bookmarks Bookmark[]
+  mentions  Mention[]
+
+  result PropositionResult?
+
+  // ✅ join table relation (instead of storing hashtagIds array)
+  propositionHashtags PropositionHashtag[]
+
+  @@index([authorId])
+  @@index([status])
+  @@index([category])
+  @@index([votingEndsAt])
+  @@index([createdAt])
+}
+
+enum PropositionStatus {
+  VOTING
+  CLOSED
+  CANCELLED
+}
+
+model VoteOption {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  propositionId String      @db.ObjectId
+  proposition   Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  text          String
+  order         Int
+  votes         Vote[]
+  voteCount     Int         @default(0)
+  percentage    Float       @default(0)
+
+  @@index([propositionId])
+}
+
+model Vote {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String      @db.ObjectId
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  propositionId String      @db.ObjectId
+  proposition   Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  optionId      String      @db.ObjectId
+  option        VoteOption  @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  isAnonymous   Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  @@unique([userId, propositionId])
+  @@index([userId])
+  @@index([propositionId])
+  @@index([optionId])
+}
+
+model PropositionResult {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  propositionId String      @unique @db.ObjectId
+  proposition   Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  totalVotes    Int
+  resultsJson   Json
+  winningOption String?
+  createdAt     DateTime    @default(now())
+}
+
+// ============================================
+// ENGAGEMENT: YAYS, NAYS, COMMENTS, SHARES
+// ============================================
+
+model Yay {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId String? @db.ObjectId
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  primerId String? @db.ObjectId
+  primer   Primer? @relation(fields: [primerId], references: [id], onDelete: Cascade)
+
+  propositionId String?      @db.ObjectId
+  proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+
+  commentId String?  @db.ObjectId
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([postId])
+  @@index([primerId])
+  @@index([propositionId])
+  @@index([commentId])
+  @@index([userId, postId])
+  @@index([userId, primerId])
+  @@index([userId, propositionId])
+  @@index([userId, commentId])
+}
+
+model Nay {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId String? @db.ObjectId
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  primerId String? @db.ObjectId
+  primer   Primer? @relation(fields: [primerId], references: [id], onDelete: Cascade)
+
+  propositionId String?      @db.ObjectId
+  proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+
+  commentId String?  @db.ObjectId
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([postId])
+  @@index([primerId])
+  @@index([propositionId])
+  @@index([commentId])
+  @@index([userId, postId])
+  @@index([userId, primerId])
+  @@index([userId, propositionId])
+  @@index([userId, commentId])
+}
+
+model Comment {
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  authorId      String       @db.ObjectId
+  author        User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content       String
+  mediaUrls     String[]
+  postId        String?      @db.ObjectId
+  post          Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  primerId      String?      @db.ObjectId
+  primer        Primer?      @relation(fields: [primerId], references: [id], onDelete: Cascade)
+  propositionId String?      @db.ObjectId
+  proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  parentId      String?      @db.ObjectId
+  parent        Comment?     @relation("CommentReplies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies       Comment[]    @relation("CommentReplies")
+  isAnonymous   Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  yays      Yay[]
+  nays      Nay[]
+  mentions  Mention[]
+  bookmarks Bookmark[] // ✅ fixed casing/name
+
+  @@index([authorId])
+  @@index([postId])
+  @@index([primerId])
+  @@index([propositionId])
+  @@index([parentId])
+  @@index([createdAt])
+}
+
+model Share {
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String       @db.ObjectId
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId        String?      @db.ObjectId
+  post          Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  primerId      String?      @db.ObjectId
+  primer        Primer?      @relation(fields: [primerId], references: [id], onDelete: Cascade)
+  propositionId String?      @db.ObjectId
+  proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  comment       String?
+  createdAt     DateTime     @default(now())
+
+  @@index([userId])
+  @@index([postId])
+  @@index([primerId])
+  @@index([propositionId])
+}
+
+model Bookmark {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId String? @db.ObjectId
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  primerId String? @db.ObjectId
+  primer   Primer? @relation(fields: [primerId], references: [id], onDelete: Cascade)
+
+  propositionId String?      @db.ObjectId
+  proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+
+  commentId String?  @db.ObjectId
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([postId])
+  @@index([primerId])
+  @@index([propositionId])
+  @@index([commentId])
+  @@index([userId, postId])
+  @@index([userId, primerId])
+  @@index([userId, propositionId])
+  @@index([userId, commentId])
+}
+
+// ============================================
+// HASHTAGS & MENTIONS
+// ============================================
+
+model Hashtag {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  tag        String   @unique
+  usageCount Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  postHashtags        PostHashtag[]
+  primerHashtags      PrimerHashtag[]
+  propositionHashtags PropositionHashtag[]
+
+  @@index([usageCount])
+}
+
+model PostHashtag {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  postId    String   @db.ObjectId
+  hashtagId String   @db.ObjectId
+  createdAt DateTime @default(now())
+
+  post    Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtag Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, hashtagId])
+  @@index([postId])
+  @@index([hashtagId])
+}
+
+model PrimerHashtag {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  primerId  String   @db.ObjectId
+  hashtagId String   @db.ObjectId
+  createdAt DateTime @default(now())
+
+  primer  Primer  @relation(fields: [primerId], references: [id], onDelete: Cascade)
+  hashtag Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@unique([primerId, hashtagId])
+  @@index([primerId])
+  @@index([hashtagId])
+}
+
+model PropositionHashtag {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  propositionId String   @db.ObjectId
+  hashtagId     String   @db.ObjectId
+  createdAt     DateTime @default(now())
+
+  proposition Proposition @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  hashtag     Hashtag     @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@unique([propositionId, hashtagId])
+  @@index([propositionId])
+  @@index([hashtagId])
+}
+
+model Mention {
+  id              String @id @default(auto()) @map("_id") @db.ObjectId
+  mentionedUserId String @db.ObjectId
+  mentionedUser   User   @relation(fields: [mentionedUserId], references: [id], onDelete: Cascade)
+
+  postId        String?      @db.ObjectId
+  post          Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  primerId      String?      @db.ObjectId
+  primer        Primer?      @relation(fields: [primerId], references: [id], onDelete: Cascade)
+  propositionId String?      @db.ObjectId
+  proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  commentId     String?      @db.ObjectId
+  comment       Comment?     @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
+
+  @@index([mentionedUserId])
+  @@index([postId])
+  @@index([primerId])
+  @@index([propositionId])
+  @@index([commentId])
+}
+
+// ============================================
+// (Everything else below unchanged in your file)
+// Messaging, Stories, Polls, Notifications, Reports, Counters, Enums...
+// ============================================
+
+model Conversation {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  initiatorId   String    @db.ObjectId
+  initiator     User      @relation("ConversationInitiator", fields: [initiatorId], references: [id], onDelete: Cascade)
+  receiverId    String    @db.ObjectId
+  receiver      User      @relation("ConversationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  messages      Message[]
+  lastMessageAt DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([initiatorId, receiverId])
+  @@index([initiatorId])
+  @@index([receiverId])
+  @@index([lastMessageAt])
+}
+
+model Group {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  description   String?
+  avatar        String?
+  creatorId     String        @db.ObjectId
+  creator       User          @relation("GroupCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  isPublic      Boolean       @default(false)
+  inviteCode    String?       @unique
+  members       GroupMember[]
+  messages      Message[]
+  lastMessageAt DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([creatorId])
+  @@index([isPublic])
+}
+
+model GroupMember {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  groupId    String    @db.ObjectId
+  group      Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId     String    @db.ObjectId
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       GroupRole @default(MEMBER)
+  joinedAt   DateTime  @default(now())
+  mutedUntil DateTime?
+
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@index([userId])
+}
+
+enum GroupRole {
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+model Message {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  senderId       String        @db.ObjectId
+  sender         User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  conversationId String?       @db.ObjectId
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  groupId        String?       @db.ObjectId
+  group          Group?        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  content        String?
+  mediaUrls      String[]
+  mediaTypes     String[]
+  messageType    MessageType   @default(TEXT)
+  replyToId      String?       @db.ObjectId
+  replyTo        Message?      @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies        Message[]     @relation("MessageReplies")
+  isEdited       Boolean       @default(false)
+  isDeleted      Boolean       @default(false)
+  readBy         String[]      @default([])
+  deliveredTo    String[]      @default([])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([senderId])
+  @@index([conversationId])
+  @@index([groupId])
+  @@index([createdAt])
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  FILE
+  POLL
+  LOCATION
+  CONTACT
+  STICKER
+}
+
+model Story {
+  id         String      @id @default(auto()) @map("_id") @db.ObjectId
+  authorId   String      @db.ObjectId
+  author     User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  mediaUrl   String
+  mediaType  String
+  caption    String?
+  visibility Visibility  @default(PUBLIC)
+  expiresAt  DateTime
+  views      StoryView[]
+  createdAt  DateTime    @default(now())
+
+  @@index([authorId])
+  @@index([expiresAt])
+  @@index([createdAt])
+}
+
+model StoryView {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  storyId  String   @db.ObjectId
+  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewerId String   @db.ObjectId
+  viewer   User     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
+
+  @@unique([storyId, viewerId])
+  @@index([storyId])
+  @@index([viewerId])
+}
+
+model Poll {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  question    String
+  options     PollOption[]
+  responses   PollResponse[]
+  multiSelect Boolean        @default(false)
+  isAnonymous Boolean        @default(false)
+  expiresAt   DateTime?
+  createdAt   DateTime       @default(now())
+
+  @@index([createdAt])
+  @@index([expiresAt])
+}
+
+model PollOption {
+  id        String         @id @default(auto()) @map("_id") @db.ObjectId
+  pollId    String         @db.ObjectId
+  poll      Poll           @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  text      String
+  order     Int
+  responses PollResponse[]
+
+  @@index([pollId])
+}
+
+model PollResponse {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  pollId    String     @db.ObjectId
+  poll      Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId  String     @db.ObjectId
+  option    PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  userId    String     @db.ObjectId
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@unique([pollId, userId, optionId])
+  @@index([pollId])
+  @@index([userId])
+}
+
+model Notification {
+  id         String           @id @default(auto()) @map("_id") @db.ObjectId
+  receiverId String           @db.ObjectId
+  receiver   User             @relation("NotificationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  senderId   String?          @db.ObjectId
+  sender     User?            @relation("NotificationSender", fields: [senderId], references: [id], onDelete: SetNull)
+  type       NotificationType
+  title      String
+  body       String
+  data       Json?
+  isRead     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+
+  @@index([receiverId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+enum NotificationType {
+  ASSOCIATE_REQUEST
+  ASSOCIATE_ACCEPTED
+  NEW_FOLLOWER
+  YAY
+  NAY
+  COMMENT
+  MENTION
+  SHARE
+  MESSAGE
+  GROUP_INVITE
+  PRIMER_CONVERTED
+  PROPOSITION_STARTING
+  PROPOSITION_ENDING
+  VOTE_REMINDER
+  PROPOSITION_RESULT
+  SYSTEM
+}
+
+model Report {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  reporterId     String       @db.ObjectId
+  reporter       User         @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUserId String?      @db.ObjectId
+  reportedUser   User?        @relation("Reported", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  contentType    String?
+  contentId      String?      @db.ObjectId
+  reason         ReportReason
+  description    String?
+  status         ReportStatus @default(PENDING)
+  reviewedAt     DateTime?
+  reviewedBy     String?
+  resolution     String?
+  createdAt      DateTime     @default(now())
+
+  @@index([reporterId])
+  @@index([reportedUserId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  HATE_SPEECH
+  VIOLENCE
+  NUDITY
+  FALSE_INFORMATION
+  IMPERSONATION
+  COPYRIGHT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+model PropositionCounter {
+  id         String   @id @default("proposition-counter") @map("_id")
+  lastNumber Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
+enum Visibility {
+  PUBLIC
+  ASSOCIATES_ONLY
+  FOLLOWERS_ONLY
+  PRIVATE
+}
+
+enum Category {
+  POLITICS
+  TECHNOLOGY
+  SCIENCE
+  HEALTH
+  EDUCATION
+  ENVIRONMENT
+  ECONOMY
+  SOCIAL
+  ENTERTAINMENT
+  SPORTS
+  LIFESTYLE
+  LOCAL
+  GLOBAL
+  OTHER
+}

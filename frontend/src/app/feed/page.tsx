@@ -1,0 +1,363 @@
+'use client';
+
+import { useState, useRef, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
+import { Card } from '@/components/ui';
+import { FeedItem } from '@/components/feed';
+import { useAuthStore } from '@/store/auth';
+import { feed, type FeedItem as FeedItemType } from '@/lib/api';
+
+// Featured propositions for carousel
+const featuredPropositions = [
+  {
+    id: 'Prop: #AP-00101D',
+    title: 'Which is the best Hair Do?',
+    votes: 1200,
+    image: '/thumbnails/prop_thumb_1.png',
+  },
+  {
+    id: 'Prop: #AP-00017D',
+    title: 'Should Trump be Arrested?',
+    votes: 890,
+    image: '/thumbnails/prop_thumb_2.png',
+  },
+  {
+    id: 'Prop: #AP-00026D',
+    title: 'What is the all time best Vacation spot?',
+    votes: 756,
+    image: '/thumbnails/prop_thumb_3.png',
+  },
+  {
+    id: 'Prop: #AP-00109D',
+    title: 'Remote vs Office. Which is more efficient',
+    votes: 542,
+    image: '/thumbnails/prop_thumb_4.png',
+  },
+  {
+    id: 'Prop: #AP-00010D',
+    title: 'Will AI be a benefit to humanity despite bad users',
+    votes: 923,
+    image: '/thumbnails/prop_thumb_5.png',
+  },
+  {
+    id: 'Prop: #AP-00074D',
+    title: 'Is climate change a real concern?',
+    votes: 1105,
+    image: '/thumbnails/prop_thumb_6.png',
+  },
+];
+
+export default function FeedPage() {
+  const { isAuthenticated, user } = useAuthStore();
+  const [feedItems, setFeedItems] = useState<FeedItemType[]>([]);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [carouselPosition, setCarouselPosition] = useState(0);
+  const [time, setTime] = useState('');
+  const observerTarget = useRef<HTMLDivElement | null>(null);
+  
+  // Use refs for values that should not trigger re-renders
+  const pageRef = useRef(1);
+  const loadingRef = useRef(false);
+  const hasMoreRef = useRef(true);
+  const isAuthenticatedRef = useRef(isAuthenticated);
+
+  // Keep auth ref in sync
+  useEffect(() => {
+    isAuthenticatedRef.current = isAuthenticated;
+  }, [isAuthenticated]);
+
+  // Time update (Pacific Time)
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTime(
+        now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'America/Los_Angeles',
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Load feed from API
+  const loadFeed = useCallback(async (pageNum: number, append: boolean = false) => {
+    // Prevent duplicate requests
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    setIsLoading(true);
+
+    try {
+      const response = isAuthenticatedRef.current
+        ? await feed.getHome(pageNum, 10)
+        : await feed.getExplore(pageNum, 10);
+
+      const newItems = response.data || [];
+      
+      if (append) {
+        setFeedItems((prev) => [...prev, ...newItems]);
+      } else {
+        setFeedItems(newItems);
+      }
+      
+      const hasNext = response.pagination?.hasNext ?? response.pagination?.hasMore ?? false;
+      const moreAvailable = hasNext && newItems.length > 0;
+      setHasMore(moreAvailable);
+      hasMoreRef.current = moreAvailable;
+    } catch (error) {
+      console.error('Failed to load feed:', error);
+      if (!append) {
+        setFeedItems([]);
+      }
+      setHasMore(false);
+      hasMoreRef.current = false;
+    } finally {
+      setIsLoading(false);
+      setIsInitialLoad(false);
+      loadingRef.current = false;
+    }
+  }, []);
+
+  // Initial load
+  useEffect(() => {
+    pageRef.current = 1;
+    hasMoreRef.current = true;
+    setFeedItems([]);
+    setHasMore(true);
+    setIsInitialLoad(true);
+    loadFeed(1, false);
+  }, [isAuthenticated, loadFeed]);
+
+  // Infinite scroll observer - stable callback that uses refs
+  useEffect(() => {
+    const target = observerTarget.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry.isIntersecting && hasMoreRef.current && !loadingRef.current) {
+          pageRef.current += 1;
+          loadFeed(pageRef.current, true);
+        }
+      },
+      { 
+        threshold: 0.1,
+        rootMargin: '100px'
+      }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [loadFeed]);
+
+  // Carousel controls
+  const handleCarouselNext = () => {
+    if (carouselPosition < featuredPropositions.length - 3) {
+      setCarouselPosition((prev) => prev + 1);
+    }
+  };
+
+  const handleCarouselPrev = () => {
+    if (carouselPosition > 0) {
+      setCarouselPosition((prev) => prev - 1);
+    }
+  };
+
+  const handleRefresh = () => {
+    pageRef.current = 1;
+    hasMoreRef.current = true;
+    setFeedItems([]);
+    setHasMore(true);
+    loadFeed(1, false);
+  };
+
+  // Helper to get data from feed item
+  const getItemData = (item: FeedItemType) => {
+    if ('data' in item && item.data) {
+      return item.data;
+    }
+    return item as any;
+  };
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      {/* Header Strip - Location, One Word, Theme */}
+      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-4 flex-shrink-0">
+        <div className="flex items-center justify-btween gap-40">
+          <div className="text-center md:text-left">
+            <span className="font-medium text-sm text-primary">Location:</span>
+            <p className="font-medium text-foreground text-sm">Seattle WA, USA ({time})</p>
+          </div>
+          <div className="text-center md:text-left hidden sm:block">
+            <span className="font-medium text-sm text-primary">Conecpt of the Day:</span>
+            <p className="font-medium text-foreground text-sm">Revolution</p>
+          </div>
+          <div className="text-center md:text-left hidden md:block">
+            <span className="font-medium text-sm text-primary">Theme:</span>
+            <p className="font-medium text-foreground text-sm">Light</p>
+          </div>
+        </div>
+        <button
+          onClick={handleRefresh}
+          disabled={isLoading}
+          className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+        >
+          <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
+
+      {/* Carousel */}
+      <div className="flex-shrink-0 pb-3">
+        <div className="relative">
+          <div className="overflow-hidden rounded-lg relative">
+            <div
+              className="flex gap-4 transition-transform duration-300 ease-out"
+              style={{
+                transform: `translateX(calc(-${carouselPosition} * (200px + 16px)))`,
+              }}
+            >
+              {featuredPropositions.map((proposition) => (
+                <div
+                  key={proposition.id}
+                  className="flex-shrink-0 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative"
+                  style={{ width: '200px', height: '130px' }}
+                >
+                  <img
+                    src={proposition.image}
+                    alt={proposition.title}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1494172961521-33799ddd43a5?w=400&h=300&fit=crop';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
+                  <div className="absolute inset-0 flex flex-col justify-between p-3">
+                    <h3 className="font-bold text-sm text-primary drop-shadow-lg">{proposition.id}</h3>
+                    <h4 className="font-semibold text-xs line-clamp-2 text-white drop-shadow-lg">
+                      {proposition.title}
+                    </h4>
+                    <p className="text-xs font-medium text-accent drop-shadow-lg">
+                      {proposition.votes.toLocaleString()} votes
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Carousel Navigation */}
+            <button
+              onClick={handleCarouselPrev}
+              disabled={carouselPosition === 0}
+              className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            >
+              <ChevronLeft className="w-5 h-5 text-white" />
+            </button>
+            <button
+              onClick={handleCarouselNext}
+              disabled={carouselPosition >= featuredPropositions.length - 3}
+              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            >
+              <ChevronRight className="w-5 h-5 text-white" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Exercise Your Voice Input */}
+      <div className="flex gap-2 mb-3 flex-shrink-0">
+        <div className="w-10 h-10 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold">
+          {user?.displayName?.charAt(0) || 'G'}
+        </div>
+        <div className="flex flex-1">
+          <Link href="/create" className="flex-1">
+            <input
+              placeholder="Exercise Your Voice..."
+              className="h-10 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-base pl-3 cursor-pointer hover:border-primary/50 transition-colors"
+              readOnly
+            />
+          </Link>
+          <Link href="/create">
+            <button className="flex items-center justify-center w-12 h-10 border border-l-0 border-border rounded-r-lg bg-card hover:bg-primary/10 transition-colors group">
+              <Plus className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+            </button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Feed with Infinite Scroll - This is the scrollable area */}
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3 pr-2">
+        {isInitialLoad ? (
+          // Loading skeletons
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="p-4 animate-pulse">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full bg-muted" />
+                  <div className="space-y-2 flex-1">
+                    <div className="h-4 w-32 bg-muted rounded" />
+                    <div className="h-3 w-24 bg-muted rounded" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-4 w-full bg-muted rounded" />
+                  <div className="h-4 w-3/4 bg-muted rounded" />
+                </div>
+              </Card>
+            ))}
+          </div>
+        ) : feedItems.length === 0 ? (
+          // Empty state
+          <Card className="p-8 text-center">
+            <p className="text-muted-foreground mb-4">No posts yet. Be the first to share!</p>
+            <Link
+              href="/create"
+              className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2 rounded-xl hover:bg-primary/90 transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Create Post
+            </Link>
+          </Card>
+        ) : (
+          // Feed items
+          <>
+            {feedItems.map((item, index) => {
+              const data = getItemData(item);
+              if (!data || !data.id) return null;
+
+              return (
+                <FeedItem
+                  key={`${item.type}-${data.id}-${index}`}
+                  item={item}
+                />
+              );
+            })}
+
+            {/* Infinite scroll trigger */}
+            <div
+              ref={observerTarget}
+              className="h-20 flex items-center justify-center"
+            >
+              {isLoading && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  <span className="text-sm">Loading more...</span>
+                </div>
+              )}
+              {!hasMore && feedItems.length > 0 && (
+                <p className="text-sm text-muted-foreground">You've reached the end</p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
