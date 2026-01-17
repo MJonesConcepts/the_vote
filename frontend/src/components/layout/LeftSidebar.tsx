@@ -13,12 +13,21 @@ interface LeftSidebarProps {
     name: string;
     username: string;
     avatar: string;
+
+    // ✅ support both old + new naming
     followers?: number;
     following?: number;
     posts?: number;
     primers?: number;
     propositions?: number;
     votes?: number;
+
+    followersCount?: number;
+    followingCount?: number;
+    postsCount?: number;
+    primersCount?: number;
+    propositionsCount?: number;
+    votesCount?: number;
   };
   activeNav: string;
   onNavChange: (v: string) => void;
@@ -56,6 +65,13 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
   const router = useRouter();
   const { logout, isAuthenticated } = useAuthStore();
 
+  // ✅ FIX: normalize counts (supports both old + new API shapes)
+  const followingCount = user.following ?? user.followingCount ?? 0;
+  const followersCount = user.followers ?? user.followersCount ?? 0;
+  const postsCount = user.posts ?? user.postsCount ?? 0;
+  const primersCount = user.primers ?? user.primersCount ?? 0;
+  const votesCount = user.votes ?? user.votesCount ?? 0;
+
   const handleAuthButton = async () => {
     if (!isAuthenticated) {
       router.push('/auth/login');
@@ -70,7 +86,7 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
 
   const handleCreateClick = (e: React.MouseEvent) => {
     if (isAuthenticated) return;
-    e.preventDefault(); // prevent Link navigation to /create
+    e.preventDefault();
     router.push('/auth/login');
   };
 
@@ -115,25 +131,25 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
         <div className="grid grid-rows-2 gap-2 text-center pt-3">
           <div className="grid grid-cols-2 gap-3">
             <p className="text-md font-bold text-primary text-left">Following:</p>
-            <p className="text-md font-bold text-sidebar-accent/60">{user.following ?? 0}</p>
+            <p className="text-md font-bold text-sidebar-accent/60">{followingCount}</p>
           </div>
           <div className="grid grid-cols-2 gap-1">
             <p className="text-md font-bold text-accent text-left">Followers:</p>
-            <p className="text-md font-bold text-sidebar-accent/60">{user.followers ?? 0}</p>
+            <p className="text-md font-bold text-sidebar-accent/60">{followersCount}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center pt-3 border-t border-border">
           <div>
-            <p className="text-lg font-bold text-primary">{user.posts ?? 0}</p>
+            <p className="text-lg font-bold text-primary">{postsCount}</p>
             <p className="text-xs text-foreground/60">Posts</p>
           </div>
           <div>
-            <p className="text-lg font-bold text-accent">{user.primers ?? 0}</p>
+            <p className="text-lg font-bold text-accent">{primersCount}</p>
             <p className="text-xs text-foreground/60">Primers</p>
           </div>
           <div>
-            <p className="text-lg font-bold text-primary">{user.votes ?? 0}</p>
+            <p className="text-lg font-bold text-primary">{votesCount}</p>
             <p className="text-xs text-foreground/60">Votes</p>
           </div>
         </div>

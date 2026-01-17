@@ -187,6 +187,8 @@ model Post {
   viewCount   Int        @default(0)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  isArchived Boolean  @default(false)
+  archivedAt DateTime?
 
   yays      Yay[]
   nays      Nay[]

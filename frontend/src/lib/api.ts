@@ -296,7 +296,15 @@ export interface Proposition {
   title: string;
   content: string;
   category: string;
-  options?: any[];
+
+  // Voting
+  options?: VoteOption[];
+  totalVotes?: number;
+  userVote?: PropositionUserVote | null;
+
+  // Anonymity
+  isAnonymous?: boolean;
+
   tags?: string[];
   shareCount?: number;
   viewCount?: number;
@@ -344,12 +352,19 @@ export type AuthPayload = {
   refreshToken: string;
 };
 
+export type RefreshPayload = {
+  accessToken: string;
+  refreshToken: string;
+};
+
 export const auth = {
   login: (emailOrUsername: string, password: string) =>
     fetchAPI<ApiResponse<AuthPayload>>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ emailOrUsername, password }),
     }),
+
+    
 
   register: (email: string, username: string, displayName: string, password: string) =>
     fetchAPI<ApiResponse<AuthPayload>>("/auth/register", {
@@ -380,6 +395,29 @@ export const users = {
       body: JSON.stringify(payload),
     }),
 
+  // ✅ RESTORED: Avatar upload (FormData)
+  // Matches your UI call: users.uploadAvatar(...)
+  uploadAvatar: (file: File, fieldName: string = "avatar") => {
+    const form = new FormData();
+    form.append(fieldName, file);
+
+    return fetchAPI<ApiResponse<User>>(`/users/profile/avatar`, {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  // ✅ RESTORED (optional, harmless): Cover upload if your UI ever calls it
+  uploadCoverImage: (file: File, fieldName: string = "coverImage") => {
+    const form = new FormData();
+    form.append(fieldName, file);
+
+    return fetchAPI<ApiResponse<User>>(`/users/profile/cover`, {
+      method: "POST",
+      body: form,
+    });
+  },
+
   // ✅ Follow / Unfollow (matches your backend routes)
   follow: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/follow`, {
@@ -391,7 +429,7 @@ export const users = {
       method: "DELETE",
     }),
 
-  // ✅ Associates (matches your backend routes)
+    // ✅ Associates (matches your backend routes)
   sendAssociateRequest: (userId: string) =>
     fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(userId)}/associate`, {
       method: "POST",
@@ -416,6 +454,20 @@ export const users = {
 
   getPendingAssociateRequests: () =>
     fetchAPI<ApiResponse<any[]>>(`/users/associate/pending`),
+
+  // ✅ BACKWARD COMPAT (your UI expects these names)
+  acceptAssociate: (requestId: string) =>
+    fetchAPI<ApiResponse<null>>(
+      `/users/associate/${encodeURIComponent(requestId)}/accept`,
+      { method: "POST" }
+    ),
+
+  rejectAssociate: (requestId: string) =>
+    fetchAPI<ApiResponse<null>>(
+      `/users/associate/${encodeURIComponent(requestId)}/reject`,
+      { method: "POST" }
+    ),
+
 
   // (optional but useful later)
   block: (id: string) =>
@@ -462,12 +514,38 @@ export const primers = {
 
   getById: (id: string) => fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}`),
 
-  getFeed: (page = 1, limit = 20, category?: string) =>
-    fetchAPI<PaginatedResponse<Primer>>(
-      `/primers?page=${page}&limit=${limit}${
-        category ? `&category=${encodeURIComponent(category)}` : ""
-      }`
-    ),
+  getFeed: async (page = 1, limit = 20) => {
+  const raw = await fetchAPI<any>(`/notifications?page=${page}&limit=${limit}`);
+
+  // supports ApiResponse<PaginatedResponse<T>>
+  if (raw?.success && raw?.data?.data && raw?.data?.pagination) {
+    return {
+      success: true,
+      message: raw.message,
+      data: raw.data.data,
+      pagination: raw.data.pagination,
+    } as PaginatedResponse<Notification>;
+  }
+
+  // supports PaginatedResponse<T>
+  return raw as PaginatedResponse<Notification>;
+},
+
+  update: (id: string, payload: Partial<CreatePostPayload> & { content?: string; visibility?: string }) =>
+    fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  archive: (id: string) =>
+    fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}/archive`, {
+      method: "POST",
+    }),
+
+  delete: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 
   yay: (id: string) =>
     fetchAPI<ApiResponse<{ yayCount: number; converted: boolean; propositionId?: string }>>(
@@ -527,10 +605,21 @@ export const posts = {
   getById: (id: string) =>
     fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}`),
 
+  update: (id: string, payload: Partial<CreatePostPayload> & { content?: string }) =>
+    fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
   getUserPosts: (userId: string, page = 1, limit = 20) =>
     fetchAPI<PaginatedResponse<Post>>(
       `/posts/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
+
+  delete: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 
   getFeed: (page = 1, limit = 20, category?: string) =>
     fetchAPI<PaginatedResponse<Post>>(
@@ -602,6 +691,18 @@ export type CreatePropositionPayload = {
   isAnonymous?: boolean;
 };
 
+export type VoteOption = {
+  id: string;
+  text: string;
+  voteCount: number;
+  percentage: number;
+};
+
+export type PropositionUserVote = {
+  optionId: string;
+  isAnonymous?: boolean;
+};
+
 export const propositions = {
   create: (payload: CreatePropositionPayload) => {
     const normalized: CreatePropositionPayload = {
@@ -622,6 +723,15 @@ export const propositions = {
 
   getById: (id: string) =>
     fetchAPI<ApiResponse<Proposition>>(`/propositions/${encodeURIComponent(id)}`),
+
+  vote: (id: string, optionId: string) =>
+    fetchAPI<ApiResponse<{ options: VoteOption[]; totalVotes: number }>>(
+      `/propositions/${encodeURIComponent(id)}/vote`,
+      {
+        method: "POST",
+        body: JSON.stringify({ optionId }),
+      }
+    ),
 
   getFeed: (page = 1, limit = 20, category?: string, status?: string) =>
     fetchAPI<PaginatedResponse<Proposition>>(
@@ -704,9 +814,15 @@ function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
   return "post";
 }
 
-function normalizeFeedItem(raw: RawFeedItem): FeedItem {
+
+    function normalizeFeedItem(raw: RawFeedItem): FeedItem {
   // already normalized (new backend)
-  if (raw && typeof raw === "object" && raw.id && (raw.type === "post" || raw.type === "primer" || raw.type === "proposition")) {
+  if (
+    raw &&
+    typeof raw === "object" &&
+    raw.id &&
+    (raw.type === "post" || raw.type === "primer" || raw.type === "proposition")
+  ) {
     return raw as FeedItem;
   }
 
@@ -716,7 +832,7 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
   // backend wrapper usually uses `.data`, but some code used `.item`
   const payload = raw?.data ?? raw?.item ?? raw ?? {};
 
-  const id = String(payload?.id ?? raw?.id ?? "");
+  const id = String(payload?.id ?? payload?._id ?? raw?.id ?? raw?._id ?? "");
   const createdAt = String(payload?.createdAt ?? raw?.createdAt ?? "");
 
   const author = (payload?.author ?? {}) as User;
@@ -754,8 +870,47 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     userVoteOptionId: payload?.userVoteOptionId ?? undefined,
     votingEndsAt: payload?.votingEndsAt ?? undefined,
 
-    // keep legacy fields (do not remove)
-    data: raw?.data,
+    // ------------------------
+    // legacy compatibility (kept, not removed)
+    //
+    // IMPORTANT:
+    // FeedItem.tsx prefers `item.item ?? item.data`, so `data` must include
+    // interaction flags + vote shape to avoid "forgetting" user actions.
+    // ------------------------
+    data: {
+      ...(payload ?? {}),
+      id,
+
+      // pass-through interaction flags (so cards don't lose them)
+      hasYayed: payload?.hasYayed ?? undefined,
+      hasNayed: payload?.hasNayed ?? undefined,
+      hasBookmarked: payload?.hasBookmarked ?? undefined,
+
+      // proposition vote compatibility:
+      // PropositionCard expects `userVote?.optionId`
+      userVote:
+        payload?.userVote?.optionId
+          ? payload.userVote
+          : payload?.userVoteOptionId
+            ? { optionId: payload.userVoteOptionId, isAnonymous: payload?.isAnonymous ?? false }
+            : payload?.userVote ?? null,
+
+      // keep these too (some UIs read them directly)
+      hasVoted: payload?.hasVoted ?? undefined,
+      userVoteOptionId: payload?.userVoteOptionId ?? undefined,
+
+      // ensure options keep normalized shape if present
+      options: Array.isArray(payload?.options)
+        ? payload.options.map((o: any) => ({
+            id: String(o?.id ?? ""),
+            text: String(o?.text ?? ""),
+            voteCount: Number(o?.voteCount ?? 0),
+            percentage: Number(o?.percentage ?? 0),
+          }))
+        : payload?.options,
+    },
+
+    // keep raw wrapper too (do not remove)
     item: raw?.item,
     legacyType,
   };
@@ -794,6 +949,15 @@ function normalizeTrendingHashtags(raw: any): ApiResponse<TrendingHashtag[]> {
   return { success, message: raw?.message, data };
 }
 
+/* =====================================================
+   ✅ INFINITE FEED TYPES (NEW)
+===================================================== */
+export interface InfiniteFeedResponse {
+  data: FeedItem[];
+  cursor?: string; // pass back into next call
+  hasMore: boolean; // for this endpoint it'll usually be true
+}
+
 /* ---------- FEED API (keeps the same exported names) ---------- */
 export const feed = {
   getHome: async (page = 1, limit = 20) => {
@@ -806,6 +970,28 @@ export const feed = {
     return normalizeFeedResponse(raw, page, limit);
   },
 
+  // ✅ NEW: cursor-based infinite explore (matches /feed/explore/infinite)
+  getExploreInfinite: async (cursor?: string, limit = 10) => {
+    const q = new URLSearchParams();
+    q.set("limit", String(limit));
+    if (cursor) q.set("cursor", cursor);
+
+    const raw = await fetchAPI<ApiResponse<InfiniteFeedResponse>>(
+      `/feed/explore/infinite?${q.toString()}`
+    );
+
+    // normalize items inside .data.data
+    const payload = raw?.data ?? { data: [], hasMore: true };
+    return {
+      ...raw,
+      data: {
+        ...payload,
+        data: Array.isArray(payload.data) ? payload.data.map(normalizeFeedItem) : [],
+        hasMore: !!payload.hasMore,
+      },
+    } as ApiResponse<InfiniteFeedResponse>;
+  },
+
   getHashtag: async (tag: string, page = 1, limit = 20) => {
     const raw = await fetchAPI<any>(
       `/feed/hashtag/${encodeURIComponent(tag)}?page=${page}&limit=${limit}`
@@ -813,7 +999,7 @@ export const feed = {
     return normalizeFeedResponse(raw, page, limit);
   },
 
-  getTrendingHashtags: async (limit = 10) => {
+  getTrendingHashtags: async (limit = 12) => {
     const raw = await fetchAPI<any>(`/feed/trending/hashtags?limit=${limit}`);
     return normalizeTrendingHashtags(raw);
   },

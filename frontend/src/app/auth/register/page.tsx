@@ -115,7 +115,7 @@ router.push('/feed');
   };
 
   return (
-    <div className="h-[100dvh] overflow-y-auto px-4 py-6">
+    <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
         <Card className="p-8 max-w-xl mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-display font-bold text-foreground mb-2">

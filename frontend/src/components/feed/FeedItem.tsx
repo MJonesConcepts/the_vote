@@ -13,6 +13,10 @@ import { PropositionCard } from './PropositionCard';
 
 interface FeedItemProps {
   item: FeedItemType;
+
+  // ✅ added so FeedPage can update/remove without stale state
+  onPostUpdate?: (post: Post) => void;
+  onPostRemove?: () => void;
 }
 
 function normalizeType(t: unknown): 'POST' | 'PRIMER' | 'PROPOSITION' | null {
@@ -24,7 +28,7 @@ function normalizeType(t: unknown): 'POST' | 'PRIMER' | 'PROPOSITION' | null {
   return null;
 }
 
-export function FeedItem({ item }: FeedItemProps) {
+export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
   const payload: any =
     (item as any).item ??
     (item as any).data ??
@@ -42,7 +46,13 @@ export function FeedItem({ item }: FeedItemProps) {
 
   switch (t) {
     case 'POST':
-      return <PostCard post={payload as Post} />;
+      return (
+        <PostCard
+          post={payload as Post}
+          onUpdate={onPostUpdate}
+          onRemove={() => onPostRemove?.()}
+        />
+      );
 
     case 'PRIMER':
       return <PrimerCard primer={payload as Primer} />;

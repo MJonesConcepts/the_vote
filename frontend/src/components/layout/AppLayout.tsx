@@ -12,39 +12,45 @@ interface AppLayoutProps {
   showRightSidebar?: boolean;
 }
 
+   
+
+let didInitAuth = false;
+
 export default function AppLayout({ children, showRightSidebar = true }: AppLayoutProps) {
   const pathname = usePathname();
+  
   const { user, isLoading, checkAuth } = useAuthStore();
-
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   // Check auth on mount
   useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
+  if (didInitAuth) return;
+  didInitAuth = true;
+  checkAuth();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []);
 
   // Fetch profile counts once we have a user id
   useEffect(() => {
-    if (!user?.id) {
-      setProfile(null);
-      return;
-    }
+  if (!user?.id || profile?.id === user.id) return;
 
-    let cancelled = false;
+  let cancelled = false;
 
-    users.getById(user.id)
-      .then((res) => {
-        if (!cancelled) setProfile(res.data);
-      })
-      .catch(() => {
-        if (!cancelled) setProfile(null);
-      });
+  users
+    .getById(user.id)
+    .then((res) => {
+      if (!cancelled) setProfile(res.data);
+    })
+    .catch(() => {
+      if (!cancelled) setProfile(null);
+    });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id]);
+  return () => {
+    cancelled = true;
+  };
+}, [user?.id, profile?.id]);
+
 
   // Update active nav based on pathname
   useEffect(() => {
@@ -62,6 +68,12 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     else if (pathname.startsWith("/posts")) setActiveNav("home");
   }, [pathname]);
 
+  // ✅ tolerate backend field naming differences
+  const primersCount =
+    (profile as any)?.primersCount ??
+    (profile as any)?.primerCount ??
+    0;
+
   const currentUser = {
     id: user?.id || "guest",
     name: user?.displayName || "Guest User",
@@ -70,6 +82,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     followers: profile?.followersCount ?? 0,
     following: profile?.followingCount ?? 0,
     posts: profile?.postsCount ?? 0,
+    primers: primersCount, // ✅ THIS is what was missing
     propositions: profile?.propositionsCount ?? 0,
     votes: profile?.votesCount ?? 0,
   };

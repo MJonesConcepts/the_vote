@@ -2,10 +2,32 @@ import { Router, Request, Response } from 'express';
 import { postService } from '../services/post.service.js';
 import { commentService } from '../services/comment.service.js';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
-import { validate, createPostSchema, createCommentSchema } from '../middleware/validation.js';
+import {
+  validate,
+  createPostSchema,
+  createCommentSchema,
+} from '../middleware/validation.js';
 import { ApiResponse, asyncHandler } from '../utils/helpers.js';
 
 const router = Router();
+
+/**
+ * IMPORTANT:
+ * Keep all existing routes. Add clean “actions” endpoints for:
+ * - edit (already PATCH /:id)
+ * - delete (already DELETE /:id)
+ * - archive / unarchive
+ * - hide / unhide (per-user)
+ * - pin / unpin (per-user)
+ *
+ * These new endpoints are wired to postService methods that you should implement:
+ * - archive(id, userId)
+ * - unarchive(id, userId)
+ * - hide(id, userId)
+ * - unhide(id, userId)
+ * - pin(id, userId)
+ * - unpin(id, userId)
+ */
 
 // Create post
 router.post(
@@ -44,12 +66,16 @@ router.get(
   })
 );
 
-// Update post
+// Update post (EDIT)
 router.patch(
   '/:id',
   authenticate,
   asyncHandler(async (req: Request, res: Response) => {
-    const post = await postService.update(req.params.id, req.user!.userId, req.body);
+    const post = await postService.update(
+      req.params.id,
+      req.user!.userId,
+      req.body
+    );
     res.json(ApiResponse.success(post, 'Post updated'));
   })
 );
@@ -63,6 +89,82 @@ router.delete(
     res.json(ApiResponse.success(null, 'Post deleted'));
   })
 );
+
+/* =====================================================
+   NEW: Archive / Unarchive (author-only)
+===================================================== */
+
+// Archive post
+router.post(
+  '/:id/archive',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const post = await postService.archive(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(post, 'Post archived'));
+  })
+);
+
+// Unarchive post
+router.delete(
+  '/:id/archive',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const post = await postService.unarchive(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(post, 'Post unarchived'));
+  })
+);
+
+/* =====================================================
+   NEW: Hide / Unhide (viewer-only, per-user)
+===================================================== */
+
+// Hide post (for current user only)
+router.post(
+  '/:id/hide',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    await postService.hide(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(null, 'Post hidden'));
+  })
+);
+
+// Unhide post (for current user only)
+router.delete(
+  '/:id/hide',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    await postService.unhide(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(null, 'Post unhidden'));
+  })
+);
+
+/* =====================================================
+   NEW: Pin / Unpin (viewer-only, per-user)
+===================================================== */
+
+// Pin post (for current user only)
+router.post(
+  '/:id/pin',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    await postService.pin(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(null, 'Post pinned'));
+  })
+);
+
+// Unpin post (for current user only)
+router.delete(
+  '/:id/pin',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    await postService.unpin(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(null, 'Post unpinned'));
+  })
+);
+
+/* =====================================================
+   Existing reactions
+===================================================== */
 
 // Yay post
 router.post(

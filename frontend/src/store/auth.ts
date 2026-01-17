@@ -14,6 +14,9 @@ type AuthState = {
   updateUser: (userData: Partial<User>) => void;
 };
 
+let checkAuthInFlight: Promise<void> | null = null;
+let checkAuthBlockedUntil = 0; // ms timestamp
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isLoading: true,
@@ -85,14 +88,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
 
-  checkAuth: async () => {
-    const token = getToken();
+  
 
-    if (!token) {
-      set({ isLoading: false, isAuthenticated: false, user: null });
-      return;
-    }
+ checkAuth: async () => {
+  const token = getToken();
 
+  if (!token) {
+    set({ isLoading: false, isAuthenticated: false, user: null });
+    return;
+  }
+
+  // ✅ If we were rate-limited recently, don't spam /auth/me
+  if (Date.now() < checkAuthBlockedUntil) {
+    set({ isLoading: false });
+    return;
+  }
+
+  // ✅ Coalesce concurrent calls (StrictMode / rerenders) into ONE request
+  if (checkAuthInFlight) return checkAuthInFlight;
+
+  checkAuthInFlight = (async () => {
     try {
       set({ isLoading: true });
 
@@ -104,25 +119,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         isLoading: false,
       });
     } catch (err: any) {
-      // Only clear tokens if it's really an auth failure.
-      // With the fixed fetchAPI, true 401s become ApiError(status=401).
-      const status = err?.status;
+      const status = err?.status ?? err?.response?.status;
 
       if (status === 401) {
-        clearTokens();
-        set({
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
+        // Use your existing logout flow (also hits backend logout, then clears tokens)
+        await get().logout();
         return;
       }
 
-      // Non-auth error (server hiccup, malformed response, etc.)
-      // Keep the user "logged in" state but stop loading.
+      // ✅ IMPORTANT: 429 should NOT log you out; back off and stop loading
+      if (status === 429) {
+        checkAuthBlockedUntil = Date.now() + 10_000; // 10s cooldown
+        set({ isLoading: false });
+        return;
+      }
+
+      // Non-auth error: keep auth state, stop loading
       set({ isLoading: false });
+    } finally {
+      checkAuthInFlight = null;
     }
-  },
+  })();
+
+  return checkAuthInFlight;
+},
+
 
   updateUser: (userData: Partial<User>) => {
     const currentUser = get().user;

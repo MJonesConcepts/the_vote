@@ -8,8 +8,10 @@ import { clsx } from 'clsx';
 import { Clock, Users, CheckCircle2, MessageCircle } from 'lucide-react';
 
 import { Avatar, Card } from '@/components/ui';
-import { propositions, type Proposition, type VoteOption } from '@/lib/api';
+import { propositions, type Proposition, } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+
+type VoteOption = NonNullable<Proposition['options']>[number];
 
 interface PropositionCardProps {
   proposition: Proposition;
@@ -17,11 +19,12 @@ interface PropositionCardProps {
   onUpdate?: (proposition: Proposition) => void;
 }
 
+
 export function PropositionCard({ proposition, compact = false, onUpdate }: PropositionCardProps) {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
 
-  const [localProp, setLocalProp] = useState(proposition);
+  const [localProp, setLocalProp] = useState<Proposition>(proposition);
   const [isVoting, setIsVoting] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(
     proposition.userVote?.optionId || null
@@ -30,9 +33,12 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
   // keep local state in sync if parent updates proposition
   useEffect(() => {
+  if (proposition?.id !== localProp?.id) {
     setLocalProp(proposition);
     setSelectedOption(proposition.userVote?.optionId || null);
-  }, [proposition]);
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [proposition?.id]);
 
   // prevent setTimeout state updates after unmount
   const mountedRef = useRef(true);
@@ -71,8 +77,9 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       return { daysLeft: 0, hoursLeft: 0, timeLeftLabel: 'Ending soon' };
     }
 
-    const dLeft = differenceInDays(end, new Date());
-    const hLeft = differenceInHours(end, new Date());
+    const now = new Date();
+    const dLeft = differenceInDays(end, now);
+    const hLeft = differenceInHours(end, now);
 
     let label = 'Ending soon';
     if (dLeft > 0) label = `${dLeft} day${dLeft !== 1 ? 's' : ''} left`;
@@ -80,6 +87,18 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
     return { daysLeft: dLeft, hoursLeft: hLeft, timeLeftLabel: label };
   }, [localProp]);
+
+  // Normalize error messages without assuming axios or any imaginary shape
+  const getErrorMessage = (error: any) => {
+    // common shapes: Error.message, { message }, { error }, { data: { message } }, { status, message }
+    return (
+      error?.message ||
+      error?.data?.message ||
+      error?.data?.error ||
+      error?.error ||
+      'Failed to vote'
+    );
+  };
 
   const handleVote = async (optionId: string) => {
     if (!isAuthenticated) {
@@ -101,7 +120,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         ...localProp,
         options: response.data.options,
         totalVotes: response.data.totalVotes,
-        userVote: { optionId, isAnonymous: false },
+        userVote: { optionId, isAnonymous: false } as any
       };
 
       setLocalProp(next);
@@ -109,7 +128,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       onUpdate?.(next);
     } catch (error: any) {
       console.error('Failed to vote:', error);
-      showToast(error?.message || 'Failed to vote');
+      showToast(getErrorMessage(error));
     } finally {
       setIsVoting(false);
     }
@@ -129,6 +148,9 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
   // ✅ Anonymous should NOT link to profile
   const authorHref = localProp.isAnonymous ? null : `/profile/${localProp.author?.username || ''}`;
+
+  // ✅ Defensive: options might be missing temporarily depending on API shape / partial hydration
+  const options: VoteOption[] = Array.isArray((localProp as any)?.options) ? (localProp as any).options : [];
 
   return (
     <Card className="animate-fade-in p-4 relative">
@@ -193,7 +215,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       </Link>
 
       <div className="space-y-3 mb-4">
-        {localProp.options.map((option, index) => {
+        {(options ?? []).map((option, index) => {
           const isSelected = selectedOption === option.id;
           const showResults = hasVoted || !isActive;
 
@@ -215,10 +237,11 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
               {showResults && (
                 <div
                   className={clsx(
-                    'absolute inset-0 bg-gradient-to-r opacity-20 transition-all duration-500',
+                    // ✅ Make the result bar actually behave like a progress fill
+                    'absolute left-0 top-0 bottom-0 bg-gradient-to-r opacity-20 transition-all duration-500',
                     getOptionColor(option, index)
                   )}
-                  style={{ width: `${option.percentage}%` }}
+                  style={{ width: `${Math.max(0, Math.min(100, option.percentage || 0))}%` }}
                 />
               )}
 
@@ -236,7 +259,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
                       {option.voteCount} vote{option.voteCount !== 1 ? 's' : ''}
                     </span>
                     <span className={clsx('font-semibold', isSelected ? 'text-primary' : 'text-foreground')}>
-                      {option.percentage.toFixed(1)}%
+                      {(option.percentage ?? 0).toFixed(1)}%
                     </span>
                   </div>
                 )}

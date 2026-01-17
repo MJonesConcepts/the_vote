@@ -30,17 +30,20 @@ export default function LoginPage() {
       await login(emailOrUsername, password);
 
       router.push("/feed");
-      router.refresh(); // helps App Router pick up new auth state
-    } catch (err) {
-      if (err instanceof ApiError) setError(err.message);
-      else setError("An unexpected error occurred");
+     } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError('An unexpected error occurred');
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Card className="p-8">
+    <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
+    <Card className="p-8 max-w-xl mx-auto">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold text-foreground mb-2">Welcome back</h1>
         <p className="text-muted-foreground">Sign in to continue to The Vote</p>
@@ -133,5 +136,6 @@ export default function LoginPage() {
         <p className="text-sm text-foreground">Password: Password123!</p>
       </div>
     </Card>
+    </div>
   );
 }

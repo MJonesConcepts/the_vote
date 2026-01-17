@@ -20,7 +20,7 @@ router.get(
   })
 );
 
-// Get explore/discover feed
+// Get explore/discover feed (FINITE pagination)
 router.get(
   '/explore',
   optionalAuth,
@@ -35,23 +35,43 @@ router.get(
   })
 );
 
-// Get category feed
+// ✅ NEW: Infinite explore feed (cursor-based)
+router.get(
+  '/explore/infinite',
+  optionalAuth,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { cursor, limit } = req.query;
+
+    const result = await feedService.getExploreInfinite(
+      req.user?.userId,
+      typeof cursor === 'string' ? cursor : undefined,
+      Number(limit) || 10
+    );
+
+    // returns { data, cursor, hasMore }
+    res.json(ApiResponse.success(result));
+  })
+);
+
+// ✅ NEW: Category feed
 router.get(
   '/category/:category',
   optionalAuth,
   asyncHandler(async (req: Request, res: Response) => {
     const { page, limit } = req.query;
+
     const result = await feedService.getCategoryFeed(
       req.params.category,
       req.user?.userId,
       Number(page),
       Number(limit)
     );
+
     res.json(ApiResponse.paginated(result.data, result.pagination));
   })
 );
 
-// Get trending hashtags
+// ✅ NEW: Trending hashtags
 router.get(
   '/trending/hashtags',
   asyncHandler(async (req: Request, res: Response) => {

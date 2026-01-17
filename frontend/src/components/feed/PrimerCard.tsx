@@ -9,6 +9,7 @@ import {
   ThumbsDown,
   MessageCircle,
   Lightbulb,
+  Share2,
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -34,7 +35,10 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   const [toast, setToast] = useState<string | null>(null);
 
   // keep local state in sync if parent updates primer
-  useEffect(() => setLocalPrimer(primer), [primer]);
+  useEffect(() => {
+  if (primer?.id !== localPrimer?.id) setLocalPrimer(primer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [primer?.id]);
 
   const safeNum = (n: unknown) => (Number.isFinite(Number(n)) ? Number(n) : 0);
   const clamp0 = (n: number) => (n < 0 ? 0 : n);
@@ -378,22 +382,27 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
               isNaying && 'opacity-50 cursor-not-allowed'
             )}
           >
-            <ThumbsDown className={clsx('w-4 h-4', localPrimer.hasNayed && 'fill-current')} />
+            <ThumbsDown className={clsx('w-4 h-4 inline mr-2' , localPrimer.hasNayed && 'fill-current')} />
             <span className="text-sm font-medium">{nayCount}</span>
           </button>
 
           <Link
-            href={`/primers/${localPrimer.id}`}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            href={`/primers/${localPrimer.id}#comments`}
+            className="px-4 py-2 rounded-xl text-muted-foreground hover:bg-muted"
           >
-            <MessageCircle className="w-4 h-4" />
+            <MessageCircle className="w-4 h-4 inline mr-2 " />
             <span className="text-sm">{safeNum(localPrimer.commentCount)}</span>
           </Link>
+
+          <button type="button" className="px-4 py-2 rounded-xl text-muted-foreground hover:bg-muted">
+              <Share2 className="w-4 h-4 inline mr-2" />
+              {safeNum(localPrimer.shareCount)}
+          </button>
         </div>
 
         <Link
           href={`/primers/${localPrimer.id}`}
-          className="flex items-center gap-2 text-sm text-primary hover:text-primary/80"
+          className="flex items-center p-2 gap-2 text-sm text-primary hover:text-primary/80"
         >
           <span>View details</span>
           <ArrowRight className="w-4 h-4" />

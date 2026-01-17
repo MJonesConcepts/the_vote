@@ -7,7 +7,20 @@ import { uploadAvatar, removeAvatar, upload } from '../controllers/avatar.contro
 
 const router = Router();
 
-// Upload avatar
+/**
+ * =====================================================
+ * AVATAR
+ * =====================================================
+ * Existing routes (DO NOT REMOVE):
+ *   POST   /avatar
+ *   DELETE /avatar
+ *
+ * Added aliases to match frontend:
+ *   POST   /profile/avatar
+ *   DELETE /profile/avatar
+ */
+
+// Upload avatar (existing)
 router.post(
   '/avatar',
   authenticate,
@@ -15,9 +28,24 @@ router.post(
   asyncHandler(uploadAvatar)
 );
 
-// Remove avatar
+// ✅ Alias: Upload avatar (frontend expects /users/profile/avatar)
+router.post(
+  '/profile/avatar',
+  authenticate,
+  upload.single('avatar'),
+  asyncHandler(uploadAvatar)
+);
+
+// Remove avatar (existing)
 router.delete(
   '/avatar',
+  authenticate,
+  asyncHandler(removeAvatar)
+);
+
+// ✅ Alias: Remove avatar (frontend expects /users/profile/avatar)
+router.delete(
+  '/profile/avatar',
   authenticate,
   asyncHandler(removeAvatar)
 );

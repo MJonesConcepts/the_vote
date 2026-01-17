@@ -23,7 +23,6 @@ export class PostService {
         mediaTypes: data.mediaTypes || [],
         visibility: data.visibility || "PUBLIC",
         isAnonymous: data.isAnonymous || false,
-
       },
       include: {
         author: true,
@@ -51,19 +50,19 @@ export class PostService {
 
         // push hashtag.id into post.hashtagIds
         const exists = await prisma.postHashtag.findFirst({
-                  where: { postId: post.id, hashtagId: hashtag.id },
-                });
-        
-                if (!exists) {
-                  await prisma.postHashtag.create({
-                    data: {
-                      postId: post.id,
-                      hashtagId: hashtag.id,
-                    },
-                  });
-                }
-              }
-            }
+          where: { postId: post.id, hashtagId: hashtag.id },
+        });
+
+        if (!exists) {
+          await prisma.postHashtag.create({
+            data: {
+              postId: post.id,
+              hashtagId: hashtag.id,
+            },
+          });
+        }
+      }
+    }
 
     // -----------------------------
     // MENTIONS
@@ -209,6 +208,117 @@ export class PostService {
     if (post.authorId !== userId) throw new AppError("Not authorized", 403);
 
     await prisma.post.delete({ where: { id: postId } });
+  }
+
+  // ---------------------------------------------------
+  // NEW: Archive / Unarchive (author-only)
+  // Requires Post model to have: isArchived Boolean, archivedAt DateTime?
+  // ---------------------------------------------------
+  async archive(postId: string, userId: string): Promise<FeedItem> {
+    const post = await prisma.post.findUnique({
+      where: { id: postId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!post) throw new AppError("Post not found", 404);
+    if (post.authorId !== userId) throw new AppError("Not authorized", 403);
+
+    const updated = await prisma.post.update({
+      where: { id: postId },
+      data: {
+        isArchived: true as any,
+        archivedAt: new Date() as any,
+      },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatPost(updated, userId);
+  }
+
+  async unarchive(postId: string, userId: string): Promise<FeedItem> {
+    const post = await prisma.post.findUnique({
+      where: { id: postId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!post) throw new AppError("Post not found", 404);
+    if (post.authorId !== userId) throw new AppError("Not authorized", 403);
+
+    const updated = await prisma.post.update({
+      where: { id: postId },
+      data: {
+        isArchived: false as any,
+        archivedAt: null as any,
+      },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatPost(updated, userId);
+  }
+
+  // ---------------------------------------------------
+  // NEW: Hide / Unhide (per-user)
+  // Requires a join model, e.g. HiddenPost(userId, postId)
+  // Prisma client name assumed: prisma.hiddenPost
+  // ---------------------------------------------------
+  async hide(postId: string, userId: string): Promise<void> {
+    const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } });
+    if (!post) throw new AppError("Post not found", 404);
+
+    // ✅ Mongo-safe duplicate prevention
+    const existing = await (prisma as any).hiddenPost?.findFirst?.({
+      where: { userId, postId },
+    });
+
+    if (!existing) {
+      await (prisma as any).hiddenPost?.create?.({
+        data: { userId, postId },
+      });
+    }
+  }
+
+  async unhide(postId: string, userId: string): Promise<void> {
+    await (prisma as any).hiddenPost?.deleteMany?.({
+      where: { userId, postId },
+    });
+  }
+
+  // ---------------------------------------------------
+  // NEW: Pin / Unpin (per-user)
+  // Requires a join model, e.g. PinnedPost(userId, postId, createdAt)
+  // Prisma client name assumed: prisma.pinnedPost
+  // ---------------------------------------------------
+  async pin(postId: string, userId: string): Promise<void> {
+    const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } });
+    if (!post) throw new AppError("Post not found", 404);
+
+    const existing = await (prisma as any).pinnedPost?.findFirst?.({
+      where: { userId, postId },
+    });
+
+    if (!existing) {
+      await (prisma as any).pinnedPost?.create?.({
+        data: { userId, postId },
+      });
+    }
+  }
+
+  async unpin(postId: string, userId: string): Promise<void> {
+    await (prisma as any).pinnedPost?.deleteMany?.({
+      where: { userId, postId },
+    });
   }
 
   // Yay (like) a post

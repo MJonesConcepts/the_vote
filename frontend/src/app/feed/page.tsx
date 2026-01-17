@@ -58,6 +58,42 @@ export default function FeedPage() {
   const [time, setTime] = useState('');
   const observerTarget = useRef<HTMLDivElement | null>(null);
   
+  const getId = (x: any) => String(x?.id ?? x?._id ?? "");
+
+const handlePostUpdate = (updated: any) => {
+  const updatedId = getId(updated);
+  if (!updatedId) return;
+
+  setFeedItems((prev) =>
+    prev.map((it) => {
+      const payload: any = (it as any).item ?? (it as any).data ?? it;
+      const id = getId(payload) || String((it as any).id ?? "");
+
+      if (String((it as any).type) !== "post" && String((it as any).type) !== "POST") return it;
+      if (id !== updatedId) return it;
+
+      return {
+        ...(it as any),
+        id: updatedId,
+        data: { ...((it as any).data ?? payload ?? {}), ...updated, id: updatedId },
+      };
+    })
+  );
+};
+
+const handlePostRemove = (postId: string) => {
+  const id = String(postId);
+  setFeedItems((prev) =>
+    prev.filter((it) => {
+      const payload: any = (it as any).item ?? (it as any).data ?? it;
+      const pid = String(payload?.id ?? payload?._id ?? (it as any).id ?? "");
+      const t = String((it as any).type).toLowerCase();
+      return !(t === "post" && pid === id);
+    })
+  );
+};
+
+
   // Use refs for values that should not trigger re-renders
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
@@ -96,8 +132,8 @@ export default function FeedPage() {
 
     try {
       const response = isAuthenticatedRef.current
-        ? await feed.getHome(pageNum, 10)
-        : await feed.getExplore(pageNum, 10);
+        ? await feed.getHome(pageNum, 20)
+        : await feed.getExplore(pageNum, 20);
 
       const newItems = response.data || [];
       
@@ -334,7 +370,7 @@ export default function FeedPage() {
 
               return (
                 <FeedItem
-                  key={`${item.type}-${data.id}-${index}`}
+                  key={`${item.type}-${data.id}`}
                   item={item}
                 />
               );
