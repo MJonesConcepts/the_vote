@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Plus, Compass, RefreshCw, TrendingUp } from 'lucide-react';
+import { Compass, RefreshCw, TrendingUp } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -200,12 +200,10 @@ const handlePostRemove = (postId: string) => {
               <img src='/nav/trend_a.png' className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-primary">
-                Explore
-              </h1>
+              <h1 className="text-2xl font-display font-bold text-primary">Explore</h1>
             </div>
-            
           </div>
+          
           <div className="text-center md:text-left hidden md:block">
             <span className="font-medium text-sm text-primary">Theme:</span>
             <p className="font-medium text-foreground text-sm">Light</p>

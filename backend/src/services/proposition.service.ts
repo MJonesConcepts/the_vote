@@ -42,11 +42,6 @@ export class PropositionService {
       data: {
         propositionCode,
         authorId: userId,
-        // ✅ if your schema requires primerId, you can't create "direct" propositions.
-        // If primerId is optional in your schema, this is fine.
-        // If it's required, you need to either:
-        //  - make primerId optional on Proposition
-        //  - or only create propositions via primer conversion
         title: data.title,
         content: data.content,
         mediaUrls: data.mediaUrls || [],
@@ -57,7 +52,7 @@ export class PropositionService {
         isAnonymous: data.isAnonymous || false,
         votingEndsAt,
 
-        // ✅ your schema has hashtagIds as required array
+        // ✅ Mongo-safe array field
         hashtagIds: [],
 
         options: {
@@ -156,17 +151,37 @@ export class PropositionService {
       data: { viewCount: { increment: 1 } },
     });
 
-    return this.formatProposition(proposition, currentUserId);
+    // ✅ return shape consistent with feeds:
+    return this.formatProposition({ ...proposition, viewCount: proposition.viewCount + 1 }, currentUserId);
   }
 
   // Get propositions feed
-  async getFeed(currentUserId?: string, page?: number, limit?: number, category?: string, status?: string) {
+  async getFeed(
+    currentUserId?: string,
+    page?: number,
+    limit?: number,
+    category?: string,
+    status?: string
+  ) {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
-    const whereClause: any = { visibility: "PUBLIC" };
+    // ✅ IMPORTANT: guard against "undefined"/"" coming from query parsing
+    const cleanCategory =
+      typeof category === "string" && category !== "" && category !== "undefined"
+        ? category
+        : undefined;
 
-    if (category) whereClause.category = category;
-    whereClause.status = status || "VOTING";
+    const cleanStatus =
+      typeof status === "string" && status !== "" && status !== "undefined"
+        ? status
+        : undefined;
+
+    // ✅ Only include category when it's valid; never pass "undefined" to Prisma enum
+    const whereClause: any = {
+      visibility: "PUBLIC",
+      ...(cleanCategory ? { category: cleanCategory } : {}),
+      status: cleanStatus || "VOTING",
+    };
 
     const [propositions, total] = await Promise.all([
       prisma.proposition.findMany({
@@ -188,6 +203,7 @@ export class PropositionService {
         take,
         orderBy: { createdAt: "desc" },
       }),
+      // ✅ count() returns number; no select allowed
       prisma.proposition.count({ where: whereClause }),
     ]);
 
@@ -202,6 +218,7 @@ export class PropositionService {
   }
 
   async getResults(currentUserId?: string, page?: number, limit?: number) {
+    // ✅ match closeVoting() which sets status to "CLOSED"
     return this.getFeed(currentUserId, page, limit, undefined, "CLOSED");
   }
 
@@ -452,6 +469,7 @@ export class PropositionService {
     return {
       type: "proposition",
       id: proposition.id,
+      propositionCode: proposition.propositionCode,
       author: proposition.isAnonymous
         ? {
             id: "anonymous",
@@ -476,7 +494,6 @@ export class PropositionService {
       isAnonymous: proposition.isAnonymous,
       viewCount: proposition.viewCount,
 
-      // ✅ never undefined
       yayCount: proposition._count?.yays ?? 0,
       nayCount: proposition._count?.nays ?? 0,
       commentCount: proposition._count?.comments ?? 0,
@@ -491,6 +508,10 @@ export class PropositionService {
       totalVotes: proposition._count?.votes ?? 0,
       hasVoted,
       userVoteOptionId,
+
+      // ✅ allow frontend to show "Voting has ended" consistently
+      result: proposition.status === "CLOSED",
+
       createdAt: proposition.createdAt,
       updatedAt: proposition.updatedAt,
     };

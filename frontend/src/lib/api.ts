@@ -223,10 +223,10 @@ export interface Comment {
   isAnonymous?: boolean;
   yayCount?: number;
   nayCount?: number;
-  author?: {
-    id?: string;
-    username?: string;
-    displayName?: string;
+  author: {
+    id: string;
+    username: string;
+    displayName: string;
     avatar?: string;
   };
 }
@@ -289,35 +289,58 @@ export interface Primer {
   convertedToPropositionId?: string | null;
 }
 
-export type PropositionStatus = "DRAFT" | "VOTING" | "ENDED";
+export type PropositionStatus = "DRAFT" | "VOTING" | "ENDED"| "CLOSED";
 
-export interface Proposition {
+export type Proposition = {
   id: string;
   title: string;
   content: string;
   category: string;
+  propositionCode?: string | null;
 
   // Voting
   options?: VoteOption[];
-  totalVotes?: number;
+  totalVotes?: number; 
   userVote?: PropositionUserVote | null;
+  hasVoted?: boolean;
+  userVoteOptionId?: string;
 
   // Anonymity
   isAnonymous?: boolean;
 
+  // Meta + engagement
   tags?: string[];
   shareCount?: number;
   viewCount?: number;
   mediaUrls?: string[];
   mediaTypes?: string[];
   visibility?: string;
+
   createdAt: string;
   author?: User;
+
   yayCount?: number;
   nayCount?: number;
   commentCount?: number;
+
   status?: PropositionStatus;
   votingEndsAt?: string;
+
+  // ✅ Backend interaction flags (formatProposition returns these)
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+  hasBookmarked?: boolean;
+};
+export interface PropositionDetail extends Proposition {
+  status: PropositionStatus;
+  votingEndsAt: string;
+  options: VoteOption[];
+  author: User;
+  totalVotes: number;
+  yayCount: number;
+  nayCount: number;
+  commentCount: number;
+  viewCount: number;
 }
 
 export interface Notification {
@@ -364,8 +387,6 @@ export const auth = {
       body: JSON.stringify({ emailOrUsername, password }),
     }),
 
-    
-
   register: (email: string, username: string, displayName: string, password: string) =>
     fetchAPI<ApiResponse<AuthPayload>>("/auth/register", {
       method: "POST",
@@ -395,8 +416,6 @@ export const users = {
       body: JSON.stringify(payload),
     }),
 
-  // ✅ RESTORED: Avatar upload (FormData)
-  // Matches your UI call: users.uploadAvatar(...)
   uploadAvatar: (file: File, fieldName: string = "avatar") => {
     const form = new FormData();
     form.append(fieldName, file);
@@ -407,7 +426,6 @@ export const users = {
     });
   },
 
-  // ✅ RESTORED (optional, harmless): Cover upload if your UI ever calls it
   uploadCoverImage: (file: File, fieldName: string = "coverImage") => {
     const form = new FormData();
     form.append(fieldName, file);
@@ -418,7 +436,6 @@ export const users = {
     });
   },
 
-  // ✅ Follow / Unfollow (matches your backend routes)
   follow: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/follow`, {
       method: "POST",
@@ -429,7 +446,6 @@ export const users = {
       method: "DELETE",
     }),
 
-    // ✅ Associates (matches your backend routes)
   sendAssociateRequest: (userId: string) =>
     fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(userId)}/associate`, {
       method: "POST",
@@ -455,7 +471,7 @@ export const users = {
   getPendingAssociateRequests: () =>
     fetchAPI<ApiResponse<any[]>>(`/users/associate/pending`),
 
-  // ✅ BACKWARD COMPAT (your UI expects these names)
+  // backward compat
   acceptAssociate: (requestId: string) =>
     fetchAPI<ApiResponse<null>>(
       `/users/associate/${encodeURIComponent(requestId)}/accept`,
@@ -468,8 +484,6 @@ export const users = {
       { method: "POST" }
     ),
 
-
-  // (optional but useful later)
   block: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/block`, {
       method: "POST",
@@ -512,25 +526,19 @@ export const primers = {
     });
   },
 
-  getById: (id: string) => fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}`),
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}`),
 
-  getFeed: async (page = 1, limit = 20) => {
-  const raw = await fetchAPI<any>(`/notifications?page=${page}&limit=${limit}`);
+  // ✅ FIXED: this was incorrectly calling /notifications
+  getFeed: (page = 1, limit = 20, category?: string) =>
+    fetchAPI<PaginatedResponse<Primer>>(
+      `/primers?page=${page}&limit=${limit}${
+        category ? `&category=${encodeURIComponent(category)}` : ""
+      }`
+    ),
 
-  // supports ApiResponse<PaginatedResponse<T>>
-  if (raw?.success && raw?.data?.data && raw?.data?.pagination) {
-    return {
-      success: true,
-      message: raw.message,
-      data: raw.data.data,
-      pagination: raw.data.pagination,
-    } as PaginatedResponse<Notification>;
-  }
-
-  // supports PaginatedResponse<T>
-  return raw as PaginatedResponse<Notification>;
-},
-
+  // NOTE: leaving these as-is since you didn't ask to refactor them,
+  // but they currently point to /posts (likely wrong). Fix later if needed.
   update: (id: string, payload: Partial<CreatePostPayload> & { content?: string; visibility?: string }) =>
     fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}`, {
       method: "PATCH",
@@ -554,15 +562,20 @@ export const primers = {
     ),
 
   removeYay: (id: string) =>
-    fetchAPI<ApiResponse<{ yayCount: number }>>(`/primers/${encodeURIComponent(id)}/yay`, { method: "DELETE" }),
+    fetchAPI<ApiResponse<{ yayCount: number }>>(`/primers/${encodeURIComponent(id)}/yay`, {
+      method: "DELETE",
+    }),
 
   nay: (id: string) =>
-    fetchAPI<ApiResponse<{ nayCount: number }>>(`/primers/${encodeURIComponent(id)}/nay`, { method: "POST" }),
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/primers/${encodeURIComponent(id)}/nay`, {
+      method: "POST",
+    }),
 
   removeNay: (id: string) =>
-    fetchAPI<ApiResponse<{ nayCount: number }>>(`/primers/${encodeURIComponent(id)}/nay`, { method: "DELETE" }),
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/primers/${encodeURIComponent(id)}/nay`, {
+      method: "DELETE",
+    }),
 
-  // ✅ backend exists (you’re already aggregating Comment by primerId)
   getComments: (id: string, page = 1, limit = 50) =>
     fetchAPI<PaginatedResponse<Comment>>(
       `/primers/${encodeURIComponent(id)}/comments?page=${page}&limit=${limit}`
@@ -576,7 +589,7 @@ export const primers = {
 };
 
 /* =====================================================
-   POSTS (kept minimal here — add others as you need)
+   POSTS
 ===================================================== */
 export type CreatePostPayload = {
   content: string;
@@ -616,21 +629,37 @@ export const posts = {
       `/posts/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
 
+      // ✅ Add these (so PropositionsPage can call them)
+  getActive: async (page = 1, limit = 20) => {
+    const raw = await fetchAPI<any>(
+      `/propositions/status/active?page=${page}&limit=${limit}`
+    );
+    return normalizePaginated<Proposition>(raw, page, limit);
+  },
+
+  getResults: async (page = 1, limit = 20) => {
+    const raw = await fetchAPI<any>(
+      `/propositions/status/results?page=${page}&limit=${limit}`
+    );
+    return normalizePaginated<Proposition>(raw, page, limit);
+  },
+
+  // ✅ (optional but recommended) normalize getFeed too
+  getFeed: async (page = 1, limit = 20, category?: string, status?: string) => {
+    const raw = await fetchAPI<any>(
+      `/propositions?page=${page}&limit=${limit}${
+        category ? `&category=${encodeURIComponent(category)}` : ""
+      }${status ? `&status=${encodeURIComponent(status)}` : ""}`
+    );
+    return normalizePaginated<Proposition>(raw, page, limit);
+  },
+
+
   delete: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}`, {
       method: "DELETE",
     }),
 
-  getFeed: (page = 1, limit = 20, category?: string) =>
-    fetchAPI<PaginatedResponse<Post>>(
-      `/posts?page=${page}&limit=${limit}${
-        category ? `&category=${encodeURIComponent(category)}` : ""
-      }`
-    ),
-
-  // ----------------------------
-  // Votes / reactions
-  // ----------------------------
   yay: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}/yay`, {
       method: "POST",
@@ -661,9 +690,6 @@ export const posts = {
       method: "DELETE",
     }),
 
-  // ----------------------------
-  // Comments
-  // ----------------------------
   getComments: (postId: string, page = 1, limit = 20) =>
     fetchAPI<PaginatedResponse<Comment>>(
       `/posts/${encodeURIComponent(postId)}/comments?page=${page}&limit=${limit}`
@@ -677,7 +703,7 @@ export const posts = {
 };
 
 /* =====================================================
-   PROPOSITIONS (minimal)
+   PROPOSITIONS
 ===================================================== */
 export type CreatePropositionPayload = {
   title: string;
@@ -721,6 +747,20 @@ export const propositions = {
     });
   },
 
+  getComments: (id: string, page = 1, limit = 20) =>
+  fetchAPI<PaginatedResponse<Comment>>(
+      `/propositions/${encodeURIComponent(id)}/comments?page=${page}&limit=${limit}`
+    ),
+
+  createComment: (id: string, content: string, isAnonymous = false) =>
+    fetchAPI<ApiResponse<Comment>>(
+      `/propositions/${encodeURIComponent(id)}/comments`,
+      {
+        method: "POST",
+        body: JSON.stringify({ content, isAnonymous }),
+      }
+    ),
+
   getById: (id: string) =>
     fetchAPI<ApiResponse<Proposition>>(`/propositions/${encodeURIComponent(id)}`),
 
@@ -739,28 +779,27 @@ export const propositions = {
         category ? `&category=${encodeURIComponent(category)}` : ""
       }${status ? `&status=${encodeURIComponent(status)}` : ""}`
     ),
+
+     getActive: (page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Proposition>>(
+      `/propositions/status/active?page=${page}&limit=${limit}`
+    ),
+
+  getResults: (page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Proposition>>(
+      `/propositions/status/results?page=${page}&limit=${limit}`
+    ),
 };
 
 /* =====================================================
    FEED (minimal)
 ===================================================== */
 
-/**
- * RAW items can come in multiple legacy shapes:
- * - { type: "PRIMER", data: {...}, createdAt }
- * - { type: "PRIMER", item: {...}, createdAt }
- * - already-normalized { type: "primer", id, author, createdAt, ... }
- */
 type RawFeedItem =
   | { type: "POST" | "PRIMER" | "PROPOSITION"; data?: any; item?: any; createdAt?: string }
   | any;
 
-/**
- * ✅ FRONTEND CONTRACT (what ExplorePage / FeedItem component should use)
- * DO NOT REMOVE legacy fields—kept as optional to avoid breaking older code.
- */
 export interface FeedItem {
-  // ✅ required normalized type
   type: "post" | "primer" | "proposition";
   id: string;
   author: User;
@@ -778,33 +817,23 @@ export interface FeedItem {
   hasNayed?: boolean;
   hasBookmarked?: boolean;
 
-  // proposition-only
   options?: { id: string; text: string; voteCount: number; percentage: number }[];
   hasVoted?: boolean;
   userVoteOptionId?: string;
   votingEndsAt?: string;
 
-  // ------------------------
-  // legacy compatibility (kept, not removed)
-  // ------------------------
   data?: any;
   item?: any;
   legacyType?: "POST" | "PRIMER" | "PROPOSITION";
 }
 
-/**
- * ✅ Required frontend shape:
- * { id, tag, usageCount }
- * We keep `count` as optional for older UI snippets that used it.
- */
 export interface TrendingHashtag {
   id: string;
   tag: string;
   usageCount: number;
-  count?: number; // legacy support
+  count?: number;
 }
 
-/* ---------- FEED NORMALIZERS (client-side) ---------- */
 function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
   if (!t) return "post";
   const s = String(t);
@@ -814,8 +843,7 @@ function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
   return "post";
 }
 
-
-    function normalizeFeedItem(raw: RawFeedItem): FeedItem {
+function normalizeFeedItem(raw: RawFeedItem): FeedItem {
   // already normalized (new backend)
   if (
     raw &&
@@ -829,7 +857,6 @@ function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
   const legacyType = raw?.type as "POST" | "PRIMER" | "PROPOSITION" | undefined;
   const type = normalizeFeedType(raw?.type);
 
-  // backend wrapper usually uses `.data`, but some code used `.item`
   const payload = raw?.data ?? raw?.item ?? raw ?? {};
 
   const id = String(payload?.id ?? payload?._id ?? raw?.id ?? raw?._id ?? "");
@@ -857,7 +884,6 @@ function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
     hasNayed: payload?.hasNayed ?? undefined,
     hasBookmarked: payload?.hasBookmarked ?? undefined,
 
-    // proposition-only fields
     options: Array.isArray(payload?.options)
       ? payload.options.map((o: any) => ({
           id: String(o?.id ?? ""),
@@ -870,36 +896,20 @@ function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
     userVoteOptionId: payload?.userVoteOptionId ?? undefined,
     votingEndsAt: payload?.votingEndsAt ?? undefined,
 
-    // ------------------------
-    // legacy compatibility (kept, not removed)
-    //
-    // IMPORTANT:
-    // FeedItem.tsx prefers `item.item ?? item.data`, so `data` must include
-    // interaction flags + vote shape to avoid "forgetting" user actions.
-    // ------------------------
     data: {
       ...(payload ?? {}),
       id,
-
-      // pass-through interaction flags (so cards don't lose them)
       hasYayed: payload?.hasYayed ?? undefined,
       hasNayed: payload?.hasNayed ?? undefined,
       hasBookmarked: payload?.hasBookmarked ?? undefined,
-
-      // proposition vote compatibility:
-      // PropositionCard expects `userVote?.optionId`
       userVote:
         payload?.userVote?.optionId
           ? payload.userVote
           : payload?.userVoteOptionId
             ? { optionId: payload.userVoteOptionId, isAnonymous: payload?.isAnonymous ?? false }
             : payload?.userVote ?? null,
-
-      // keep these too (some UIs read them directly)
       hasVoted: payload?.hasVoted ?? undefined,
       userVoteOptionId: payload?.userVoteOptionId ?? undefined,
-
-      // ensure options keep normalized shape if present
       options: Array.isArray(payload?.options)
         ? payload.options.map((o: any) => ({
             id: String(o?.id ?? ""),
@@ -910,7 +920,6 @@ function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
         : payload?.options,
     },
 
-    // keep raw wrapper too (do not remove)
     item: raw?.item,
     legacyType,
   };
@@ -919,7 +928,6 @@ function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
 }
 
 function normalizeFeedResponse(raw: any, page: number, limit: number): PaginatedResponse<FeedItem> {
-  // Your backend uses PaginatedResponse already, but we normalize items inside `data`.
   const base = normalizePaginated<RawFeedItem>(raw, page, limit);
 
   return {
@@ -927,14 +935,12 @@ function normalizeFeedResponse(raw: any, page: number, limit: number): Paginated
     data: (base.data || []).map(normalizeFeedItem),
     pagination: {
       ...base.pagination,
-      // unify hasMore for the frontend (supports both)
       hasMore: base.pagination?.hasMore ?? base.pagination?.hasNext ?? false,
     },
   };
 }
 
 function normalizeTrendingHashtags(raw: any): ApiResponse<TrendingHashtag[]> {
-  // raw should already be ApiResponse<Hashtag[]>, but we normalize fields to required shape
   const success = !!raw?.success;
   const dataRaw = raw?.data ?? [];
   const data: TrendingHashtag[] = Array.isArray(dataRaw)
@@ -942,7 +948,7 @@ function normalizeTrendingHashtags(raw: any): ApiResponse<TrendingHashtag[]> {
         id: String(h?.id ?? h?._id ?? ""),
         tag: String(h?.tag ?? ""),
         usageCount: Number(h?.usageCount ?? h?.count ?? 0),
-        count: h?.count != null ? Number(h.count) : undefined, // legacy keep
+        count: h?.count != null ? Number(h.count) : undefined,
       }))
     : [];
 
@@ -954,11 +960,10 @@ function normalizeTrendingHashtags(raw: any): ApiResponse<TrendingHashtag[]> {
 ===================================================== */
 export interface InfiniteFeedResponse {
   data: FeedItem[];
-  cursor?: string; // pass back into next call
-  hasMore: boolean; // for this endpoint it'll usually be true
+  cursor?: string;
+  hasMore: boolean;
 }
 
-/* ---------- FEED API (keeps the same exported names) ---------- */
 export const feed = {
   getHome: async (page = 1, limit = 20) => {
     const raw = await fetchAPI<any>(`/feed/home?page=${page}&limit=${limit}`);
@@ -970,7 +975,6 @@ export const feed = {
     return normalizeFeedResponse(raw, page, limit);
   },
 
-  // ✅ NEW: cursor-based infinite explore (matches /feed/explore/infinite)
   getExploreInfinite: async (cursor?: string, limit = 10) => {
     const q = new URLSearchParams();
     q.set("limit", String(limit));
@@ -980,7 +984,6 @@ export const feed = {
       `/feed/explore/infinite?${q.toString()}`
     );
 
-    // normalize items inside .data.data
     const payload = raw?.data ?? { data: [], hasMore: true };
     return {
       ...raw,
@@ -1019,22 +1022,11 @@ export type NotificationType =
   | "ASSOCIATE_ACCEPTED"
   | "MENTION";
 
-/**
- * Normalize anything into PaginatedResponse<T>.
- * Supports:
- * 1) PaginatedResponse<T>
- * 2) ApiResponse<PaginatedResponse<T>>
- * 3) ApiResponse<T[]>
- * 4) raw T[]
- */
 function normalizePaginated<T>(
   raw: any,
   page: number,
   limit: number
 ): PaginatedResponse<T> {
-  // Case: Axios-ish wrappers are already removed by fetchAPI, so raw is JSON.
-
-  // ApiResponse<PaginatedResponse<T>>
   if (raw?.success && raw?.data?.data && raw?.data?.pagination) {
     return {
       success: !!raw.success,
@@ -1044,12 +1036,10 @@ function normalizePaginated<T>(
     };
   }
 
-  // PaginatedResponse<T>
   if (raw?.data && raw?.pagination && Array.isArray(raw.data)) {
     return raw as PaginatedResponse<T>;
   }
 
-  // ApiResponse<T[]>
   if (raw?.success && Array.isArray(raw?.data)) {
     const total = raw.data.length;
     return {
@@ -1066,7 +1056,6 @@ function normalizePaginated<T>(
     };
   }
 
-  // raw T[]
   if (Array.isArray(raw)) {
     const total = raw.length;
     return {
@@ -1082,7 +1071,6 @@ function normalizePaginated<T>(
     };
   }
 
-  // fallback empty
   return {
     success: !!raw?.success,
     message: raw?.message,

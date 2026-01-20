@@ -12,7 +12,7 @@ import {
   Sparkles,
   Check,
   Trash2,
-  Settings,
+  RefreshCw,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -50,6 +50,7 @@ export default function NotificationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [time, setTime] = useState('');
 
   const loadNotifications = async () => {
     try {
@@ -94,15 +95,23 @@ export default function NotificationsPage() {
     }
   };
 
-  const handleMarkAllAsRead = async () => {
-    try {
-      await notifications.markAllAsRead();
-      setItems((prev) => prev.map((item) => ({ ...item, isRead: true })));
-      setUnreadCount(0);
-    } catch (error) {
-      console.error('Failed to mark all as read:', error);
-    }
-  };
+  // Time update (Pacific Time)
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTime(
+        now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'America/Los_Angeles',
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleDelete = async (id: string) => {
     try {
@@ -128,73 +137,71 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
-              <Bell className="w-6 h-6 text-primary" />
+    <div className="flex flex-col h-full min-h-0">
+      {/* Header (fixed) */}
+      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
+        <div className="flex items-center justify-btween gap-40">
+          <div className="text-center md:text-left">
+            <span className="font-medium text-sm text-primary">Location:</span>
+            <p className="font-medium text-foreground text-sm">Seattle WA, USA ({time})</p>
+          </div>
+
+          <div className="flex flex-row items-center justify-btween gap-5 ">
+            <div>
+              <img src="/nav/notifications_a.png" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">
-                Notifications
-              </h1>
-              {unreadCount > 0 && (
-                <p className="text-muted-foreground">
-                  {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
-                </p>
-              )}
+              <h1 className="text-2xl font-display font-bold text-primary">Notifications</h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {unreadCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={handleMarkAllAsRead}>
-                <Check className="w-4 h-4 mr-2" />
-                Mark all read
-              </Button>
-            )}
-            <Link href="/settings/notifications">
-              <Button variant="ghost" size="sm">
-                <Settings className="w-4 h-4" />
-              </Button>
-            </Link>
+          <div className="text-center md:text-left hidden md:block">
+            <span className="font-medium text-sm text-primary">Theme:</span>
+            <p className="font-medium text-foreground text-sm">Light</p>
           </div>
         </div>
 
-        {/* Filter tabs */}
-        <div className="flex gap-2">
-          <button
-            onClick={() => setFilter('all')}
-            className={clsx(
-              'px-4 py-2 rounded-xl font-medium transition-all',
-              filter === 'all'
-                ? 'bg-muted text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            All
-          </button>
-          <button
-            onClick={() => setFilter('unread')}
-            className={clsx(
-              'px-4 py-2 rounded-xl font-medium transition-all',
-              filter === 'unread'
-                ? 'bg-muted text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            Unread
-            {unreadCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 bg-primary text-white text-xs rounded-full">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-        </div>
+        {/* Refresh (matches Explore behavior) */}
+        <button
+          onClick={loadNotifications}
+          disabled={isLoading}
+          className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+          title="Refresh"
+        >
+          <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
 
-        {/* Notifications list */}
+      {/* Filter tabs (fixed) */}
+      <div className="flex gap-2 flex-shrink-0 mb-3">
+        <button
+          onClick={() => setFilter('all')}
+          className={clsx(
+            'px-4 py-2 rounded-xl font-medium transition-all',
+            filter === 'all' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          All
+        </button>
+
+        <button
+          onClick={() => setFilter('unread')}
+          className={clsx(
+            'px-4 py-2 rounded-xl font-medium transition-all',
+            filter === 'unread' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          Unread
+          {unreadCount > 0 && (
+            <span className="ml-2 px-2 py-0.5 bg-primary text-white text-xs rounded-full">
+              {unreadCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Scrollable content ONLY */}
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide pr-2">
         <Card padding="none">
           {isLoading ? (
             <div className="p-4 space-y-4">
@@ -220,10 +227,7 @@ export default function NotificationsPage() {
               {items.map((notification) => {
                 const Icon = notificationIcons[notification.type] || Bell;
                 const colorClass =
-                  notificationColors[notification.type] ||
-                  'text-muted-foreground bg-muted';
-
-      
+                  notificationColors[notification.type] || 'text-muted-foreground bg-muted';
 
                 return (
                   <div
@@ -251,6 +255,7 @@ export default function NotificationsPage() {
                           <Icon className="w-5 h-5" />
                         </div>
                       )}
+
                       {notification.sender && (
                         <div
                           className={clsx(
@@ -264,21 +269,18 @@ export default function NotificationsPage() {
                     </div>
 
                     {/* Content (✅ click goes to details page) */}
-                    <Link
-                      href={`/notifications/${notification.id}`}
-                      className="block flex-1"
-                    >
+                    <Link href={`/notifications/${notification.id}`} className="block flex-1">
                       <p className="text-foreground">
                         {notification.sender && (
-                          <span className="font-semibold">
-                            {notification.sender.displayName}{' '}
-                          </span>
+                          <span className="font-semibold">{notification.sender.displayName} </span>
                         )}
                         {notification.body}
                       </p>
                       <p className="text-sm text-muted-foreground mt-1">
                         {(() => {
-                          const d = notification.createdAt ? new Date(String(notification.createdAt)) : null;
+                          const d = notification.createdAt
+                            ? new Date(String(notification.createdAt))
+                            : null;
                           if (!d || Number.isNaN(d.getTime())) return 'just now';
                           return formatDistanceToNow(d, { addSuffix: true });
                         })()}
@@ -306,9 +308,7 @@ export default function NotificationsPage() {
                     </div>
 
                     {/* Unread indicator */}
-                    {!notification.isRead && (
-                      <div className="w-2 h-2 rounded-full bg-primary mt-2" />
-                    )}
+                    {!notification.isRead && <div className="w-2 h-2 rounded-full bg-primary mt-2" />}
                   </div>
                 );
               })}
@@ -319,4 +319,3 @@ export default function NotificationsPage() {
     </div>
   );
 }
-

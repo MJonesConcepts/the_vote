@@ -260,7 +260,7 @@ model Proposition {
   propositionCode String @unique
   authorId        String @db.ObjectId
   author          User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
-
+ hashtagIds String[] @default([])
   primerId String @unique @db.ObjectId
   primer   Primer @relation(fields: [primerId], references: [id], onDelete: Cascade)
 

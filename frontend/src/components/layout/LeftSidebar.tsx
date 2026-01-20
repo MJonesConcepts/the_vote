@@ -50,7 +50,7 @@ const navIcons: Record<string, { active: string; inactive: string }> = {
 const navItems = [
   { id: 'home', label: 'Home', href: '/feed' },
   { id: 'explore', label: 'Explore', href: '/feed/explore' },
-  { id: 'ballot_box', label: 'Ballot Box', href: '/ballot_box' },
+  { id: 'ballot_box', label: 'Ballot Box', href: '/ballot-box' },
   { id: 'thestage', label: 'The Stage', href: '/#' },
   { id: 'search', label: 'Search', href: '/search' },
   { id: 'primers', label: 'Primers', href: '/primers' },
@@ -108,12 +108,12 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
   return (
     <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col">
       {/* Logo */}
-      <Link href="/feed" className="relative -top-10 flex justify-center mt-1">
+      <Link href="/feed" className="relative -top-18 flex justify-center mt-1">
         <img alt="The Vote" className="h-50" src="/icons/tv_logo.png" />
       </Link>
 
       {/* User Profile Card */}
-      <Card className="relative -top-20 p-4 mb-4">
+      <Card className="relative -top-40 p-4 mb-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full flex items-center justify-center">
             <img
@@ -156,7 +156,7 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
       </Card>
 
       {/* Navigation */}
-      <div className="relative -top-20 p-3">
+      <div className="relative -top-40 p-3">
         <nav className="flex flex-col gap-2">
           {navItems.map((item) => {
             const iconSet = navIcons[item.id];

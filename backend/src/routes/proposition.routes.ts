@@ -18,33 +18,6 @@ router.post(
   })
 );
 
-// Get proposition by ID
-router.get(
-  '/:id',
-  optionalAuth,
-  asyncHandler(async (req: Request, res: Response) => {
-    const proposition = await propositionService.getById(req.params.id, req.user?.userId);
-    res.json(ApiResponse.success(proposition));
-  })
-);
-
-// Get propositions feed
-router.get(
-  '/',
-  optionalAuth,
-  asyncHandler(async (req: Request, res: Response) => {
-    const { page, limit, category, status } = req.query;
-    const result = await propositionService.getFeed(
-      req.user?.userId,
-      Number(page),
-      Number(limit),
-      String(category) || undefined,
-      String(status) || undefined
-    );
-    res.json(ApiResponse.paginated(result.data, result.pagination));
-  })
-);
-
 // Get active propositions (currently voting)
 router.get(
   '/status/active',
@@ -72,6 +45,45 @@ router.get(
       Number(limit)
     );
     res.json(ApiResponse.paginated(result.data, result.pagination));
+  })
+);
+
+router.get(
+  '/',
+  optionalAuth,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { page, limit, category, status } = req.query;
+
+    const categoryValue =
+      typeof category === 'string' && category !== '' && category !== 'undefined'
+        ? category
+        : undefined;
+
+    const statusValue =
+      typeof status === 'string' && status !== '' && status !== 'undefined'
+        ? status
+        : undefined;
+
+    const result = await propositionService.getFeed(
+      req.user?.userId,
+      Number(page),
+      Number(limit),
+      categoryValue,
+      statusValue
+    );
+
+    res.json(ApiResponse.paginated(result.data, result.pagination));
+  })
+);
+
+// Get proposition by ID
+// Get proposition by ID
+router.get(
+  '/:id',
+  optionalAuth,
+  asyncHandler(async (req: Request, res: Response) => {
+    const proposition = await propositionService.getById(req.params.id, req.user?.userId);
+    res.json(ApiResponse.success(proposition));
   })
 );
 

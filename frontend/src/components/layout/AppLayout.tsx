@@ -56,7 +56,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   useEffect(() => {
     if (pathname.startsWith("/feed/explore")) setActiveNav("explore");
     else if (pathname.startsWith("/feed")) setActiveNav("home");
-    else if (pathname.startsWith("/ballot-box")) setActiveNav("ballot-box");
+    else if (pathname.startsWith("/ballot-box") || pathname.startsWith("/ballot_box"))
+    setActiveNav("ballot_box");
     else if (pathname.startsWith("/search")) setActiveNav("search");
     else if (pathname.startsWith("/primers")) setActiveNav("primers");
     else if (pathname.startsWith("/propositions")) setActiveNav("propositions");

@@ -140,6 +140,7 @@ export interface FeedItem {
   author: SafeUser;
   content: string;
   title?: string;
+   propositionCode: string;
   mediaUrls: string[];
   mediaTypes: string[];
   visibility: string;

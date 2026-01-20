@@ -32,7 +32,7 @@ export default function PrimersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-
+  const [time, setTime] = useState('');
   const loadPrimers = async (pageNum: number = 1, append: boolean = false) => {
     try {
       setIsLoading(true);
@@ -52,6 +52,24 @@ export default function PrimersPage() {
     }
   };
 
+  // Time update (Pacific Time)
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTime(
+        now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'America/Los_Angeles',
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     setPage(1);
     loadPrimers(1);
@@ -64,109 +82,113 @@ export default function PrimersPage() {
   };
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-yay/20 flex items-center justify-center">
-              <Lightbulb className="w-6 h-6 text-yay" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">
-                Primers
-              </h1>
-              <p className="text-muted-foreground">Ideas waiting to become propositions</p>
-            </div>
-          </div>
+  <div className="flex flex-col h-full min-h-0  ">
+    <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0 ">
+      <div className="flex items-center justify-between gap-20">
+        <div className="text-center md:text-left">
+          <span className="font-medium text-sm text-primary">Location:</span>
+          <p className="font-medium text-foreground text-sm">Seattle WA, USA ({time})</p>
+        </div>
 
-          {isAuthenticated && (
-            <Link href="/create?type=primer">
-              <Button>
-                <Plus className="w-4 h-4 mr-2" />
-                New Primer
-              </Button>
-            </Link>
+        <div className="flex flex-row items-center justify-between gap-5">
+          <div>
+            <img src="/nav/primers_a.png" className="w-9 text-primary" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-display font-bold text-accent">Primers</h1>
+          </div>
+        </div>
+
+        <div className="text-center md:text-left hidden md:block">
+          <span className="font-medium text-sm text-primary">Theme:</span>
+          <p className="font-medium text-foreground text-sm">Light</p>
+        </div>
+      </div>
+
+      {isAuthenticated && (
+        <Link href="/create?type=primer">
+          <Button>
+            <Plus className="w-4 h-4 mr-2" />
+            New Primer
+          </Button>
+        </Link>
+      )}
+    </div>
+
+    {/* Category filter */}
+    <div className="flex items-center gap-2 overflow-x-auto pb-2 ">
+      <Filter className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+      {categories.map((category) => (
+        <button
+          key={category}
+          onClick={() => setSelectedCategory(category)}
+          className={clsx(
+            "px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all",
+            selectedCategory === category
+              ? "bg-yay/20 text-yay"
+              : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted"
           )}
-        </div>
+        >
+          {category.charAt(0) + category.slice(1).toLowerCase()}
+        </button>
+      ))}
+    </div>
 
-        {/* Category filter */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
-          <Filter className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              className={clsx(
-                'px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all',
-                selectedCategory === category
-                  ? 'bg-yay/20 text-yay'
-                  : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted'
-              )}
-            >
-              {category.charAt(0) + category.slice(1).toLowerCase()}
-            </button>
-          ))}
-        </div>
-
-        {/* Primers list */}
-        {isLoading && items.length === 0 ? (
-          <div className="space-y-6">
-            {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-muted" />
-                  <div className="space-y-2">
-                    <div className="h-4 w-32 bg-muted rounded" />
-                    <div className="h-3 w-24 bg-muted rounded" />
-                  </div>
-                </div>
-                <div className="h-6 w-3/4 bg-muted rounded mb-2" />
-                <div className="h-4 w-full bg-muted rounded mb-4" />
-                <div className="h-10 w-full bg-muted rounded-xl" />
-              </Card>
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <Card className="text-center py-12">
-            <Lightbulb className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground mb-2">No primers in this category yet</p>
-            <p className="text-muted-foreground text-sm mb-4">
-              Be the first to share your idea!
-            </p>
-            {isAuthenticated && (
-              <Link href="/create?type=primer">
-                <Button>Create Primer</Button>
-              </Link>
-            )}
+    {/* Primers list */}
+   <div
+        className="flex-1 min-h-0 overflow-y-auto scrollbar-hide pr-2"
+      >
+    {isLoading && items.length === 0 ? (
+      <div className="space-y-6">
+        {[1, 2, 3].map((i) => (
+          <Card key={i} className="animate-pulse">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-muted" />
+              <div className="space-y-2">
+                <div className="h-4 w-32 bg-muted rounded" />
+                <div className="h-3 w-24 bg-muted rounded" />
+              </div>
+            </div>
+            <div className="h-6 w-3/4 bg-muted rounded mb-2" />
+            <div className="h-4 w-full bg-muted rounded mb-4" />
+            <div className="h-10 w-full bg-muted rounded-xl" />
           </Card>
-        ) : (
-          <div className="space-y-6">
-            {items.map((item, index) => (
-              <div
-                key={item.id}
-                className="animate-fade-in"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <PrimerCard primer={item} />
-              </div>
-            ))}
+        ))}
+      </div>
+    ) : items.length === 0 ? (
+      <Card className="text-center py-12">
+        <Lightbulb className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+        <p className="text-muted-foreground mb-2">No primers in this category yet</p>
+        <p className="text-muted-foreground text-sm mb-4">
+          Be the first to share your idea!
+        </p>
+        {isAuthenticated && (
+          <Link href="/create?type=primer">
+            <Button>Create Primer</Button>
+          </Link>
+        )}
+      </Card>
+    ) : (
+      <div className="space-y-6">
+        {items.map((item, index) => (
+          <div
+            key={item.id}
+            className="animate-fade-in"
+            style={{ animationDelay: `${index * 0.05}s` }}
+          >
+            <PrimerCard primer={item} />
+          </div>
+        ))}
 
-            {/* Load more */}
-            {hasMore && (
-              <div className="flex justify-center pt-4">
-                <Button
-                  variant="secondary"
-                  onClick={loadMore}
-                  isLoading={isLoading}
-                >
-                  Load more
-                </Button>
-              </div>
-            )}
+        {hasMore && (
+          <div className="flex justify-center pt-4">
+            <Button variant="secondary" onClick={loadMore} isLoading={isLoading}>
+              Load more
+            </Button>
           </div>
         )}
       </div>
-    </div>
-  );
-}
+    )}
+  </div>
+  </div> 
+)};

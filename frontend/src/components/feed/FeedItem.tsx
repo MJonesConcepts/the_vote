@@ -30,8 +30,11 @@ function normalizeType(t: unknown): 'POST' | 'PRIMER' | 'PROPOSITION' | null {
 
 export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
   const payload: any =
-    (item as any).item ??
     (item as any).data ??
+    (item as any).item?.data ??
+    (item as any).item ??
+    (item as any).payload ??
+    (item as any).proposition ??
     (() => {
       const { type, createdAt, ...rest } = item as any;
       return rest;
@@ -42,6 +45,38 @@ export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
   if (!t || !payload) {
     console.warn('FeedItem: Invalid feed item', item);
     return null;
+  }
+
+  
+  if (t === 'PROPOSITION') {
+    const p = payload as any;
+
+    const normalized: Proposition = {
+      ...(p as Proposition),
+      options: Array.isArray(p.options) ? p.options : [],
+      author: p.author ?? {
+        id: 'anonymous',
+        username: 'anonymous',
+        displayName: 'Anonymous',
+        avatar: null,
+      },
+      userVote:
+        p.userVote ??
+        (p.hasVoted && p.userVoteOptionId
+          ? { optionId: p.userVoteOptionId, isAnonymous: false }
+          : null),
+
+      result: typeof p.result === 'boolean' ? p.result : p.status === 'CLOSED',
+      hasYayed: !!p.hasYayed,
+      hasNayed: !!p.hasNayed,
+      totalVotes: typeof p.totalVotes === 'number' ? p.totalVotes : 0,
+      yayCount: typeof p.yayCount === 'number' ? p.yayCount : 0,
+      nayCount: typeof p.nayCount === 'number' ? p.nayCount : 0,
+      commentCount: typeof p.commentCount === 'number' ? p.commentCount : 0,
+      viewCount: typeof p.viewCount === 'number' ? p.viewCount : 0,
+    };
+
+    return <PropositionCard proposition={normalized} />;
   }
 
   switch (t) {
@@ -56,9 +91,6 @@ export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
 
     case 'PRIMER':
       return <PrimerCard primer={payload as Primer} />;
-
-    case 'PROPOSITION':
-      return <PropositionCard proposition={payload as Proposition} />;
 
     default:
       return null;

@@ -464,6 +464,7 @@ export class FeedService {
         author,
         content: item.content,
         title: item.title,
+        propositionCode: item.propositionCode,
         mediaUrls: item.mediaUrls,
         mediaTypes: item.mediaTypes,
         visibility: item.visibility,

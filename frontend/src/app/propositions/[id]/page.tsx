@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Avatar } from '@/components/ui';
-import { propositions, type Proposition, type VoteOption, type Comment } from '@/lib/api';
+import { propositions, type Proposition, type VoteOption, type Comment, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 export default function PropositionDetailPage() {
@@ -59,19 +59,22 @@ export default function PropositionDetailPage() {
   }, [propositionId, router]);
 
   const handleVote = async (optionId: string) => {
-    if (!proposition || !isAuthenticated || isVoting || proposition.userVote) return;
+    if (!proposition || !isAuthenticated || isVoting || proposition.hasVoted) return;
 
     setIsVoting(true);
 
     try {
       const response = await propositions.vote(proposition.id, optionId);
       setProposition((p) =>
-        p && {
-          ...p,
-          options: response.data.options,
-          totalVotes: response.data.totalVotes,
-          userVote: { optionId, isAnonymous: false },
-        }
+        p
+          ? {
+              ...p,
+              options: response.data.options,
+              totalVotes: response.data.totalVotes,
+              hasVoted: true,
+              userVoteOptionId: optionId,
+            }
+          : p
       );
     } catch (error) {
       console.error('Failed to vote:', error);
@@ -89,7 +92,7 @@ export default function PropositionDetailPage() {
     try {
       const response = await propositions.createComment(propositionId, newComment.trim());
       setComments((prev) => [response.data, ...prev]);
-      setProposition((p) => p && { ...p, commentCount: p.commentCount + 1 });
+      setProposition((p) => (p ? { ...p, commentCount: (p.commentCount ?? 0) + 1 } : p));
       setNewComment('');
     } catch (error) {
       console.error('Failed to comment:', error);
@@ -133,10 +136,12 @@ export default function PropositionDetailPage() {
   }
 
   const isActive = proposition.status === 'VOTING';
-  const hasVoted = !!proposition.userVote;
-  const endDate = new Date(proposition.votingEndsAt);
-  const daysLeft = differenceInDays(endDate, new Date());
-  const hoursLeft = differenceInHours(endDate, new Date());
+  const hasVoted = !!proposition.hasVoted;
+  const votedOptionId = proposition.userVoteOptionId ?? null;
+
+  const endDate = proposition.votingEndsAt ? new Date(proposition.votingEndsAt) : null;
+  const daysLeft = endDate ? differenceInDays(endDate, new Date()) : 0;
+  const hoursLeft = endDate ? differenceInHours(endDate, new Date()) : 0;
 
   const getTimeLeft = () => {
     if (daysLeft > 0) return `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`;
@@ -144,30 +149,16 @@ export default function PropositionDetailPage() {
     return 'Ending soon';
   };
 
-  const getWinningOption = (): VoteOption | null => {
-    if (proposition.options.length === 0) return null;
-    return proposition.options.reduce((prev, current) =>
-      current.voteCount > prev.voteCount ? current : prev
-    );
-  };
+  const winningOption =
+    proposition.options?.length
+      ? proposition.options.reduce((prev, cur) => (cur.voteCount > prev.voteCount ? cur : prev))
+      : null;
 
-  const winningOption = getWinningOption();
-
-  const getOptionColor = (index: number) => {
-    const colors = [
-      'from-vote-500 to-vote-600',
-      'from-blue-500 to-blue-600',
-      'from-amber-500 to-amber-600',
-      'from-purple-500 to-purple-600',
-      'from-rose-500 to-rose-600',
-    ];
-    return colors[index % colors.length];
-  };
+  const showWinnerBanner = !isActive && (proposition.totalVotes ?? 0) > 0 && !!winningOption;
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-full overflow-y-auto scrollbar-hide">
       <div className="space-y-6">
-        {/* Back button */}
         <button
           onClick={() => router.back()}
           className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-all"
@@ -176,25 +167,22 @@ export default function PropositionDetailPage() {
           Back
         </button>
 
-        {/* Status Banner */}
-        {!isActive && proposition.result && (
+        {showWinnerBanner && (
           <Card className="bg-gradient-to-r from-primary/20 to-accent/20 border-primary/30">
             <div className="flex items-center gap-4">
               <Trophy className="w-10 h-10 text-yay" />
               <div>
                 <h3 className="font-semibold text-foreground mb-1">Voting has ended</h3>
                 <p className="text-muted-foreground">
-                  <span className="text-primary font-semibold">{winningOption?.text}</span> won
-                  with {winningOption?.percentage.toFixed(1)}% of the votes
+                  <span className="text-primary font-semibold">{winningOption?.text}</span> won with{' '}
+                  {winningOption?.percentage.toFixed(1)}% of the votes
                 </p>
               </div>
             </div>
           </Card>
         )}
 
-        {/* Proposition */}
         <Card>
-          {/* Badge & Status */}
           <div className="flex items-center justify-between mb-4">
             <span className="badge bg-primary/10 text-primary border border-primary/30 flex items-center gap-1">
               <Vote className="w-3 h-3" />
@@ -213,60 +201,50 @@ export default function PropositionDetailPage() {
             )}
           </div>
 
-          {/* Title */}
           <h1 className="text-2xl font-display font-bold text-foreground mb-4">
             {proposition.title}
           </h1>
 
-          {/* Author */}
-          <Link
-            href={`/profile/${proposition.author.username}`}
-            className="flex items-center gap-3 mb-6"
+          {/* Media (same logic as PropositionCard) */}
+{(() => {
+  const mediaUrls = proposition.mediaUrls ?? [];
+  const firstMedia = mediaUrls[0];
+  const apiOrigin = API_URL.replace(/\/api\/v1$/, '');
+  const mediaSrc = firstMedia
+    ? firstMedia.startsWith('http') || firstMedia.startsWith('data:')
+      ? firstMedia
+      : `${apiOrigin}${firstMedia.startsWith('/') ? '' : '/'}${firstMedia}`
+    : null;
+
+  if (!mediaSrc) return null;
+
+  return (
+    <div className="relative mb-6 rounded-xl overflow-hidden">
+      <img
+        src={mediaSrc}
+        alt="Proposition media"
+        className="w-full max-h-[250px] object-cover"
+      />
+
+      {!!proposition.propositionCode && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+          <span
+            className=" text-center text-primary font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
+            style={{ fontSize: 'clamp(2rem, 6vw, 6rem)', lineHeight: '1.1' }}
           >
-            <Avatar
-              src={proposition.author.avatar}
-              name={proposition.author.displayName}
-              size="md"
-            />
-            <div>
-              <span className="font-medium text-foreground hover:underline">
-                {proposition.isAnonymous ? 'Anonymous' : proposition.author.displayName}
-              </span>
-              <div className="text-sm text-muted-foreground">
-                {formatDistanceToNow(new Date(proposition.createdAt), { addSuffix: true })}
-              </div>
-            </div>
-          </Link>
+            {proposition.propositionCode}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+})()}
 
-          {/* Content */}
-          <p className="text-muted-foreground whitespace-pre-wrap mb-6 text-lg leading-relaxed">
-            {proposition.content}
-          </p>
-
-          {/* Category & Tags */}
-          <div className="flex flex-wrap gap-2 mb-6">
-            <span className="badge bg-muted text-muted-foreground">{proposition.category}</span>
-            {proposition.tags?.map((tag) => (
-              <Link
-                key={tag}
-                href={`/feed/hashtag/${tag}`}
-                className="badge bg-muted text-muted-foreground hover:text-primary"
-              >
-                #{tag}
-              </Link>
-            ))}
-          </div>
 
           {/* Voting Options */}
           <div className="space-y-3 mb-6">
-            <h3 className="font-semibold text-foreground flex items-center gap-2">
-              <Vote className="w-5 h-5" />
-              {isActive && !hasVoted ? 'Cast Your Vote' : 'Results'}
-            </h3>
-
-            {proposition.options.map((option, index) => {
-              const isSelected = proposition.userVote?.optionId === option.id;
-              const isWinner = !isActive && winningOption?.id === option.id;
+            {proposition.options?.map((option, index) => {
+              const isSelected = votedOptionId === option.id;
               const showResults = hasVoted || !isActive;
 
               return (
@@ -275,45 +253,21 @@ export default function PropositionDetailPage() {
                   onClick={() => handleVote(option.id)}
                   disabled={!isAuthenticated || isVoting || hasVoted || !isActive}
                   className={clsx(
-                    'w-full relative overflow-hidden rounded-xl transition-all duration-300',
-                    'border-2',
-                    isSelected
-                      ? 'border-primary bg-primary/10'
-                      : isWinner
-                      ? 'border-yay bg-yay/10'
-                      : 'border-border hover:border-border bg-muted/30',
-                    !hasVoted && isActive && isAuthenticated && 'hover:bg-muted cursor-pointer',
-                    (hasVoted || !isActive || !isAuthenticated) && 'cursor-default'
+                    'w-full relative overflow-hidden rounded-xl transition-all duration-300 border-2',
+                    isSelected ? 'border-primary bg-primary/10' : 'border-border bg-muted/30'
                   )}
                 >
-                  {/* Progress bar */}
                   {showResults && (
                     <div
-                      className={clsx(
-                        'absolute inset-0 bg-gradient-to-r transition-all duration-700',
-                        isWinner ? 'opacity-30' : 'opacity-20',
-                        getOptionColor(index)
-                      )}
+                      className="absolute left-0 top-0 bottom-0 bg-primary/20"
                       style={{ width: `${option.percentage}%` }}
                     />
                   )}
 
                   <div className="relative flex items-center justify-between px-5 py-4">
                     <div className="flex items-center gap-3">
-                      {isSelected && (
-                        <CheckCircle2 className="w-5 h-5 text-primary" />
-                      )}
-                      {isWinner && !isSelected && (
-                        <Trophy className="w-5 h-5 text-yay" />
-                      )}
-                      <span
-                        className={clsx(
-                          'font-medium text-lg',
-                          isSelected ? 'text-primary' : isWinner ? 'text-yay' : 'text-foreground'
-                        )}
-                      >
-                        {option.text}
-                      </span>
+                      {isSelected && <CheckCircle2 className="w-5 h-5 text-primary" />}
+                      <span className="font-medium text-lg">{option.text}</span>
                     </div>
 
                     {showResults && (
@@ -321,66 +275,23 @@ export default function PropositionDetailPage() {
                         <span className="text-muted-foreground">
                           {option.voteCount} vote{option.voteCount !== 1 ? 's' : ''}
                         </span>
-                        <span
-                          className={clsx(
-                            'font-bold text-lg',
-                            isSelected ? 'text-primary' : isWinner ? 'text-yay' : 'text-muted-foreground'
-                          )}
-                        >
-                          {option.percentage.toFixed(1)}%
-                        </span>
+                        <span className="font-bold text-lg">{option.percentage.toFixed(1)}%</span>
                       </div>
                     )}
                   </div>
                 </button>
               );
             })}
-
-            {isActive && !isAuthenticated && (
-              <div className="flex items-center gap-2 text-muted-foreground text-sm mt-2">
-                <AlertCircle className="w-4 h-4" />
-                <span>
-                  <Link href="/auth/login" className="text-primary hover:underline">
-                    Sign in
-                  </Link>{' '}
-                  to cast your vote
-                </span>
-              </div>
-            )}
           </div>
 
-          {/* Stats */}
-          <div className="flex items-center gap-6 py-4 border-y border-border mb-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Users className="w-4 h-4" />
-              {proposition.totalVotes} votes
-            </span>
-            <span>{proposition.yayCount} Yays</span>
-            <span>{proposition.nayCount} Nays</span>
-            <span>{proposition.commentCount} Comments</span>
-            <span>{proposition.viewCount} Views</span>
-          </div>
-
-          {/* Voting period */}
-          <div className="text-sm text-muted-foreground mb-4">
-            Voting {isActive ? 'ends' : 'ended'} on{' '}
-            {format(endDate, 'MMMM d, yyyy')} at {format(endDate, 'h:mm a')}
-          </div>
-
-          {/* Actions */}
+          {/* Actions (left as-is; you can wire yay/nay later) */}
           <div className="flex items-center gap-2">
-            <button
-              disabled={!isAuthenticated}
-              className={clsx('yay-btn', proposition.hasYayed && 'active')}
-            >
+            <button disabled={!isAuthenticated} className={clsx('yay-btn', proposition.hasYayed && 'active')}>
               <ThumbsUp className={clsx('w-5 h-5', proposition.hasYayed && 'fill-current')} />
               <span>Yay ({proposition.yayCount})</span>
             </button>
 
-            <button
-              disabled={!isAuthenticated}
-              className={clsx('nay-btn', proposition.hasNayed && 'active')}
-            >
+            <button disabled={!isAuthenticated} className={clsx('nay-btn', proposition.hasNayed && 'active')}>
               <ThumbsDown className={clsx('w-5 h-5', proposition.hasNayed && 'fill-current')} />
               <span>Nay ({proposition.nayCount})</span>
             </button>
@@ -391,7 +302,6 @@ export default function PropositionDetailPage() {
             </button>
           </div>
         </Card>
-
         {/* Comment form */}
         {isAuthenticated && (
           <Card>
@@ -416,60 +326,63 @@ export default function PropositionDetailPage() {
           </Card>
         )}
 
-        {/* Comments */}
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-            <MessageCircle className="w-5 h-5" />
-            Comments ({comments.length})
-          </h2>
+      {/* Comments */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <MessageCircle className="w-5 h-5" />
+          Comments ({comments.length})
+        </h2>
 
-          {comments.length === 0 ? (
-            <Card className="text-center py-8">
-              <p className="text-muted-foreground">No comments yet. Share your thoughts!</p>
-            </Card>
-          ) : (
-            comments.map((comment) => (
-              <Card key={comment.id}>
-                <div className="flex items-start gap-3">
-                  <Link href={`/profile/${comment.author.username}`}>
-                    <Avatar
-                      src={comment.author.avatar}
-                      name={comment.author.displayName}
-                      size="md"
-                    />
-                  </Link>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Link
-                        href={`/profile/${comment.author.username}`}
-                        className="font-semibold text-foreground hover:underline"
-                      >
-                        {comment.isAnonymous ? 'Anonymous' : comment.author.displayName}
-                      </Link>
-                      <span className="text-sm text-muted-foreground">
-                        {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{comment.content}</p>
-                    <div className="flex items-center gap-4 mt-2">
-                      <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-yay">
-                        <ThumbsUp className="w-4 h-4" />
-                        {comment.yayCount}
-                      </button>
-                      <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-nay">
-                        <ThumbsDown className="w-4 h-4" />
-                        {comment.nayCount}
-                      </button>
-                      <button className="text-sm text-muted-foreground hover:text-muted-foreground">
-                        Reply
-                      </button>
-                    </div>
+        {comments.length === 0 ? (
+          <Card className="text-center py-8">
+            <p className="text-muted-foreground">No comments yet. Share your thoughts!</p>
+          </Card>
+        ) : (
+          comments.map((comment) => (
+            <Card key={comment.id}>
+              <div className="flex items-start gap-3">
+                <Link href={`/profile/${comment.author.username}`}>
+                  <Avatar
+                    src={comment.author.avatar}
+                    name={comment.author.displayName}
+                    size="md"
+                  />
+                </Link>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Link
+                      href={`/profile/${comment.author.username}`}
+                      className="font-semibold text-foreground hover:underline"
+                    >
+                      {comment.isAnonymous ? 'Anonymous' : comment.author.displayName}
+                    </Link>
+                    <span className="text-sm text-muted-foreground">
+                      {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+                    </span>
+                  </div>
+                  <p className="text-muted-foreground whitespace-pre-wrap">
+                    {comment.content}
+                  </p>
+                  <div className="flex items-center gap-4 mt-2">
+                    <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-yay">
+                      <ThumbsUp className="w-4 h-4" />
+                      {comment.yayCount}
+                    </button>
+                    <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-nay">
+                      <ThumbsDown className="w-4 h-4" />
+                      {comment.nayCount}
+                    </button>
+                    <button className="text-sm text-muted-foreground hover:text-muted-foreground">
+                      Reply
+                    </button>
                   </div>
                 </div>
-              </Card>
-            ))
-          )}
-        </div>
+              </div>
+            </Card>
+          ))
+        )}
+      </div>
+
       </div>
     </div>
   );
