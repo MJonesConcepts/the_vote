@@ -6,7 +6,7 @@ import Link from 'next/link';
 const memos = [
   {
     id: 1,
-    type: 'message',
+    type: 'memo',
     from: 'Carrie McTavish',
     avatar_img: '/users/Carrie_McTavish.png',
     text: 'Thoughts on my proposal?',
@@ -15,7 +15,7 @@ const memos = [
   },
   {
     id: 2,
-    type: 'message',
+    type: 'memo',
     from: "Clerk's Office",
     avatar_img: '/users/clerkbot.png',
     text: 'New guidelines posted',
@@ -24,7 +24,7 @@ const memos = [
   },
   {
     id: 3,
-    type: 'message',
+    type: 'memo',
     from: 'Danny Soto',
     avatar_img: '/users/Danny_Soto.png',
     text: 'Great vote on the poll!',
@@ -55,7 +55,7 @@ export function RightSidebar() {
           {memos.map((notif) => (
             <Link
               key={notif.id}
-              href="/messages"
+              href="/memos"
               className={`block p-3 rounded-lg text-sm transition-colors ${
                 notif.unread
                   ? 'bg-primary/5 border-l-2 border-primary'

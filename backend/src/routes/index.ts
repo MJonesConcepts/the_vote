@@ -28,7 +28,7 @@ router.use('/users', userRoutes);
 router.use('/posts', postRoutes);
 router.use('/primers', primerRoutes);
 router.use('/propositions', propositionRoutes);
-router.use('/messaging', messagingRoutes);
+router.use('/memos', messagingRoutes);
 router.use('/feed', feedRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/stories', storyRoutes);

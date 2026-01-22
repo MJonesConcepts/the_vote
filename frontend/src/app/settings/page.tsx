@@ -437,7 +437,7 @@ export default function SettingsPage() {
                     { id: 'yays', label: 'Yays on your content', desc: 'When someone yays your posts, primers, or propositions' },
                     { id: 'comments', label: 'Comments', desc: 'When someone comments on your content' },
                     { id: 'follows', label: 'New followers', desc: 'When someone follows you' },
-                    { id: 'messages', label: 'Direct messages', desc: 'When you receive a new message' },
+                    { id: 'memos', label: 'Direct memos', desc: 'When you receive a new memo' },
                     { id: 'votes', label: 'Proposition updates', desc: 'When voting ends on propositions you participated in' },
                     { id: 'primer', label: 'Primer conversions', desc: 'When your primer becomes a proposition' },
                   ].map((item) => (
@@ -467,7 +467,7 @@ export default function SettingsPage() {
                   {[
                     { id: 'private', label: 'Private account', desc: 'Only approved followers can see your content' },
                     { id: 'activity', label: 'Show activity status', desc: 'Let others see when you were last active' },
-                    { id: 'readReceipts', label: 'Read receipts', desc: 'Let others know when you\'ve read their messages' },
+                    { id: 'readReceipts', label: 'Read receipts', desc: 'Let others know when you\'ve read their memos' },
                   ].map((item) => (
                     <div
                       key={item.id}

@@ -3,7 +3,7 @@ import { Server as HTTPServer } from 'http';
 import jwt from 'jsonwebtoken';
 import config from '../config/index.js';
 import { cacheHelpers } from '../config/redis.js';
-import { JWTPayload, MessageResponse, NotificationResponse, VoteOptionResponse } from '../types/index.js';
+import { JWTPayload, MemoResponse, NotificationResponse, VoteOptionResponse } from '../types/index.js';
 
 class SocketService {
   private io: SocketServer | null = null;
@@ -126,9 +126,9 @@ class SocketService {
     }
   }
 
-  // Emit new message
-  emitNewMessage(
-    message: MessageResponse,
+  // Emit new memo
+  emitNewMemo(
+    memo: MemoResponse,
     conversationId?: string,
     groupId?: string,
     receiverId?: string
@@ -136,20 +136,20 @@ class SocketService {
     if (!this.io) return;
 
     if (conversationId) {
-      this.io.to(`conversation:${conversationId}`).emit('message:new', message);
+      this.io.to(`conversation:${conversationId}`).emit('memo:new', memo);
       // Also emit to receiver's personal room
       if (receiverId) {
-        this.io.to(`user:${receiverId}`).emit('message:new', message);
+        this.io.to(`user:${receiverId}`).emit('memo:new', memo);
       }
     } else if (groupId) {
-      this.io.to(`group:${groupId}`).emit('message:new', message);
+      this.io.to(`group:${groupId}`).emit('memo:new', memo);
     }
   }
 
-  // Emit message read receipt
-  emitMessageRead(messageId: string, userId: string): void {
+  // Emit memo read receipt
+  emitMemoRead(memoId: string, userId: string): void {
     if (this.io) {
-      this.io.emit('message:read', { messageId, readBy: userId });
+      this.io.emit('memo:read', { memoId, readBy: userId });
     }
   }
 

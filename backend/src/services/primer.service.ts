@@ -26,6 +26,7 @@ export class PrimerService {
         mediaTypes: data.mediaTypes || [],
         category: data.category as any,
         tags: data.tags || [],
+        options: Array.isArray(data.options) ? data.options : [],
         visibility: (data.visibility as any) || "PUBLIC",
         isAnonymous: data.isAnonymous || false,
       },
@@ -273,6 +274,10 @@ export class PrimerService {
   private async createPropositionFromPrimerTx(tx: any, primer: any) {
     const votingEndsAt = new Date();
     votingEndsAt.setDate(votingEndsAt.getDate() + config.voting.propositionVotingPeriodDays);
+    const primerOptions =
+      Array.isArray(primer.options) && primer.options.length >= 2
+        ? primer.options
+        : ["Yes", "No", "Unsure"];
 
     const propositionCode = await this.generatePropositionCodeTx(tx);
 
@@ -291,11 +296,7 @@ export class PrimerService {
         isAnonymous: primer.isAnonymous,
         votingEndsAt,
         options: {
-          create: [
-            { text: "Yes", order: 0 },
-            { text: "No", order: 1 },
-            { text: "Unsure", order: 2 },
-          ],
+          create: primerOptions.map((text: string, order: number) => ({ text, order })),
         },
       },
     });

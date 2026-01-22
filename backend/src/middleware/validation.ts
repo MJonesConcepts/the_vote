@@ -105,6 +105,11 @@ export const createPrimerSchema = z.object({
       'LIFESTYLE', 'LOCAL', 'GLOBAL', 'OTHER'
     ]),
     tags: z.array(z.string()).optional(),
+    options: z
+      .array(z.string().min(1, 'Option cannot be empty'))
+      .min(2, 'At least 2 options required')
+      .max(10, 'Maximum 10 options allowed')
+      .optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
     isAnonymous: z.boolean().optional(),
   }),
@@ -150,13 +155,13 @@ export const createCommentSchema = z.object({
   }),
 });
 
-// Message schema
-export const sendMessageSchema = z.object({
+// Memo schema
+export const sendMemoSchema = z.object({
   body: z.object({
     content: z.string().max(5000).optional(),
     mediaUrls: z.array(z.string().url()).optional(),
     mediaTypes: z.array(z.string()).optional(),
-    messageType: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'AUDIO', 'FILE', 'POLL', 'LOCATION', 'CONTACT', 'STICKER']).optional(),
+    memoType: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'AUDIO', 'FILE', 'POLL', 'LOCATION', 'CONTACT', 'STICKER']).optional(),
     replyToId: objectId.optional(),
   }).refine(data => data.content || (data.mediaUrls && data.mediaUrls.length > 0), {
     message: 'Either content or media is required',
@@ -201,7 +206,7 @@ export const updateProfileSchema = z.object({
 // Report schema
 export const createReportSchema = z.object({
   body: z.object({
-    contentType: z.enum(['user', 'post', 'primer', 'proposition', 'comment', 'message']).optional(),
+    contentType: z.enum(['user', 'post', 'primer', 'proposition', 'comment', 'memo']).optional(),
     contentId: objectId.optional(),
     reportedUserId: objectId.optional(),
     reason: z.enum([

@@ -100,7 +100,7 @@ export default function PropositionsPage() {
           </div>
 
           {isAuthenticated && (
-            <Link href="/create?type=proposition">
+            <Link href="/create?type=primer">
               <Button>
                 <Plus className="w-4 h-4 mr-2" />
                 New Proposition

@@ -1,5 +1,5 @@
 import prisma from '../config/database.js';
-import { SendMessageRequest, CreateGroupRequest, MessageResponse, ConversationResponse } from '../types/index.js';
+import { SendMemoRequest, CreateGroupRequest, MemoResponse, ConversationResponse } from '../types/index.js';
 import { 
   sanitizeUser, 
   AppError, 
@@ -11,13 +11,13 @@ import { socketService } from './socket.service.js';
 
 export class MessagingService {
   // ============================================
-  // DIRECT MESSAGES
+  // DIRECT MEMOS
   // ============================================
 
   // Get or create conversation
   async getOrCreateConversation(userId: string, otherUserId: string): Promise<string> {
     if (userId === otherUserId) {
-      throw new AppError('Cannot message yourself', 400);
+      throw new AppError('Cannot send memos to yourself', 400);
     }
 
     // Check if blocked
@@ -31,7 +31,7 @@ export class MessagingService {
     });
 
     if (isBlocked) {
-      throw new AppError('Cannot message this user', 400);
+      throw new AppError('Cannot send memos to this user', 400);
     }
 
     // Check for existing conversation
@@ -71,14 +71,14 @@ export class MessagingService {
         include: {
           initiator: true,
           receiver: true,
-          messages: {
+          memos: {
             orderBy: { createdAt: 'desc' },
             take: 1,
           },
         },
         skip,
         take,
-        orderBy: { lastMessageAt: 'desc' },
+        orderBy: { lastMemoAt: 'desc' },
       }),
       prisma.conversation.count({
         where: {
@@ -93,10 +93,10 @@ export class MessagingService {
     const formattedConversations: ConversationResponse[] = await Promise.all(
       conversations.map(async (conv) => {
         const otherUser = conv.initiatorId === userId ? conv.receiver : conv.initiator;
-        const lastMessage = conv.messages[0];
+        const lastMemo = conv.memos[0];
 
-        // Count unread messages
-        const unreadCount = await prisma.message.count({
+        // Count unread memos
+        const unreadCount = await prisma.memo.count({
           where: {
             conversationId: conv.id,
             senderId: { not: userId },
@@ -107,9 +107,9 @@ export class MessagingService {
         return {
           id: conv.id,
           otherUser: sanitizeUser(otherUser),
-          lastMessage: lastMessage ? await this.formatMessage(lastMessage, userId) : null,
+          lastMemo: lastMemo ? await this.formatMemo(lastMemo, userId) : null,
           unreadCount,
-          lastMessageAt: conv.lastMessageAt,
+          lastMemoAt: conv.lastMemoAt,
         };
       })
     );
@@ -120,8 +120,8 @@ export class MessagingService {
     };
   }
 
-  // Get conversation messages
-  async getConversationMessages(conversationId: string, userId: string, page?: number, limit?: number) {
+  // Get conversation memos
+  async getConversationMemos(conversationId: string, userId: string, page?: number, limit?: number) {
     // Verify user is part of conversation
     const conversation = await prisma.conversation.findFirst({
       where: {
@@ -139,19 +139,19 @@ export class MessagingService {
 
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
-    const [messages, total] = await Promise.all([
-      prisma.message.findMany({
+    const [memos, total] = await Promise.all([
+      prisma.memo.findMany({
         where: { conversationId },
         include: { sender: true },
         skip,
         take,
         orderBy: { createdAt: 'desc' },
       }),
-      prisma.message.count({ where: { conversationId } }),
+      prisma.memo.count({ where: { conversationId } }),
     ]);
 
-    // Mark messages as read
-    await prisma.message.updateMany({
+    // Mark memos as read
+    await prisma.memo.updateMany({
       where: {
         conversationId,
         senderId: { not: userId },
@@ -163,17 +163,17 @@ export class MessagingService {
     });
 
     return {
-      data: await Promise.all(messages.map((m) => this.formatMessage(m, userId))),
+      data: await Promise.all(memos.map((m) => this.formatMemo(m, userId))),
       pagination: createPaginationMeta(total, currentPage, currentLimit),
     };
   }
 
-  // Send direct message
-  async sendDirectMessage(
+  // Send direct memo
+  async sendDirectMemo(
     conversationId: string,
     senderId: string,
-    data: SendMessageRequest
-  ): Promise<MessageResponse> {
+    data: SendMemoRequest
+  ): Promise<MemoResponse> {
     const conversation = await prisma.conversation.findFirst({
       where: {
         id: conversationId,
@@ -188,24 +188,24 @@ export class MessagingService {
       throw new AppError('Conversation not found', 404);
     }
 
-    const message = await prisma.message.create({
+    const memo = await prisma.memo.create({
       data: {
         senderId,
         conversationId,
         content: data.content,
         mediaUrls: data.mediaUrls || [],
         mediaTypes: data.mediaTypes || [],
-        messageType: data.messageType || 'TEXT',
+        memoType: data.memoType || 'TEXT',
         replyToId: data.replyToId,
         deliveredTo: [senderId],
       },
       include: { sender: true },
     });
 
-    // Update conversation last message time
+    // Update conversation last memo time
     await prisma.conversation.update({
       where: { id: conversationId },
-      data: { lastMessageAt: new Date() },
+      data: { lastMemoAt: new Date() },
     });
 
     // Get receiver ID
@@ -218,26 +218,26 @@ export class MessagingService {
       data: {
         receiverId,
         senderId,
-        type: 'MESSAGE',
-        title: 'New Message',
+        type: 'MEMO',
+        title: 'New Memo',
         body: data.content?.substring(0, 100) || 'Sent media',
-        data: { conversationId, messageId: message.id },
+        data: { conversationId, memoId: memo.id },
       },
     });
 
     // Emit socket event
-    const formattedMessage = await this.formatMessage(message, senderId);
+    const formattedMemo = await this.formatMemo(memo, senderId);
     try {
-      socketService.emitNewMessage(formattedMessage, conversationId, undefined, receiverId);
+      socketService.emitNewMemo(formattedMemo, conversationId, undefined, receiverId);
     } catch (error) {
       console.error('Socket emit error:', error);
     }
 
-    return formattedMessage;
+    return formattedMemo;
   }
 
   // ============================================
-  // GROUP MESSAGES
+  // GROUP MEMOS
   // ============================================
 
   // Create group
@@ -308,7 +308,7 @@ export class MessagingService {
           group: {
             include: {
               _count: { select: { members: true } },
-              messages: {
+              memos: {
                 orderBy: { createdAt: 'desc' },
                 take: 1,
               },
@@ -317,14 +317,14 @@ export class MessagingService {
         },
         skip,
         take,
-        orderBy: { group: { lastMessageAt: 'desc' } },
+        orderBy: { group: { lastMemoAt: 'desc' } },
       }),
       prisma.groupMember.count({ where: { userId } }),
     ]);
 
     const groups = await Promise.all(
       memberships.map(async (m) => {
-        const unreadCount = await prisma.message.count({
+        const unreadCount = await prisma.memo.count({
           where: {
             groupId: m.group.id,
             senderId: { not: userId },
@@ -338,11 +338,11 @@ export class MessagingService {
           avatar: m.group.avatar,
           memberCount: m.group._count.members,
           role: m.role,
-          lastMessage: m.group.messages[0]
-            ? await this.formatMessage(m.group.messages[0], userId)
+          lastMemo: m.group.memos[0]
+            ? await this.formatMemo(m.group.memos[0], userId)
             : null,
           unreadCount,
-          lastMessageAt: m.group.lastMessageAt,
+          lastMemoAt: m.group.lastMemoAt,
         };
       })
     );
@@ -353,8 +353,8 @@ export class MessagingService {
     };
   }
 
-  // Get group messages
-  async getGroupMessages(groupId: string, userId: string, page?: number, limit?: number) {
+  // Get group memos
+  async getGroupMemos(groupId: string, userId: string, page?: number, limit?: number) {
     // Verify user is member
     const membership = await prisma.groupMember.findUnique({
       where: { groupId_userId: { groupId, userId } },
@@ -366,19 +366,19 @@ export class MessagingService {
 
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
-    const [messages, total] = await Promise.all([
-      prisma.message.findMany({
+    const [memos, total] = await Promise.all([
+      prisma.memo.findMany({
         where: { groupId },
         include: { sender: true },
         skip,
         take,
         orderBy: { createdAt: 'desc' },
       }),
-      prisma.message.count({ where: { groupId } }),
+      prisma.memo.count({ where: { groupId } }),
     ]);
 
     // Mark as read
-    await prisma.message.updateMany({
+    await prisma.memo.updateMany({
       where: {
         groupId,
         senderId: { not: userId },
@@ -390,17 +390,17 @@ export class MessagingService {
     });
 
     return {
-      data: await Promise.all(messages.map((m) => this.formatMessage(m, userId))),
+      data: await Promise.all(memos.map((m) => this.formatMemo(m, userId))),
       pagination: createPaginationMeta(total, currentPage, currentLimit),
     };
   }
 
-  // Send group message
-  async sendGroupMessage(
+  // Send group memo
+  async sendGroupMemo(
     groupId: string,
     senderId: string,
-    data: SendMessageRequest
-  ): Promise<MessageResponse> {
+    data: SendMemoRequest
+  ): Promise<MemoResponse> {
     // Verify membership
     const membership = await prisma.groupMember.findUnique({
       where: { groupId_userId: { groupId, userId: senderId } },
@@ -410,36 +410,36 @@ export class MessagingService {
       throw new AppError('Not a member of this group', 403);
     }
 
-    const message = await prisma.message.create({
+    const memo = await prisma.memo.create({
       data: {
         senderId,
         groupId,
         content: data.content,
         mediaUrls: data.mediaUrls || [],
         mediaTypes: data.mediaTypes || [],
-        messageType: data.messageType || 'TEXT',
+        memoType: data.memoType || 'TEXT',
         replyToId: data.replyToId,
         deliveredTo: [senderId],
       },
       include: { sender: true },
     });
 
-    // Update group last message time
+    // Update group last memo time
     await prisma.group.update({
       where: { id: groupId },
-      data: { lastMessageAt: new Date() },
+      data: { lastMemoAt: new Date() },
     });
 
-    const formattedMessage = await this.formatMessage(message, senderId);
+    const formattedMemo = await this.formatMemo(memo, senderId);
 
     // Emit socket event to group
     try {
-      socketService.emitNewMessage(formattedMessage, undefined, groupId);
+      socketService.emitNewMemo(formattedMemo, undefined, groupId);
     } catch (error) {
       console.error('Socket emit error:', error);
     }
 
-    return formattedMessage;
+    return formattedMemo;
   }
 
   // Add member to group
@@ -532,17 +532,17 @@ export class MessagingService {
     return { groupId: group.id, name: group.name };
   }
 
-  // Mark message as read
-  async markAsRead(messageId: string, userId: string): Promise<void> {
-    const message = await prisma.message.findUnique({
-      where: { id: messageId },
+  // Mark memo as read
+  async markMemoAsRead(memoId: string, userId: string): Promise<void> {
+    const memo = await prisma.memo.findUnique({
+      where: { id: memoId },
     });
 
-    if (!message) return;
+    if (!memo) return;
 
-    if (!message.readBy.includes(userId)) {
-      await prisma.message.update({
-        where: { id: messageId },
+    if (!memo.readBy.includes(userId)) {
+      await prisma.memo.update({
+        where: { id: memoId },
         data: {
           readBy: { push: userId },
         },
@@ -550,29 +550,29 @@ export class MessagingService {
 
       // Emit read receipt
       try {
-        socketService.emitMessageRead(messageId, userId);
+        socketService.emitMemoRead(memoId, userId);
       } catch (error) {
         console.error('Socket emit error:', error);
       }
     }
   }
 
-  // Delete message
-  async deleteMessage(messageId: string, userId: string): Promise<void> {
-    const message = await prisma.message.findUnique({
-      where: { id: messageId },
+  // Delete memo
+  async deleteMemo(memoId: string, userId: string): Promise<void> {
+    const memo = await prisma.memo.findUnique({
+      where: { id: memoId },
     });
 
-    if (!message) {
-      throw new AppError('Message not found', 404);
+    if (!memo) {
+      throw new AppError('Memo not found', 404);
     }
 
-    if (message.senderId !== userId) {
+    if (memo.senderId !== userId) {
       throw new AppError('Not authorized', 403);
     }
 
-    await prisma.message.update({
-      where: { id: messageId },
+    await prisma.memo.update({
+      where: { id: memoId },
       data: {
         isDeleted: true,
         content: null,
@@ -581,33 +581,35 @@ export class MessagingService {
     });
   }
 
-  // Helper to format message
-  private async formatMessage(message: any, userId: string): Promise<MessageResponse> {
-    let replyTo: MessageResponse | undefined;
+  // Helper to format memo
+  private async formatMemo(memo: any, userId: string): Promise<MemoResponse> {
+    let replyTo: MemoResponse | undefined;
 
-    if (message.replyToId) {
-      const replyMessage = await prisma.message.findUnique({
-        where: { id: message.replyToId },
+    if (memo.replyToId) {
+      const replyMemo = await prisma.memo.findUnique({
+        where: { id: memo.replyToId },
         include: { sender: true },
       });
-      if (replyMessage) {
-        replyTo = await this.formatMessage(replyMessage, userId);
+      if (replyMemo) {
+        replyTo = await this.formatMemo(replyMemo, userId);
       }
     }
 
     return {
-      id: message.id,
-      sender: sanitizeUser(message.sender),
-      content: message.isDeleted ? null : message.content,
-      mediaUrls: message.isDeleted ? [] : message.mediaUrls,
-      mediaTypes: message.mediaTypes,
-      messageType: message.messageType,
+      id: memo.id,
+      sender: sanitizeUser(memo.sender),
+      content: memo.isDeleted ? null : memo.content,
+      mediaUrls: memo.isDeleted ? [] : memo.mediaUrls,
+      mediaTypes: memo.mediaTypes,
+      memoType: memo.memoType,
+      conversationId: memo.conversationId ?? null,
+      groupId: memo.groupId ?? null,
       replyTo,
-      isEdited: message.isEdited,
-      isDeleted: message.isDeleted,
-      isRead: message.readBy.includes(userId) || message.senderId === userId,
-      isDelivered: message.deliveredTo.length > 1 || message.senderId === userId,
-      createdAt: message.createdAt,
+      isEdited: memo.isEdited,
+      isDeleted: memo.isDeleted,
+      isRead: memo.readBy.includes(userId) || memo.senderId === userId,
+      isDelivered: memo.deliveredTo.length > 1 || memo.senderId === userId,
+      createdAt: memo.createdAt,
     };
   }
 }

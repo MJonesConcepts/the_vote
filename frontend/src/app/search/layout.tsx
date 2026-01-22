@@ -1,7 +1,6 @@
 'use client';
 
-import { AppLayout } from '@/components/layout';
-
+import AppLayout from '@/components/layout/AppLayout';
 export default function SearchLayout({
   children,
 }: {

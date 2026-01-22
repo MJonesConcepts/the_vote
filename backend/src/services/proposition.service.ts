@@ -31,6 +31,7 @@ export class PropositionService {
   async create(userId: string, data: CreatePropositionRequest): Promise<FeedItem> {
     const hashtags = extractHashtags(data.content);
     const mentions = extractMentions(data.content);
+    const options = Array.isArray(data.options) ? data.options : [];
 
     const votingPeriodDays = data.votingPeriodDays || config.voting.propositionVotingPeriodDays;
     const votingEndsAt = new Date();
@@ -38,42 +39,62 @@ export class PropositionService {
 
     const propositionCode = await this.generatePropositionCode();
 
-    const proposition = await prisma.proposition.create({
-      data: {
-        propositionCode,
-        authorId: userId,
-        title: data.title,
-        content: data.content,
-        mediaUrls: data.mediaUrls || [],
-        mediaTypes: data.mediaTypes || [],
-        category: data.category as any,
-        tags: data.tags || [],
-        visibility: (data.visibility as any) || "PUBLIC",
-        isAnonymous: data.isAnonymous || false,
-        votingEndsAt,
-
-        // ✅ Mongo-safe array field
-        hashtagIds: [],
-
-        options: {
-          create: data.options.map((text, index) => ({ text, order: index })),
+    const proposition = await prisma.$transaction(async (tx) => {
+      const primer = await tx.primer.create({
+        data: {
+          authorId: userId,
+          title: data.title,
+          content: data.content,
+          mediaUrls: data.mediaUrls || [],
+          mediaTypes: data.mediaTypes || [],
+          category: data.category as any,
+          tags: data.tags || [],
+          options,
+          visibility: (data.visibility as any) || "PUBLIC",
+          isAnonymous: data.isAnonymous || false,
+          status: "ARCHIVED",
+          isArchived: true,
+          archivedAt: new Date(),
         },
-      },
-      include: {
-        author: true,
-        options: { orderBy: { order: "asc" } },
-        _count: {
-          select: {
-            votes: true,
-            yays: true,
-            nays: true,
-            comments: true,
-            shares: true,
+      });
+
+      return tx.proposition.create({
+        data: {
+          propositionCode,
+          author: { connect: { id: userId } },
+          primer: { connect: { id: primer.id } },
+          title: data.title,
+          content: data.content,
+          mediaUrls: data.mediaUrls || [],
+          mediaTypes: data.mediaTypes || [],
+          category: data.category as any,
+          tags: data.tags || [],
+          visibility: (data.visibility as any) || "PUBLIC",
+          isAnonymous: data.isAnonymous || false,
+          votingEndsAt,
+
+          // Mongo-safe array field
+          hashtagIds: [],
+
+          options: {
+            create: options.map((text, index) => ({ text, order: index })),
           },
         },
-      },
+        include: {
+          author: true,
+          options: { orderBy: { order: "asc" } },
+          _count: {
+            select: {
+              votes: true,
+              yays: true,
+              nays: true,
+              comments: true,
+              shares: true,
+            },
+          },
+        },
+      });
     });
-
     // --------------------------------
     // HASHTAGS (Mongo-safe: store ids array + usageCount)
     // --------------------------------
@@ -519,3 +540,4 @@ export class PropositionService {
 }
 
 export const propositionService = new PropositionService();
+

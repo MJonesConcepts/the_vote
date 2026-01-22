@@ -22,7 +22,7 @@ async function main() {
   await prisma.notification.deleteMany();
   await prisma.report.deleteMany();
 
-  await prisma.message.deleteMany();
+  await prisma.memo.deleteMany();
   await prisma.groupMember.deleteMany();
   await prisma.group.deleteMany();
   await prisma.conversation.deleteMany();
@@ -508,7 +508,7 @@ async function attachPropositionHashtags(propositionId: string, hashtagIds: stri
   console.log("✅ Created proposition result");
 
   // -----------------------------
-  // Create a conversation + messages
+  // Create a conversation + memos
   // -----------------------------
   const conversation = await prisma.conversation.create({
     data: {
@@ -517,7 +517,7 @@ async function attachPropositionHashtags(propositionId: string, hashtagIds: stri
     },
   });
 
-  await prisma.message.createMany({
+  await prisma.memo.createMany({
     data: [
       {
         senderId: users[0].id,
@@ -525,7 +525,7 @@ async function attachPropositionHashtags(propositionId: string, hashtagIds: stri
         content: "Hey Ghada! Loved your primer on censorship.",
         mediaUrls: [],
         mediaTypes: [],
-        messageType: "TEXT",
+        memoType: "TEXT",
         readBy: [users[0].id, users[1].id],
         deliveredTo: [users[0].id, users[1].id],
       },
@@ -535,14 +535,14 @@ async function attachPropositionHashtags(propositionId: string, hashtagIds: stri
         content: "Thanks Mario! I think it's an important topic we need to discuss.",
         mediaUrls: [],
         mediaTypes: [],
-        messageType: "TEXT",
+        memoType: "TEXT",
         readBy: [users[1].id],
         deliveredTo: [users[0].id, users[1].id],
       },
     ],
   });
 
-  console.log("✅ Created conversation with messages");
+  console.log("✅ Created conversation with memos");
 
   console.log("\n🎉 Database seeding completed successfully!");
   console.log("\n📋 Test Accounts:");

@@ -81,24 +81,42 @@ export const cacheHelpers = {
 
   // Online users tracking
   async setUserOnline(userId: string): Promise<void> {
-    const client = getRedisClient();
-    await client.sadd('online_users', userId);
-    await client.setex(`user:${userId}:last_seen`, 300, Date.now().toString());
+    try {
+      const client = getRedisClient();
+      await client.sadd('online_users', userId);
+      await client.setex(`user:${userId}:last_seen`, 300, Date.now().toString());
+    } catch (error) {
+      console.error('Cache set user online error:', error);
+    }
   },
 
   async setUserOffline(userId: string): Promise<void> {
-    const client = getRedisClient();
-    await client.srem('online_users', userId);
+    try {
+      const client = getRedisClient();
+      await client.srem('online_users', userId);
+    } catch (error) {
+      console.error('Cache set user offline error:', error);
+    }
   },
 
   async isUserOnline(userId: string): Promise<boolean> {
-    const client = getRedisClient();
-    return (await client.sismember('online_users', userId)) === 1;
+    try {
+      const client = getRedisClient();
+      return (await client.sismember('online_users', userId)) === 1;
+    } catch (error) {
+      console.error('Cache is user online error:', error);
+      return false;
+    }
   },
 
   async getOnlineUsers(): Promise<string[]> {
-    const client = getRedisClient();
-    return await client.smembers('online_users');
+    try {
+      const client = getRedisClient();
+      return await client.smembers('online_users');
+    } catch (error) {
+      console.error('Cache get online users error:', error);
+      return [];
+    }
   },
 };
 

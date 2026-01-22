@@ -17,7 +17,9 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Avatar } from '@/components/ui';
-import { PostCard, PrimerCard, PropositionCard } from '@/components/feed';
+import PostCard from '@/components/feed/PostCard';
+import { PrimerCard } from '@/components/feed/PrimerCard';
+import { PropositionCard } from '@/components/feed/PropositionCard';
 import { search, feed, type User as UserType, type Post, type Primer, type Proposition, type TrendingHashtag } from '@/lib/api';
 
 type SearchType = 'all' | 'users' | 'posts' | 'primers' | 'propositions' | 'hashtags';

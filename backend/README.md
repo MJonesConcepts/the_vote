@@ -24,10 +24,10 @@ A comprehensive backend for "The Vote" - a social media platform focused on voti
 - **Stories**: 24-hour ephemeral content (Instagram-like)
 
 ### Messaging
-- **Direct Messages**: One-on-one conversations
-- **Group Chats**: Multi-user messaging with roles
-- **Real-time delivery**: WebSocket-based instant messaging
-- **Read receipts**: Message delivery and read status
+- **Direct Memos**: One-on-one conversations
+- **Group Chats**: Multi-user memo threads with roles
+- **Real-time delivery**: WebSocket-based instant memo delivery
+- **Read receipts**: Memo delivery and read status
 
 ### Additional Features
 - **Notifications**: Real-time push notifications
@@ -165,11 +165,14 @@ POST   /api/v1/propositions/:id/vote     - Cast vote
 ### Messaging
 
 ```
-GET  /api/v1/messaging/conversations              - List conversations
-POST /api/v1/messaging/conversations/:userId      - Start conversation
-GET  /api/v1/messaging/conversations/:id/messages - Get messages
-POST /api/v1/messaging/conversations/:id/messages - Send message
-POST /api/v1/messaging/groups                     - Create group
+GET  /api/v1/memos/conversations              - List conversations
+POST /api/v1/memos/conversations/:userId      - Start conversation
+GET  /api/v1/memos/conversations/:id/memos - Get memos
+POST /api/v1/memos/conversations/:id/memos - Send memo
+POST /api/v1/memos/media                   - Upload memo media
+POST /api/v1/memos/:id/read                 - Mark memo as read
+DELETE /api/v1/memos/:id                    - Delete memo
+POST /api/v1/memos/groups                     - Create group
 ```
 
 ### Feed
@@ -223,7 +226,8 @@ socket.emit('join:conversation', conversationId);
 socket.emit('join:proposition', propositionId);
 
 // Listen for updates
-socket.on('message:new', (message) => { /* new message */ });
+socket.on('memo:new', (memo) => { /* new memo */ });
+socket.on('memo:read', (data) => { /* memo read receipt */ });
 socket.on('vote:new', (data) => { /* vote update */ });
 socket.on('notification:new', (notification) => { /* new notification */ });
 socket.on('primer:converted', (data) => { /* primer became proposition */ });
@@ -286,7 +290,7 @@ src/
 - **Post/Primer/Proposition**: Content types
 - **Vote/VoteOption**: Voting system
 - **Yay/Nay**: Engagement metrics
-- **Message/Conversation/Group**: Messaging
+- **Memo/Conversation/Group**: Messaging
 - **Story**: Ephemeral content
 - **Notification**: Real-time alerts
 

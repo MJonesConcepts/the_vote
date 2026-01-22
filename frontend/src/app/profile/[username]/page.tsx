@@ -271,8 +271,8 @@ useEffect(() => {
 
   const handleMessage = () => {
     if (!profile) return;
-    if (!isAuthenticated) return requireAuth('Please login to message users');
-    router.push(`/messages?user=${profile.id}`);
+    if (!isAuthenticated) return requireAuth('Please log in to send memos');
+    router.push(`/memos?user=${profile.id}`);
   };
 
   if (isLoading) {

@@ -1,4 +1,4 @@
-import { User, Post, Primer, Proposition, Comment, Message, Notification } from '@prisma/client';
+import { User, Post, Primer, Proposition, Comment, Memo, Notification } from '@prisma/client';
 
 // ============================================
 // REQUEST TYPES
@@ -30,6 +30,7 @@ export interface CreatePrimerRequest {
   mediaTypes?: string[];
   category: Category;
   tags?: string[];
+  options?: string[];
   visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
   isAnonymous?: boolean;
 }
@@ -59,11 +60,11 @@ export interface CreateCommentRequest {
   isAnonymous?: boolean;
 }
 
-export interface SendMessageRequest {
+export interface SendMemoRequest {
   content?: string;
   mediaUrls?: string[];
   mediaTypes?: string[];
-  messageType?: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'FILE' | 'POLL' | 'LOCATION' | 'CONTACT' | 'STICKER';
+  memoType?: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'FILE' | 'POLL' | 'LOCATION' | 'CONTACT' | 'STICKER';
   replyToId?: string;
 }
 
@@ -90,7 +91,7 @@ export interface SearchRequest {
 }
 
 export interface ReportRequest {
-  contentType?: 'user' | 'post' | 'primer' | 'proposition' | 'comment' | 'message';
+  contentType?: 'user' | 'post' | 'primer' | 'proposition' | 'comment' | 'memo';
   contentId?: string;
   reportedUserId?: string;
   reason: 'SPAM' | 'HARASSMENT' | 'HATE_SPEECH' | 'VIOLENCE' | 'NUDITY' | 'FALSE_INFORMATION' | 'IMPERSONATION' | 'COPYRIGHT' | 'OTHER';
@@ -174,19 +175,21 @@ export interface VoteOptionResponse {
 export interface ConversationResponse {
   id: string;
   otherUser: SafeUser;
-  lastMessage: MessageResponse | null;
+  lastMemo: MemoResponse | null;
   unreadCount: number;
-  lastMessageAt: Date;
+  lastMemoAt: Date;
 }
 
-export interface MessageResponse {
+export interface MemoResponse {
   id: string;
   sender: SafeUser;
   content: string | null;
   mediaUrls: string[];
   mediaTypes: string[];
-  messageType: string;
-  replyTo?: MessageResponse;
+  memoType: string;
+  conversationId?: string | null;
+  groupId?: string | null;
+  replyTo?: MemoResponse;
   isEdited: boolean;
   isDeleted: boolean;
   isRead: boolean;
@@ -261,12 +264,12 @@ export interface SocketEvents {
   'disconnect': () => void;
   'error': (error: Error) => void;
   
-  // Messaging
-  'message:new': (message: MessageResponse) => void;
-  'message:read': (data: { messageId: string; readBy: string }) => void;
-  'message:delivered': (data: { messageId: string; deliveredTo: string }) => void;
-  'message:typing': (data: { conversationId?: string; groupId?: string; userId: string }) => void;
-  'message:stop_typing': (data: { conversationId?: string; groupId?: string; userId: string }) => void;
+  // Memos
+  'memo:new': (memo: MemoResponse) => void;
+  'memo:read': (data: { memoId: string; readBy: string }) => void;
+  'memo:delivered': (data: { memoId: string; deliveredTo: string }) => void;
+  'memo:typing': (data: { conversationId?: string; groupId?: string; userId: string }) => void;
+  'memo:stop_typing': (data: { conversationId?: string; groupId?: string; userId: string }) => void;
   
   // Real-time updates
   'vote:new': (data: { propositionId: string; optionId: string; newCounts: VoteOptionResponse[] }) => void;

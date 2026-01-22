@@ -6,7 +6,6 @@ import { clsx } from 'clsx';
 import {
   PenSquare,
   Lightbulb,
-  Vote,
   Image as ImageIcon,
   X,
   Plus,
@@ -17,10 +16,10 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Input } from '@/components/ui';
-import { posts, primers, propositions } from '@/lib/api';
+import { posts, primers } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
-type ContentType = 'post' | 'primer' | 'proposition';
+type ContentType = 'post' | 'primer';
 type Visibility = 'PUBLIC' | 'ASSOCIATES' | 'PRIVATE';
 
 interface MediaFile {
@@ -49,7 +48,13 @@ export default function CreatePage() {
   const searchParams = useSearchParams();
   const { isAuthenticated } = useAuthStore();
 
-  const initialType = (searchParams.get('type') as ContentType) || 'post';
+  const normalizeType = (value: string | null): ContentType => {
+    if (value === 'primer' || value === 'post') return value;
+    if (value === 'proposition') return 'primer';
+    return 'post';
+  };
+
+  const initialType = normalizeType(searchParams.get('type'));
 
   const [contentType, setContentType] = useState<ContentType>(initialType);
   const [title, setTitle] = useState('');
@@ -173,15 +178,15 @@ export default function CreatePage() {
 
     if (!content.trim()) return setError('Content is required');
 
-    if ((contentType === 'primer' || contentType === 'proposition') && !title.trim()) {
+    if (contentType === 'primer' && !title.trim()) {
       return setError('Title is required');
     }
 
-    if ((contentType === 'primer' || contentType === 'proposition') && !category) {
+    if (contentType === 'primer' && !category) {
       return setError('Category is required');
     }
 
-    if (contentType === 'proposition') {
+    if (contentType === 'primer') {
       const validOptions = voteOptions.filter((o) => o.trim());
       if (validOptions.length < 2) return setError('At least 2 vote options are required');
     }
@@ -205,6 +210,7 @@ export default function CreatePage() {
       }
 
       if (contentType === 'primer') {
+        const validOptions = voteOptions.filter((o) => o.trim());
         const result = await primers.create({
           title,
           content,
@@ -213,26 +219,12 @@ export default function CreatePage() {
           mediaUrls,
           mediaTypes,
           visibility,
+          options: validOptions,
         });
 
         router.push(`/primers/${result.data.id}`);
         return;
       }
-
-      // proposition
-      const validOptions = voteOptions.filter((o) => o.trim());
-      const result = await propositions.create({
-        title,
-        content,
-        category,
-        options: validOptions,
-        tags,
-        mediaUrls,
-        mediaTypes,
-        visibility,
-      });
-
-      router.push(`/propositions/${result.data.id}`);
     } catch (err: any) {
       setError(err?.message || 'Failed to create');
     } finally {
@@ -280,42 +272,23 @@ export default function CreatePage() {
               <span className="font-medium">Primer</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setContentType('proposition')}
-              className={clsx(
-                'flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-all',
-                contentType === 'proposition'
-                  ? 'bg-card text-primary shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Vote className="w-4 h-4" />
-              <span className="font-medium">Proposition</span>
-            </button>
           </div>
 
           {/* Type description */}
           <div className="mb-6 p-4 bg-primary/5 border border-primary/20 rounded-xl">
-            {contentType === 'post' && (
-              <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">Post:</strong> Share thoughts, updates, or media
-                with your network.
-              </p>
-            )}
-            {contentType === 'primer' && (
-              <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">Primer:</strong> Propose an idea that can become
-                a Proposition once it reaches 10 yays.
-              </p>
-            )}
-            {contentType === 'proposition' && (
-              <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">Proposition:</strong> Create a poll for the
-                community to vote on.
-              </p>
-            )}
-          </div>
+          {contentType === 'post' && (
+            <p className="text-sm text-muted-foreground">
+              <strong className="text-foreground">Post:</strong> Share thoughts, updates, or media
+              with your network.
+            </p>
+          )}
+          {contentType === 'primer' && (
+            <p className="text-sm text-muted-foreground">
+              <strong className="text-foreground">Primer:</strong> Create an idea with vote options
+              that can later convert into a proposition.
+            </p>
+          )}
+        </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
@@ -324,7 +297,7 @@ export default function CreatePage() {
               </div>
             )}
 
-            {(contentType === 'primer' || contentType === 'proposition') && (
+            {contentType === 'primer' && (
               <Input
                 label="Title"
                 placeholder="Give your content a title..."
@@ -342,8 +315,6 @@ export default function CreatePage() {
                 placeholder={
                   contentType === 'post'
                     ? 'Share your thoughts...'
-                    : contentType === 'primer'
-                    ? 'Describe your idea in detail...'
                     : 'Explain what the community should vote on...'
                 }
                 value={content}
@@ -410,7 +381,7 @@ export default function CreatePage() {
               )}
             </div>
 
-            {(contentType === 'primer' || contentType === 'proposition') && (
+            {contentType === 'primer' && (
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">Category</label>
                 <div className="relative">
@@ -432,7 +403,7 @@ export default function CreatePage() {
               </div>
             )}
 
-            {contentType === 'proposition' && (
+            {contentType === 'primer' && (
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">Vote Options</label>
                 <div className="space-y-3">
@@ -475,7 +446,7 @@ export default function CreatePage() {
               </div>
             )}
 
-            {(contentType === 'primer' || contentType === 'proposition') && (
+            {contentType === 'primer' && (
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">Tags (optional)</label>
 
@@ -549,8 +520,7 @@ export default function CreatePage() {
               </Button>
               <Button type="submit" isLoading={isSubmitting} className="flex-1">
                 {contentType === 'post' && 'Post'}
-                {contentType === 'primer' && 'Submit Primer'}
-                {contentType === 'proposition' && 'Create Vote'}
+                {contentType === 'primer' && 'Create Vote'}
               </Button>
             </div>
           </form>

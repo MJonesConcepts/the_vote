@@ -57,7 +57,7 @@ src/
 │   │   └── [id]/
 │   ├── propositions/      # Voting page & detail
 │   │   └── [id]/
-│   ├── messages/          # Direct messaging
+│   ├── memos/          # Direct memos
 │   ├── notifications/     # Notifications center
 │   ├── profile/[username] # User profiles
 │   ├── settings/          # User settings
@@ -135,7 +135,7 @@ src/
 **Direct Messaging**
 - Conversation list
 - Real-time chat interface
-- Message timestamps
+- Memo timestamps
 - Read receipts
 
 **Notifications**
@@ -185,7 +185,7 @@ src/
 | `/primers/[id]` | Primer detail |
 | `/propositions` | Active & past votes |
 | `/propositions/[id]` | Proposition detail |
-| `/messages` | Direct messages |
+| `/memos` | Direct memos |
 | `/notifications` | Notifications |
 | `/profile/[username]` | User profile |
 | `/settings` | User settings |

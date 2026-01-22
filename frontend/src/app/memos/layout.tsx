@@ -2,7 +2,7 @@
 
 import AppLayout  from '@/components/layout/AppLayout';
 
-export default function MessagesLayout({
+export default function MemosLayout({
   children,
 }: {
   children: React.ReactNode;

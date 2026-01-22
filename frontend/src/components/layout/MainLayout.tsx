@@ -35,8 +35,8 @@ export function MainLayout({ children, showSidebar = true }: MainLayoutProps) {
       setActiveNav('primers');
     } else if (pathname.startsWith('/propositions')) {
       setActiveNav('propositions');
-    } else if (pathname.startsWith('/messages')) {
-      setActiveNav('messages');
+    } else if (pathname.startsWith('/memos')) {
+      setActiveNav('memos');
     } else if (pathname.startsWith('/notifications')) {
       setActiveNav('notifications');
     } else if (pathname.startsWith('/profile')) {

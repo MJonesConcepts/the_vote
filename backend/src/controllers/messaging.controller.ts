@@ -4,12 +4,12 @@ import { ApiResponse } from '../utils/helpers.js';
 
 export class MessagingController {
   // ============================================
-  // DIRECT MESSAGES
+  // DIRECT MEMOS
   // ============================================
 
   /**
    * Get user's conversations
-   * GET /api/v1/messaging/conversations
+   * GET /api/v1/memos/conversations
    */
   async getConversations(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -27,7 +27,7 @@ export class MessagingController {
 
   /**
    * Start or get conversation with a user
-   * POST /api/v1/messaging/conversations/user/:userId
+   * POST /api/v1/memos/conversations/user/:userId
    */
   async getOrCreateConversation(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -42,13 +42,13 @@ export class MessagingController {
   }
 
   /**
-   * Get conversation messages
-   * GET /api/v1/messaging/conversations/:id/messages
+   * Get conversation memos
+   * GET /api/v1/memos/conversations/:id/memos
    */
-  async getConversationMessages(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getConversationMemos(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { page, limit } = req.query;
-      const result = await messagingService.getConversationMessages(
+      const result = await messagingService.getConversationMemos(
         req.params.id,
         req.user!.userId,
         Number(page),
@@ -61,29 +61,29 @@ export class MessagingController {
   }
 
   /**
-   * Send direct message
-   * POST /api/v1/messaging/conversations/:id/messages
+   * Send direct memo
+   * POST /api/v1/memos/conversations/:id/memos
    */
-  async sendDirectMessage(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async sendDirectMemo(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const message = await messagingService.sendDirectMessage(
+      const memo = await messagingService.sendDirectMemo(
         req.params.id,
         req.user!.userId,
         req.body
       );
-      res.status(201).json(ApiResponse.success(message, 'Message sent'));
+      res.status(201).json(ApiResponse.success(memo, 'Memo sent'));
     } catch (error) {
       next(error);
     }
   }
 
   // ============================================
-  // GROUP MESSAGES
+  // GROUP MEMOS
   // ============================================
 
   /**
    * Get user's groups
-   * GET /api/v1/messaging/groups
+   * GET /api/v1/memos/groups
    */
   async getGroups(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -101,7 +101,7 @@ export class MessagingController {
 
   /**
    * Create a new group
-   * POST /api/v1/messaging/groups
+   * POST /api/v1/memos/groups
    */
   async createGroup(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -113,13 +113,13 @@ export class MessagingController {
   }
 
   /**
-   * Get group messages
-   * GET /api/v1/messaging/groups/:id/messages
+   * Get group memos
+   * GET /api/v1/memos/groups/:id/memos
    */
-  async getGroupMessages(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getGroupMemos(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { page, limit } = req.query;
-      const result = await messagingService.getGroupMessages(
+      const result = await messagingService.getGroupMemos(
         req.params.id,
         req.user!.userId,
         Number(page),
@@ -132,17 +132,17 @@ export class MessagingController {
   }
 
   /**
-   * Send group message
-   * POST /api/v1/messaging/groups/:id/messages
+   * Send group memo
+   * POST /api/v1/memos/groups/:id/memos
    */
-  async sendGroupMessage(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async sendGroupMemo(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const message = await messagingService.sendGroupMessage(
+      const memo = await messagingService.sendGroupMemo(
         req.params.id,
         req.user!.userId,
         req.body
       );
-      res.status(201).json(ApiResponse.success(message, 'Message sent'));
+      res.status(201).json(ApiResponse.success(memo, 'Memo sent'));
     } catch (error) {
       next(error);
     }
@@ -150,7 +150,7 @@ export class MessagingController {
 
   /**
    * Add member to group
-   * POST /api/v1/messaging/groups/:id/members/:memberId
+   * POST /api/v1/memos/groups/:id/members/:memberId
    */
   async addGroupMember(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -167,7 +167,7 @@ export class MessagingController {
 
   /**
    * Remove member from group
-   * DELETE /api/v1/messaging/groups/:id/members/:memberId
+   * DELETE /api/v1/memos/groups/:id/members/:memberId
    */
   async removeGroupMember(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -184,7 +184,7 @@ export class MessagingController {
 
   /**
    * Join group by invite code
-   * POST /api/v1/messaging/groups/join/:inviteCode
+   * POST /api/v1/memos/groups/join/:inviteCode
    */
   async joinGroupByCode(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
@@ -203,12 +203,12 @@ export class MessagingController {
   // ============================================
 
   /**
-   * Mark message as read
-   * POST /api/v1/messaging/messages/:id/read
+   * Mark memo as read
+   * POST /api/v1/memos/:id/read
    */
-  async markAsRead(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async markMemoAsRead(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      await messagingService.markAsRead(req.params.id, req.user!.userId);
+      await messagingService.markMemoAsRead(req.params.id, req.user!.userId);
       res.json(ApiResponse.success(null, 'Marked as read'));
     } catch (error) {
       next(error);
@@ -216,13 +216,13 @@ export class MessagingController {
   }
 
   /**
-   * Delete message
-   * DELETE /api/v1/messaging/messages/:id
+   * Delete memo
+   * DELETE /api/v1/memos/:id
    */
-  async deleteMessage(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async deleteMemo(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      await messagingService.deleteMessage(req.params.id, req.user!.userId);
-      res.json(ApiResponse.success(null, 'Message deleted'));
+      await messagingService.deleteMemo(req.params.id, req.user!.userId);
+      res.json(ApiResponse.success(null, 'Memo deleted'));
     } catch (error) {
       next(error);
     }

@@ -262,6 +262,7 @@ export interface Primer {
   tags?: string[];
   mediaUrls?: string[];
   mediaTypes?: string[];
+  options?: string[];
 
   visibility?: string;
   createdAt: string;
@@ -364,6 +365,43 @@ export interface Notification {
     requestId?: string;
     [key: string]: any;
   };
+}
+
+
+export type MemoType =
+  | "TEXT"
+  | "IMAGE"
+  | "VIDEO"
+  | "AUDIO"
+  | "FILE"
+  | "POLL"
+  | "LOCATION"
+  | "CONTACT"
+  | "STICKER";
+
+export interface Memo {
+  id: string;
+  sender: User;
+  content: string | null;
+  mediaUrls: string[];
+  mediaTypes: string[];
+  memoType: MemoType;
+  conversationId?: string | null;
+  groupId?: string | null;
+  replyTo?: Memo;
+  isEdited?: boolean;
+  isDeleted?: boolean;
+  isRead?: boolean;
+  isDelivered?: boolean;
+  createdAt: string;
+}
+
+export interface Conversation {
+  id: string;
+  otherUser: User;
+  lastMemo?: Memo | null;
+  unreadCount: number;
+  lastMemoAt?: string;
 }
 
 /* =====================================================
@@ -471,6 +509,11 @@ export const users = {
   getPendingAssociateRequests: () =>
     fetchAPI<ApiResponse<any[]>>(`/users/associate/pending`),
 
+  getAssociates: (userId: string, page = 1, limit = 100) =>
+    fetchAPI<PaginatedResponse<User>>(
+      `/users/${encodeURIComponent(userId)}/associates?page=${page}&limit=${limit}`
+    ),
+
   // backward compat
   acceptAssociate: (requestId: string) =>
     fetchAPI<ApiResponse<null>>(
@@ -495,6 +538,60 @@ export const users = {
     }),
 };
 
+
+/* =====================================================
+   MEMOS
+===================================================== */
+export const memos = {
+  getConversations: (page = 1, limit = 100) =>
+    fetchAPI<PaginatedResponse<Conversation>>(
+      `/memos/conversations?page=${page}&limit=${limit}`
+    ),
+
+  uploadMedia: (files: File[]) => {
+    const form = new FormData();
+    files.forEach((file) => form.append("files", file));
+    return fetchAPI<ApiResponse<{ mediaUrls: string[]; mediaTypes: string[] }>>("/memos/media", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  startConversation: (userId: string) =>
+    fetchAPI<ApiResponse<{ conversationId: string }>>(
+      `/memos/conversations/${encodeURIComponent(userId)}`,
+      { method: "POST" }
+    ),
+
+  getMemos: (conversationId: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<Memo>>(
+      `/memos/conversations/${encodeURIComponent(conversationId)}/memos?page=${page}&limit=${limit}`
+    ),
+
+  sendMemo: (
+    conversationId: string,
+    payload: {
+      content?: string;
+      mediaUrls?: string[];
+      mediaTypes?: string[];
+      memoType?: MemoType;
+      replyToId?: string;
+    }
+  ) =>
+    fetchAPI<ApiResponse<Memo>>(
+      `/memos/conversations/${encodeURIComponent(conversationId)}/memos`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  markRead: (memoId: string) =>
+    fetchAPI<ApiResponse<null>>(`/memos/${encodeURIComponent(memoId)}/read`, {
+      method: "POST",
+    }),
+};
+
 /* =====================================================
    PRIMERS
 ===================================================== */
@@ -505,6 +602,7 @@ export type CreatePrimerPayload = {
   tags?: string[] | string;
   mediaUrls?: string[] | string;
   mediaTypes?: string[] | string;
+  options?: string[] | string;
   visibility?: string;
   isAnonymous?: boolean;
 };
@@ -516,6 +614,7 @@ export const primers = {
       tags: toStringArray(payload.tags),
       mediaUrls: toStringArray(payload.mediaUrls),
       mediaTypes: toStringArray(payload.mediaTypes),
+      options: toStringArray(payload.options),
       visibility: payload.visibility ?? "PUBLIC",
       isAnonymous: payload.isAnonymous ?? false,
     };
@@ -1007,6 +1106,47 @@ export const feed = {
     return normalizeTrendingHashtags(raw);
   },
 };
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+  export type SearchType = "all" | "users" | "posts" | "primers" | "propositions" | "hashtags";
+
+  export type SearchResults = {
+    users: User[];
+    posts: Post[];
+    primers: Primer[];
+    propositions: Proposition[];
+    hashtags: TrendingHashtag[];
+  };
+
+  export const search = {
+    query: async (q: string, type: SearchType = "all") => {
+      const params = new URLSearchParams();
+      params.set("q", q);
+      if (type && type !== "all") params.set("type", type);
+
+      // If your backend uses a different path, this is the ONLY line you change.
+      const raw = await fetchAPI<any>(`/search?${params.toString()}`);
+
+      // normalize to your ApiResponse shape
+      // If your backend already returns { data: {...} } this will “just work”.
+      const payload = raw?.data ?? raw;
+
+      return {
+        success: raw?.success ?? true,
+        message: raw?.message,
+        data: {
+          users: Array.isArray(payload?.users) ? payload.users : [],
+          posts: Array.isArray(payload?.posts) ? payload.posts : [],
+          primers: Array.isArray(payload?.primers) ? payload.primers : [],
+          propositions: Array.isArray(payload?.propositions) ? payload.propositions : [],
+          hashtags: Array.isArray(payload?.hashtags) ? payload.hashtags : [],
+        },
+      } as ApiResponse<SearchResults>;
+    },
+  };
 
 /* =====================================================
    NOTIFICATIONS

@@ -2,11 +2,12 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui';
 import { FeedItem } from '@/components/feed';
 import { useAuthStore } from '@/store/auth';
-import { feed, type FeedItem as FeedItemType } from '@/lib/api';
+import { feed, posts, type FeedItem as FeedItemType } from '@/lib/api';
 
 // Featured propositions for carousel
 const featuredPropositions = [
@@ -50,12 +51,16 @@ const featuredPropositions = [
 
 export default function FeedPage() {
   const { isAuthenticated, user } = useAuthStore();
+  const router = useRouter();
   const [feedItems, setFeedItems] = useState<FeedItemType[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [carouselPosition, setCarouselPosition] = useState(0);
   const [time, setTime] = useState('');
+  const [postDraft, setPostDraft] = useState('');
+  const [postError, setPostError] = useState('');
+  const [isPosting, setIsPosting] = useState(false);
   const observerTarget = useRef<HTMLDivElement | null>(null);
   
   const getId = (x: any) => String(x?.id ?? x?._id ?? "");
@@ -92,6 +97,52 @@ const handlePostRemove = (postId: string) => {
     })
   );
 };
+
+  const handleCreatePost = async () => {
+    const text = postDraft.trim();
+    if (!text) return;
+
+    if (!isAuthenticatedRef.current) {
+      router.push('/auth/login');
+      return;
+    }
+
+    setIsPosting(true);
+    setPostError('');
+
+    try {
+      const result = await posts.create({ content: text, visibility: 'PUBLIC' });
+      const created = result.data;
+      const author = created.author ?? user;
+      const createdAt = created.createdAt ?? new Date().toISOString();
+
+      const normalized = { ...created, author };
+      const newItem: FeedItemType = {
+        type: 'post',
+        id: String(created.id ?? ''),
+        author: author ?? { id: 'anonymous', username: 'anonymous', displayName: 'Anonymous' },
+        createdAt,
+        content: normalized.content,
+        mediaUrls: normalized.mediaUrls,
+        mediaTypes: normalized.mediaTypes,
+        yayCount: normalized.yayCount ?? 0,
+        nayCount: normalized.nayCount ?? 0,
+        commentCount: normalized.commentCount ?? 0,
+        shareCount: normalized.shareCount ?? 0,
+        hasYayed: normalized.hasYayed,
+        hasNayed: normalized.hasNayed,
+        hasBookmarked: normalized.hasBookmarked,
+        data: normalized,
+      };
+
+      setFeedItems((prev) => [newItem, ...prev]);
+      setPostDraft('');
+    } catch (error: any) {
+      setPostError(error?.message || 'Failed to create post');
+    } finally {
+      setIsPosting(false);
+    }
+  };
 
 
   // Use refs for values that should not trigger re-renders
@@ -312,19 +363,45 @@ const handlePostRemove = (postId: string) => {
         <div className="w-10 h-10 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold">
           {user?.displayName?.charAt(0) || 'G'}
         </div>
-        <div className="flex flex-1">
-          <Link href="/create" className="flex-1">
-            <input
+        <div className="flex flex-1 flex-col gap-2">
+          <form
+            className="flex"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleCreatePost();
+            }}
+          >
+            <textarea
               placeholder="Exercise Your Voice..."
-              className="h-10 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-base pl-3 cursor-pointer hover:border-primary/50 transition-colors"
-              readOnly
+              value={postDraft}
+              onChange={(e) => setPostDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleCreatePost();
+                }
+              }}
+              className="min-h-[40px] max-h-40 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
             />
-          </Link>
-          <Link href="/create">
-            <button className="flex items-center justify-center w-12 h-10 border border-l-0 border-border rounded-r-lg bg-card hover:bg-primary/10 transition-colors group">
-              <Plus className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+            <button
+              type="submit"
+              disabled={!postDraft.trim() || isPosting}
+              className="flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+            >
+              {isPosting ? 'Posting...' : 'Post'}
             </button>
-          </Link>
+            <Link
+              href="/create"
+              className="ml-2 flex items-center justify-center w-12 border border-border rounded-lg bg-card hover:bg-primary/10 transition-colors group"
+              aria-label="Open create page"
+            >
+              <Plus className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+            </Link>
+          </form>
+
+          {postError && (
+            <div className="text-xs text-destructive">{postError}</div>
+          )}
         </div>
       </div>
 

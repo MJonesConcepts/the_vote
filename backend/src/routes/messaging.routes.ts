@@ -1,14 +1,23 @@
 import { Router, Request, Response } from 'express';
 import { messagingService } from '../services/messaging.service.js';
 import { authenticate } from '../middleware/auth.js';
-import { validate, sendMessageSchema, createGroupSchema } from '../middleware/validation.js';
+import { validate, sendMemoSchema, createGroupSchema } from '../middleware/validation.js';
 import { ApiResponse, asyncHandler } from '../utils/helpers.js';
+import { memoUpload, uploadMemoMedia } from '../controllers/memoMedia.controller.js';
 
 const router = Router();
 
 // ============================================
-// DIRECT MESSAGES
+// DIRECT MEMOS
 // ============================================
+
+// Upload memo media
+router.post(
+  '/media',
+  authenticate,
+  memoUpload.array('files', 6),
+  asyncHandler(uploadMemoMedia)
+);
 
 // Get conversations
 router.get(
@@ -38,13 +47,13 @@ router.post(
   })
 );
 
-// Get conversation messages
+// Get conversation memos
 router.get(
-  '/conversations/:id/messages',
+  '/conversations/:id/memos',
   authenticate,
   asyncHandler(async (req: Request, res: Response) => {
     const { page, limit } = req.query;
-    const result = await messagingService.getConversationMessages(
+    const result = await messagingService.getConversationMemos(
       req.params.id,
       req.user!.userId,
       Number(page),
@@ -54,18 +63,18 @@ router.get(
   })
 );
 
-// Send direct message
+// Send direct memo
 router.post(
-  '/conversations/:id/messages',
+  '/conversations/:id/memos',
   authenticate,
-  validate(sendMessageSchema),
+  validate(sendMemoSchema),
   asyncHandler(async (req: Request, res: Response) => {
-    const message = await messagingService.sendDirectMessage(
+    const memo = await messagingService.sendDirectMemo(
       req.params.id,
       req.user!.userId,
       req.body
     );
-    res.status(201).json(ApiResponse.success(message, 'Message sent'));
+    res.status(201).json(ApiResponse.success(memo, 'Memo sent'));
   })
 );
 
@@ -99,13 +108,13 @@ router.get(
   })
 );
 
-// Get group messages
+// Get group memos
 router.get(
-  '/groups/:id/messages',
+  '/groups/:id/memos',
   authenticate,
   asyncHandler(async (req: Request, res: Response) => {
     const { page, limit } = req.query;
-    const result = await messagingService.getGroupMessages(
+    const result = await messagingService.getGroupMemos(
       req.params.id,
       req.user!.userId,
       Number(page),
@@ -115,18 +124,18 @@ router.get(
   })
 );
 
-// Send group message
+// Send group memo
 router.post(
-  '/groups/:id/messages',
+  '/groups/:id/memos',
   authenticate,
-  validate(sendMessageSchema),
+  validate(sendMemoSchema),
   asyncHandler(async (req: Request, res: Response) => {
-    const message = await messagingService.sendGroupMessage(
+    const memo = await messagingService.sendGroupMemo(
       req.params.id,
       req.user!.userId,
       req.body
     );
-    res.status(201).json(ApiResponse.success(message, 'Message sent'));
+    res.status(201).json(ApiResponse.success(memo, 'Memo sent'));
   })
 );
 
@@ -172,26 +181,26 @@ router.post(
 );
 
 // ============================================
-// MESSAGE ACTIONS
+// MEMO ACTIONS
 // ============================================
 
-// Mark message as read
+// Mark memo as read
 router.post(
-  '/messages/:id/read',
+  '/:id/read',
   authenticate,
   asyncHandler(async (req: Request, res: Response) => {
-    await messagingService.markAsRead(req.params.id, req.user!.userId);
+    await messagingService.markMemoAsRead(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(null, 'Marked as read'));
   })
 );
 
-// Delete message
+// Delete memo
 router.delete(
-  '/messages/:id',
+  '/:id',
   authenticate,
   asyncHandler(async (req: Request, res: Response) => {
-    await messagingService.deleteMessage(req.params.id, req.user!.userId);
-    res.json(ApiResponse.success(null, 'Message deleted'));
+    await messagingService.deleteMemo(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(null, 'Memo deleted'));
   })
 );
 
