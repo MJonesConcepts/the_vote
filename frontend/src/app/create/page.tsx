@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Input } from '@/components/ui';
-import { posts, primers } from '@/lib/api';
+import { posts, primers, memos } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 type ContentType = 'post' | 'primer';
@@ -65,6 +65,8 @@ export default function CreatePage() {
   const [visibility, setVisibility] = useState<Visibility>('PUBLIC');
   const [voteOptions, setVoteOptions] = useState(['Yes', 'No', 'Unsure']);
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
+  const [mediaLinks, setMediaLinks] = useState<string[]>([]);
+  const [mediaLinkInput, setMediaLinkInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -113,9 +115,10 @@ export default function CreatePage() {
 
     const files = Array.from(e.target.files);
     const newMediaFiles: MediaFile[] = [];
+    const maxTotal = 4;
 
     for (const file of files) {
-      if (mediaFiles.length + newMediaFiles.length >= 4) break;
+      if (mediaFiles.length + mediaLinks.length + newMediaFiles.length >= maxTotal) break;
 
       if (file.size > 50 * 1024 * 1024) {
         alert(`File "${file.name}" is too large. Max size is 50MB.`);
@@ -149,29 +152,52 @@ export default function CreatePage() {
     setMediaFiles((prev) => prev.filter((f) => f.id !== id));
   };
 
-  // ✅ Build both arrays the backend expects
-  const getMediaPayload = async (): Promise<{ mediaUrls: string[]; mediaTypes: string[] }> => {
-    const mediaUrls: string[] = [];
-    const mediaTypes: string[] = [];
-
-    for (const mediaFile of mediaFiles) {
-      mediaTypes.push(mediaFile.file.type);
-
-      if (mediaFile.preview.startsWith('blob:')) {
-        const dataUrl = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(mediaFile.file);
-        });
-        mediaUrls.push(dataUrl);
-      } else {
-        mediaUrls.push(mediaFile.preview);
-      }
+  const handleAddMediaLink = () => {
+    const raw = mediaLinkInput.trim();
+    if (!raw) return;
+    setError('');
+    const maxTotal = 4;
+    if (mediaFiles.length + mediaLinks.length >= maxTotal) {
+      setError('You can add up to 4 media items total.');
+      return;
     }
 
-    return { mediaUrls, mediaTypes };
+    try {
+      const url = new URL(raw);
+      const normalized = url.toString();
+      if (mediaLinks.includes(normalized)) {
+        setMediaLinkInput('');
+        return;
+      }
+      setMediaLinks((prev) => [...prev, normalized]);
+      setMediaLinkInput('');
+    } catch {
+      setError('Please enter a valid URL.');
+    }
   };
 
+  const removeMediaLink = (url: string) => {
+    setMediaLinks((prev) => prev.filter((u) => u !== url));
+  };
+
+  // Build both arrays the backend expects
+  const getMediaPayload = async (
+    links: string[] = mediaLinks
+  ): Promise<{ mediaUrls: string[]; mediaTypes: string[] }> => {
+    const files = mediaFiles.map((f) => f.file);
+    const hasFiles = files.length > 0;
+    const uploaded = hasFiles ? await memos.uploadMedia(files) : null;
+    const uploadedUrls = uploaded?.data?.mediaUrls ?? [];
+    const uploadedTypes = uploaded?.data?.mediaTypes ?? [];
+
+    const linkUrls = links;
+    const linkTypes = links.map(() => 'link');
+
+    return {
+      mediaUrls: [...uploadedUrls, ...linkUrls],
+      mediaTypes: [...uploadedTypes, ...linkTypes],
+    };
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -194,7 +220,24 @@ export default function CreatePage() {
     setIsSubmitting(true);
 
     try {
-      const { mediaUrls, mediaTypes } = await getMediaPayload();
+      const pending = mediaLinkInput.trim();
+      let effectiveLinks = mediaLinks;
+
+      if (pending) {
+        try {
+          const url = new URL(pending);
+          const normalized = url.toString();
+          if (!mediaLinks.includes(normalized)) {
+            effectiveLinks = [...mediaLinks, normalized];
+          }
+        } catch {
+          setError('Please enter a valid URL.');
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      const { mediaUrls, mediaTypes } = await getMediaPayload(effectiveLinks);
 
       if (contentType === 'post') {
         // ✅ Use an object payload so you can include mediaTypes & isAnonymous later if needed
@@ -328,7 +371,7 @@ export default function CreatePage() {
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">Media (optional)</label>
 
-              {mediaFiles.length < 4 && (
+              {mediaFiles.length + mediaLinks.length < 4 && (
                 <label className="block border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-primary/50 hover:bg-muted/50 transition-all">
                   <input
                     type="file"
@@ -379,6 +422,54 @@ export default function CreatePage() {
                   ))}
                 </div>
               )}
+
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Media link (YouTube, Facebook, etc.)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    value={mediaLinkInput}
+                    onChange={(e) => setMediaLinkInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddMediaLink();
+                      }
+                    }}
+                    className="flex-1 bg-input border border-border rounded-xl px-4 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                  />
+                  <Button type="button" variant="secondary" onClick={handleAddMediaLink}>
+                    Add link
+                  </Button>
+                </div>
+
+                {mediaLinks.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {mediaLinks.map((url) => (
+                      <span
+                        key={url}
+                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted text-sm text-foreground"
+                      >
+                        {url.length > 40 ? `${url.slice(0, 40)}…` : url}
+                        <button
+                          type="button"
+                          onClick={() => removeMediaLink(url)}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <p className="text-xs text-muted-foreground mt-1">
+                  Up to 4 total media items (files + links)
+                </p>
+              </div>
             </div>
 
             {contentType === 'primer' && (
@@ -529,3 +620,5 @@ export default function CreatePage() {
     </div>
   );
 }
+
+

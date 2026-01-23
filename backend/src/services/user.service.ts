@@ -417,29 +417,85 @@ export class UserService {
   }
 
   async getSuggestedUsers(userId: string, limit: number = 10) {
-    const suggestions = await prisma.user.findMany({
+    const max = Math.max(1, Number(limit) || 10);
+
+    const [associations, blocks, following] = await Promise.all([
+      prisma.associate.findMany({
+        where: {
+          status: { in: ["ACCEPTED", "PENDING"] },
+          OR: [{ initiatorId: userId }, { receiverId: userId }],
+        },
+        select: { initiatorId: true, receiverId: true },
+      }),
+      prisma.block.findMany({
+        where: {
+          OR: [{ blockerId: userId }, { blockedId: userId }],
+        },
+        select: { blockerId: true, blockedId: true },
+      }),
+      prisma.follow.findMany({
+        where: { followerId: userId },
+        select: { followingId: true },
+      }),
+    ]);
+
+    const excludeIds = new Set<string>([userId]);
+
+    for (const assoc of associations) {
+      excludeIds.add(assoc.initiatorId);
+      excludeIds.add(assoc.receiverId);
+    }
+
+    for (const block of blocks) {
+      excludeIds.add(block.blockerId);
+      excludeIds.add(block.blockedId);
+    }
+
+    const followingIds = following.map((f) => f.followingId);
+
+    let candidateIds: string[] = [];
+    if (followingIds.length > 0) {
+      const secondDegree = await prisma.follow.findMany({
+        where: { followerId: { in: followingIds } },
+        select: { followingId: true },
+        take: max * 5,
+      });
+      candidateIds = secondDegree
+        .map((f) => f.followingId)
+        .filter((id) => id && !excludeIds.has(id));
+    }
+
+    const uniqueCandidateIds = Array.from(new Set(candidateIds));
+
+    const primary = uniqueCandidateIds.length
+      ? await prisma.user.findMany({
+          where: { id: { in: uniqueCandidateIds, not: userId } },
+          take: max,
+          orderBy: { createdAt: "desc" },
+        })
+      : [];
+
+    const remaining = Math.max(0, max - primary.length);
+    if (remaining === 0) {
+      return primary.map(sanitizeUser);
+    }
+
+    const extra = await prisma.user.findMany({
       where: {
-        id: { not: userId },
-        followers: {
-          some: {
-            follower: {
-              followers: {
-                some: { followerId: userId },
-              },
-            },
-          },
-        },
-        NOT: {
-          followers: { some: { followerId: userId } },
+        id: {
+          notIn: Array.from(
+            new Set([
+              ...excludeIds,
+              ...primary.map((u) => u.id),
+            ])
+          ),
         },
       },
-      take: limit,
-      orderBy: {
-        followers: { _count: "desc" },
-      },
+      take: remaining,
+      orderBy: { createdAt: "desc" },
     });
 
-    return suggestions.map(sanitizeUser);
+    return [...primary, ...extra].map(sanitizeUser);
   }
 }
 

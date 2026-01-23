@@ -514,6 +514,14 @@ export const users = {
       `/users/${encodeURIComponent(userId)}/associates?page=${page}&limit=${limit}`
     ),
 
+  getSuggested: (limit = 10) =>
+    fetchAPI<ApiResponse<User[]>>(`/users/suggested/list?limit=${limit}`),
+
+  search: (q: string, page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<User>>(
+      `/users/search/query?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}`
+    ),
+
   // backward compat
   acceptAssociate: (requestId: string) =>
     fetchAPI<ApiResponse<null>>(

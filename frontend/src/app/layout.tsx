@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Roboto, Roboto_Mono } from 'next/font/google';
 import { QueryProvider } from './providers';
 import './globals.css';
+import ToastHost from '@/components/ui/ToastHost';
 
 const roboto = Roboto({
   subsets: ['latin'],
@@ -39,6 +40,7 @@ export default function RootLayout({
         {/* Wrap everything with QueryProvider */}
         <QueryProvider>
           {children}
+          <ToastHost />
         </QueryProvider>
       </body>
     </html>

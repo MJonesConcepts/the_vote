@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { formatDistanceToNow, differenceInDays, differenceInHours, format } from 'date-fns';
@@ -22,6 +22,7 @@ import {
 
 import { Card, Button, Avatar } from '@/components/ui';
 import { propositions, type Proposition, type VoteOption, type Comment, API_URL } from '@/lib/api';
+import ShareDialog from '@/components/share/ShareDialog';
 import { useAuthStore } from '@/store/auth';
 
 export default function PropositionDetailPage() {
@@ -36,6 +37,10 @@ export default function PropositionDetailPage() {
   const [isVoting, setIsVoting] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const mediaContainerRef = useRef<HTMLDivElement | null>(null);
+  const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     const loadProposition = async () => {
@@ -100,6 +105,110 @@ export default function PropositionDetailPage() {
       setIsSubmitting(false);
     }
   };
+
+  const handleShare = async () => {
+    if (typeof window === 'undefined' || !proposition) return;
+    setShareOpen(true);
+  };
+
+  const mediaUrls = Array.isArray(proposition?.mediaUrls) ? proposition?.mediaUrls : [];
+  const mediaTypes = Array.isArray(proposition?.mediaTypes) ? proposition?.mediaTypes : [];
+  const firstMedia = mediaUrls[0] ?? null;
+  const firstMediaType = mediaTypes[0];
+  const apiOrigin = API_URL.replace(/\/api\/v1$/, '');
+  const mediaSrc =
+    firstMedia
+      ? firstMedia.startsWith('http') || firstMedia.startsWith('data:')
+        ? firstMedia
+        : `${apiOrigin}${firstMedia.startsWith('/') ? '' : '/'}${firstMedia}`
+      : null;
+
+  const inferType = (url: string | null) => {
+    if (!url) return '';
+    const lower = url.toLowerCase();
+    if (lower.startsWith('data:')) return lower.slice(5, lower.indexOf(';'));
+    if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) return 'video';
+    if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.ogg')) return 'audio';
+    return '';
+  };
+
+  const resolvedMediaType = firstMediaType || inferType(mediaSrc);
+  const isVideo = resolvedMediaType.startsWith('video') || resolvedMediaType === 'video';
+  const isAudio = resolvedMediaType.startsWith('audio') || resolvedMediaType === 'audio';
+  const isLink = firstMediaType === 'link';
+
+  const getEmbed = (url: string | null) => {
+    if (!url) return null;
+    try {
+      const u = new URL(url);
+      const host = u.hostname.replace(/^www\./, '').toLowerCase();
+
+      if (host === 'youtu.be' || host.includes('youtube.com')) {
+        let videoId = '';
+        if (host === 'youtu.be') {
+          videoId = u.pathname.replace('/', '');
+        } else if (u.pathname.startsWith('/embed/')) {
+          videoId = u.pathname.split('/embed/')[1] || '';
+        } else if (u.pathname.startsWith('/shorts/')) {
+          videoId = u.pathname.split('/shorts/')[1] || '';
+        } else {
+          videoId = u.searchParams.get('v') || '';
+        }
+        if (!videoId) return null;
+        return {
+          provider: 'youtube',
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+        };
+      }
+
+      if (host.includes('facebook.com') || host === 'fb.watch') {
+        return {
+          provider: 'facebook',
+          src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&width=560`,
+        };
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  const embed = getEmbed(mediaSrc);
+
+  useEffect(() => {
+    const container = mediaContainerRef.current;
+    if (!container) return;
+
+    const getScrollParent = (el: HTMLElement | null): HTMLElement | null => {
+      let node = el?.parentElement ?? null;
+      while (node) {
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+          return node;
+        }
+        node = node.parentElement;
+      }
+      return null;
+    };
+
+    const root = getScrollParent(container);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsInView(entry.isIntersecting);
+        if (!entry.isIntersecting) {
+          if (mediaRef.current) mediaRef.current.muted = true;
+        }
+      },
+      { root, threshold: 0.2 }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [mediaSrc, isVideo, isAudio]);
 
   if (isLoading) {
     return (
@@ -205,40 +314,68 @@ export default function PropositionDetailPage() {
             {proposition.title}
           </h1>
 
-          {/* Media (same logic as PropositionCard) */}
-{(() => {
-  const mediaUrls = proposition.mediaUrls ?? [];
-  const firstMedia = mediaUrls[0];
-  const apiOrigin = API_URL.replace(/\/api\/v1$/, '');
-  const mediaSrc = firstMedia
-    ? firstMedia.startsWith('http') || firstMedia.startsWith('data:')
-      ? firstMedia
-      : `${apiOrigin}${firstMedia.startsWith('/') ? '' : '/'}${firstMedia}`
-    : null;
+          {/* Media */}
+          {mediaSrc && (
+            <div ref={mediaContainerRef} className="relative mb-6 rounded-xl overflow-hidden">
+              {embed ? (
+                <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                  <iframe
+                    src={isInView ? embed.src : 'about:blank'}
+                    className="w-full h-[350px]"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    title="Embedded media"
+                  />
+                </div>
+              ) : isVideo ? (
+                <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                  <video
+                    src={mediaSrc}
+                    controls
+                    muted
+                    autoPlay
+                    playsInline
+                    loop
+                    ref={mediaRef as React.RefObject<HTMLVideoElement>}
+                    className="w-full max-h-[350px] object-contain"
+                  />
+                </div>
+              ) : isAudio ? (
+                <audio
+                  ref={mediaRef as React.RefObject<HTMLAudioElement>}
+                  src={mediaSrc}
+                  controls
+                  className="w-full"
+                />
+              ) : isLink ? (
+                <a
+                  href={mediaSrc}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+                >
+                  {mediaSrc}
+                </a>
+              ) : (
+                <img
+                  src={mediaSrc}
+                  alt="Proposition media"
+                  className="w-full max-h-[250px] object-cover"
+                />
+              )}
 
-  if (!mediaSrc) return null;
-
-  return (
-    <div className="relative mb-6 rounded-xl overflow-hidden">
-      <img
-        src={mediaSrc}
-        alt="Proposition media"
-        className="w-full max-h-[250px] object-cover"
-      />
-
-      {!!proposition.propositionCode && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-          <span
-            className=" text-center text-primary font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
-            style={{ fontSize: 'clamp(2rem, 6vw, 6rem)', lineHeight: '1.1' }}
-          >
-            {proposition.propositionCode}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-})()}
+              {!!proposition.propositionCode && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+                  <span
+                    className=" text-center text-primary font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
+                    style={{ fontSize: 'clamp(2rem, 6vw, 6rem)', lineHeight: '1.1' }}
+                  >
+                    {proposition.propositionCode}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
 
 
           {/* Voting Options */}
@@ -296,12 +433,22 @@ export default function PropositionDetailPage() {
               <span>Nay ({proposition.nayCount})</span>
             </button>
 
-            <button className="flex items-center gap-2 px-4 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted">
+            <button
+              onClick={handleShare}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted"
+            >
               <Share2 className="w-5 h-5" />
               <span>Share</span>
             </button>
           </div>
         </Card>
+
+        <ShareDialog
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          itemTitle={proposition?.title || 'Proposition'}
+          itemUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}/propositions/${encodeURIComponent(proposition?.id ?? '')}`}
+        />
         {/* Comment form */}
         {isAuthenticated && (
           <Card>

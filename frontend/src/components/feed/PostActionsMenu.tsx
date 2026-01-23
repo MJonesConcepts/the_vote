@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { MoreHorizontal, Pencil, EyeOff, Archive, Pin, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Pencil, EyeOff, Archive, Pin, Trash2, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { posts, type Post } from '@/lib/api';
 
@@ -15,6 +15,7 @@ type Props = {
   onArchived?: (updated: Post) => void;
   onPinned?: () => void; // (UI only unless you add endpoint)
   onDeleted?: () => void;
+  onShare?: () => void;
 };
 
 export default function PostActionsMenu({
@@ -24,6 +25,7 @@ export default function PostActionsMenu({
   onArchived,
   onPinned,
   onDeleted,
+  onShare,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -102,6 +104,11 @@ export default function PostActionsMenu({
     }
   };
 
+  const handleShare = () => {
+    close();
+    onShare?.();
+  };
+
   return (
     <div className="relative" ref={ref}>
       <button
@@ -169,6 +176,16 @@ export default function PostActionsMenu({
           >
             <EyeOff className="h-4 w-4" />
             Hide
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleShare}
+            className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2"
+          >
+            <Share2 className="h-4 w-4" />
+            Share
           </button>
 
           {/* Delete author-only */}

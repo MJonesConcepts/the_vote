@@ -1,0 +1,283 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Users, UserPlus, RefreshCw } from 'lucide-react';
+
+import { Card, Button, Avatar } from '@/components/ui';
+import { users, type User } from '@/lib/api';
+import { useAuthStore } from '@/store/auth';
+import { showToast } from '@/lib/toast';
+
+export default function AssociatesPage() {
+  const router = useRouter();
+  const { user, isAuthenticated } = useAuthStore();
+
+  const [associates, setAssociates] = useState<User[]>([]);
+  const [suggestedAll, setSuggestedAll] = useState<User[]>([]);
+  const [isLoadingAssociates, setIsLoadingAssociates] = useState(false);
+  const [isLoadingSuggested, setIsLoadingSuggested] = useState(false);
+  const [pendingUserId, setPendingUserId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'current' | 'suggested'>('current');
+  const [time, setTime] = useState('');
+
+  const getUserId = (u: any) => String(u?.id ?? u?._id ?? '');
+  const getUsername = (u: any) => String(u?.username ?? u?.id ?? u?._id ?? '');
+  const associateIds = useMemo(
+    () => new Set(associates.map((u) => getUserId(u)).filter((id) => id)),
+    [associates]
+  );
+
+  const suggested = useMemo(() => {
+    const currentId = getUserId(user);
+    return suggestedAll.filter((u) => {
+      const id = getUserId(u);
+      if (!id) return false;
+      if (currentId && id === currentId) return false;
+      return !associateIds.has(id);
+    });
+  }, [suggestedAll, associateIds, user]);
+
+  const loadAssociates = useCallback(async () => {
+    if (!isAuthenticated || !user?.id) return;
+    try {
+      setIsLoadingAssociates(true);
+      const response = await users.getAssociates(user.id, 1, 200);
+      setAssociates(Array.isArray(response.data) ? response.data : []);
+    } catch (error) {
+      console.error('Failed to load associates:', error);
+      setAssociates([]);
+    } finally {
+      setIsLoadingAssociates(false);
+    }
+  }, [isAuthenticated, user?.id]);
+
+  const loadSuggested = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      setIsLoadingSuggested(true);
+      const response = await users.getSuggested(24);
+      const list = Array.isArray(response.data) ? response.data : [];
+      if (list.length > 0) {
+        setSuggestedAll(list);
+        return;
+      }
+
+      // Fallback: pull general users list when suggestions are empty
+      try {
+        const fallback = await users.search('a', 1, 24);
+        setSuggestedAll(Array.isArray(fallback.data) ? fallback.data : []);
+      } catch (fallbackError) {
+        console.error('Suggested fallback failed:', fallbackError);
+        setSuggestedAll([]);
+      }
+    } catch (error) {
+      console.error('Failed to load suggested associates:', error);
+      setSuggestedAll([]);
+    } finally {
+      setIsLoadingSuggested(false);
+    }
+  }, [isAuthenticated]);
+
+  const handleRefresh = async () => {
+    await Promise.all([loadAssociates(), loadSuggested()]);
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) return;
+    loadAssociates();
+    loadSuggested();
+  }, [isAuthenticated, user?.id, loadAssociates, loadSuggested]);
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTime(
+        now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'America/Los_Angeles',
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleAssociate = async (targetId: string) => {
+    if (!isAuthenticated) {
+      showToast('Please login to associate');
+      router.push('/auth/login');
+      return;
+    }
+
+    try {
+      setPendingUserId(targetId);
+      await users.sendAssociateRequest(targetId);
+      showToast('Associate request sent');
+      setSuggestedAll((prev) => prev.filter((u) => getUserId(u) !== String(targetId)));
+    } catch (error) {
+      console.error('Failed to send associate request:', error);
+      showToast('Unable to send associate request');
+    } finally {
+      setPendingUserId(null);
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="h-full overflow-y-auto scrollbar-hide">
+        <Card className="p-6 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+            <Users className="h-6 w-6 text-primary" />
+          </div>
+          <h1 className="text-xl font-semibold text-foreground mb-2">Associates</h1>
+          <p className="text-muted-foreground mb-4">Login to view your associates.</p>
+          <Button onClick={() => router.push('/auth/login')}>Login</Button>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
+        <div className="flex items-center justify-btween gap-40">
+          <div className="text-center md:text-left">
+            <span className="font-medium text-sm text-primary">Location:</span>
+            <p className="font-medium text-foreground text-sm">Seattle WA, USA ({time})</p>
+          </div>
+
+          <div className="flex flex-row items-center justify-btween gap-5">
+            <div>
+              <img src="/nav/associates_a.png" className="w-9 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-display font-bold text-primary">Associates</h1>
+            </div>
+          </div>
+
+          <div className="text-center md:text-left hidden md:block">
+            <span className="font-medium text-sm text-primary">Theme:</span>
+            <p className="font-medium text-foreground text-sm">Light</p>
+          </div>
+        </div>
+
+        <button
+          onClick={handleRefresh}
+          disabled={isLoadingAssociates || isLoadingSuggested}
+          className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+          title="Refresh"
+        >
+          <RefreshCw
+            className={`w-5 h-5 ${
+              isLoadingAssociates || isLoadingSuggested ? 'animate-spin' : ''
+            }`}
+          />
+        </button>
+      </div>
+
+      <div className="space-y-6 overflow-y-auto scrollbar-hide">
+        <div>
+          <p className="text-muted-foreground">
+            Keep up with your current associates and discover new people.
+          </p>
+        </div>
+
+        <div className="grid w-full grid-cols-2 rounded-xl border border-border/70 bg-muted p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('current')}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === 'current'
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Current
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('suggested')}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === 'suggested'
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Suggested
+          </button>
+        </div>
+
+        {activeTab === 'current' ? (
+          <div className="space-y-3">
+            {isLoadingAssociates ? (
+              <Card className="p-4 animate-pulse">
+                <div className="h-6 w-40 bg-muted rounded" />
+              </Card>
+            ) : associates.length === 0 ? (
+              <Card className="p-6 text-center text-muted-foreground">No associates yet.</Card>
+            ) : (
+              associates.map((associate) => (
+                <Card key={getUserId(associate)} className="p-4">
+                  <Link href={`/profile/${encodeURIComponent(getUsername(associate))}`}>
+                    <div className="flex items-center gap-3">
+                      <Avatar src={associate.avatar} name={associate.displayName} />
+                      <div className="flex-1">
+                        <p className="font-medium text-foreground">{associate.displayName}</p>
+                        <p className="text-sm text-muted-foreground">@{associate.username}</p>
+                      </div>
+                      <span className="text-xs text-muted-foreground">View</span>
+                    </div>
+                  </Link>
+                </Card>
+              ))
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {isLoadingSuggested ? (
+              <Card className="p-4 animate-pulse">
+                <div className="h-6 w-40 bg-muted rounded" />
+              </Card>
+            ) : suggested.length === 0 ? (
+              <Card className="p-6 text-center text-muted-foreground">
+                No suggestions right now.
+              </Card>
+            ) : (
+              suggested.map((suggestion) => {
+                const suggestionId = getUserId(suggestion);
+                const isAssociate = associateIds.has(suggestionId);
+                return (
+                  <Card key={suggestionId} className="p-4">
+                    <div className="flex items-center gap-3">
+                      <Avatar src={suggestion.avatar} name={suggestion.displayName} />
+                      <div className="flex-1">
+                        <Link href={`/profile/${encodeURIComponent(getUsername(suggestion))}`}>
+                          <p className="font-medium text-foreground">{suggestion.displayName}</p>
+                        </Link>
+                        <p className="text-sm text-muted-foreground">@{suggestion.username}</p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant={isAssociate ? 'secondary' : 'default'}
+                        disabled={isAssociate || pendingUserId === suggestionId}
+                        onClick={() => handleAssociate(suggestionId)}
+                      >
+                        <UserPlus className="h-4 w-4 mr-1" />
+                        {isAssociate ? 'Associated' : 'Associate'}
+                      </Button>
+                    </div>
+                  </Card>
+                );
+              })
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

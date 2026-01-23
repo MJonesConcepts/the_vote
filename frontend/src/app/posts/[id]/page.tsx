@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 
 import { Card, Button, Avatar } from "@/components/ui";
-import { posts, type Post, type Comment, ApiError } from "@/lib/api";
+import { posts, primers, propositions, type Post, type Comment, ApiError, API_URL, type Primer, type Proposition } from "@/lib/api";
+import ShareDialog from "@/components/share/ShareDialog";
 import { useAuthStore } from "@/store/auth";
 
 const safeNum = (n: any) => (typeof n === "number" && Number.isFinite(n) ? n : 0);
@@ -38,9 +39,15 @@ export default function PostDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [newComment, setNewComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const mediaContainerRef = useRef<HTMLDivElement | null>(null);
+  const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [repostItem, setRepostItem] = useState<Post | Primer | Proposition | null>(null);
+  const [repostType, setRepostType] = useState<'post' | 'primer' | 'proposition' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const showToast = (message: string) => {
+  const showToastLocal = (message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(null), 2500);
   };
@@ -84,7 +91,7 @@ export default function PostDetailPage() {
   }, [routePostId, router]);
 
   const requireAuth = (msg: string) => {
-    showToast(msg);
+    showToastLocal(msg);
     window.setTimeout(() => router.push("/auth/login"), 900);
   };
 
@@ -130,7 +137,7 @@ export default function PostDetailPage() {
         };
       });
 
-      showToast(err instanceof ApiError ? err.message : "Failed to yay");
+      showToastLocal(err instanceof ApiError ? err.message : "Failed to yay");
     }
   };
 
@@ -176,7 +183,7 @@ export default function PostDetailPage() {
         };
       });
 
-      showToast(err instanceof ApiError ? err.message : "Failed to nay");
+      showToastLocal(err instanceof ApiError ? err.message : "Failed to nay");
     }
   };
 
@@ -194,7 +201,7 @@ export default function PostDetailPage() {
       else await posts.bookmark(postKey);
     } catch (err: any) {
       setPost((p) => (p ? { ...p, hasBookmarked: was } : p));
-      showToast(err instanceof ApiError ? err.message : "Failed to bookmark");
+      showToastLocal(err instanceof ApiError ? err.message : "Failed to bookmark");
     }
   };
 
@@ -215,14 +222,189 @@ export default function PostDetailPage() {
       setComments((prev) => [created, ...prev]);
       setPost((p) => (p ? { ...p, commentCount: safeNum(p.commentCount) + 1 } : p));
       setNewComment("");
-      showToast("Comment posted!");
+      showToastLocal("Comment posted!");
     } catch (err: any) {
       console.error("Failed to comment:", err);
-      showToast(err instanceof ApiError ? err.message : "Failed to comment");
+      showToastLocal(err instanceof ApiError ? err.message : "Failed to comment");
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const handleShare = async () => {
+    if (typeof window === "undefined" || !post) return;
+    setShareOpen(true);
+  };
+
+  const createdAt = safeDate(post?.createdAt);
+  const displayTime = createdAt
+    ? formatDistanceToNow(createdAt, { addSuffix: true })
+    : "Unknown time";
+
+  const isAnon = !!post?.isAnonymous;
+  const author = post?.author;
+  const authorUsername = !isAnon && author?.username ? String(author.username) : null;
+  const authorName = isAnon ? "Anonymous" : author?.displayName || "User";
+  const authorAvatar = author?.avatar;
+
+  const yayCount = safeNum(post?.yayCount);
+  const nayCount = safeNum(post?.nayCount);
+  const commentCount = safeNum(post?.commentCount);
+  const shareCount = safeNum(post?.shareCount);
+  const viewCount = safeNum(post?.viewCount);
+
+  const mediaUrls = Array.isArray(post?.mediaUrls) ? post?.mediaUrls : [];
+  const mediaTypes = Array.isArray(post?.mediaTypes) ? post?.mediaTypes : [];
+  const firstMedia = mediaUrls[0] ?? null;
+  const firstMediaType = mediaTypes[0];
+  const apiOrigin = API_URL.replace(/\/api\/v1$/, "");
+  const mediaSrc =
+    firstMedia
+      ? firstMedia.startsWith("http") || firstMedia.startsWith("data:")
+        ? firstMedia
+        : `${apiOrigin}${firstMedia.startsWith("/") ? "" : "/"}${firstMedia}`
+      : null;
+
+  const inferType = (url: string | null) => {
+    if (!url) return "";
+    const lower = url.toLowerCase();
+    if (lower.startsWith("data:")) return lower.slice(5, lower.indexOf(";"));
+    if (lower.endsWith(".mp4") || lower.endsWith(".webm") || lower.endsWith(".mov")) return "video";
+    if (lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg")) return "audio";
+    return "";
+  };
+
+  const resolvedMediaType = firstMediaType || inferType(mediaSrc);
+  const isVideo = resolvedMediaType.startsWith("video") || resolvedMediaType === "video";
+  const isAudio = resolvedMediaType.startsWith("audio") || resolvedMediaType === "audio";
+  const isLink = firstMediaType === "link";
+
+  const getEmbed = (url: string | null) => {
+    if (!url) return null;
+    try {
+      const u = new URL(url);
+      const host = u.hostname.replace(/^www\./, "").toLowerCase();
+
+      if (host === "youtu.be" || host.includes("youtube.com")) {
+        let videoId = "";
+        if (host === "youtu.be") {
+          videoId = u.pathname.replace("/", "");
+        } else if (u.pathname.startsWith("/embed/")) {
+          videoId = u.pathname.split("/embed/")[1] || "";
+        } else if (u.pathname.startsWith("/shorts/")) {
+          videoId = u.pathname.split("/shorts/")[1] || "";
+        } else {
+          videoId = u.searchParams.get("v") || "";
+        }
+        if (!videoId) return null;
+        return {
+          provider: "youtube",
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+        };
+      }
+
+      if (host.includes("facebook.com") || host === "fb.watch") {
+        return {
+          provider: "facebook",
+          src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&width=560`,
+        };
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  const embed = getEmbed(mediaSrc);
+
+  const parseRepost = (content: string | undefined | null) => {
+    if (!content) return null;
+    const match = content.match(/::repost::(https?:\/\/[^\s]+)\s*/i);
+    if (!match) return null;
+    return match[1];
+  };
+
+  const repostUrl = parseRepost(post?.content);
+  const displayText = repostUrl
+    ? post?.content?.replace(/::repost::(https?:\/\/[^\s]+)\s*/i, '').trim()
+    : post?.content;
+
+  useEffect(() => {
+    if (!repostUrl) {
+      setRepostItem(null);
+      setRepostType(null);
+      return;
+    }
+
+    try {
+      const url = new URL(repostUrl);
+      const parts = url.pathname.split('/').filter(Boolean);
+      const type = parts[0] as 'posts' | 'primers' | 'propositions' | undefined;
+      const id = parts[1];
+      if (!type || !id) return;
+
+      const load = async () => {
+        try {
+          if (type === 'posts') {
+            const res = await posts.getById(id);
+            setRepostItem(res.data);
+            setRepostType('post');
+          } else if (type === 'primers') {
+            const res = await primers.getById(id);
+            setRepostItem(res.data);
+            setRepostType('primer');
+          } else if (type === 'propositions') {
+            const res = await propositions.getById(id);
+            setRepostItem(res.data as any);
+            setRepostType('proposition');
+          }
+        } catch {
+          setRepostItem(null);
+          setRepostType(null);
+        }
+      };
+
+      load();
+    } catch {
+      setRepostItem(null);
+      setRepostType(null);
+    }
+  }, [repostUrl]);
+
+  useEffect(() => {
+    const container = mediaContainerRef.current;
+    if (!container) return;
+
+    const getScrollParent = (el: HTMLElement | null): HTMLElement | null => {
+      let node = el?.parentElement ?? null;
+      while (node) {
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") {
+          return node;
+        }
+        node = node.parentElement;
+      }
+      return null;
+    };
+
+    const root = getScrollParent(container);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsInView(entry.isIntersecting);
+        if (!entry.isIntersecting) {
+          if (mediaRef.current) mediaRef.current.muted = true;
+        }
+      },
+      { root, threshold: 0.2 }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [mediaSrc, isVideo, isAudio]);
 
   if (isLoading) {
     return (
@@ -258,23 +440,6 @@ export default function PostDetailPage() {
       </div>
     );
   }
-
-  const createdAt = safeDate(post.createdAt);
-  const displayTime = createdAt
-    ? formatDistanceToNow(createdAt, { addSuffix: true })
-    : "Unknown time";
-
-  const isAnon = !!post.isAnonymous;
-  const author = post.author;
-  const authorUsername = !isAnon && author?.username ? String(author.username) : null;
-  const authorName = isAnon ? "Anonymous" : author?.displayName || "User";
-  const authorAvatar = author?.avatar;
-
-  const yayCount = safeNum(post.yayCount);
-  const nayCount = safeNum(post.nayCount);
-  const commentCount = safeNum(post.commentCount);
-  const shareCount = safeNum(post.shareCount);
-  const viewCount = safeNum(post.viewCount);
 
   return (
     <div className="h-full overflow-y-auto py-4 space-y-4 relative">
@@ -329,16 +494,171 @@ export default function PostDetailPage() {
           </button>
         </div>
 
-        <p className="text-foreground text-lg whitespace-pre-wrap mb-4">{post.content}</p>
+        <p className="text-foreground text-lg whitespace-pre-wrap mb-4">{displayText}</p>
 
-        {Array.isArray(post.mediaUrls) && post.mediaUrls.length > 0 && (
-          <div className="mb-4 rounded-xl overflow-hidden">
-            <img
-              src={post.mediaUrls[0]}
-              alt="Post media"
-              className="w-full max-h-[500px] object-cover"
-              loading="lazy"
-            />
+        {repostUrl && repostItem && repostType && (
+          <div className="mb-6 rounded-xl border border-border bg-muted/30 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Avatar
+                src={(repostItem as any).author?.avatar ?? null}
+                name={(repostItem as any).author?.displayName || 'User'}
+                size="sm"
+              />
+              <div className="text-sm">
+                <div className="font-medium text-foreground">
+                  {(repostItem as any).author?.displayName || 'User'}
+                </div>
+                {(repostItem as any).author?.username && (
+                  <div className="text-muted-foreground text-xs">
+                    @{(repostItem as any).author?.username}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {(repostItem as any).title && (
+              <div className="text-sm font-semibold text-foreground mb-1">
+                {(repostItem as any).title}
+              </div>
+            )}
+
+            <div className="text-sm text-muted-foreground whitespace-pre-wrap mb-2">
+              {(repostItem as any).content}
+            </div>
+
+            {(() => {
+              const mediaUrls = Array.isArray((repostItem as any).mediaUrls)
+                ? (repostItem as any).mediaUrls
+                : [];
+              const mediaTypes = Array.isArray((repostItem as any).mediaTypes)
+                ? (repostItem as any).mediaTypes
+                : [];
+              const raw = mediaUrls[0];
+              if (!raw) return null;
+
+              const src =
+                raw && (raw.startsWith('http') || raw.startsWith('data:'))
+                  ? raw
+                  : `${API_URL.replace(/\/api\/v1$/, '')}${raw.startsWith('/') ? '' : '/'}${raw}`;
+              const type = mediaTypes[0] ?? '';
+              const isLink = type === 'link';
+
+              const embed = (() => {
+                try {
+                  const u = new URL(src);
+                  const host = u.hostname.replace(/^www\./, '').toLowerCase();
+                  if (host === 'youtu.be' || host.includes('youtube.com')) {
+                    let videoId = '';
+                    if (host === 'youtu.be') videoId = u.pathname.replace('/', '');
+                    else if (u.pathname.startsWith('/embed/')) videoId = u.pathname.split('/embed/')[1] || '';
+                    else if (u.pathname.startsWith('/shorts/')) videoId = u.pathname.split('/shorts/')[1] || '';
+                    else videoId = u.searchParams.get('v') || '';
+                    if (!videoId) return null;
+                    return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`;
+                  }
+                  if (host.includes('facebook.com') || host === 'fb.watch') {
+                    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(src)}&show_text=false&width=560`;
+                  }
+                  return null;
+                } catch {
+                  return null;
+                }
+              })();
+
+              if (embed) {
+                return (
+                  <div className="w-full max-h-[200px] bg-black flex items-center justify-center rounded-lg overflow-hidden">
+                    <iframe
+                      src={embed}
+                      className="w-full h-[200px]"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      title="Reposted media"
+                    />
+                  </div>
+                );
+              }
+
+              if (isLink) {
+                return (
+                  <a
+                    href={src}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block border border-border rounded-lg p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+                  >
+                    {src}
+                  </a>
+                );
+              }
+
+              return (
+                <img
+                  src={src}
+                  alt="Reposted media"
+                  className="w-full max-h-64 object-cover rounded-lg"
+                />
+              );
+            })()}
+
+            <div className="mt-2 text-xs text-muted-foreground">
+              {repostType === 'post' ? 'Original Post' : repostType === 'primer' ? 'Original Primer' : 'Original Proposition'} ·{' '}
+              <a href={repostUrl} className="underline" target="_blank" rel="noreferrer">
+                View
+              </a>
+            </div>
+          </div>
+        )}
+
+        {mediaSrc && (
+          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+            {embed ? (
+              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                <iframe
+                  src={isInView ? embed.src : "about:blank"}
+                  className="w-full h-[350px]"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  title="Embedded media"
+                />
+              </div>
+            ) : isVideo ? (
+              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                <video
+                  src={mediaSrc}
+                  controls
+                  muted
+                  autoPlay
+                  playsInline
+                  loop
+                  ref={mediaRef as React.RefObject<HTMLVideoElement>}
+                  className="w-full max-h-[350px] object-contain"
+                />
+              </div>
+            ) : isAudio ? (
+              <audio
+                ref={mediaRef as React.RefObject<HTMLAudioElement>}
+                src={mediaSrc}
+                controls
+                className="w-full"
+              />
+            ) : isLink ? (
+              <a
+                href={mediaSrc}
+                target="_blank"
+                rel="noreferrer"
+                className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+              >
+                {mediaSrc}
+              </a>
+            ) : (
+              <img
+                src={mediaSrc}
+                alt="Post media"
+                className="w-full max-h-[500px] object-cover"
+                loading="lazy"
+              />
+            )}
           </div>
         )}
 
@@ -362,7 +682,10 @@ export default function PostDetailPage() {
               <span>Nay</span>
             </button>
 
-            <button className="flex items-center gap-2 px-4 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted">
+            <button
+              onClick={handleShare}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted"
+            >
               <Share2 className="w-5 h-5" />
               <span>Share</span>
             </button>
@@ -381,6 +704,13 @@ export default function PostDetailPage() {
           </button>
         </div>
       </Card>
+
+      <ShareDialog
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        itemTitle={post?.content?.slice(0, 60) || "Post"}
+        itemUrl={`${typeof window !== "undefined" ? window.location.origin : ""}/posts/${encodeURIComponent(postKey ?? "")}`}
+      />
 
       <Card className="p-6">
         <form onSubmit={handleComment} className="flex items-start gap-3">
