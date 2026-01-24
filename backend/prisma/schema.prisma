@@ -82,6 +82,15 @@ model User {
   reportsMade     Report[] @relation("Reporter")
   reportsReceived Report[] @relation("Reported")
 
+  // The Floor
+  channelsCreated Channel[]
+  videosUploaded  Video[]
+  channelSubscriptions ChannelSubscription[]
+  channelYays     ChannelYay[]
+  channelNays     ChannelNay[]
+  videoYays       VideoYay[]
+  videoNays       VideoNay[]
+
   // Sessions
   sessions      Session[]
   refreshTokens RefreshToken[]
@@ -168,6 +177,121 @@ model Block {
   @@unique([blockerId, blockedId])
   @@index([blockerId])
   @@index([blockedId])
+}
+
+// ============================================
+// THE FLOOR: CHANNELS & VIDEOS
+// ============================================
+
+model Channel {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId     String   @db.ObjectId
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String   @unique
+  description String?
+  avatar      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  videos      Video[]
+  subscribers ChannelSubscription[]
+  yays        ChannelYay[]
+  nays        ChannelNay[]
+
+  @@index([ownerId])
+  @@index([createdAt])
+}
+
+model Video {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  channelId      String   @db.ObjectId
+  channel        Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  uploaderId     String   @db.ObjectId
+  uploader       User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  mediaUrl       String
+  mediaType      String
+  thumbnailUrl   String?
+  durationSeconds Int?
+  category       String?
+  viewCount      Int      @default(0)
+  isPublic       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  yays           VideoYay[]
+  nays           VideoNay[]
+
+  @@index([channelId])
+  @@index([uploaderId])
+  @@index([createdAt])
+}
+
+model ChannelSubscription {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  channelId String   @db.ObjectId
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, userId])
+  @@index([channelId])
+  @@index([userId])
+}
+
+model ChannelYay {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  channelId String   @db.ObjectId
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, userId])
+  @@index([channelId])
+  @@index([userId])
+}
+
+model ChannelNay {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  channelId String   @db.ObjectId
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, userId])
+  @@index([channelId])
+  @@index([userId])
+}
+
+model VideoYay {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  videoId   String   @db.ObjectId
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([videoId, userId])
+  @@index([videoId])
+  @@index([userId])
+}
+
+model VideoNay {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  videoId   String   @db.ObjectId
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([videoId, userId])
+  @@index([videoId])
+  @@index([userId])
 }
 
 // ============================================

@@ -328,6 +328,12 @@
   background-image: url('/nav/unchecked.png');
 }
 
+/* The Floor-only unchecked checkbox */
+.floor-checkbox[data-state="unchecked"] {
+  background-image: url('/nav/unchecked_w.png');
+}
+
+
 
 @keyframes fadeIn {
   from {

@@ -16,11 +16,32 @@ type AuthState = {
 
 let checkAuthInFlight: Promise<void> | null = null;
 let checkAuthBlockedUntil = 0; // ms timestamp
+const USER_STORAGE_KEY = "authUser";
+
+const loadStoredUser = (): User | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as User;
+  } catch {
+    return null;
+  }
+};
+
+const storeUser = (user: User | null) => {
+  if (typeof window === "undefined") return;
+  if (!user) {
+    localStorage.removeItem(USER_STORAGE_KEY);
+    return;
+  }
+  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+};
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
+  user: loadStoredUser(),
   isLoading: true,
-  isAuthenticated: false,
+  isAuthenticated: Boolean(getToken()),
 
   login: async (emailOrUsername: string, password: string) => {
     set({ isLoading: true });
@@ -40,6 +61,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     setTokens(accessToken, refreshToken);
 
+    storeUser(user);
     set({
       user,
       isAuthenticated: true,
@@ -65,6 +87,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     setTokens(accessToken, refreshToken);
 
+    storeUser(user);
     set({
       user,
       isAuthenticated: true,
@@ -80,6 +103,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     clearTokens();
+    storeUser(null);
 
     set({
       user: null,
@@ -94,6 +118,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   const token = getToken();
 
   if (!token) {
+    storeUser(null);
     set({ isLoading: false, isAuthenticated: false, user: null });
     return;
   }
@@ -113,6 +138,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       const response = await auth.me();
 
+      storeUser(response.data);
       set({
         user: response.data,
         isAuthenticated: true,
@@ -122,8 +148,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const status = err?.status ?? err?.response?.status;
 
       if (status === 401) {
-        // Use your existing logout flow (also hits backend logout, then clears tokens)
-        await get().logout();
+        clearTokens();
+        storeUser(null);
+        set({ user: null, isAuthenticated: false, isLoading: false });
         return;
       }
 
@@ -147,6 +174,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   updateUser: (userData: Partial<User>) => {
     const currentUser = get().user;
-    if (currentUser) set({ user: { ...currentUser, ...userData } });
+    if (currentUser) {
+      const nextUser = { ...currentUser, ...userData };
+      storeUser(nextUser);
+      set({ user: nextUser });
+    }
   },
 }));

@@ -179,6 +179,30 @@ export const createGroupSchema = z.object({
   }),
 });
 
+// The Floor: Channel schema
+export const createChannelSchema = z.object({
+  body: z.object({
+    name: z.string().min(2, 'Channel name is required').max(80, 'Channel name too long'),
+    description: z.string().max(1000).optional(),
+    avatar: z.string().url().optional(),
+  }),
+});
+
+// The Floor: Video schema
+export const createVideoSchema = z.object({
+  body: z.object({
+    channelId: objectId,
+    title: z.string().min(2, 'Title is required').max(200, 'Title too long'),
+    description: z.string().max(5000).optional(),
+    mediaUrl: z.string().url('Invalid media URL'),
+    mediaType: z.string().min(1, 'Media type is required'),
+    thumbnailUrl: z.string().url().optional(),
+    durationSeconds: z.number().int().min(0).max(24 * 60 * 60).optional(),
+    category: z.string().max(60).optional(),
+    isPublic: z.boolean().optional(),
+  }),
+});
+
 // Story schema
 export const createStorySchema = z.object({
   body: z.object({

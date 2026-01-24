@@ -171,8 +171,6 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
   const body = text ? safeJsonParse(text) : null;
 
   if (!res.ok) {
-    // Only clear tokens if we are STILL unauthorized after refresh attempt.
-    if (res.status === 401) clearTokens();
 
     const message =
       body?.message ||
@@ -214,6 +212,49 @@ export interface UserProfile extends User {
   associatesCount?: number;
   isFollowing?: boolean;
   isBlocked?: boolean;
+}
+
+export interface Channel {
+  id: string;
+  ownerId: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  avatar?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  owner?: User;
+  subscribersCount?: number;
+  videosCount?: number;
+  isSubscribed?: boolean;
+  yayCount?: number;
+  nayCount?: number;
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+}
+
+export interface Video {
+  id: string;
+  channelId: string;
+  uploaderId: string;
+  title: string;
+  description?: string | null;
+  mediaUrl: string;
+  mediaType: string;
+  thumbnailUrl?: string | null;
+  durationSeconds?: number | null;
+  category?: string | null;
+  viewCount?: number;
+  isPublic?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  channel?: Channel;
+  uploader?: User;
+  yayCount?: number;
+  nayCount?: number;
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+  commentCount?: number;
 }
 
 export interface Comment {
@@ -598,6 +639,159 @@ export const memos = {
     fetchAPI<ApiResponse<null>>(`/memos/${encodeURIComponent(memoId)}/read`, {
       method: "POST",
     }),
+};
+
+/* =====================================================
+   THE FLOOR
+===================================================== */
+export type CreateChannelPayload = {
+  name: string;
+  description?: string;
+  avatar?: string;
+};
+
+export type CreateVideoPayload = {
+  channelId: string;
+  title: string;
+  description?: string;
+  mediaUrl: string;
+  mediaType: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  category?: string;
+  isPublic?: boolean;
+};
+
+export const channels = {
+  create: (payload: CreateChannelPayload) =>
+    fetchAPI<ApiResponse<Channel>>(`/channels`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  my: () => fetchAPI<ApiResponse<Channel[]>>(`/channels/my`),
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Channel>>(`/channels/${encodeURIComponent(id)}`),
+
+  subscriptions: (limit = 20) =>
+    fetchAPI<ApiResponse<Channel[]>>(`/channels/subscriptions?limit=${limit}`),
+
+  getVideos: (id: string, page = 1, limit = 24) =>
+    fetchAPI<PaginatedResponse<Video>>(
+      `/channels/${encodeURIComponent(id)}/videos?page=${page}&limit=${limit}`
+    ),
+
+  subscribe: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/channels/${encodeURIComponent(id)}/subscribe`, {
+      method: "POST",
+    }),
+
+  unsubscribe: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/channels/${encodeURIComponent(id)}/subscribe`, {
+      method: "DELETE",
+    }),
+
+  yay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/channels/${encodeURIComponent(id)}/yay`,
+      { method: "POST" }
+    ),
+
+  removeYay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/channels/${encodeURIComponent(id)}/yay`,
+      { method: "DELETE" }
+    ),
+
+  nay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/channels/${encodeURIComponent(id)}/nay`,
+      { method: "POST" }
+    ),
+
+  removeNay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/channels/${encodeURIComponent(id)}/nay`,
+      { method: "DELETE" }
+    ),
+
+  uploadAvatar: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return fetchAPI<ApiResponse<{ url: string; mediaType: string }>>(`/channels/avatar`, {
+      method: "POST",
+      body: form,
+    });
+  },
+};
+
+export const videos = {
+  create: (payload: CreateVideoPayload) =>
+    fetchAPI<ApiResponse<Video>>(`/videos`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  list: (params?: { q?: string; category?: string; page?: number; limit?: number }) => {
+    const searchParams = new URLSearchParams();
+    if (params?.q) searchParams.set("q", params.q);
+    if (params?.category) searchParams.set("category", params.category);
+    if (params?.page) searchParams.set("page", String(params.page));
+    if (params?.limit) searchParams.set("limit", String(params.limit));
+    const qs = searchParams.toString();
+    return fetchAPI<PaginatedResponse<Video>>(`/videos${qs ? `?${qs}` : ""}`);
+  },
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Video>>(`/videos/${encodeURIComponent(id)}`),
+
+  view: (id: string) =>
+    fetchAPI<ApiResponse<{ viewCount: number }>>(`/videos/${encodeURIComponent(id)}/view`, {
+      method: "POST",
+    }),
+
+  yay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/videos/${encodeURIComponent(id)}/yay`,
+      { method: "POST" }
+    ),
+
+  removeYay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/videos/${encodeURIComponent(id)}/yay`,
+      { method: "DELETE" }
+    ),
+
+  nay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/videos/${encodeURIComponent(id)}/nay`,
+      { method: "POST" }
+    ),
+
+  removeNay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; nayCount: number }>>(
+      `/videos/${encodeURIComponent(id)}/nay`,
+      { method: "DELETE" }
+    ),
+
+  uploadVideo: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return fetchAPI<ApiResponse<{ url: string; mediaType: string }>>(`/videos/media`, {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  uploadThumbnail: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return fetchAPI<ApiResponse<{ url: string; mediaType: string }>>(`/videos/thumbnail`, {
+      method: "POST",
+      body: form,
+    });
+  },
 };
 
 /* =====================================================

@@ -2,9 +2,12 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAuthStore } from '@/store/auth';
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
+  const checkAuth = useAuthStore((s) => s.checkAuth);
+
   // Create QueryClient inside component to avoid sharing between requests
   const [queryClient] = useState(
     () =>
@@ -18,6 +21,10 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         },
       })
   );
+
+  useEffect(() => {
+    void checkAuth();
+  }, [checkAuth]);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -10,6 +10,8 @@ import notificationRoutes from './notification.routes.js';
 import storyRoutes from './story.routes.js';
 import searchRoutes from './search.routes.js';
 import commentRoutes from './comment.routes.js';
+import channelRoutes from './channel.routes.js';
+import videoRoutes from './video.routes.js';
 
 const router = Router();
 
@@ -34,5 +36,7 @@ router.use('/notifications', notificationRoutes);
 router.use('/stories', storyRoutes);
 router.use('/search', searchRoutes);
 router.use('/comments', commentRoutes);
+router.use('/channels', channelRoutes);
+router.use('/videos', videoRoutes);
 
 export default router;

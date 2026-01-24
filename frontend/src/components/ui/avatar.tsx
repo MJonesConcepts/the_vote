@@ -16,6 +16,7 @@ export function Avatar({ src, name, size = 'md' }: AvatarProps) {
     <img
       src={imageSrc}
       alt={name || 'User avatar'}
+      suppressHydrationWarning
       className={clsx(
         'rounded-full object-cover',
         size === 'sm' && 'w-8 h-8',

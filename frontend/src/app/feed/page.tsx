@@ -277,7 +277,7 @@ const handlePostRemove = (postId: string) => {
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Header Strip - Location, One Word, Theme */}
-      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-4 flex-shrink-0">
+      <div className="max-w-3xl w-full mx-auto flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-4 flex-shrink-0">
         <div className="flex items-center justify-btween gap-40">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
@@ -302,7 +302,7 @@ const handlePostRemove = (postId: string) => {
       </div>
 
       {/* Carousel */}
-      <div className="flex-shrink-0 pb-3">
+      <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
         <div className="relative">
           <div className="overflow-hidden rounded-lg relative">
             <div
@@ -359,7 +359,7 @@ const handlePostRemove = (postId: string) => {
       </div>
 
       {/* Exercise Your Voice Input */}
-      <div className="flex gap-2 mb-3 flex-shrink-0">
+      <div className="max-w-3xl w-full mx-auto flex gap-2 mb-3 flex-shrink-0">
         <div className="w-10 h-10 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold">
           {user?.displayName?.charAt(0) || 'G'}
         </div>
@@ -409,7 +409,7 @@ const handlePostRemove = (postId: string) => {
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3 pr-2">
         {isInitialLoad ? (
           // Loading skeletons
-          <div className="space-y-4">
+          <div className="max-w-3xl w-full mx-auto space-y-4">
             {[1, 2, 3].map((i) => (
               <Card key={i} className="p-4 animate-pulse">
                 <div className="flex items-center gap-3 mb-4">
@@ -428,7 +428,7 @@ const handlePostRemove = (postId: string) => {
           </div>
         ) : feedItems.length === 0 ? (
           // Empty state
-          <Card className="p-8 text-center">
+          <Card className="max-w-3xl w-full mx-auto p-8 text-center">
             <p className="text-muted-foreground mb-4">No posts yet. Be the first to share!</p>
             <Link
               href="/create"
@@ -441,7 +441,8 @@ const handlePostRemove = (postId: string) => {
         ) : (
           // Feed items
           <>
-            {feedItems.map((item, index) => {
+            <div className="max-w-3xl w-full mx-auto space-y-3">
+              {feedItems.map((item, index) => {
               const data = getItemData(item);
               if (!data || !data.id) return null;
 
@@ -451,7 +452,8 @@ const handlePostRemove = (postId: string) => {
                   item={item}
                 />
               );
-            })}
+              })}
+            </div>
 
             {/* Infinite scroll trigger */}
             <div

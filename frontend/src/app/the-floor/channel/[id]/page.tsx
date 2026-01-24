@@ -1,0 +1,191 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { Bell, UserPlus, ThumbsUp, ThumbsDown } from 'lucide-react';
+
+import { Avatar, Button, Card } from '@/components/ui';
+import { channels, type Channel, type Video } from '@/lib/api';
+import { useAuthStore } from '@/store/auth';
+
+export default function ChannelDetailPage() {
+  const params = useParams();
+  const channelId = String((params as any)?.id || '');
+  const { isAuthenticated } = useAuthStore();
+
+  const [channel, setChannel] = useState<Channel | null>(null);
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubscribing, setIsSubscribing] = useState(false);
+  const [isReacting, setIsReacting] = useState(false);
+
+  useEffect(() => {
+    if (!channelId) return;
+    const load = async () => {
+      try {
+        setIsLoading(true);
+        const [channelRes, videosRes] = await Promise.all([
+          channels.getById(channelId),
+          channels.getVideos(channelId, 1, 40),
+        ]);
+        setChannel(channelRes.data);
+        setVideos(videosRes.data ?? []);
+      } catch (error) {
+        console.error('Failed to load channel:', error);
+        setChannel(null);
+        setVideos([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    load();
+  }, [channelId]);
+
+  const handleSubscribe = async () => {
+    if (!channel) return;
+    if (!isAuthenticated) {
+      return;
+    }
+    try {
+      setIsSubscribing(true);
+      if (channel.isSubscribed) {
+        await channels.unsubscribe(channel.id);
+        setChannel({ ...channel, isSubscribed: false });
+      } else {
+        await channels.subscribe(channel.id);
+        setChannel({ ...channel, isSubscribed: true });
+      }
+    } catch (error) {
+      console.error('Failed to update subscription:', error);
+    } finally {
+      setIsSubscribing(false);
+    }
+  };
+
+  const handleYay = async () => {
+    if (!channel || !isAuthenticated || isReacting) return;
+    try {
+      setIsReacting(true);
+      if (channel.hasYayed) {
+        const res = await channels.removeYay(channel.id);
+        setChannel({ ...channel, hasYayed: false, yayCount: res.data.yayCount, nayCount: res.data.nayCount });
+        return;
+      }
+      const res = await channels.yay(channel.id);
+      setChannel({ ...channel, hasYayed: true, hasNayed: false, yayCount: res.data.yayCount, nayCount: res.data.nayCount });
+    } catch (error) {
+      console.error('Failed to yay channel:', error);
+    } finally {
+      setIsReacting(false);
+    }
+  };
+
+  const handleNay = async () => {
+    if (!channel || !isAuthenticated || isReacting) return;
+    try {
+      setIsReacting(true);
+      if (channel.hasNayed) {
+        const res = await channels.removeNay(channel.id);
+        setChannel({ ...channel, hasNayed: false, yayCount: res.data.yayCount, nayCount: res.data.nayCount });
+        return;
+      }
+      const res = await channels.nay(channel.id);
+      setChannel({ ...channel, hasNayed: true, hasYayed: false, yayCount: res.data.yayCount, nayCount: res.data.nayCount });
+    } catch (error) {
+      console.error('Failed to nay channel:', error);
+    } finally {
+      setIsReacting(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#0c1412] text-emerald-50 p-6">
+        <Card className="p-6 bg-[#0f1a17] border-emerald-900/70">Loading...</Card>
+      </div>
+    );
+  }
+
+  if (!channel) {
+    return (
+      <div className="min-h-screen bg-[#0c1412] text-emerald-50 p-6">
+        <Card className="p-6 bg-[#0f1a17] border-emerald-900/70">Channel not found.</Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0c1412] text-emerald-50 p-6">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <Card className="p-6 bg-[#0f1a17] border-emerald-900/70">
+          <div className="flex items-center gap-4">
+            <Avatar src={channel.avatar} name={channel.name} size="lg" />
+            <div className="flex-1">
+              <h1 className="text-2xl font-display font-bold">{channel.name}</h1>
+              <p className="text-emerald-200/70 text-sm">
+                {channel.subscribersCount ?? 0} subscribers • {channel.videosCount ?? 0} videos
+              </p>
+              {channel.description ? (
+                <p className="text-emerald-200/70 mt-2">{channel.description}</p>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={handleSubscribe}
+                disabled={isSubscribing}
+                className={`gap-2 ${
+                  channel.isSubscribed
+                    ? 'bg-emerald-900/40 text-emerald-100 hover:bg-emerald-900/60'
+                    : 'bg-emerald-500 text-emerald-950 hover:bg-emerald-400'
+                }`}
+              >
+                {channel.isSubscribed ? <Bell className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                {channel.isSubscribed ? 'Subscribed' : 'Subscribe'}
+              </Button>
+              <button
+                onClick={handleYay}
+                className={`px-3 py-2 rounded-lg border border-emerald-900/60 text-sm flex items-center gap-1 ${
+                  channel.hasYayed ? 'bg-emerald-500/20 text-emerald-100' : 'text-emerald-200/70 hover:text-emerald-50'
+                }`}
+              >
+                <ThumbsUp className="w-4 h-4" /> {channel.yayCount ?? 0}
+              </button>
+              <button
+                onClick={handleNay}
+                className={`px-3 py-2 rounded-lg border border-emerald-900/60 text-sm flex items-center gap-1 ${
+                  channel.hasNayed ? 'bg-emerald-500/20 text-emerald-100' : 'text-emerald-200/70 hover:text-emerald-50'
+                }`}
+              >
+                <ThumbsDown className="w-4 h-4" /> {channel.nayCount ?? 0}
+              </button>
+            </div>
+          </div>
+        </Card>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {videos.map((video) => {
+            const vid = (video as any)?.id ?? (video as any)?._id ?? '';
+            return (
+              <Link key={vid} href={`/the-floor/watch/${vid}`} className="group">
+              <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60">
+                <img
+                  src={video.thumbnailUrl || '/thumbnails/prop_thumb_1.png'}
+                  alt={video.title}
+                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
+                />
+              </div>
+              <div className="mt-3">
+                <p className="font-semibold text-emerald-50 leading-snug line-clamp-2">{video.title}</p>
+                <p className="text-xs text-emerald-200/60">
+                  {video.viewCount ?? 0} views • {new Date(video.createdAt || Date.now()).toLocaleDateString()}
+                </p>
+              </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
