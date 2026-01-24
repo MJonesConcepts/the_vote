@@ -11,6 +11,7 @@ export const sanitizeUser = (user: User): SafeUser => ({
   coverImage: user.coverImage,
   bio: user.bio,
   location: user.location,
+  timeZone: (user as any).timeZone ?? null,
   website: user.website,
   isVerified: user.isVerified,
   isPrivate: user.isPrivate,

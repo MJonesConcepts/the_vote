@@ -67,6 +67,8 @@ export default function CreatePage() {
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [mediaLinks, setMediaLinks] = useState<string[]>([]);
   const [mediaLinkInput, setMediaLinkInput] = useState('');
+  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [allowTextResponse, setAllowTextResponse] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -246,6 +248,7 @@ export default function CreatePage() {
           mediaUrls,
           mediaTypes,
           visibility,
+          isAnonymous,
         });
 
         router.push(`/posts/${result.data.id}`);
@@ -263,6 +266,8 @@ export default function CreatePage() {
           mediaTypes,
           visibility,
           options: validOptions,
+          isAnonymous,
+          allowTextResponse,
         });
 
         router.push(`/primers/${result.data.id}`);
@@ -365,6 +370,21 @@ export default function CreatePage() {
                 className="w-full min-h-[150px] bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none"
                 required
               />
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setIsAnonymous((prev) => !prev)}
+                className={clsx(
+                  'px-4 py-2 rounded-xl border-2 text-sm font-medium transition-all',
+                  isAnonymous
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border text-muted-foreground hover:border-primary/50'
+                )}
+              >
+                {isAnonymous ? 'Anonymous: On' : 'Anonymous: Off'}
+              </button>
             </div>
 
             {/* Media Upload */}
@@ -534,6 +554,26 @@ export default function CreatePage() {
                     </button>
                   )}
                 </div>
+              </div>
+            )}
+
+            {contentType === 'primer' && (
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAllowTextResponse((prev) => !prev)}
+                  className={clsx(
+                    'px-4 py-2 rounded-xl border-2 text-sm font-medium transition-all',
+                    allowTextResponse
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:border-primary/50'
+                  )}
+                >
+                  {allowTextResponse ? 'Text Response: On' : 'Text Response: Off'}
+                </button>
+                <p className="text-xs text-muted-foreground self-center">
+                  When on, voters can add a short written response.
+                </p>
               </div>
             )}
 

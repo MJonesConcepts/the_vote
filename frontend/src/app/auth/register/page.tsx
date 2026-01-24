@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, User, AtSign, Eye, EyeOff, Camera } from 'lucide-react';
@@ -8,7 +8,32 @@ import { Card, Button, Input, Avatar } from '@/components/ui';
 import { useAuthStore } from '@/store/auth';
 import { ApiError, users } from '@/lib/api';
 
-console.log('users keys:', Object.keys(users));
+const TIME_ZONES = [
+  { value: 'America/Los_Angeles', label: 'Pacific Time (US & Canada)' },
+  { value: 'America/Denver', label: 'Mountain Time (US & Canada)' },
+  { value: 'America/Chicago', label: 'Central Time (US & Canada)' },
+  { value: 'America/New_York', label: 'Eastern Time (US & Canada)' },
+  { value: 'America/Anchorage', label: 'Alaska' },
+  { value: 'Pacific/Honolulu', label: 'Hawaii' },
+  { value: 'America/Phoenix', label: 'Arizona' },
+  { value: 'America/Mexico_City', label: 'Mexico City' },
+  { value: 'America/Sao_Paulo', label: 'Sao Paulo' },
+  { value: 'Europe/London', label: 'London (GMT)' },
+  { value: 'Europe/Paris', label: 'Paris' },
+  { value: 'Europe/Berlin', label: 'Berlin' },
+  { value: 'Europe/Madrid', label: 'Madrid' },
+  { value: 'Europe/Rome', label: 'Rome' },
+  { value: 'Africa/Johannesburg', label: 'Johannesburg' },
+  { value: 'Asia/Dubai', label: 'Dubai' },
+  { value: 'Asia/Kolkata', label: 'India Standard Time' },
+  { value: 'Asia/Bangkok', label: 'Bangkok' },
+  { value: 'Asia/Shanghai', label: 'China Standard Time' },
+  { value: 'Asia/Tokyo', label: 'Tokyo' },
+  { value: 'Asia/Seoul', label: 'Seoul' },
+  { value: 'Australia/Sydney', label: 'Sydney' },
+  { value: 'Australia/Perth', label: 'Perth' },
+  { value: 'Pacific/Auckland', label: 'Auckland' },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -18,6 +43,8 @@ export default function RegisterPage() {
     email: '',
     username: '',
     displayName: '',
+    location: '',
+    timeZone: '',
     password: '',
     confirmPassword: '',
   });
@@ -26,6 +53,15 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      setFormData((prev) => ({ ...prev, timeZone: prev.timeZone || tz }));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
@@ -81,6 +117,16 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!formData.location.trim()) {
+      setError('Location is required');
+      return;
+    }
+
+    if (!formData.timeZone.trim()) {
+      setError('Time zone is required');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -89,6 +135,8 @@ export default function RegisterPage() {
         formData.email,
         formData.username,
         formData.displayName,
+        formData.location,
+        formData.timeZone,
         formData.password
       );
 
@@ -200,6 +248,39 @@ router.push('/feed');
                 icon={<User className="w-5 h-5" />}
                 required
               />
+            </div>
+
+            <Input
+              label="Location"
+              type="text"
+              name="location"
+              placeholder="City, State/Province, Country"
+              value={formData.location}
+              onChange={handleChange}
+              icon={<User className="w-5 h-5" />}
+              required
+            />
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">Time Zone</label>
+              <select
+                name="timeZone"
+                value={formData.timeZone}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, timeZone: e.target.value }))
+                }
+                className="w-full rounded-xl border border-border bg-input px-4 py-3 text-foreground"
+                required
+              >
+                <option value="" disabled>
+                  Select time zone
+                </option>
+                {TIME_ZONES.map((tz) => (
+                  <option key={tz.value} value={tz.value}>
+                    {tz.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="relative">

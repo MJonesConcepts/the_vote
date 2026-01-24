@@ -8,7 +8,7 @@ type AuthState = {
   isAuthenticated: boolean;
 
   login: (emailOrUsername: string, password: string) => Promise<void>;
-  register: (email: string, username: string, displayName: string, password: string) => Promise<void>;
+  register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
@@ -69,10 +69,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
 
-  register: async (email: string, username: string, displayName: string, password: string) => {
+  register: async (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => {
     set({ isLoading: true });
 
-    const response = await auth.register(email, username, displayName, password);
+    const response = await auth.register(email, username, displayName, location, timeZone, password);
 
     // ✅ canonical backend response:
     // { success, data: { user, accessToken, refreshToken } }

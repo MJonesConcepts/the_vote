@@ -22,6 +22,20 @@ router.get(
 
 // Get explore/discover feed (FINITE pagination)
 router.get(
+  '/associates',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { limit } = req.query;
+    const result = await feedService.getAssociatesFeed(
+      req.user!.userId,
+      Number(limit) || 3
+    );
+    res.json(ApiResponse.paginated(result.data, result.pagination));
+  })
+);
+
+// Get explore/discover feed (FINITE pagination)
+router.get(
   '/explore',
   optionalAuth,
   asyncHandler(async (req: Request, res: Response) => {

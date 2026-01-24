@@ -48,6 +48,14 @@ export const registerSchema = z.object({
       .string()
       .min(1, 'Display name is required')
       .max(50, 'Display name must be at most 50 characters'),
+    location: z
+      .string()
+      .min(2, 'Location is required')
+      .max(100, 'Location must be at most 100 characters'),
+    timeZone: z
+      .string()
+      .min(2, 'Time zone is required')
+      .max(80, 'Time zone must be at most 80 characters'),
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')
@@ -112,6 +120,7 @@ export const createPrimerSchema = z.object({
       .optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
     isAnonymous: z.boolean().optional(),
+    allowTextResponse: z.boolean().optional(),
   }),
 });
 
@@ -134,6 +143,7 @@ export const createPropositionSchema = z.object({
       .max(10, 'Maximum 10 options allowed'),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
     isAnonymous: z.boolean().optional(),
+    allowTextResponse: z.boolean().optional(),
     votingPeriodDays: z.number().min(1).max(30).optional(),
   }),
 });
@@ -142,6 +152,7 @@ export const voteSchema = z.object({
   body: z.object({
     optionId: objectId,
     isAnonymous: z.boolean().optional(),
+    textResponse: z.string().max(2000).optional(),
   }),
 });
 

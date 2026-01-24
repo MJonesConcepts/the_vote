@@ -37,6 +37,7 @@ export default function PropositionDetailPage() {
   const [isVoting, setIsVoting] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [textResponse, setTextResponse] = useState('');
   const [isInView, setIsInView] = useState(true);
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
@@ -69,7 +70,11 @@ export default function PropositionDetailPage() {
     setIsVoting(true);
 
     try {
-      const response = await propositions.vote(proposition.id, optionId);
+      const response = await propositions.vote(
+        proposition.id,
+        optionId,
+        textResponse.trim() || undefined
+      );
       setProposition((p) =>
         p
           ? {
@@ -81,6 +86,7 @@ export default function PropositionDetailPage() {
             }
           : p
       );
+      setTextResponse('');
     } catch (error) {
       console.error('Failed to vote:', error);
     } finally {
@@ -377,6 +383,21 @@ export default function PropositionDetailPage() {
             </div>
           )}
 
+
+          {proposition.allowTextResponse && !hasVoted && isActive && (
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-foreground mb-2">
+                Optional text response
+              </label>
+              <textarea
+                value={textResponse}
+                onChange={(e) => setTextResponse(e.target.value)}
+                placeholder="Add a short response..."
+                rows={3}
+                className="w-full rounded-xl border border-border bg-input px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+              />
+            </div>
+          )}
 
           {/* Voting Options */}
           <div className="space-y-3 mb-6">

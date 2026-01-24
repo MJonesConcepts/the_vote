@@ -9,6 +9,8 @@ type RegisterInput = {
   email: string;
   username: string;
   displayName: string;
+  location: string;
+  timeZone: string;
   password: string;
 };
 
@@ -73,6 +75,8 @@ export class AuthService {
         email,
         username,
         displayName: input.displayName.trim(),
+        location: input.location.trim(),
+        timeZone: input.timeZone.trim(),
         password: passwordHash,
       },
     });

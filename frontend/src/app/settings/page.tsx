@@ -20,6 +20,33 @@ import { Card, Button, Input, Avatar } from '@/components/ui';
 import { users, auth } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
+const TIME_ZONES = [
+  { value: 'America/Los_Angeles', label: 'Pacific Time (US & Canada)' },
+  { value: 'America/Denver', label: 'Mountain Time (US & Canada)' },
+  { value: 'America/Chicago', label: 'Central Time (US & Canada)' },
+  { value: 'America/New_York', label: 'Eastern Time (US & Canada)' },
+  { value: 'America/Anchorage', label: 'Alaska' },
+  { value: 'Pacific/Honolulu', label: 'Hawaii' },
+  { value: 'America/Phoenix', label: 'Arizona' },
+  { value: 'America/Mexico_City', label: 'Mexico City' },
+  { value: 'America/Sao_Paulo', label: 'Sao Paulo' },
+  { value: 'Europe/London', label: 'London (GMT)' },
+  { value: 'Europe/Paris', label: 'Paris' },
+  { value: 'Europe/Berlin', label: 'Berlin' },
+  { value: 'Europe/Madrid', label: 'Madrid' },
+  { value: 'Europe/Rome', label: 'Rome' },
+  { value: 'Africa/Johannesburg', label: 'Johannesburg' },
+  { value: 'Asia/Dubai', label: 'Dubai' },
+  { value: 'Asia/Kolkata', label: 'India Standard Time' },
+  { value: 'Asia/Bangkok', label: 'Bangkok' },
+  { value: 'Asia/Shanghai', label: 'China Standard Time' },
+  { value: 'Asia/Tokyo', label: 'Tokyo' },
+  { value: 'Asia/Seoul', label: 'Seoul' },
+  { value: 'Australia/Sydney', label: 'Sydney' },
+  { value: 'Australia/Perth', label: 'Perth' },
+  { value: 'Pacific/Auckland', label: 'Auckland' },
+];
+
 type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy';
 
 export default function SettingsPage() {
@@ -37,6 +64,7 @@ export default function SettingsPage() {
     displayName: '',
     bio: '',
     location: '',
+    timeZone: '',
     website: '',
   });
 
@@ -55,6 +83,7 @@ export default function SettingsPage() {
         displayName: user.displayName || '',
         bio: user.bio || '',
         location: user.location || '',
+        timeZone: user.timeZone || '',
         website: user.website || '',
       });
     }
@@ -317,6 +346,26 @@ export default function SettingsPage() {
                     }
                     placeholder="City, Country"
                   />
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Time Zone</label>
+                    <select
+                      value={profileForm.timeZone}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({ ...prev, timeZone: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-border bg-input px-4 py-3 text-foreground"
+                    >
+                      <option value="" disabled>
+                        Select time zone
+                      </option>
+                      {TIME_ZONES.map((tz) => (
+                        <option key={tz.value} value={tz.value}>
+                          {tz.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
                   <Input
                     label="Website"

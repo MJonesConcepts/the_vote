@@ -200,6 +200,7 @@ export interface User {
   coverImage?: string | null;
   bio?: string | null;
   location?: string | null;
+  timeZone?: string | null;
   website?: string | null;
 }
 
@@ -308,6 +309,7 @@ export interface Primer {
   visibility?: string;
   createdAt: string;
   updatedAt?: string;
+  allowTextResponse?: boolean;
 
   author?: User;
   isAnonymous?: boolean;
@@ -339,6 +341,7 @@ export type Proposition = {
   content: string;
   category: string;
   propositionCode?: string | null;
+  allowTextResponse?: boolean;
 
   // Voting
   options?: VoteOption[];
@@ -466,10 +469,10 @@ export const auth = {
       body: JSON.stringify({ emailOrUsername, password }),
     }),
 
-  register: (email: string, username: string, displayName: string, password: string) =>
+  register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) =>
     fetchAPI<ApiResponse<AuthPayload>>("/auth/register", {
       method: "POST",
-      body: JSON.stringify({ email, username, displayName, password }),
+      body: JSON.stringify({ email, username, displayName, location, timeZone, password }),
     }),
 
   me: () => fetchAPI<ApiResponse<User>>("/auth/me"),
@@ -807,6 +810,7 @@ export type CreatePrimerPayload = {
   options?: string[] | string;
   visibility?: string;
   isAnonymous?: boolean;
+  allowTextResponse?: boolean;
 };
 
 export const primers = {
@@ -1016,6 +1020,7 @@ export type CreatePropositionPayload = {
   mediaTypes?: string[] | string;
   visibility?: string;
   isAnonymous?: boolean;
+  allowTextResponse?: boolean;
 };
 
 export type VoteOption = {
@@ -1065,12 +1070,12 @@ export const propositions = {
   getById: (id: string) =>
     fetchAPI<ApiResponse<Proposition>>(`/propositions/${encodeURIComponent(id)}`),
 
-  vote: (id: string, optionId: string) =>
+  vote: (id: string, optionId: string, textResponse?: string) =>
     fetchAPI<ApiResponse<{ options: VoteOption[]; totalVotes: number }>>(
       `/propositions/${encodeURIComponent(id)}/vote`,
       {
         method: "POST",
-        body: JSON.stringify({ optionId }),
+        body: JSON.stringify({ optionId, textResponse }),
       }
     ),
 
@@ -1269,6 +1274,11 @@ export const feed = {
   getHome: async (page = 1, limit = 20) => {
     const raw = await fetchAPI<any>(`/feed/home?page=${page}&limit=${limit}`);
     return normalizeFeedResponse(raw, page, limit);
+  },
+
+  getAssociates: async (limit = 3) => {
+    const raw = await fetchAPI<any>(`/feed/associates?limit=${limit}`);
+    return normalizeFeedResponse(raw, 1, limit);
   },
 
   getExplore: async (page = 1, limit = 20) => {

@@ -116,6 +116,7 @@ export class UserService {
       displayName: string;
       bio: string;
       location: string;
+      timeZone: string;
       website: string;
       avatar: string;
       coverImage: string;

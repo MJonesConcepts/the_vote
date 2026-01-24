@@ -93,19 +93,22 @@ export default function AssociatesPage() {
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
+      const tz =
+        user?.timeZone ||
+        Intl.DateTimeFormat().resolvedOptions().timeZone;
       setTime(
         now.toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
           hour12: false,
-          timeZone: 'America/Los_Angeles',
+          timeZone: tz,
         })
       );
     };
     updateTime();
     const interval = setInterval(updateTime, 60000);
     return () => clearInterval(interval);
-  }, []);
+  }, [user?.timeZone]);
 
   const handleAssociate = async (targetId: string) => {
     if (!isAuthenticated) {
@@ -148,7 +151,9 @@ export default function AssociatesPage() {
         <div className="flex items-center justify-btween gap-40">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
-            <p className="font-medium text-foreground text-sm">Seattle WA, USA ({time})</p>
+            <p className="font-medium text-foreground text-sm">
+              {user?.location || 'Unknown location'} ({time})
+            </p>
           </div>
 
           <div className="flex flex-row items-center justify-btween gap-5">

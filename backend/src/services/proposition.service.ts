@@ -52,6 +52,7 @@ export class PropositionService {
           options,
           visibility: (data.visibility as any) || "PUBLIC",
           isAnonymous: data.isAnonymous || false,
+          allowTextResponse: data.allowTextResponse || false,
           status: "ARCHIVED",
           isArchived: true,
           archivedAt: new Date(),
@@ -71,6 +72,7 @@ export class PropositionService {
           tags: data.tags || [],
           visibility: (data.visibility as any) || "PUBLIC",
           isAnonymous: data.isAnonymous || false,
+          allowTextResponse: data.allowTextResponse || false,
           votingEndsAt,
 
           // Mongo-safe array field
@@ -251,7 +253,8 @@ export class PropositionService {
     propositionId: string,
     userId: string,
     optionId: string,
-    isAnonymous: boolean = false
+    isAnonymous: boolean = false,
+    textResponse?: string
   ): Promise<VoteOptionResponse[]> {
     const result = await prisma.$transaction(async (tx) => {
       const proposition = await tx.proposition.findUnique({
@@ -272,8 +275,19 @@ export class PropositionService {
 
       if (existingVote) throw new AppError("Already voted on this proposition", 400);
 
+      const trimmedResponse = typeof textResponse === "string" ? textResponse.trim() : "";
+      if (trimmedResponse && !proposition.allowTextResponse) {
+        throw new AppError("Text responses are not enabled for this proposition", 400);
+      }
+
       await tx.vote.create({
-        data: { userId, propositionId, optionId, isAnonymous },
+        data: {
+          userId,
+          propositionId,
+          optionId,
+          isAnonymous,
+          textResponse: trimmedResponse || undefined,
+        },
       });
 
       // Recompute vote counts + percentages
@@ -513,6 +527,7 @@ export class PropositionService {
       mediaTypes: proposition.mediaTypes,
       visibility: proposition.visibility,
       isAnonymous: proposition.isAnonymous,
+      allowTextResponse: proposition.allowTextResponse,
       viewCount: proposition.viewCount,
 
       yayCount: proposition._count?.yays ?? 0,

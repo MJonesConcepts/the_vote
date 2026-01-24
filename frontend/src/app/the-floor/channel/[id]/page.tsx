@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Bell, UserPlus, ThumbsUp, ThumbsDown } from 'lucide-react';
 
-import { Avatar, Button, Card } from '@/components/ui';
+import { Avatar, Button } from '@/components/ui';
 import { channels, type Channel, type Video } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
@@ -102,7 +102,12 @@ export default function ChannelDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#0c1412] text-emerald-50 p-6">
-        <Card className="p-6 bg-[#0f1a17] border-emerald-900/70">Loading...</Card>
+        <div
+          className="p-6 rounded-xl"
+          style={{ backgroundColor: '#0f1a17', border: '1px solid rgba(16,185,129,0.25)' }}
+        >
+          Loading...
+        </div>
       </div>
     );
   }
@@ -110,15 +115,24 @@ export default function ChannelDetailPage() {
   if (!channel) {
     return (
       <div className="min-h-screen bg-[#0c1412] text-emerald-50 p-6">
-        <Card className="p-6 bg-[#0f1a17] border-emerald-900/70">Channel not found.</Card>
+        <div
+          className="p-6 rounded-xl"
+          style={{ backgroundColor: '#0f1a17', border: '1px solid rgba(16,185,129,0.25)' }}
+        >
+          Channel not found.
+        </div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-[#0c1412] text-emerald-50 p-6">
+      <div className="fixed inset-0 bg-[#0c1412] -z-10" aria-hidden="true" />
       <div className="max-w-5xl mx-auto space-y-6">
-        <Card className="p-6 bg-[#0f1a17] border-emerald-900/70">
+        <div
+          className="p-6 rounded-xl"
+          style={{ backgroundColor: '#0f1a17', border: '1px solid rgba(16,185,129,0.25)' }}
+        >
           <div className="flex items-center gap-4">
             <Avatar src={channel.avatar} name={channel.name} size="lg" />
             <div className="flex-1">
@@ -161,7 +175,7 @@ export default function ChannelDetailPage() {
               </button>
             </div>
           </div>
-        </Card>
+        </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => {

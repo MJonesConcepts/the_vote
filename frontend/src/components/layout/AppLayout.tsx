@@ -92,7 +92,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/80 animate-pulse" />
+          <img src="./icons/tv_logo.png"  className="w-25   animate-pulse" />
           <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
@@ -102,10 +102,22 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       <main className="flex-1 flex justify-center px-4 py-2 min-h-0">
-        <div className="flex gap-4 h-full w-full max-w-[1400px]">
+        <div className="flex gap-1.5 h-full w-full max-w-[1400px]">
           <LeftSidebar user={currentUser} activeNav={activeNav} onNavChange={setActiveNav} />
-          <div className="flex-1 flex flex-col min-h-0 min-w-0">{children}</div>
-          {showRightSidebar && <RightSidebar />}
+          <div className="hidden lg:flex w-[3px] items-stretch gap-px">
+            <div className="w-px bg-gradient-to-b from-emerald-400/55 via-emerald-500/25 to-transparent rounded-full" />
+            <div className="w-px bg-gradient-to-b from-emerald-400/35 via-emerald-500/15 to-transparent rounded-full" />
+          </div>
+          <div className="flex-none w-full max-w-3xl flex flex-col min-h-0 min-w-0">{children}</div>
+          {showRightSidebar && (
+            <>
+              <div className="hidden xl:flex w-[3px] items-stretch gap-px">
+                <div className="w-px bg-gradient-to-b from-emerald-400/55 via-emerald-500/25 to-transparent rounded-full" />
+                <div className="w-px bg-gradient-to-b from-emerald-400/35 via-emerald-500/15 to-transparent rounded-full" />
+              </div>
+              <RightSidebar />
+            </>
+          )}
         </div>
       </main>
     </div>

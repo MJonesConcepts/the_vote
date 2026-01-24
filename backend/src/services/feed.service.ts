@@ -260,6 +260,74 @@ export class FeedService {
     };
   }
 
+  // Associates feed (posts + primers from accepted associates)
+  async getAssociatesFeed(userId: string, limit: number = 3) {
+    const take = Math.max(1, Math.min(limit, 20));
+
+    const associates = await prisma.associate.findMany({
+      where: {
+        status: "ACCEPTED" as any,
+        OR: [{ initiatorId: userId }, { receiverId: userId }],
+      },
+      select: { initiatorId: true, receiverId: true },
+    });
+
+    const associateIds = Array.from(
+      new Set(
+        associates
+          .flatMap((a) => [a.initiatorId, a.receiverId])
+          .filter((id) => id && id !== userId)
+      )
+    );
+
+    if (associateIds.length === 0) {
+      return { data: [], pagination: createPaginationMeta(0, 1, take) };
+    }
+
+    const [posts, primers] = await Promise.all([
+      prisma.post.findMany({
+        where: {
+          authorId: { in: associateIds },
+          OR: [
+            { visibility: "PUBLIC" as any },
+            { visibility: "ASSOCIATES_ONLY" as any },
+          ],
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: take * 2,
+      }),
+      prisma.primer.findMany({
+        where: {
+          authorId: { in: associateIds },
+          status: "ACTIVE" as any,
+          isArchived: false,
+          OR: [
+            { visibility: "PUBLIC" as any },
+            { visibility: "ASSOCIATES_ONLY" as any },
+          ],
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: take * 2,
+      }),
+    ]);
+
+    const combined = [
+      ...posts.map((p) => ({ ...p, _type: "post" as const })),
+      ...primers.map((p) => ({ ...p, _type: "primer" as const })),
+    ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    const sliced = combined.slice(0, take);
+    const maps = await this.getUserInteractionMaps(userId, sliced);
+    const feedItems = await Promise.all(sliced.map((item) => this.formatFeedItem(item, userId, maps)));
+
+    return {
+      data: feedItems,
+      pagination: createPaginationMeta(combined.length, 1, take),
+    };
+  }
+
   // --------------------------------------------
   // Explore feed (FINITE pagination)
   // --------------------------------------------

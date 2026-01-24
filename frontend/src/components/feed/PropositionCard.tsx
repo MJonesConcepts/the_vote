@@ -36,11 +36,13 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
   const [selectedOption, setSelectedOption] = useState<string | null>(getVotedOptionId(proposition));
   const [toast, setToast] = useState<string | null>(null);
+  const [textResponse, setTextResponse] = useState('');
 
   useEffect(() => {
     if (proposition?.id !== localProp?.id) {
       setLocalProp(proposition);
       setSelectedOption(getVotedOptionId(proposition));
+      setTextResponse('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [proposition?.id]);
@@ -115,7 +117,11 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     setIsVoting(true);
 
     try {
-      const response = await propositions.vote(localProp.id, optionId);
+      const response = await propositions.vote(
+        localProp.id,
+        optionId,
+        textResponse.trim() || undefined
+      );
 
       const next: Proposition = {
         ...localProp,
@@ -129,6 +135,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
       setLocalProp(next);
       setSelectedOption(optionId);
+      setTextResponse('');
       onUpdate?.(next);
     } catch (error: any) {
       console.error('Failed to vote:', error);
@@ -432,6 +439,21 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           );
         })}
       </div>
+
+      {localProp.allowTextResponse && !hasVoted && isActive && (
+        <div className="mb-4">
+          <label className="block text-xs text-muted-foreground mb-2">
+            Optional text response
+          </label>
+          <textarea
+            value={textResponse}
+            onChange={(e) => setTextResponse(e.target.value)}
+            placeholder="Add a short response..."
+            rows={3}
+            className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+        </div>
+      )}
 
       <div className="flex items-center justify-between pt-4 border-t border-border">
         <div className="flex items-center gap-4">

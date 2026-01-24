@@ -7,47 +7,24 @@ import { ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui';
 import { FeedItem } from '@/components/feed';
 import { useAuthStore } from '@/store/auth';
-import { feed, posts, type FeedItem as FeedItemType } from '@/lib/api';
+import { feed, posts, propositions, type FeedItem as FeedItemType } from '@/lib/api';
 
-// Featured propositions for carousel
-const featuredPropositions = [
-  {
-    id: 'Prop: #AP-00101D',
-    title: 'Which is the best Hair Do?',
-    votes: 1200,
-    image: '/thumbnails/prop_thumb_1.png',
-  },
-  {
-    id: 'Prop: #AP-00017D',
-    title: 'Should Trump be Arrested?',
-    votes: 890,
-    image: '/thumbnails/prop_thumb_2.png',
-  },
-  {
-    id: 'Prop: #AP-00026D',
-    title: 'What is the all time best Vacation spot?',
-    votes: 756,
-    image: '/thumbnails/prop_thumb_3.png',
-  },
-  {
-    id: 'Prop: #AP-00109D',
-    title: 'Remote vs Office. Which is more efficient',
-    votes: 542,
-    image: '/thumbnails/prop_thumb_4.png',
-  },
-  {
-    id: 'Prop: #AP-00010D',
-    title: 'Will AI be a benefit to humanity despite bad users',
-    votes: 923,
-    image: '/thumbnails/prop_thumb_5.png',
-  },
-  {
-    id: 'Prop: #AP-00074D',
-    title: 'Is climate change a real concern?',
-    votes: 1105,
-    image: '/thumbnails/prop_thumb_6.png',
-  },
+const carouselThumbs = [
+  '/thumbnails/prop_thumb_1.png',
+  '/thumbnails/prop_thumb_2.png',
+  '/thumbnails/prop_thumb_3.png',
+  '/thumbnails/prop_thumb_4.png',
+  '/thumbnails/prop_thumb_5.png',
+  '/thumbnails/prop_thumb_6.png',
 ];
+
+type CarouselItem = {
+  id: string;
+  code: string;
+  title: string;
+  votes: number;
+  image: string;
+};
 
 export default function FeedPage() {
   const { isAuthenticated, user } = useAuthStore();
@@ -57,6 +34,8 @@ export default function FeedPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [carouselPosition, setCarouselPosition] = useState(0);
+  const [carouselItems, setCarouselItems] = useState<CarouselItem[]>([]);
+  const [isCarouselLoading, setIsCarouselLoading] = useState(false);
   const [time, setTime] = useState('');
   const [postDraft, setPostDraft] = useState('');
   const [postError, setPostError] = useState('');
@@ -156,22 +135,62 @@ const handlePostRemove = (postId: string) => {
     isAuthenticatedRef.current = isAuthenticated;
   }, [isAuthenticated]);
 
-  // Time update (Pacific Time)
+  // Time update (user location time zone)
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
+      const tz =
+        user?.timeZone ||
+        Intl.DateTimeFormat().resolvedOptions().timeZone;
       setTime(
         now.toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
           hour12: false,
-          timeZone: 'America/Los_Angeles',
+          timeZone: tz,
         })
       );
     };
     updateTime();
     const interval = setInterval(updateTime, 60000);
     return () => clearInterval(interval);
+  }, [user?.timeZone]);
+
+  // Load carousel propositions (random thumbnails per load)
+  useEffect(() => {
+    const loadCarousel = async () => {
+      try {
+        setIsCarouselLoading(true);
+        const res = await propositions.getActive(1, 12);
+        const items = Array.isArray(res.data) ? res.data : [];
+        const mapped = items.map((p) => {
+          const code = String(p.propositionCode || p.id || '').replace(/^#/, '');
+          const image =
+            carouselThumbs[Math.floor(Math.random() * carouselThumbs.length)];
+          return {
+            id: String(p.id || ''),
+            code,
+            title: String(p.title || 'Untitled proposition'),
+            votes: Number(
+              (p as any)?.totalVotes ??
+                (p as any)?._count?.votes ??
+                (p as any)?.votesCount ??
+                0
+            ),
+            image,
+          } as CarouselItem;
+        });
+        setCarouselItems(mapped);
+        setCarouselPosition(0);
+      } catch (error) {
+        console.error('Failed to load carousel propositions:', error);
+        setCarouselItems([]);
+      } finally {
+        setIsCarouselLoading(false);
+      }
+    };
+
+    loadCarousel();
   }, []);
 
   // Load feed from API
@@ -247,7 +266,7 @@ const handlePostRemove = (postId: string) => {
 
   // Carousel controls
   const handleCarouselNext = () => {
-    if (carouselPosition < featuredPropositions.length - 3) {
+    if (carouselPosition < Math.max(0, carouselItems.length - 3)) {
       setCarouselPosition((prev) => prev + 1);
     }
   };
@@ -281,7 +300,9 @@ const handlePostRemove = (postId: string) => {
         <div className="flex items-center justify-btween gap-40">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
-            <p className="font-medium text-foreground text-sm">Seattle WA, USA ({time})</p>
+            <p className="font-medium text-foreground text-sm">
+              {user?.location || 'Unknown location'} ({time})
+            </p>
           </div>
           <div className="text-center md:text-left hidden sm:block">
             <span className="font-medium text-sm text-primary">Conecpt of the Day:</span>
@@ -305,17 +326,23 @@ const handlePostRemove = (postId: string) => {
       <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
         <div className="relative">
           <div className="overflow-hidden rounded-lg relative">
+            {isCarouselLoading && carouselItems.length === 0 ? (
+              <div className="h-[150px] flex items-center justify-center text-muted-foreground text-sm">
+                Loading propositions...
+              </div>
+            ) : null}
             <div
               className="flex gap-4 transition-transform duration-300 ease-out"
               style={{
-                transform: `translateX(calc(-${carouselPosition} * (200px + 16px)))`,
+                transform: `translateX(calc(-${carouselPosition} * (245px + 16px)))`,
               }}
             >
-              {featuredPropositions.map((proposition) => (
-                <div
+              {carouselItems.map((proposition) => (
+                <Link
                   key={proposition.id}
-                  className="flex-shrink-0 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative"
-                  style={{ width: '200px', height: '130px' }}
+                  href={`/propositions/${encodeURIComponent(proposition.id)}`}
+                  className="flex-shrink-0 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative block"
+                  style={{ width: '245px', height: '150px' }}
                 >
                   <img
                     src={proposition.image}
@@ -327,29 +354,33 @@ const handlePostRemove = (postId: string) => {
                   />
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
                   <div className="absolute inset-0 flex flex-col justify-between p-3">
-                    <h3 className="font-bold text-sm text-primary drop-shadow-lg">{proposition.id}</h3>
-                    <h4 className="font-semibold text-xs line-clamp-2 text-white drop-shadow-lg">
-                      {proposition.title}
-                    </h4>
-                    <p className="text-xs font-medium text-accent drop-shadow-lg">
+                    <div className="space-y-1">
+                      <h3 className="font-bold text-xl text-primary drop-shadow-lg">
+                        {`Prop: #${proposition.code}`}
+                      </h3>
+                      <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
+                        {proposition.title}
+                      </h4>
+                    </div>
+                    <p className="text-sm font-semibold text-accent drop-shadow-lg">
                       {proposition.votes.toLocaleString()} votes
                     </p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
 
             {/* Carousel Navigation */}
             <button
               onClick={handleCarouselPrev}
-              disabled={carouselPosition === 0}
+              disabled={carouselPosition === 0 || carouselItems.length <= 3}
               className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft className="w-5 h-5 text-white" />
             </button>
             <button
               onClick={handleCarouselNext}
-              disabled={carouselPosition >= featuredPropositions.length - 3}
+              disabled={carouselPosition >= Math.max(0, carouselItems.length - 3)}
               className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronRight className="w-5 h-5 text-white" />
@@ -360,7 +391,7 @@ const handlePostRemove = (postId: string) => {
 
       {/* Exercise Your Voice Input */}
       <div className="max-w-3xl w-full mx-auto flex gap-2 mb-3 flex-shrink-0">
-        <div className="w-10 h-10 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold">
+        <div className="w-14  border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
           {user?.displayName?.charAt(0) || 'G'}
         </div>
         <div className="flex flex-1 flex-col gap-2">
@@ -390,13 +421,6 @@ const handlePostRemove = (postId: string) => {
             >
               {isPosting ? 'Posting...' : 'Post'}
             </button>
-            <Link
-              href="/create"
-              className="ml-2 flex items-center justify-center w-12 border border-border rounded-lg bg-card hover:bg-primary/10 transition-colors group"
-              aria-label="Open create page"
-            >
-              <Plus className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-            </Link>
           </form>
 
           {postError && (
@@ -406,7 +430,7 @@ const handlePostRemove = (postId: string) => {
       </div>
 
       {/* Feed with Infinite Scroll - This is the scrollable area */}
-      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3 pr-2">
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3">
         {isInitialLoad ? (
           // Loading skeletons
           <div className="max-w-3xl w-full mx-auto space-y-4">

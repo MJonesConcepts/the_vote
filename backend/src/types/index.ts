@@ -12,6 +12,8 @@ export interface AuthRequest {
 export interface RegisterRequest extends AuthRequest {
   username: string;
   displayName: string;
+  location: string;
+  timeZone: string;
   dateOfBirth?: Date;
 }
 
@@ -33,6 +35,7 @@ export interface CreatePrimerRequest {
   options?: string[];
   visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
   isAnonymous?: boolean;
+  allowTextResponse?: boolean;
 }
 
 export interface CreatePropositionRequest {
@@ -45,12 +48,14 @@ export interface CreatePropositionRequest {
   options: string[];
   visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
   isAnonymous?: boolean;
+  allowTextResponse?: boolean;
   votingPeriodDays?: number;
 }
 
 export interface VoteRequest {
   optionId: string;
   isAnonymous?: boolean;
+  textResponse?: string;
 }
 
 export interface CreateCommentRequest {
@@ -117,6 +122,7 @@ export interface SafeUser {
   coverImage: string | null;
   bio: string | null;
   location: string | null;
+  timeZone: string | null;
   website: string | null;
   isVerified: boolean;
   isPrivate: boolean;
@@ -146,6 +152,7 @@ export interface FeedItem {
   mediaTypes: string[];
   visibility: string;
   isAnonymous: boolean;
+  allowTextResponse?: boolean;
   viewCount: number;
   yayCount: number;
   nayCount: number;

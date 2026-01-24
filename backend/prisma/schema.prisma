@@ -26,6 +26,7 @@ model User {
   coverImage       String?
   bio              String?
   location         String?
+  timeZone         String?
   website          String?
   dateOfBirth      DateTime?
   isVerified       Boolean   @default(false)
@@ -344,6 +345,7 @@ model Primer {
   options     String[] @default([])
   visibility  Visibility @default(PUBLIC)
   isAnonymous Boolean    @default(false)
+  allowTextResponse Boolean @default(false)
 
   viewCount  Int          @default(0)
   status     PrimerStatus @default(ACTIVE)
@@ -397,6 +399,7 @@ model Proposition {
   tags           String[]
   visibility     Visibility        @default(PUBLIC)
   isAnonymous    Boolean           @default(false)
+  allowTextResponse Boolean        @default(false)
   viewCount      Int               @default(0)
   status         PropositionStatus @default(VOTING)
   votingStartsAt DateTime          @default(now())
@@ -454,6 +457,7 @@ model Vote {
   optionId      String      @db.ObjectId
   option        VoteOption  @relation(fields: [optionId], references: [id], onDelete: Cascade)
   isAnonymous   Boolean     @default(false)
+  textResponse  String?
   createdAt     DateTime    @default(now())
 
   @@unique([userId, propositionId])

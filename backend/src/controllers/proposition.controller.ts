@@ -92,12 +92,13 @@ export class PropositionController {
    */
   async vote(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { optionId, isAnonymous } = req.body;
+      const { optionId, isAnonymous, textResponse } = req.body;
       const result = await propositionService.vote(
         req.params.id,
         req.user!.userId,
         optionId,
-        isAnonymous
+        isAnonymous,
+        textResponse
       );
       res.json(ApiResponse.success(result, 'Vote recorded'));
     } catch (error) {

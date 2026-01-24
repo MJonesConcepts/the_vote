@@ -29,6 +29,7 @@ export class PrimerService {
         options: Array.isArray(data.options) ? data.options : [],
         visibility: (data.visibility as any) || "PUBLIC",
         isAnonymous: data.isAnonymous || false,
+        allowTextResponse: data.allowTextResponse || false,
       },
       include: {
         author: true,
@@ -294,6 +295,7 @@ export class PrimerService {
         tags: primer.tags,
         visibility: primer.visibility,
         isAnonymous: primer.isAnonymous,
+        allowTextResponse: primer.allowTextResponse || false,
         votingEndsAt,
         options: {
           create: primerOptions.map((text: string, order: number) => ({ text, order })),
@@ -394,6 +396,7 @@ export class PrimerService {
       mediaTypes: primer.mediaTypes,
       visibility: primer.visibility,
       isAnonymous: primer.isAnonymous,
+      allowTextResponse: primer.allowTextResponse,
       viewCount: primer.viewCount,
 
       yayCount: primer._count?.yays ?? 0,

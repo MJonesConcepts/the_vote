@@ -36,7 +36,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body className="bg-[#0c1412]">
         {/* Wrap everything with QueryProvider */}
         <QueryProvider>
           {children}

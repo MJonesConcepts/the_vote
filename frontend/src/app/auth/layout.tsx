@@ -15,9 +15,7 @@ export default function AuthLayout({
       <header className="w-full border-b border-border bg-card/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary/60 rounded-lg flex items-center justify-center">
-              <Vote className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <img src='/icons/tv_logo.png' className="w-12  "/>
             <span className="text-xl font-bold text-foreground">The Vote</span>
           </Link>
           <div className="flex items-center gap-2 text-sm">
