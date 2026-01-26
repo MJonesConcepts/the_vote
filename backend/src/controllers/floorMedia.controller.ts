@@ -12,10 +12,12 @@ cloudinary.config({
 
 const storage = multer.memoryStorage();
 
+const MAX_FLOOR_UPLOAD_BYTES = 1024 * 1024 * 1024; // 1GB
+
 const makeUpload = (type: "image" | "video" | "mixed") =>
   multer({
     storage,
-    limits: { fileSize: 200 * 1024 * 1024 },
+    limits: { fileSize: MAX_FLOOR_UPLOAD_BYTES },
     fileFilter: (req, file, cb) => {
       const isImage = file.mimetype.startsWith("image/");
       const isVideo = file.mimetype.startsWith("video/");

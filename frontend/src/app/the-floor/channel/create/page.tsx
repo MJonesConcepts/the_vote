@@ -45,7 +45,7 @@ export default function CreateChannelPage() {
         description: description.trim() || undefined,
         avatar: avatarUrl || undefined,
       });
-      router.push(`/the-floor/channel/${res.data.id}`);
+      router.push(`/the-floor/channel/${res.data.id}?created=1`);
     } catch (e) {
       setError('Unable to create channel');
     } finally {

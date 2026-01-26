@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { Bell, UserPlus, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
 
 import { Avatar, Button } from '@/components/ui';
 import { channels, type Channel, type Video } from '@/lib/api';
@@ -12,6 +13,8 @@ import { useAuthStore } from '@/store/auth';
 export default function ChannelDetailPage() {
   const params = useParams();
   const channelId = String((params as any)?.id || '');
+  const searchParams = useSearchParams();
+  const wasCreated = searchParams?.get('created') === '1';
   const { isAuthenticated } = useAuthStore();
 
   const [channel, setChannel] = useState<Channel | null>(null);
@@ -176,6 +179,18 @@ export default function ChannelDetailPage() {
             </div>
           </div>
         </div>
+        {wasCreated ? (
+          <div
+            className="rounded-xl border border-emerald-900/70 p-4 text-sm text-emerald-100"
+            style={{ backgroundColor: '#0f1a17' }}
+          >
+            Channel successfully created.{' '}
+            <Link href="/the-floor/upload" className="text-emerald-300 hover:text-emerald-200 underline">
+              Click here to go back to video creator
+            </Link>
+            .
+          </div>
+        ) : null}
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => {
@@ -192,7 +207,7 @@ export default function ChannelDetailPage() {
               <div className="mt-3">
                 <p className="font-semibold text-emerald-50 leading-snug line-clamp-2">{video.title}</p>
                 <p className="text-xs text-emerald-200/60">
-                  {video.viewCount ?? 0} views • {new Date(video.createdAt || Date.now()).toLocaleDateString()}
+                  {video.viewCount ?? 0} views • {formatDistanceToNow(new Date(video.createdAt || Date.now()), { addSuffix: true })}
                 </p>
               </div>
               </Link>

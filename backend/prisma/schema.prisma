@@ -86,11 +86,13 @@ model User {
   // The Floor
   channelsCreated Channel[]
   videosUploaded  Video[]
+  playlistsCreated Playlist[]
   channelSubscriptions ChannelSubscription[]
   channelYays     ChannelYay[]
   channelNays     ChannelNay[]
   videoYays       VideoYay[]
   videoNays       VideoNay[]
+  videoFavorites  VideoFavorite[]
 
   // Sessions
   sessions      Session[]
@@ -224,10 +226,45 @@ model Video {
 
   yays           VideoYay[]
   nays           VideoNay[]
+  playlistItems  PlaylistItem[]
+  comments       Comment[]
+  favorites      VideoFavorite[]
 
   @@index([channelId])
   @@index([uploaderId])
   @@index([createdAt])
+}
+
+model Playlist {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId     String   @db.ObjectId
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items       PlaylistItem[]
+
+  @@index([ownerId])
+  @@index([createdAt])
+  @@index([isPublic])
+}
+
+model PlaylistItem {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  playlistId String   @db.ObjectId
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  videoId    String   @db.ObjectId
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  order      Int
+  addedAt    DateTime @default(now())
+
+  @@unique([playlistId, videoId])
+  @@index([playlistId])
+  @@index([videoId])
+  @@index([order])
 }
 
 model ChannelSubscription {
@@ -283,6 +320,19 @@ model VideoYay {
 }
 
 model VideoNay {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  videoId   String   @db.ObjectId
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([videoId, userId])
+  @@index([videoId])
+  @@index([userId])
+}
+
+model VideoFavorite {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   videoId   String   @db.ObjectId
   video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
@@ -552,6 +602,8 @@ model Comment {
   primer        Primer?      @relation(fields: [primerId], references: [id], onDelete: Cascade)
   propositionId String?      @db.ObjectId
   proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
+  videoId       String?      @db.ObjectId
+  video         Video?       @relation(fields: [videoId], references: [id], onDelete: Cascade)
   parentId      String?      @db.ObjectId
   parent        Comment?     @relation("CommentReplies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   replies       Comment[]    @relation("CommentReplies")
@@ -568,6 +620,7 @@ model Comment {
   @@index([postId])
   @@index([primerId])
   @@index([propositionId])
+  @@index([videoId])
   @@index([parentId])
   @@index([createdAt])
 }

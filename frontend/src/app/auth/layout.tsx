@@ -14,7 +14,7 @@ export default function AuthLayout({
       {/* Header */}
       <header className="w-full border-b border-border bg-card/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/feed" className="flex items-center gap-2" aria-label="Back to home feed">
             <img src='/icons/tv_logo.png' className="w-12  "/>
             <span className="text-xl font-bold text-foreground">The Vote</span>
           </Link>
@@ -74,7 +74,7 @@ export default function AuthLayout({
           <div className="w-full max-w-md">
             {/* Mobile logo */}
             <div className="lg:hidden flex justify-center mb-8">
-              <Link href="/" className="flex items-center gap-3">
+              <Link href="/feed" className="flex items-center gap-3" aria-label="Back to home feed">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
                   <Vote className="w-6 h-6 text-primary-foreground" />
                 </div>

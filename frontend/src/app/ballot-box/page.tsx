@@ -184,12 +184,12 @@ export default function BallotBoxPage() {
             </p>
           </div>
 
-          <div className="flex flex-row items-center justify-between gap-5">
+          <div className="flex flex-row items-center justify-between gap-2">
             <div>
               <img src="/nav/vote_a.png" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-accent">
+              <h1 className="text-2xl font-display font-bold text-accent mx-0">
                 Ballot Box
               </h1>
             </div>

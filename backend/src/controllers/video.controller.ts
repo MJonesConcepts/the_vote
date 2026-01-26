@@ -46,3 +46,23 @@ export const removeNayVideo = asyncHandler(async (req: Request, res: Response) =
   const result = await videoService.removeNay(req.params.id, req.user!.userId);
   res.json(ApiResponse.success(result));
 });
+
+export const updateVideo = asyncHandler(async (req: Request, res: Response) => {
+  const video = await videoService.update(req.params.id, req.user!.userId, req.body);
+  res.json(ApiResponse.success(video, "Video updated"));
+});
+
+export const favoriteVideo = asyncHandler(async (req: Request, res: Response) => {
+  const result = await videoService.favorite(req.params.id, req.user!.userId);
+  res.json(ApiResponse.success(result));
+});
+
+export const removeFavoriteVideo = asyncHandler(async (req: Request, res: Response) => {
+  const result = await videoService.removeFavorite(req.params.id, req.user!.userId);
+  res.json(ApiResponse.success(result));
+});
+
+export const listFavoriteVideos = asyncHandler(async (req: Request, res: Response) => {
+  const videos = await videoService.listFavorites(req.user!.userId);
+  res.json(ApiResponse.success(videos));
+});

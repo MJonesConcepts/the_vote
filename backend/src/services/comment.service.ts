@@ -28,7 +28,8 @@ interface CommentResponse {
 type CommentTarget =
   | { kind: "post"; id: string; notifyLabel: "postId" }
   | { kind: "primer"; id: string; notifyLabel: "primerId" }
-  | { kind: "proposition"; id: string; notifyLabel: "propositionId" };
+  | { kind: "proposition"; id: string; notifyLabel: "propositionId" }
+  | { kind: "video"; id: string; notifyLabel: "videoId" };
 
 export class CommentService {
   // -----------------------------
@@ -67,6 +68,18 @@ export class CommentService {
     );
   }
 
+  async createOnVideo(
+    videoId: string,
+    userId: string,
+    data: CreateCommentRequest,
+  ): Promise<CommentResponse> {
+    return this.createOnTarget(
+      { kind: "video", id: videoId, notifyLabel: "videoId" },
+      userId,
+      data,
+    );
+  }
+
   private async createOnTarget(
     target: CommentTarget,
     userId: string,
@@ -88,6 +101,7 @@ export class CommentService {
         ...(target.kind === "post" ? { postId: target.id } : {}),
         ...(target.kind === "primer" ? { primerId: target.id } : {}),
         ...(target.kind === "proposition" ? { propositionId: target.id } : {}),
+        ...(target.kind === "video" ? { videoId: target.id } : {}),
       },
       include: {
         author: true,
@@ -154,12 +168,21 @@ export class CommentService {
       return primer;
     }
 
-    const proposition = await prisma.proposition.findFirst({
+    if (target.kind === "proposition") {
+      const proposition = await prisma.proposition.findFirst({
+        where: { id: target.id },
+        select: { id: true, authorId: true },
+      });
+      if (!proposition) throw new AppError("Proposition not found", 404);
+      return proposition;
+    }
+
+    const video = await prisma.video.findFirst({
       where: { id: target.id },
-      select: { id: true, authorId: true },
+      select: { id: true, uploaderId: true },
     });
-    if (!proposition) throw new AppError("Proposition not found", 404);
-    return proposition;
+    if (!video) throw new AppError("Video not found", 404);
+    return { id: video.id, authorId: video.uploaderId };
   }
 
   private async processMentions(args: {
@@ -328,6 +351,39 @@ export class CommentService {
         orderBy: { createdAt: "desc" },
       }),
       prisma.comment.count({ where: { propositionId, parentId: null } }),
+    ]);
+
+    const formatted = await Promise.all(comments.map((c) => this.formatCommentWithReplies(c, userId)));
+
+    return {
+      data: formatted,
+      pagination: createPaginationMeta(total, currentPage, currentLimit),
+    };
+  }
+
+  async getVideoComments(videoId: string, userId?: string, page?: number, limit?: number) {
+    const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
+
+    const [comments, total] = await Promise.all([
+      prisma.comment.findMany({
+        where: { videoId, parentId: null },
+        include: {
+          author: true,
+          _count: { select: { yays: true, nays: true, replies: true } },
+          replies: {
+            include: {
+              author: true,
+              _count: { select: { yays: true, nays: true, replies: true } },
+            },
+            orderBy: { createdAt: "asc" },
+            take: 3,
+          },
+        },
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.comment.count({ where: { videoId, parentId: null } }),
     ]);
 
     const formatted = await Promise.all(comments.map((c) => this.formatCommentWithReplies(c, userId)));

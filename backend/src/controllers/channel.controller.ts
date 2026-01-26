@@ -20,8 +20,9 @@ export const getChannelById = asyncHandler(async (req: Request, res: Response) =
 
 export const getChannelVideos = asyncHandler(async (req: Request, res: Response) => {
   const { page, limit } = req.query;
-  const result = await videoService.listByChannel(
+  const result = await videoService.listByChannelForUser(
     req.params.id,
+    req.user?.userId,
     Number(page),
     Number(limit)
   );

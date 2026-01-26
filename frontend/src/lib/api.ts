@@ -255,16 +255,46 @@ export interface Video {
   nayCount?: number;
   hasYayed?: boolean;
   hasNayed?: boolean;
+  hasFavorited?: boolean;
   commentCount?: number;
+}
+
+export interface PlaylistItem {
+  id: string;
+  playlistId: string;
+  videoId: string;
+  order: number;
+  addedAt?: string;
+  video?: Video;
+}
+
+export interface Playlist {
+  id: string;
+  ownerId: string;
+  title: string;
+  description?: string | null;
+  isPublic?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  items?: PlaylistItem[];
+  itemsCount?: number;
+  coverVideo?: Video | null;
+  owner?: User;
 }
 
 export interface Comment {
   id: string;
   content: string;
   createdAt: string;
+  updatedAt?: string;
   isAnonymous?: boolean;
   yayCount?: number;
   nayCount?: number;
+  replyCount?: number;
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+  parentId?: string | null;
+  replies?: Comment[];
   author: {
     id: string;
     username: string;
@@ -795,6 +825,116 @@ export const videos = {
       body: form,
     });
   },
+
+  update: (id: string, payload: { title?: string; description?: string; thumbnailUrl?: string; category?: string; isPublic?: boolean }) =>
+    fetchAPI<ApiResponse<Video>>(`/videos/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  getComments: (id: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<Comment>>(
+      `/videos/${encodeURIComponent(id)}/comments?page=${page}&limit=${limit}`
+    ),
+
+  createComment: (id: string, content: string, parentId?: string) =>
+    fetchAPI<ApiResponse<Comment>>(`/videos/${encodeURIComponent(id)}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ content, parentId }),
+    }),
+
+  listFavorites: () => fetchAPI<ApiResponse<Video[]>>(`/videos/favorites`),
+
+  favorite: (id: string) =>
+    fetchAPI<ApiResponse<{ favorited: boolean }>>(`/videos/${encodeURIComponent(id)}/favorite`, {
+      method: "POST",
+    }),
+
+  removeFavorite: (id: string) =>
+    fetchAPI<ApiResponse<{ favorited: boolean }>>(`/videos/${encodeURIComponent(id)}/favorite`, {
+      method: "DELETE",
+    }),
+};
+
+export const comments = {
+  getReplies: (id: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<Comment>>(
+      `/comments/${encodeURIComponent(id)}/replies?page=${page}&limit=${limit}`
+    ),
+
+  yay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number }>>(`/comments/${encodeURIComponent(id)}/yay`, {
+      method: "POST",
+    }),
+
+  removeYay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number }>>(`/comments/${encodeURIComponent(id)}/yay`, {
+      method: "DELETE",
+    }),
+
+  nay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/comments/${encodeURIComponent(id)}/nay`, {
+      method: "POST",
+    }),
+
+  removeNay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/comments/${encodeURIComponent(id)}/nay`, {
+      method: "DELETE",
+    }),
+};
+
+/* =====================================================
+   PLAYLISTS
+===================================================== */
+
+export const playlists = {
+  listMine: () => fetchAPI<ApiResponse<Playlist[]>>(`/playlists`),
+
+  listPublic: () => fetchAPI<ApiResponse<Playlist[]>>(`/playlists/public`),
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Playlist>>(`/playlists/${encodeURIComponent(id)}`),
+
+  create: (payload: { title: string; description?: string; isPublic?: boolean }) =>
+    fetchAPI<ApiResponse<Playlist>>(`/playlists`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  update: (id: string, payload: { title?: string; description?: string; isPublic?: boolean }) =>
+    fetchAPI<ApiResponse<Playlist>>(`/playlists/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  remove: (id: string) =>
+    fetchAPI<ApiResponse<{ deleted: boolean }>>(`/playlists/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+
+  addItem: (playlistId: string, videoId: string) =>
+    fetchAPI<ApiResponse<PlaylistItem>>(
+      `/playlists/${encodeURIComponent(playlistId)}/items`,
+      {
+        method: "POST",
+        body: JSON.stringify({ videoId }),
+      }
+    ),
+
+  reorderItems: (playlistId: string, itemIds: string[]) =>
+    fetchAPI<ApiResponse<{ reordered: boolean }>>(
+      `/playlists/${encodeURIComponent(playlistId)}/items/reorder`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ itemIds }),
+      }
+    ),
+
+  removeItem: (itemId: string) =>
+    fetchAPI<ApiResponse<{ deleted: boolean }>>(
+      `/playlists/items/${encodeURIComponent(itemId)}`,
+      { method: "DELETE" }
+    ),
 };
 
 /* =====================================================

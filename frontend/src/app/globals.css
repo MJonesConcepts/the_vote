@@ -84,6 +84,17 @@
     --chart-5: 140 60% 50%;
   }
 
+  .the-floor-theme {
+    --background: 165 25% 6%;
+    --foreground: 155 30% 92%;
+    --card: 164 27% 8%;
+    --card-foreground: 155 30% 92%;
+    --popover: 164 27% 8%;
+    --popover-foreground: 155 30% 92%;
+    --border: 165 25% 18%;
+    --input: 165 25% 12%;
+  }
+
   * {
     @apply border-border;
   }

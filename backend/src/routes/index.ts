@@ -12,6 +12,7 @@ import searchRoutes from './search.routes.js';
 import commentRoutes from './comment.routes.js';
 import channelRoutes from './channel.routes.js';
 import videoRoutes from './video.routes.js';
+import playlistRoutes from './playlist.routes.js';
 
 const router = Router();
 
@@ -38,5 +39,6 @@ router.use('/search', searchRoutes);
 router.use('/comments', commentRoutes);
 router.use('/channels', channelRoutes);
 router.use('/videos', videoRoutes);
+router.use('/playlists', playlistRoutes);
 
 export default router;

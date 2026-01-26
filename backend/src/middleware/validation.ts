@@ -214,6 +214,45 @@ export const createVideoSchema = z.object({
   }),
 });
 
+export const updateVideoSchema = z.object({
+  body: z.object({
+    title: z.string().min(2, 'Title is required').max(200, 'Title too long').optional(),
+    description: z.string().max(5000).optional(),
+    thumbnailUrl: z.string().url().optional(),
+    category: z.string().max(60).optional(),
+    isPublic: z.boolean().optional(),
+  }),
+});
+
+// The Floor: Playlist schema
+export const createPlaylistSchema = z.object({
+  body: z.object({
+    title: z.string().min(2, 'Title is required').max(120, 'Title too long'),
+    description: z.string().max(1000).optional(),
+    isPublic: z.boolean().optional(),
+  }),
+});
+
+export const updatePlaylistSchema = z.object({
+  body: z.object({
+    title: z.string().min(2).max(120).optional(),
+    description: z.string().max(1000).optional(),
+    isPublic: z.boolean().optional(),
+  }),
+});
+
+export const addPlaylistItemSchema = z.object({
+  body: z.object({
+    videoId: objectId,
+  }),
+});
+
+export const reorderPlaylistSchema = z.object({
+  body: z.object({
+    itemIds: z.array(objectId).min(1),
+  }),
+});
+
 // Story schema
 export const createStorySchema = z.object({
   body: z.object({

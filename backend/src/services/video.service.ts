@@ -65,22 +65,28 @@ export class VideoService {
 
     let hasYayed = false;
     let hasNayed = false;
+    let hasFavorited = false;
     if (currentUserId) {
-      const [yay, nay] = await Promise.all([
+      const [yay, nay, favorite] = await Promise.all([
         prisma.videoYay.findUnique({
           where: { videoId_userId: { videoId, userId: currentUserId } },
         }),
         prisma.videoNay.findUnique({
           where: { videoId_userId: { videoId, userId: currentUserId } },
         }),
+        prisma.videoFavorite.findUnique({
+          where: { videoId_userId: { videoId, userId: currentUserId } },
+        }),
       ]);
       hasYayed = !!yay;
       hasNayed = !!nay;
+      hasFavorited = !!favorite;
     }
 
-    const [yayCount, nayCount] = await Promise.all([
+    const [yayCount, nayCount, commentCount] = await Promise.all([
       prisma.videoYay.count({ where: { videoId } }),
       prisma.videoNay.count({ where: { videoId } }),
+      prisma.comment.count({ where: { videoId } }),
     ]);
 
     return {
@@ -94,19 +100,21 @@ export class VideoService {
       },
       yayCount,
       nayCount,
+      commentCount,
       hasYayed,
       hasNayed,
+      hasFavorited,
     };
   }
 
   async list(
     page?: number,
     limit?: number,
-    filters?: { q?: string; category?: string; channelId?: string }
+    filters?: { q?: string; category?: string; channelId?: string; includePrivate?: boolean }
   ) {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit, 24, 100);
 
-    const whereClause: any = { isPublic: true };
+    const whereClause: any = filters?.includePrivate ? {} : { isPublic: true };
     if (filters?.channelId) whereClause.channelId = filters.channelId;
     if (filters?.category && filters.category !== "All") whereClause.category = filters.category;
     if (filters?.q) {
@@ -142,6 +150,32 @@ export class VideoService {
 
   async listByChannel(channelId: string, page?: number, limit?: number) {
     return this.list(page, limit, { channelId });
+  }
+
+  async listByChannelForUser(channelId: string, userId?: string, page?: number, limit?: number) {
+    if (!userId) return this.list(page, limit, { channelId });
+    const channel = await prisma.channel.findUnique({ where: { id: channelId }, select: { ownerId: true } });
+    const includePrivate = channel?.ownerId === userId;
+    return this.list(page, limit, { channelId, includePrivate });
+  }
+
+  async update(videoId: string, userId: string, data: Partial<VideoInput>) {
+    const video = await prisma.video.findUnique({ where: { id: videoId } });
+    if (!video) throw new AppError("Video not found", 404);
+    if (video.uploaderId !== userId) throw new AppError("Not authorized", 403);
+
+    await prisma.video.update({
+      where: { id: videoId },
+      data: {
+        title: typeof data.title === "string" ? data.title.trim() : undefined,
+        description: typeof data.description === "string" ? data.description.trim() : undefined,
+        thumbnailUrl: typeof data.thumbnailUrl === "string" ? data.thumbnailUrl : undefined,
+        category: typeof data.category === "string" ? data.category.trim() : undefined,
+        isPublic: typeof data.isPublic === "boolean" ? data.isPublic : undefined,
+      },
+    });
+
+    return this.getById(videoId, userId);
   }
 
   async view(videoId: string) {
@@ -206,6 +240,46 @@ export class VideoService {
       prisma.videoNay.count({ where: { videoId } }),
     ]);
     return { yayCount, nayCount };
+  }
+
+  async favorite(videoId: string, userId: string) {
+    const video = await prisma.video.findUnique({ where: { id: videoId } });
+    if (!video) throw new AppError("Video not found", 404);
+
+    await prisma.videoFavorite.upsert({
+      where: { videoId_userId: { videoId, userId } },
+      update: {},
+      create: { videoId, userId },
+    });
+
+    return { favorited: true };
+  }
+
+  async removeFavorite(videoId: string, userId: string) {
+    await prisma.videoFavorite.deleteMany({ where: { videoId, userId } });
+    return { favorited: false };
+  }
+
+  async listFavorites(userId: string) {
+    const rows = await prisma.videoFavorite.findMany({
+      where: { userId },
+      include: {
+        video: {
+          include: { channel: true, uploader: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const videos = rows
+      .map((row) => row.video)
+      .filter((video) => video && (video.isPublic || video.uploaderId === userId));
+
+    return videos.map((v) => ({
+      ...v,
+      uploader: sanitizeUser(v.uploader),
+      channel: v.channel,
+    }));
   }
 }
 

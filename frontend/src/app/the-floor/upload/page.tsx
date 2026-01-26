@@ -14,6 +14,7 @@ const categories = ['Government', 'Community', 'Education', 'Environment', 'Tech
 export default function UploadVideoPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
+  const [isMounted, setIsMounted] = useState(false);
 
   const [myChannels, setMyChannels] = useState<any[]>([]);
   const [channelId, setChannelId] = useState('');
@@ -27,6 +28,10 @@ export default function UploadVideoPage() {
   const [isUploadingThumb, setIsUploadingThumb] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -98,6 +103,10 @@ export default function UploadVideoPage() {
     }
   };
 
+  if (!isMounted) {
+    return <div className="min-h-screen bg-[#0c1412]" />;
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-[#0c1412] text-emerald-50 flex items-center justify-center p-6">
@@ -127,7 +136,7 @@ export default function UploadVideoPage() {
           <p className="text-emerald-200/70 mb-6">Publish your content to The Floor.</p>
 
           {myChannels.length === 0 ? (
-            <div className="rounded-lg border border-emerald-900/70 p-4 mb-4">
+            <div className="rounded-lg border border-emerald-900/70 p-4 mb-4 bg-[#0c1412]">
               <p className="mb-2">You need a channel to upload videos.</p>
               <Link href="/the-floor/channel/create">
                 <Button className="bg-emerald-500 text-emerald-950 hover:bg-emerald-400">

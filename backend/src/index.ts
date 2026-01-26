@@ -44,7 +44,10 @@ app.use(cors({
 // Rate limiting
 const limiter = rateLimit({
   windowMs: config.rateLimit.windowMs,
-  max: config.rateLimit.maxRequests,
+  max:
+    config.nodeEnv === 'development'
+      ? Math.max(config.rateLimit.maxRequests, 1000)
+      : config.rateLimit.maxRequests,
   message: {
     success: false,
     message: 'Too many requests, please try again later.',
