@@ -1,6 +1,6 @@
 import prisma from "../config/database.js";
 import { SearchResults, FeedItem } from "../types/index.js";
-import { sanitizeUser, parsePagination, createPaginationMeta } from "../utils/helpers.js";
+import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext } from "../utils/helpers.js";
 
 export class SearchService {
   // Global search
@@ -48,6 +48,7 @@ export class SearchService {
         where: {
           content: { contains: query, mode: "insensitive" },
           visibility: "PUBLIC",
+          isArchived: false,
         },
         include: {
           author: true,
@@ -75,6 +76,7 @@ export class SearchService {
           ],
           visibility: "PUBLIC",
           status: "ACTIVE",
+          isArchived: false,
         },
         include: {
           author: true,
@@ -275,8 +277,9 @@ export class SearchService {
             isPrivate: false,
             createdAt: post.createdAt,
           }
-        : sanitizeUser(post.author),
+        : sanitizeUserWithContext(post.author, post.postType === "SPONSORED" ? "sponsored" : "standard"),
       content: post.content,
+      postType: post.postType,
       mediaUrls: post.mediaUrls,
       mediaTypes: post.mediaTypes,
       visibility: post.visibility,
@@ -325,7 +328,7 @@ export class SearchService {
             isPrivate: false,
             createdAt: primer.createdAt,
           }
-        : sanitizeUser(primer.author),
+        : sanitizeUserWithContext(primer.author, "standard"),
       title: primer.title,
       content: primer.content,
       mediaUrls: primer.mediaUrls,
@@ -381,7 +384,7 @@ export class SearchService {
             isPrivate: false,
             createdAt: proposition.createdAt,
           }
-        : sanitizeUser(proposition.author),
+        : sanitizeUserWithContext(proposition.author, "standard"),
       title: proposition.title,
       content: proposition.content,
       mediaUrls: proposition.mediaUrls,

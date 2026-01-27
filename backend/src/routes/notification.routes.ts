@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
+import { requireSuperuser } from "../middleware/permissions.js";
 import { asyncHandler } from "../utils/helpers.js";
 import { notificationController } from "../controllers/notification.controller.js";
+import { validate, adminNotificationSchema } from "../middleware/validation.js";
 
 const router = Router();
 
@@ -22,6 +24,15 @@ router.get(
   "/unread-count",
   authenticate,
   asyncHandler(notificationController.getUnreadCount.bind(notificationController))
+);
+
+// POST /api/v1/notifications/admin/send
+router.post(
+  "/admin/send",
+  authenticate,
+  requireSuperuser,
+  validate(adminNotificationSchema),
+  asyncHandler(notificationController.adminCreate.bind(notificationController))
 );
 
 // GET /api/v1/notifications/:id

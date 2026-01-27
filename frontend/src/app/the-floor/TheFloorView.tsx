@@ -263,14 +263,6 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
         let combined: Playlist[] = [];
 
         if (isPlaylistsPage) {
-          try {
-            const mineRes = await playlistApi.listMine();
-            combined = mineRes.data ?? [];
-          } catch {
-            const publicRes = await playlistApi.listPublic();
-            combined = publicRes.data ?? [];
-          }
-        } else {
           const publicRes = await playlistApi.listPublic();
           combined = publicRes.data ?? [];
 
@@ -283,6 +275,9 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
             });
             combined = Array.from(byId.values());
           }
+        } else if (isAuthenticated) {
+          const mineRes = await playlistApi.listMine();
+          combined = mineRes.data ?? [];
         }
 
         setPlaylists(combined);
@@ -295,7 +290,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
     };
 
     loadPlaylists();
-  }, [isAuthenticated, isHistory, isMyVideos, isPlaylistsPage]);
+  }, [isAuthenticated, isHistory, isMyVideos, isFavorites, isPlaylistsPage, user?.id]);
 
   const formatDuration = (seconds?: number | null) => {
     if (!seconds || !Number.isFinite(seconds)) return null;

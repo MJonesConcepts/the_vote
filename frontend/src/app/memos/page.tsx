@@ -67,6 +67,9 @@ export default function MemosPage() {
   const [showMobileChat, setShowMobileChat] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
+  const resolveDisplayName = (u?: User | null) =>
+    u?.role === 'SUPERUSER' ? "Clerk's Office" : u?.displayName || 'User';
+
   const selectedConversation = useMemo(
     () =>
       selectedConversationId
@@ -497,7 +500,7 @@ export default function MemosPage() {
       ? new Date(b.conversation.lastMemoAt).getTime()
       : 0;
     if (aTime !== bTime) return bTime - aTime;
-    return a.associate.displayName.localeCompare(b.associate.displayName);
+    return resolveDisplayName(a.associate).localeCompare(resolveDisplayName(b.associate));
   });
   const memoSearchTerm = memoSearchQuery.trim().toLowerCase();
   const visibleMemos = memoSearchTerm
@@ -595,12 +598,12 @@ export default function MemosPage() {
                     >
                       <Avatar
                         src={user.avatar}
-                        name={user.displayName}
+                        name={resolveDisplayName(user)}
                         size="lg"
                       />
                       <div className="flex-1 min-w-0">
                         <span className="font-medium text-foreground truncate block">
-                          {user.displayName}
+                          {resolveDisplayName(user)}
                         </span>
                         <span className="text-sm text-muted-foreground truncate">
                           @{user.username}
@@ -633,7 +636,7 @@ export default function MemosPage() {
                     <div className="relative">
                       <Avatar
                         src={associate.avatar}
-                        name={associate.displayName}
+                        name={resolveDisplayName(associate)}
                         size="lg"
                       />
                       {conversation && conversation.unreadCount > 0 && (
@@ -645,7 +648,7 @@ export default function MemosPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-medium text-foreground truncate">
-                          {associate.displayName}
+                          {resolveDisplayName(associate)}
                         </span>
                         {conversation?.lastMemoAt && (
                           <span className="text-xs text-muted-foreground">
@@ -691,12 +694,12 @@ export default function MemosPage() {
                     </button>
                     <Avatar
                       src={selectedConversation.otherUser.avatar}
-                      name={selectedConversation.otherUser.displayName}
+                      name={resolveDisplayName(selectedConversation.otherUser)}
                       size="md"
                     />
                     <div>
                       <h2 className="font-semibold text-foreground">
-                        {selectedConversation.otherUser.displayName}
+                        {resolveDisplayName(selectedConversation.otherUser)}
                       </h2>
                       <p className="text-sm text-muted-foreground">
                         @{selectedConversation.otherUser.username}
@@ -739,16 +742,16 @@ export default function MemosPage() {
                     <div className="flex flex-col items-center justify-center h-full text-center">
                       <Avatar
                         src={selectedConversation.otherUser.avatar}
-                        name={selectedConversation.otherUser.displayName}
+                      name={resolveDisplayName(selectedConversation.otherUser)}
                         size="xl"
                         className="mb-4"
                       />
                       <h3 className="font-semibold text-foreground mb-1">
-                        {selectedConversation.otherUser.displayName}
+                        {resolveDisplayName(selectedConversation.otherUser)}
                       </h3>
                       <p className="text-muted-foreground text-sm">
                         Start your memo thread with{' '}
-                        {selectedConversation.otherUser.displayName}
+                        {resolveDisplayName(selectedConversation.otherUser)}
                       </p>
                     </div>
                   ) : (
@@ -771,7 +774,7 @@ export default function MemosPage() {
                             {showAvatar ? (
                               <Avatar
                                 src={memo.sender.avatar}
-                                name={memo.sender.displayName}
+                                name={resolveDisplayName(memo.sender)}
                                 size="sm"
                               />
                             ) : (

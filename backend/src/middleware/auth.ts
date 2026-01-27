@@ -48,7 +48,7 @@ export const authenticate = async (
     // Verify user still exists
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, username: true },
+      select: { id: true, email: true, username: true, role: true },
     });
 
     if (!user) {
@@ -59,6 +59,7 @@ export const authenticate = async (
       userId: user.id,
       email: user.email,
       username: user.username,
+      role: (user as any).role,
     };
 
     next();
@@ -93,7 +94,7 @@ export const optionalAuth = async (
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, username: true },
+      select: { id: true, email: true, username: true, role: true },
     });
 
     if (user) {
@@ -101,6 +102,7 @@ export const optionalAuth = async (
         userId: user.id,
         email: user.email,
         username: user.username,
+        role: (user as any).role,
       };
     }
 

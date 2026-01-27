@@ -13,13 +13,25 @@ import {
   Lock,
   Users,
   ChevronDown,
+  Megaphone,
+  BadgeDollarSign,
+  ClipboardList,
+  Bell,
+  MessageCircle,
 } from 'lucide-react';
 
 import { Card, Button, Input } from '@/components/ui';
-import { posts, primers, memos } from '@/lib/api';
+import { posts, primers, propositions, memos, notifications, users, type MemoType } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
-type ContentType = 'post' | 'primer';
+type ContentType =
+  | 'post'
+  | 'primer'
+  | 'proposition'
+  | 'public_service'
+  | 'sponsored'
+  | 'notification'
+  | 'memo';
 type Visibility = 'PUBLIC' | 'ASSOCIATES' | 'PRIVATE';
 
 interface MediaFile {
@@ -46,15 +58,32 @@ const categories = [
 export default function CreatePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
+  const isSuperuser = user?.role === 'SUPERUSER';
 
-  const normalizeType = (value: string | null): ContentType => {
-    if (value === 'primer' || value === 'post') return value;
-    if (value === 'proposition') return 'primer';
+  const normalizeType = (value: string | null, allowSuperuser: boolean): ContentType => {
+    const raw = (value || '').toLowerCase();
+    if (allowSuperuser) {
+      if (
+        raw === 'public_service' ||
+        raw === 'sponsored' ||
+        raw === 'primer' ||
+        raw === 'proposition' ||
+        raw === 'notification' ||
+        raw === 'memo'
+      ) {
+        return raw as ContentType;
+      }
+      if (raw === 'post') return 'public_service';
+      return 'public_service';
+    }
+
+    if (raw === 'primer' || raw === 'post') return raw as ContentType;
+    if (raw === 'proposition') return 'primer';
     return 'post';
   };
 
-  const initialType = normalizeType(searchParams.get('type'));
+  const initialType = normalizeType(searchParams.get('type'), isSuperuser);
 
   const [contentType, setContentType] = useState<ContentType>(initialType);
   const [title, setTitle] = useState('');
@@ -69,6 +98,9 @@ export default function CreatePage() {
   const [mediaLinkInput, setMediaLinkInput] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [allowTextResponse, setAllowTextResponse] = useState(false);
+  const [notificationScope, setNotificationScope] = useState<'all' | 'single' | 'multiple'>('single');
+  const [notificationTargets, setNotificationTargets] = useState('');
+  const [memoRecipient, setMemoRecipient] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -118,9 +150,10 @@ export default function CreatePage() {
     const files = Array.from(e.target.files);
     const newMediaFiles: MediaFile[] = [];
     const maxTotal = 4;
+    const linkCount = supportsMediaLinks ? mediaLinks.length : 0;
 
     for (const file of files) {
-      if (mediaFiles.length + mediaLinks.length + newMediaFiles.length >= maxTotal) break;
+      if (mediaFiles.length + linkCount + newMediaFiles.length >= maxTotal) break;
 
       if (file.size > 50 * 1024 * 1024) {
         alert(`File "${file.name}" is too large. Max size is 50MB.`);
@@ -200,21 +233,104 @@ export default function CreatePage() {
       mediaTypes: [...uploadedTypes, ...linkTypes],
     };
   };
+
+  const deriveMemoType = (files: MediaFile[], text: string): MemoType => {
+    if (text.trim()) return 'TEXT';
+    if (files.length === 0) return 'TEXT';
+    const kinds = new Set(
+      files.map((item) => {
+        const type = item.file.type;
+        if (type.startsWith('image/')) return 'image';
+        if (type.startsWith('video/')) return 'video';
+        if (type.startsWith('audio/')) return 'audio';
+        return 'file';
+      })
+    );
+    if (kinds.size === 1) {
+      const [kind] = Array.from(kinds);
+      if (kind === 'image') return 'IMAGE';
+      if (kind === 'video') return 'VIDEO';
+      if (kind === 'audio') return 'AUDIO';
+    }
+    return 'FILE';
+  };
+
+  const getMemoMediaPayload = async (): Promise<{
+    mediaUrls: string[];
+    mediaTypes: string[];
+    memoType: MemoType;
+  }> => {
+    const files = mediaFiles.map((f) => f.file);
+    if (files.length === 0) {
+      return { mediaUrls: [], mediaTypes: [], memoType: 'TEXT' };
+    }
+    const uploaded = await memos.uploadMedia(files);
+    const uploadedUrls = uploaded?.data?.mediaUrls ?? [];
+    const uploadedTypes = uploaded?.data?.mediaTypes ?? [];
+    return {
+      mediaUrls: uploadedUrls,
+      mediaTypes: uploadedTypes,
+      memoType: deriveMemoType(mediaFiles, content),
+    };
+  };
+
+  const resolveRecipientId = async (input: string): Promise<string> => {
+    const cleaned = input.trim().replace(/^@/, '');
+    if (!cleaned) throw new Error('Recipient is required');
+
+    try {
+      const byUsername = await users.getByUsername(cleaned);
+      if (byUsername?.data?.id) return byUsername.data.id;
+    } catch {
+      // ignore and try by id
+    }
+
+    try {
+      const byId = await users.getById(cleaned);
+      if (byId?.data?.id) return byId.data.id;
+    } catch {
+      // ignore
+    }
+
+    throw new Error('Recipient not found');
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!content.trim()) return setError('Content is required');
+    const trimmedContent = content.trim();
+    const isPostContent =
+      contentType === 'post' || contentType === 'public_service' || contentType === 'sponsored';
 
-    if (contentType === 'primer' && !title.trim()) {
+    if (contentType === 'notification' && !trimmedContent) {
+      return setError('Notification body is required');
+    }
+
+    if (contentType === 'memo' && !trimmedContent && mediaFiles.length === 0) {
+      return setError('Memo content or media is required');
+    }
+
+    if (contentType !== 'notification' && contentType !== 'memo' && !trimmedContent) {
+      return setError('Content is required');
+    }
+
+    if ((contentType === 'primer' || contentType === 'proposition') && !title.trim()) {
       return setError('Title is required');
     }
 
-    if (contentType === 'primer' && !category) {
+    if ((contentType === 'primer' || contentType === 'proposition') && !category) {
       return setError('Category is required');
     }
 
-    if (contentType === 'primer') {
+    if (contentType === 'notification' && notificationScope !== 'all' && !notificationTargets.trim()) {
+      return setError('Please provide at least one recipient.');
+    }
+
+    if (contentType === 'memo' && !memoRecipient.trim()) {
+      return setError('Recipient user ID or username is required.');
+    }
+
+    if (contentType === 'primer' || contentType === 'proposition') {
       const validOptions = voteOptions.filter((o) => o.trim());
       if (validOptions.length < 2) return setError('At least 2 vote options are required');
     }
@@ -222,6 +338,60 @@ export default function CreatePage() {
     setIsSubmitting(true);
 
     try {
+      if (contentType === 'notification') {
+        const payload: {
+          receiverId?: string;
+          receiverIds?: string[];
+          broadcast?: boolean;
+          type?: string;
+          title?: string;
+          body: string;
+        } = {
+          type: 'SYSTEM',
+          title: title.trim() || undefined,
+          body: trimmedContent,
+        };
+
+        if (notificationScope === 'all') {
+          payload.broadcast = true;
+        } else {
+          const targets = notificationTargets
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean);
+          if (targets.length === 0) {
+            setError('Please provide at least one recipient.');
+            setIsSubmitting(false);
+            return;
+          }
+          if (notificationScope === 'single') {
+            payload.receiverId = targets[0];
+          } else {
+            payload.receiverIds = targets;
+          }
+        }
+
+        await notifications.adminSend(payload);
+        router.push('/notifications');
+        return;
+      }
+
+      if (contentType === 'memo') {
+        const recipientId = await resolveRecipientId(memoRecipient);
+        const convo = await memos.startConversation(recipientId);
+        const { mediaUrls, mediaTypes, memoType } = await getMemoMediaPayload();
+
+        await memos.sendMemo(convo.data.conversationId, {
+          content: trimmedContent || undefined,
+          mediaUrls,
+          mediaTypes,
+          memoType,
+        });
+
+        router.push(`/memos?user=${encodeURIComponent(recipientId)}`);
+        return;
+      }
+
       const pending = mediaLinkInput.trim();
       let effectiveLinks = mediaLinks;
 
@@ -241,14 +411,21 @@ export default function CreatePage() {
 
       const { mediaUrls, mediaTypes } = await getMediaPayload(effectiveLinks);
 
-      if (contentType === 'post') {
-        // ✅ Use an object payload so you can include mediaTypes & isAnonymous later if needed
+      if (isPostContent) {
+        const postType =
+          contentType === 'public_service'
+            ? 'PUBLIC_SERVICE'
+            : contentType === 'sponsored'
+              ? 'SPONSORED'
+              : undefined;
+
         const result = await posts.create({
-          content,
+          content: trimmedContent,
           mediaUrls,
           mediaTypes,
           visibility,
-          isAnonymous,
+          isAnonymous: contentType === 'post' ? isAnonymous : false,
+          postType,
         });
 
         router.push(`/posts/${result.data.id}`);
@@ -258,8 +435,8 @@ export default function CreatePage() {
       if (contentType === 'primer') {
         const validOptions = voteOptions.filter((o) => o.trim());
         const result = await primers.create({
-          title,
-          content,
+          title: title.trim(),
+          content: trimmedContent,
           category,
           tags,
           mediaUrls,
@@ -271,6 +448,25 @@ export default function CreatePage() {
         });
 
         router.push(`/primers/${result.data.id}`);
+        return;
+      }
+
+      if (contentType === 'proposition') {
+        const validOptions = voteOptions.filter((o) => o.trim());
+        const result = await propositions.create({
+          title: title.trim(),
+          content: trimmedContent,
+          category,
+          tags,
+          mediaUrls,
+          mediaTypes,
+          visibility,
+          options: validOptions,
+          isAnonymous,
+          allowTextResponse,
+        });
+
+        router.push(`/propositions/${result.data.id}`);
         return;
       }
     } catch (err: any) {
@@ -286,57 +482,109 @@ export default function CreatePage() {
     { value: 'PRIVATE', label: 'Private', icon: Lock, desc: 'Only you' },
   ];
 
+  const isPostContent =
+    contentType === 'post' || contentType === 'public_service' || contentType === 'sponsored';
+  const isVoteContent = contentType === 'primer' || contentType === 'proposition';
+  const supportsTitle =
+    contentType === 'primer' || contentType === 'proposition' || contentType === 'notification';
+  const supportsCategory = isVoteContent;
+  const supportsVoteOptions = isVoteContent;
+  const supportsTags = isVoteContent;
+  const supportsVisibility = isPostContent || isVoteContent;
+  const supportsAnonymous = contentType === 'post' || isVoteContent;
+  const supportsMedia = isPostContent || isVoteContent || contentType === 'memo';
+  const supportsMediaLinks = isPostContent || isVoteContent;
+
+  const typeOptions = isSuperuser
+    ? [
+        {
+          value: 'public_service' as ContentType,
+          label: 'Public Service',
+          icon: Megaphone,
+          desc: "Official updates from the Clerk's Office.",
+        },
+        {
+          value: 'sponsored' as ContentType,
+          label: 'Sponsored',
+          icon: BadgeDollarSign,
+          desc: 'Marketing or sponsored announcement.',
+        },
+        {
+          value: 'primer' as ContentType,
+          label: 'Primer',
+          icon: Lightbulb,
+          desc: 'Create a voting primer.',
+        },
+        {
+          value: 'proposition' as ContentType,
+          label: 'Proposition',
+          icon: ClipboardList,
+          desc: 'Publish a proposition for voting.',
+        },
+        {
+          value: 'notification' as ContentType,
+          label: 'Notification',
+          icon: Bell,
+          desc: 'Send a notification to users.',
+        },
+        {
+          value: 'memo' as ContentType,
+          label: 'Memo',
+          icon: MessageCircle,
+          desc: 'Send a direct memo to a user.',
+        },
+      ]
+    : [
+        {
+          value: 'post' as ContentType,
+          label: 'Post',
+          icon: PenSquare,
+          desc: 'Share thoughts, updates, or media with your network.',
+        },
+        {
+          value: 'primer' as ContentType,
+          label: 'Primer',
+          icon: Lightbulb,
+          desc: 'Create an idea with vote options that can become a proposition.',
+        },
+      ];
+
+  const activeType = typeOptions.find((option) => option.value === contentType) ?? typeOptions[0];
+  const mediaItemCount = mediaFiles.length + (supportsMediaLinks ? mediaLinks.length : 0);
+
   return (
     <div className="h-full overflow-y-auto py-4">
       <div className="max-w-2xl mx-auto">
         <Card className="p-8">
           {/* Type selector */}
-          <div className="flex gap-2 p-1 bg-muted/50 rounded-xl mb-8">
-            <button
-              type="button"
-              onClick={() => setContentType('post')}
-              className={clsx(
-                'flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-all',
-                contentType === 'post'
-                  ? 'bg-card text-primary shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <PenSquare className="w-4 h-4" />
-              <span className="font-medium">Post</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setContentType('primer')}
-              className={clsx(
-                'flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-all',
-                contentType === 'primer'
-                  ? 'bg-card text-primary shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Lightbulb className="w-4 h-4" />
-              <span className="font-medium">Primer</span>
-            </button>
-
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-1 bg-muted/50 rounded-xl mb-8">
+            {typeOptions.map((option) => {
+              const Icon = option.icon;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setContentType(option.value)}
+                  className={clsx(
+                    'flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-all',
+                    contentType === option.value
+                      ? 'bg-card text-primary shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="font-medium">{option.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Type description */}
           <div className="mb-6 p-4 bg-primary/5 border border-primary/20 rounded-xl">
-          {contentType === 'post' && (
             <p className="text-sm text-muted-foreground">
-              <strong className="text-foreground">Post:</strong> Share thoughts, updates, or media
-              with your network.
+              <strong className="text-foreground">{activeType.label}:</strong> {activeType.desc}
             </p>
-          )}
-          {contentType === 'primer' && (
-            <p className="text-sm text-muted-foreground">
-              <strong className="text-foreground">Primer:</strong> Create an idea with vote options
-              that can later convert into a proposition.
-            </p>
-          )}
-        </div>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
@@ -345,25 +593,43 @@ export default function CreatePage() {
               </div>
             )}
 
-            {contentType === 'primer' && (
+            {supportsTitle && (
               <Input
-                label="Title"
-                placeholder="Give your content a title..."
+                label={contentType === 'notification' ? 'Notification title (optional)' : 'Title'}
+                placeholder={
+                  contentType === 'notification'
+                    ? 'Optional headline for the notification...'
+                    : 'Give your content a title...'
+                }
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                required
+                required={contentType !== 'notification'}
               />
             )}
 
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
-                {contentType === 'post' ? "What's on your mind?" : 'Content'}
+                {contentType === 'post' && "What's on your mind?"}
+                {contentType === 'public_service' && 'Public service message'}
+                {contentType === 'sponsored' && 'Sponsored message'}
+                {contentType === 'primer' && 'Content'}
+                {contentType === 'proposition' && 'Proposition details'}
+                {contentType === 'notification' && 'Notification body'}
+                {contentType === 'memo' && 'Memo message'}
               </label>
               <textarea
                 placeholder={
                   contentType === 'post'
                     ? 'Share your thoughts...'
-                    : 'Explain what the community should vote on...'
+                    : contentType === 'public_service'
+                      ? 'Share the public service update...'
+                      : contentType === 'sponsored'
+                        ? 'Share the sponsored message...'
+                        : contentType === 'notification'
+                          ? 'Write the notification message...'
+                          : contentType === 'memo'
+                            ? 'Write the memo...'
+                            : 'Explain what the community should vote on...'
                 }
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
@@ -372,127 +638,181 @@ export default function CreatePage() {
               />
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => setIsAnonymous((prev) => !prev)}
-                className={clsx(
-                  'px-4 py-2 rounded-xl border-2 text-sm font-medium transition-all',
-                  isAnonymous
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-border text-muted-foreground hover:border-primary/50'
-                )}
-              >
-                {isAnonymous ? 'Anonymous: On' : 'Anonymous: Off'}
-              </button>
-            </div>
-
-            {/* Media Upload */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Media (optional)</label>
-
-              {mediaFiles.length + mediaLinks.length < 4 && (
-                <label className="block border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-primary/50 hover:bg-muted/50 transition-all">
-                  <input
-                    type="file"
-                    accept="image/*,video/*,audio/*"
-                    multiple
-                    onChange={handleFileSelect}
-                    className="hidden"
-                  />
-                  <div className="flex items-center justify-center gap-4 mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <ImageIcon className="w-5 h-5 text-primary" />
-                    </div>
-                  </div>
-                  <p className="text-sm font-medium text-foreground mb-1">
-                    Drop files here or click to upload
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Images, videos, or audio (max 50MB each, up to 4 files)
-                  </p>
-                </label>
-              )}
-
-              {mediaFiles.length > 0 && (
-                <div className="grid grid-cols-2 gap-3 mt-3">
-                  {mediaFiles.map((file) => (
-                    <div
-                      key={file.id}
-                      className="relative rounded-xl overflow-hidden bg-muted border border-border group"
-                    >
-                      {file.file.type.startsWith('image/') ? (
-                        <img src={file.preview} alt="Upload preview" className="w-full h-32 object-cover" />
-                      ) : file.file.type.startsWith('video/') ? (
-                        <video src={file.preview} className="w-full h-32 object-cover" />
-                      ) : (
-                        <div className="w-full h-32 flex items-center justify-center bg-gradient-to-br from-blue-500/20 to-purple-500/20">
-                          <span className="text-sm text-muted-foreground">{file.file.name}</span>
-                        </div>
+            {contentType === 'notification' && (
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-foreground">Recipients</label>
+                <div className="flex flex-wrap gap-2">
+                  {(['all', 'single', 'multiple'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setNotificationScope(mode)}
+                      className={clsx(
+                        'px-4 py-2 rounded-xl border-2 text-sm font-medium transition-all',
+                        notificationScope === mode
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border text-muted-foreground hover:border-primary/50'
                       )}
-
-                      <button
-                        type="button"
-                        onClick={() => removeMediaFile(file.id)}
-                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center text-white transition-all"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
+                    >
+                      {mode === 'all' ? 'All Users' : mode === 'single' ? 'Single User' : 'Multiple Users'}
+                    </button>
                   ))}
                 </div>
-              )}
-
-              <div className="mt-4">
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Media link (YouTube, Facebook, etc.)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    placeholder="https://www.youtube.com/watch?v=..."
-                    value={mediaLinkInput}
-                    onChange={(e) => setMediaLinkInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAddMediaLink();
-                      }
-                    }}
-                    className="flex-1 bg-input border border-border rounded-xl px-4 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                {notificationScope !== 'all' && (
+                  <Input
+                    label={notificationScope === 'single' ? 'Recipient user ID' : 'Recipient user IDs'}
+                    placeholder={
+                      notificationScope === 'single'
+                        ? 'Paste a user ID...'
+                        : 'Paste user IDs separated by commas...'
+                    }
+                    value={notificationTargets}
+                    onChange={(e) => setNotificationTargets(e.target.value)}
+                    required
                   />
-                  <Button type="button" variant="secondary" onClick={handleAddMediaLink}>
-                    Add link
-                  </Button>
-                </div>
+                )}
+              </div>
+            )}
 
-                {mediaLinks.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {mediaLinks.map((url) => (
-                      <span
-                        key={url}
-                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted text-sm text-foreground"
+            {contentType === 'memo' && (
+              <Input
+                label="Recipient (user ID or username)"
+                placeholder="Enter @username or user ID..."
+                value={memoRecipient}
+                onChange={(e) => setMemoRecipient(e.target.value)}
+                required
+              />
+            )}
+
+            {supportsAnonymous && (
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsAnonymous((prev) => !prev)}
+                  className={clsx(
+                    'px-4 py-2 rounded-xl border-2 text-sm font-medium transition-all',
+                    isAnonymous
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:border-primary/50'
+                  )}
+                >
+                  {isAnonymous ? 'Anonymous: On' : 'Anonymous: Off'}
+                </button>
+              </div>
+            )}
+
+                        {/* Media Upload */}
+            {supportsMedia && (
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  {contentType === 'memo' ? 'Attachments (optional)' : 'Media (optional)'}
+                </label>
+
+                {mediaItemCount < 4 && (
+                  <label className="block border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-primary/50 hover:bg-muted/50 transition-all">
+                    <input
+                      type="file"
+                      accept="image/*,video/*,audio/*"
+                      multiple
+                      onChange={handleFileSelect}
+                      className="hidden"
+                    />
+                    <div className="flex items-center justify-center gap-4 mb-3">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <ImageIcon className="w-5 h-5 text-primary" />
+                      </div>
+                    </div>
+                    <p className="text-sm font-medium text-foreground mb-1">
+                      Drop files here or click to upload
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Images, videos, or audio (max 50MB each, up to 4 files)
+                    </p>
+                  </label>
+                )}
+
+                {mediaFiles.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 mt-3">
+                    {mediaFiles.map((file) => (
+                      <div
+                        key={file.id}
+                        className="relative rounded-xl overflow-hidden bg-muted border border-border group"
                       >
-                        {url.length > 40 ? `${url.slice(0, 40)}…` : url}
+                        {file.file.type.startsWith('image/') ? (
+                          <img src={file.preview} alt="Upload preview" className="w-full h-32 object-cover" />
+                        ) : file.file.type.startsWith('video/') ? (
+                          <video src={file.preview} className="w-full h-32 object-cover" />
+                        ) : (
+                          <div className="w-full h-32 flex items-center justify-center bg-gradient-to-br from-blue-500/20 to-purple-500/20">
+                            <span className="text-sm text-muted-foreground">{file.file.name}</span>
+                          </div>
+                        )}
+
                         <button
                           type="button"
-                          onClick={() => removeMediaLink(url)}
-                          className="text-muted-foreground hover:text-destructive transition-colors"
+                          onClick={() => removeMediaFile(file.id)}
+                          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 hover:bg-black/80 flex items-center justify-center text-white transition-all"
                         >
-                          <X className="w-3 h-3" />
+                          <X className="w-4 h-4" />
                         </button>
-                      </span>
+                      </div>
                     ))}
                   </div>
                 )}
 
-                <p className="text-xs text-muted-foreground mt-1">
-                  Up to 4 total media items (files + links)
-                </p>
-              </div>
-            </div>
+                {supportsMediaLinks && (
+                  <div className="mt-4">
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      Media link (YouTube, Facebook, etc.)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="url"
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        value={mediaLinkInput}
+                        onChange={(e) => setMediaLinkInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddMediaLink();
+                          }
+                        }}
+                        className="flex-1 bg-input border border-border rounded-xl px-4 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                      />
+                      <Button type="button" variant="secondary" onClick={handleAddMediaLink}>
+                        Add link
+                      </Button>
+                    </div>
 
-            {contentType === 'primer' && (
+                    {mediaLinks.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {mediaLinks.map((url) => (
+                          <span
+                            key={url}
+                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted text-sm text-foreground"
+                          >
+                            {url.length > 40 ? `${url.slice(0, 40)}…` : url}
+                            <button
+                              type="button"
+                              onClick={() => removeMediaLink(url)}
+                              className="text-muted-foreground hover:text-destructive transition-colors"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Up to 4 total media items (files + links)
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {supportsCategory && (
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">Category</label>
                 <div className="relative">
@@ -514,7 +834,7 @@ export default function CreatePage() {
               </div>
             )}
 
-            {contentType === 'primer' && (
+            {supportsVoteOptions && (
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">Vote Options</label>
                 <div className="space-y-3">
@@ -557,7 +877,7 @@ export default function CreatePage() {
               </div>
             )}
 
-            {contentType === 'primer' && (
+            {supportsVoteOptions && (
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -577,7 +897,7 @@ export default function CreatePage() {
               </div>
             )}
 
-            {contentType === 'primer' && (
+            {supportsTags && (
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">Tags (optional)</label>
 
@@ -618,32 +938,33 @@ export default function CreatePage() {
               </div>
             )}
 
-            {/* Visibility */}
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Visibility</label>
-              <div className="grid grid-cols-3 gap-3">
-                {visibilityOptions.map((option) => {
-                  const Icon = option.icon;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => setVisibility(option.value as Visibility)}
-                      className={clsx(
-                        'p-4 rounded-xl border-2 transition-all text-center',
-                        visibility === option.value
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-border hover:border-primary/50 text-muted-foreground'
-                      )}
-                    >
-                      <Icon className="w-5 h-5 mx-auto mb-2" />
-                      <p className="text-sm font-medium">{option.label}</p>
-                      <p className="text-xs opacity-70">{option.desc}</p>
-                    </button>
-                  );
-                })}
+            {supportsVisibility && (
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">Visibility</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {visibilityOptions.map((option) => {
+                    const Icon = option.icon;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setVisibility(option.value as Visibility)}
+                        className={clsx(
+                          'p-4 rounded-xl border-2 transition-all text-center',
+                          visibility === option.value
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border hover:border-primary/50 text-muted-foreground'
+                        )}
+                      >
+                        <Icon className="w-5 h-5 mx-auto mb-2" />
+                        <p className="text-sm font-medium">{option.label}</p>
+                        <p className="text-xs opacity-70">{option.desc}</p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="flex gap-4 pt-4">
               <Button type="button" variant="secondary" onClick={() => router.back()} className="flex-1">
@@ -651,7 +972,12 @@ export default function CreatePage() {
               </Button>
               <Button type="submit" isLoading={isSubmitting} className="flex-1">
                 {contentType === 'post' && 'Post'}
+                {contentType === 'public_service' && 'Publish'}
+                {contentType === 'sponsored' && 'Publish Sponsored'}
                 {contentType === 'primer' && 'Create Vote'}
+                {contentType === 'proposition' && 'Publish Proposition'}
+                {contentType === 'notification' && 'Send Notification'}
+                {contentType === 'memo' && 'Send Memo'}
               </Button>
             </div>
           </form>
@@ -660,5 +986,7 @@ export default function CreatePage() {
     </div>
   );
 }
+
+
 
 

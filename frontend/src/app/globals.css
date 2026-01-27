@@ -48,40 +48,40 @@
   }
 
   .dark {
-    --background: 250 20% 8%;
-    --foreground: 250 10% 95%;
-    --card: 250 20% 11%;
-    --card-foreground: 250 10% 95%;
-    --popover: 250 20% 11%;
-    --popover-foreground: 250 10% 95%;
-    --primary: 25 100% 55%;
-    --primary-foreground: 250 20% 8%;
-    --secondary: 280 20% 20%;
-    --secondary-foreground: 250 10% 95%;
-    --muted: 250 15% 18%;
-    --muted-foreground: 250 10% 60%;
-    --accent: 140 60% 50%;
-    --accent-foreground: 250 20% 8%;
+    --background: 165 25% 6%;
+    --foreground: 152 81% 96%;
+    --card: 164 27% 8%;
+    --card-foreground: 152 81% 96%;
+    --popover: 164 27% 8%;
+    --popover-foreground: 152 81% 96%;
+    --primary: 25 95% 53%;
+    --primary-foreground: 165 25% 6%;
+    --secondary: 164 27% 8%;
+    --secondary-foreground: 152 81% 96%;
+    --muted: 165 25% 12%;
+    --muted-foreground: 149 80% 90%;
+    --accent: 142 72% 45%;
+    --accent-foreground: 165 25% 6%;
     --destructive: 0 84% 60%;
-    --destructive-foreground: 250 10% 95%;
-    --border: 250 15% 18%;
-    --input: 250 15% 15%;
-    --ring: 25 100% 55%;
+    --destructive-foreground: 152 81% 96%;
+    --border: 165 25% 18%;
+    --input: 165 25% 12%;
+    --ring: 25 95% 53%;
     
-    --sidebar: 250 20% 10%;
-    --sidebar-foreground: 250 10% 95%;
-    --sidebar-primary: 25 100% 55%;
-    --sidebar-primary-foreground: 250 20% 8%;
-    --sidebar-accent: 140 60% 50%;
-    --sidebar-accent-foreground: 250 10% 95%;
-    --sidebar-border: 250 15% 18%;
-    --sidebar-ring: 25 100% 55%;
+    --sidebar: 164 27% 8%;
+    --sidebar-foreground: 152 81% 96%;
+    --sidebar-primary: 25 95% 53%;
+    --sidebar-primary-foreground: 165 25% 6%;
+    --sidebar-accent: 165 25% 12%;
+    --sidebar-accent-foreground: 152 81% 96%;
+    --sidebar-border: 165 25% 18%;
+    --sidebar-ring: 25 95% 53%;
 
-    --chart-1: 25 100% 55%;
-    --chart-2: 140 60% 50%;
-    --chart-3: 200 60% 55%;
-    --chart-4: 25 100% 55%;
-    --chart-5: 140 60% 50%;
+    --chart-1: 25 95% 53%;
+    --chart-2: 158 64% 52%;
+    --chart-3: 163 88% 20%;
+    --chart-4: 25 95% 53%;
+    --chart-5: 158 64% 52%;
   }
 
   .the-floor-theme {
@@ -93,6 +93,39 @@
     --popover-foreground: 155 30% 92%;
     --border: 165 25% 18%;
     --input: 165 25% 12%;
+  }
+
+  .app-dark {
+    --background: 165 25% 6%;
+    --foreground: 152 81% 96%;
+    --card: 164 27% 8%;
+    --card-foreground: 152 81% 96%;
+    --popover: 164 27% 8%;
+    --popover-foreground: 152 81% 96%;
+    --primary: 25 95% 53%;
+    --primary-foreground: 165 25% 6%;
+    --secondary: 164 27% 8%;
+    --secondary-foreground: 152 81% 96%;
+    --muted: 165 25% 12%;
+    --muted-foreground: 149 80% 90%;
+    --accent: 160 84% 39%;
+    --accent-foreground: 165 25% 6%;
+    --border: 165 25% 18%;
+    --input: 165 25% 12%;
+    --ring: 25 95% 53%;
+    --sidebar: 164 27% 8%;
+    --sidebar-foreground: 152 81% 96%;
+    --sidebar-primary: 25 95% 53%;
+    --sidebar-primary-foreground: 165 25% 6%;
+    --sidebar-accent: 165 25% 12%;
+    --sidebar-accent-foreground: 152 81% 96%;
+    --sidebar-border: 165 25% 18%;
+    --sidebar-ring: 25 95% 53%;
+    --chart-1: 25 95% 53%;
+    --chart-2: 158 64% 52%;
+    --chart-3: 163 88% 20%;
+    --chart-4: 25 95% 53%;
+    --chart-5: 158 64% 52%;
   }
 
   * {
@@ -119,9 +152,17 @@
 
   .dark body {
     background: linear-gradient(135deg,
-      hsl(250 20% 8%),
-      hsl(200 30% 15%),
-      hsl(330 20% 15%)
+      hsl(170 35% 16%) 0%,
+      hsl(165 25% 6%) 52%,
+      hsl(175 35% 14%) 100%
+    );
+  }
+
+  .app-dark body {
+    background: linear-gradient(135deg,
+      hsl(170 35% 16%) 0%,
+      hsl(165 25% 6%) 52%,
+      hsl(175 35% 14%) 100%
     );
   }
 
@@ -341,6 +382,11 @@
 
 /* The Floor-only unchecked checkbox */
 .floor-checkbox[data-state="unchecked"] {
+  background-image: url('/nav/unchecked_w.png');
+}
+
+.dark .custom-checkbox[data-state="unchecked"],
+.app-dark .custom-checkbox[data-state="unchecked"] {
   background-image: url('/nav/unchecked_w.png');
 }
 

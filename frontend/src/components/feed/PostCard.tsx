@@ -254,8 +254,17 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const isVideo = resolvedMediaType.startsWith('video') || resolvedMediaType === 'video';
   const isAudio = resolvedMediaType.startsWith('audio') || resolvedMediaType === 'audio';
 
-  const isAnonymous = !!localPost.isAnonymous;
+  const isAnonymous = !!localPost.isAnonymous && !isPublicService;
   const authorUsername = localPost.author?.username;
+  const postType = localPost.postType ?? 'STANDARD';
+  const isSponsored = postType === 'SPONSORED';
+  const isPublicService = postType === 'PUBLIC_SERVICE';
+  const authorDisplayName = isPublicService
+    ? "Clerk's Office"
+    : localPost.author?.displayName || 'User';
+  const authorAvatar = isPublicService
+    ? localPost.author?.avatar ?? '/users/clerkbot.png'
+    : localPost.author?.avatar;
 
   const isAuthor =
     !!user?.id && !!localPost.author?.id && user.id === localPost.author.id;
@@ -346,19 +355,27 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               <div className="text-sm text-muted-foreground">{timeAgo}</div>
             </div>
           </div>
+        ) : isSponsored ? (
+          <div className="flex items-center gap-3">
+            <div className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-primary/10 text-primary">
+              Sponsored
+            </div>
+            <div className="text-sm text-muted-foreground">{timeAgo}</div>
+          </div>
         ) : (
           <Link
             href={authorUsername ? `/profile/${authorUsername}` : '#'}
             className="flex items-center gap-3"
           >
-            <Avatar
-              src={localPost.author?.avatar}
-              name={localPost.author?.displayName || 'User'}
-              size="md"
-            />
+            <Avatar src={authorAvatar} name={authorDisplayName} size="md" />
             <div>
               <div className="font-semibold text-foreground">
-                {localPost.author?.displayName || 'User'}
+                {authorDisplayName}
+                {isPublicService && (
+                  <span className="ml-2 inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-500">
+                    Public Service
+                  </span>
+                )}
               </div>
               <div className="text-sm text-muted-foreground">{timeAgo}</div>
             </div>

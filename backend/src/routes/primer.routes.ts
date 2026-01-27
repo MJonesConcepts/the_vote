@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { primerService } from "../services/primer.service.js";
 import { commentService } from "../services/comment.service.js";
 import { authenticate, optionalAuth } from "../middleware/auth.js";
+import { blockSuperuserInteractions } from "../middleware/permissions.js";
 import { validate, createPrimerSchema, createCommentSchema } from "../middleware/validation.js";
 import { ApiResponse, asyncHandler } from "../utils/helpers.js";
 
@@ -88,6 +89,7 @@ router.get(
 router.post(
   "/:id/yay",
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await primerService.yay(req.params.id, req.user!.userId);
 
@@ -99,6 +101,7 @@ router.post(
 router.delete(
   "/:id/yay",
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await primerService.removeYay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, "Yay removed"));
@@ -108,6 +111,7 @@ router.delete(
 router.post(
   "/:id/nay",
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await primerService.nay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, "Nayed"));
@@ -117,6 +121,7 @@ router.post(
 router.delete(
   "/:id/nay",
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await primerService.removeNay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, "Nay removed"));

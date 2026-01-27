@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { AppError, sanitizeUser } from "../utils/helpers.js";
+import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 
 type RegisterInput = {
   email: string;
@@ -94,6 +95,12 @@ export class AuthService {
     });
 
     const refreshToken = signRefreshToken(user.id, refreshRecord.id);
+
+    try {
+      await ensureSuperuserConnectionsForUser(user.id);
+    } catch (error) {
+      console.error("Failed to link superuser follows:", error);
+    }
 
     return {
       user: sanitizeUser(user),

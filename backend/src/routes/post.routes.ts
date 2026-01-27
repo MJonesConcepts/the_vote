@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { postService } from '../services/post.service.js';
 import { commentService } from '../services/comment.service.js';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
+import { blockSuperuserInteractions, requireSuperuser } from '../middleware/permissions.js';
 import {
   validate,
   createPostSchema,
@@ -96,6 +97,27 @@ router.delete(
 
 // Archive post
 router.post(
+  '/:id/moderation/deactivate',
+  authenticate,
+  requireSuperuser,
+  asyncHandler(async (req: Request, res: Response) => {
+    const post = await postService.adminArchive(req.params.id);
+    res.json(ApiResponse.success(post, 'Post deactivated'));
+  })
+);
+
+router.post(
+  '/:id/moderation/activate',
+  authenticate,
+  requireSuperuser,
+  asyncHandler(async (req: Request, res: Response) => {
+    const post = await postService.adminUnarchive(req.params.id);
+    res.json(ApiResponse.success(post, 'Post activated'));
+  })
+);
+
+// Archive post (author)
+router.post(
   '/:id/archive',
   authenticate,
   asyncHandler(async (req: Request, res: Response) => {
@@ -170,6 +192,7 @@ router.delete(
 router.post(
   '/:id/yay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await postService.yay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Yayed'));
@@ -180,6 +203,7 @@ router.post(
 router.delete(
   '/:id/yay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await postService.removeYay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Yay removed'));
@@ -190,6 +214,7 @@ router.delete(
 router.post(
   '/:id/nay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await postService.nay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Nayed'));
@@ -200,6 +225,7 @@ router.post(
 router.delete(
   '/:id/nay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await postService.removeNay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Nay removed'));
@@ -230,6 +256,7 @@ router.delete(
 router.post(
   '/:id/share',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     await postService.share(req.params.id, req.user!.userId, req.body.comment);
     res.json(ApiResponse.success(null, 'Shared'));

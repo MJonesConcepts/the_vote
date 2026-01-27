@@ -90,6 +90,16 @@ export const config = {
     defaultLimit: 20,
     maxLimit: 100,
   },
+
+  // Superuser / Admin
+  superuser: {
+    email: process.env.SUPERUSER_EMAIL || '',
+    username: process.env.SUPERUSER_USERNAME || '',
+    password: process.env.SUPERUSER_PASSWORD || '',
+    displayName: process.env.SUPERUSER_DISPLAY_NAME || 'Superuser',
+    standardAvatar: process.env.SUPERUSER_STANDARD_AVATAR || '',
+    sponsoredAvatar: process.env.SUPERUSER_SPONSORED_AVATAR || '',
+  },
 };
 
 export default config;

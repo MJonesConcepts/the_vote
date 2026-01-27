@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui';
+import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { FeedItem } from '@/components/feed';
 import { useAuthStore } from '@/store/auth';
 import { feed, posts, propositions, type FeedItem as FeedItemType } from '@/lib/api';
@@ -308,10 +309,7 @@ const handlePostRemove = (postId: string) => {
             <span className="font-medium text-sm text-primary">Conecpt of the Day:</span>
             <p className="font-medium text-foreground text-sm">Revolution</p>
           </div>
-          <div className="text-center md:text-left hidden md:block">
-            <span className="font-medium text-sm text-primary">Theme:</span>
-            <p className="font-medium text-foreground text-sm">Light</p>
-          </div>
+          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
         <button
           onClick={handleRefresh}

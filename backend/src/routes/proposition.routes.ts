@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { propositionService } from '../services/proposition.service.js';
 import { commentService } from '../services/comment.service.js';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
+import { blockSuperuserInteractions } from '../middleware/permissions.js';
 import { validate, createPropositionSchema, voteSchema, createCommentSchema } from '../middleware/validation.js';
 import { ApiResponse, asyncHandler } from '../utils/helpers.js';
 
@@ -108,6 +109,7 @@ router.post(
 router.post(
   '/:id/yay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await propositionService.yay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Yayed'));
@@ -118,6 +120,7 @@ router.post(
 router.delete(
   '/:id/yay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await propositionService.removeYay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Yay removed'));
@@ -128,6 +131,7 @@ router.delete(
 router.post(
   '/:id/nay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await propositionService.nay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Nayed'));
@@ -138,6 +142,7 @@ router.post(
 router.delete(
   '/:id/nay',
   authenticate,
+  blockSuperuserInteractions,
   asyncHandler(async (req: Request, res: Response) => {
     const result = await propositionService.removeNay(req.params.id, req.user!.userId);
     res.json(ApiResponse.success(result, 'Nay removed'));

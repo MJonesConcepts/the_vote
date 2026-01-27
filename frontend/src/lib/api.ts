@@ -194,6 +194,7 @@ export interface User {
   username: string;
   displayName: string;
   avatar?: string;
+  role?: "USER" | "SUPERUSER";
   isVerified?: boolean;
   isPrivate?: boolean;
   createdAt?: string;
@@ -309,6 +310,7 @@ export interface Post {
   createdAt: string;
   updatedAt?: string;
   author?: User;
+  postType?: "STANDARD" | "PUBLIC_SERVICE" | "SPONSORED";
   isAnonymous?: boolean;
   visibility?: string;
   yayCount?: number;
@@ -432,6 +434,7 @@ export interface Notification {
     username?: string;
     displayName?: string;
     avatar?: string;
+    role?: "USER" | "SUPERUSER";
   };
 
   // backend returns nested "data": { requestId: ... }
@@ -1042,6 +1045,7 @@ export type CreatePostPayload = {
   mediaTypes?: string[] | string;
   visibility?: string;
   isAnonymous?: boolean;
+  postType?: "STANDARD" | "PUBLIC_SERVICE" | "SPONSORED";
 };
 
 export const posts = {
@@ -1255,6 +1259,7 @@ export interface FeedItem {
   title?: string;
   mediaUrls?: string[];
   mediaTypes?: string[];
+  postType?: "STANDARD" | "PUBLIC_SERVICE" | "SPONSORED";
   yayCount?: number;
   nayCount?: number;
   commentCount?: number;
@@ -1320,6 +1325,7 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     title: payload?.title ?? undefined,
     mediaUrls: Array.isArray(payload?.mediaUrls) ? payload.mediaUrls : undefined,
     mediaTypes: Array.isArray(payload?.mediaTypes) ? payload.mediaTypes : undefined,
+    postType: payload?.postType ?? undefined,
 
     yayCount: payload?.yayCount ?? undefined,
     nayCount: payload?.nayCount ?? undefined,
@@ -1600,5 +1606,19 @@ export const notifications = {
   delete: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/notifications/${encodeURIComponent(id)}`, {
       method: "DELETE",
+    }),
+
+  adminSend: (payload: {
+    receiverId?: string;
+    receiverIds?: string[];
+    broadcast?: boolean;
+    type?: string;
+    title?: string;
+    body: string;
+    data?: Record<string, any>;
+  }) =>
+    fetchAPI<ApiResponse<{ sent: number }>>(`/notifications/admin/send`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };

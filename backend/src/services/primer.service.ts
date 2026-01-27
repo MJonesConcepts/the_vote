@@ -8,6 +8,7 @@ import {
   createPaginationMeta,
   extractHashtags,
   extractMentions,
+  sanitizeUserWithContext,
 } from "../utils/helpers.js";
 import { socketService } from "./socket.service.js";
 
@@ -389,7 +390,7 @@ export class PrimerService {
             isPrivate: false,
             createdAt: primer.createdAt,
           }
-        : sanitizeUser(primer.author),
+        : sanitizeUserWithContext(primer.author, "standard"),
       title: primer.title,
       content: primer.content,
       mediaUrls: primer.mediaUrls,

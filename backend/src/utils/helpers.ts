@@ -1,4 +1,5 @@
 import { User } from '@prisma/client';
+import config from '../config/index.js';
 import { SafeUser } from '../types/index.js';
 
 // Remove sensitive fields from user object
@@ -15,8 +16,33 @@ export const sanitizeUser = (user: User): SafeUser => ({
   website: user.website,
   isVerified: user.isVerified,
   isPrivate: user.isPrivate,
+  role: (user as any).role ?? 'USER',
   createdAt: user.createdAt,
 });
+
+export const isSuperuser = (user?: { role?: string | null } | null): boolean =>
+  user?.role === 'SUPERUSER';
+
+export const getSuperuserAvatar = (context: 'standard' | 'sponsored'): string | null => {
+  if (context === 'sponsored') {
+    return config.superuser.sponsoredAvatar || null;
+  }
+  return config.superuser.standardAvatar || null;
+};
+
+export const applyAvatarOverride = (user: SafeUser, avatar?: string | null): SafeUser => ({
+  ...user,
+  avatar: avatar ?? user.avatar,
+});
+
+export const sanitizeUserWithContext = (
+  user: User,
+  context: 'standard' | 'sponsored' = 'standard'
+): SafeUser => {
+  const base = sanitizeUser(user);
+  if (!isSuperuser(user)) return base;
+  return applyAvatarOverride(base, getSuperuserAvatar(context));
+};
 
 // Extract hashtags from content
 export const extractHashtags = (content: string): string[] => {

@@ -1,6 +1,6 @@
 import prisma from "../config/database.js";
 import { FeedItem } from "../types/index.js";
-import { sanitizeUser, parsePagination, createPaginationMeta } from "../utils/helpers.js";
+import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext } from "../utils/helpers.js";
 
 type FeedType = "post" | "primer" | "proposition";
 
@@ -197,6 +197,7 @@ export class FeedService {
       prisma.post.findMany({
         where: {
           authorId: { in: authorIds },
+          isArchived: false,
           OR: [
             { visibility: "PUBLIC" as any },
             { visibility: "FOLLOWERS_ONLY" as any, authorId: { in: followingIds } },
@@ -288,6 +289,7 @@ export class FeedService {
       prisma.post.findMany({
         where: {
           authorId: { in: associateIds },
+          isArchived: false,
           OR: [
             { visibility: "PUBLIC" as any },
             { visibility: "ASSOCIATES_ONLY" as any },
@@ -335,7 +337,7 @@ export class FeedService {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
     const [postsTotal, primersTotal, propositionsTotal] = await Promise.all([
-      prisma.post.count({ where: { visibility: "PUBLIC" as any } }),
+      prisma.post.count({ where: { visibility: "PUBLIC" as any, isArchived: false } }),
       prisma.primer.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
       prisma.proposition.count({ where: { visibility: "PUBLIC" as any } as any }),
     ]);
@@ -345,7 +347,7 @@ export class FeedService {
 
     const [posts, primers, propositions] = await Promise.all([
       prisma.post.findMany({
-        where: { visibility: "PUBLIC" as any },
+        where: { visibility: "PUBLIC" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
         take: fetchTake,
@@ -404,7 +406,7 @@ export class FeedService {
 
     const [posts, primers, propositions] = await Promise.all([
       prisma.post.findMany({
-        where: { visibility: "PUBLIC" as any },
+        where: { visibility: "PUBLIC" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
         take: WINDOW,
@@ -473,6 +475,8 @@ export class FeedService {
   private async formatFeedItem(item: any, userId?: string, maps?: any): Promise<FeedItem> {
     const type = item._type as FeedType;
 
+    const authorContext =
+      type === "post" && item.postType === "SPONSORED" ? "sponsored" : "standard";
     const author = item.isAnonymous
       ? {
           id: "anonymous",
@@ -488,7 +492,7 @@ export class FeedService {
           isPrivate: false,
           createdAt: item.createdAt,
         }
-      : sanitizeUser(item.author);
+      : sanitizeUserWithContext(item.author, authorContext);
 
     const id = String(item.id);
 
@@ -533,6 +537,7 @@ export class FeedService {
         content: item.content,
         title: item.title,
         propositionCode: item.propositionCode,
+        postType: item.postType,
         mediaUrls: item.mediaUrls,
         mediaTypes: item.mediaTypes,
         visibility: item.visibility,

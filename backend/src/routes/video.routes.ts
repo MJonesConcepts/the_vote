@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authenticate, optionalAuth } from "../middleware/auth.js";
+import { blockSuperuserInteractions } from "../middleware/permissions.js";
 import { validate, createVideoSchema, createCommentSchema, updateVideoSchema } from "../middleware/validation.js";
 import {
   createVideo,
@@ -32,10 +33,10 @@ router.get("/", optionalAuth, listVideos);
 router.get("/:id", optionalAuth, getVideoById);
 router.patch("/:id", authenticate, validate(updateVideoSchema), updateVideo);
 router.post("/:id/view", optionalAuth, viewVideo);
-router.post("/:id/yay", authenticate, yayVideo);
-router.delete("/:id/yay", authenticate, removeYayVideo);
-router.post("/:id/nay", authenticate, nayVideo);
-router.delete("/:id/nay", authenticate, removeNayVideo);
+router.post("/:id/yay", authenticate, blockSuperuserInteractions, yayVideo);
+router.delete("/:id/yay", authenticate, blockSuperuserInteractions, removeYayVideo);
+router.post("/:id/nay", authenticate, blockSuperuserInteractions, nayVideo);
+router.delete("/:id/nay", authenticate, blockSuperuserInteractions, removeNayVideo);
 router.post("/:id/favorite", authenticate, favoriteVideo);
 router.delete("/:id/favorite", authenticate, removeFavoriteVideo);
 

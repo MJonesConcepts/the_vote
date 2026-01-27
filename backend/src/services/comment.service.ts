@@ -6,6 +6,7 @@ import {
   parsePagination,
   createPaginationMeta,
   extractMentions,
+  sanitizeUserWithContext,
 } from "../utils/helpers.js";
 import type { Prisma } from "@prisma/client";
 
@@ -492,7 +493,7 @@ export class CommentService {
       id: comment.id,
       author: comment.isAnonymous
         ? { id: "anonymous", username: "anonymous", displayName: "Anonymous", avatar: null }
-        : sanitizeUser(comment.author),
+        : sanitizeUserWithContext(comment.author, "standard"),
       content: comment.content,
       mediaUrls: comment.mediaUrls ?? [],
       parentId: comment.parentId ?? null,

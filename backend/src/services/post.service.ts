@@ -7,17 +7,26 @@ import {
   createPaginationMeta,
   extractHashtags,
   extractMentions,
+  isSuperuser,
+  sanitizeUserWithContext,
 } from "../utils/helpers.js";
 
 export class PostService {
   // Create post
   async create(userId: string, data: CreatePostRequest): Promise<FeedItem> {
+    const author = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true },
+    });
+    const isAdmin = isSuperuser(author);
     const hashtags = extractHashtags(data.content);
     const mentions = extractMentions(data.content);
+    const postType = isAdmin ? (data.postType || "STANDARD") : "STANDARD";
 
     const post = await prisma.post.create({
       data: {
         authorId: userId,
+        postType: postType as any,
         content: data.content,
         mediaUrls: data.mediaUrls || [],
         mediaTypes: data.mediaTypes || [],
@@ -117,6 +126,10 @@ export class PostService {
 
     if (!post) throw new AppError("Post not found", 404);
 
+    if (post.isArchived && post.authorId !== currentUserId) {
+      throw new AppError("Post not found", 404);
+    }
+
     // Visibility checks (basic)
     if (post.visibility !== "PUBLIC" && post.authorId !== currentUserId) {
       if (post.visibility === "PRIVATE") throw new AppError("Post not found", 404);
@@ -137,6 +150,7 @@ export class PostService {
 
     const whereClause: any = { authorId: userId };
     if (currentUserId !== userId) whereClause.visibility = "PUBLIC";
+    if (currentUserId !== userId) whereClause.isArchived = false;
 
     const [posts, total] = await Promise.all([
       prisma.post.findMany({
@@ -266,6 +280,53 @@ export class PostService {
     });
 
     return this.formatPost(updated, userId);
+  }
+
+  // Admin: archive/unarchive any post
+  async adminArchive(postId: string): Promise<FeedItem> {
+    const post = await prisma.post.findUnique({
+      where: { id: postId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!post) throw new AppError("Post not found", 404);
+
+    const updated = await prisma.post.update({
+      where: { id: postId },
+      data: { isArchived: true as any, archivedAt: new Date() as any },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatPost(updated, undefined);
+  }
+
+  async adminUnarchive(postId: string): Promise<FeedItem> {
+    const post = await prisma.post.findUnique({
+      where: { id: postId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!post) throw new AppError("Post not found", 404);
+
+    const updated = await prisma.post.update({
+      where: { id: postId },
+      data: { isArchived: false as any, archivedAt: null as any },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatPost(updated, undefined);
   }
 
   // ---------------------------------------------------
@@ -490,10 +551,8 @@ export class PostService {
       hasBookmarked = !!bookmark;
     }
 
-    return {
-      type: "post",
-      id: post.id,
-      author: post.isAnonymous
+    const author =
+      post.isAnonymous
         ? {
             id: "anonymous",
             email: "",
@@ -508,8 +567,17 @@ export class PostService {
             isPrivate: false,
             createdAt: post.createdAt,
           }
-        : sanitizeUser(post.author),
+        : sanitizeUserWithContext(
+            post.author,
+            post.postType === "SPONSORED" ? "sponsored" : "standard"
+          );
+
+    return {
+      type: "post",
+      id: post.id,
+      author,
       content: post.content,
+      postType: post.postType,
       mediaUrls: post.mediaUrls,
       mediaTypes: post.mediaTypes,
       visibility: post.visibility,

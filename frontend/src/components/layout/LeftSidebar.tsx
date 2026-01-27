@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PlusCircle, LogIn, LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
+import { useAppTheme } from '@/lib/appTheme';
 
 interface LeftSidebarProps {
   user: {
@@ -33,18 +34,18 @@ interface LeftSidebarProps {
   onNavChange: (v: string) => void;
 }
 
-const navIcons: Record<string, { active: string; inactive: string }> = {
-  home: { inactive: '/nav/home_i.png', active: '/nav/home_a.png' },
-  propositions: { inactive: '/nav/props_i.png', active: '/nav/props_a.png' },
-  primers: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png' },
-  explore: { inactive: '/nav/trend_i.png', active: '/nav/trend_a.png' },
-  the_floor: { inactive: '/nav/video_i.png', active: '/nav/video_a.png' },
-  ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png' },
-  associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png' },
-  settings: { inactive: '/nav/settings_i.png', active: '/nav/settings_a.png' },
-  memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png' },
-  search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png' },
-  notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png' },
+const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
+  home: { inactive: '/nav/home_i.png', active: '/nav/home_a.png', darkInactive: '/nav/home_iw.png' },
+  propositions: { inactive: '/nav/props_i.png', active: '/nav/props_a.png', darkInactive: '/nav/props_iw.png' },
+  primers: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
+  explore: { inactive: '/nav/trend_i.png', active: '/nav/trend_a.png', darkInactive: '/nav/trend_iw.png' },
+  the_floor: { inactive: '/nav/video_i.png', active: '/nav/video_a.png', darkInactive: '/nav/video_iw.png' },
+  ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkInactive: '/nav/vote_iw.png' },
+  associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkInactive: '/nav/associates_iw.png' },
+  settings: { inactive: '/nav/settings_i.png', active: '/nav/settings_a.png', darkInactive: '/nav/settings_iw.png' },
+  memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png', darkInactive: '/nav/messaging_iw.png' },
+  search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
+  notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
 };
 
 const navItems = [
@@ -64,6 +65,8 @@ const navItems = [
 export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) {
   const router = useRouter();
   const { logout, isAuthenticated } = useAuthStore();
+  const { theme } = useAppTheme();
+  const isDark = theme === 'dark';
 
   // ✅ FIX: normalize counts (supports both old + new API shapes)
   const followingCount = user.following ?? user.followingCount ?? 0;
@@ -131,11 +134,11 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
         <div className="grid grid-rows-2 gap-2 text-center pt-3">
           <div className="grid grid-cols-2 gap-3">
             <p className="text-md font-bold text-primary text-left">Following:</p>
-            <p className="text-md font-bold text-sidebar-accent/60">{followingCount}</p>
+            <p className="text-md font-bold text-primary/60">{followingCount}</p>
           </div>
           <div className="grid grid-cols-2 gap-1">
             <p className="text-md font-bold text-accent text-left">Followers:</p>
-            <p className="text-md font-bold text-sidebar-accent/60">{followersCount}</p>
+            <p className="text-md font-bold text-accent/60">{followersCount}</p>
           </div>
         </div>
 
@@ -160,7 +163,14 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
         <nav className="flex flex-col gap-2">
           {navItems.map((item) => {
             const iconSet = navIcons[item.id];
-            const iconSrc = iconSet ? (activeNav === item.id ? iconSet.active : iconSet.inactive) : null;
+            let iconSrc: string | null = null;
+            if (iconSet) {
+              if (activeNav === item.id) {
+                iconSrc = isDark ? iconSet.darkActive ?? iconSet.active : iconSet.active;
+              } else {
+                iconSrc = isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
+              }
+            }
 
             return (
               <Link

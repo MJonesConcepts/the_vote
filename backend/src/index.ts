@@ -9,6 +9,7 @@ import routes from './routes/index.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { socketService } from './services/socket.service.js';
 import { startCronJobs } from './utils/cron.js';
+import { ensureSuperuser, ensureSuperuserFollowsAll } from './utils/superuser.js';
 
 // Create Express app
 const app = express();
@@ -140,6 +141,12 @@ const startServer = async () => {
 
     // Start cron jobs
     startCronJobs();
+
+    // Ensure superuser exists and follows everyone
+    const superuser = await ensureSuperuser();
+    if (superuser) {
+      await ensureSuperuserFollowsAll();
+    }
 
     // Start HTTP server
     server.listen(config.port, () => {

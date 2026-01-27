@@ -241,11 +241,22 @@ export default function PostDetailPage() {
     ? formatDistanceToNow(createdAt, { addSuffix: true })
     : "Unknown time";
 
-  const isAnon = !!post?.isAnonymous;
+  const isAnon = !!post?.isAnonymous && !isPublicService;
   const author = post?.author;
+  const postType = post?.postType ?? "STANDARD";
+  const isSponsored = postType === "SPONSORED";
+  const isPublicService = postType === "PUBLIC_SERVICE";
   const authorUsername = !isAnon && author?.username ? String(author.username) : null;
-  const authorName = isAnon ? "Anonymous" : author?.displayName || "User";
-  const authorAvatar = author?.avatar;
+  const authorName = isAnon
+    ? "Anonymous"
+    : isPublicService
+      ? "Clerk's Office"
+      : author?.displayName || "User";
+  const authorAvatar = isSponsored
+    ? null
+    : isPublicService
+      ? author?.avatar ?? "/users/clerkbot.png"
+      : author?.avatar;
 
   const yayCount = safeNum(post?.yayCount);
   const nayCount = safeNum(post?.nayCount);
@@ -459,12 +470,24 @@ export default function PostDetailPage() {
 
       <Card className="p-6">
         <div className="flex items-start justify-between mb-4">
-          {authorUsername ? (
+          {isSponsored ? (
+            <div className="flex items-center gap-3">
+              <div className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-primary/10 text-primary">
+                Sponsored
+              </div>
+              <div className="text-sm text-muted-foreground">{displayTime}</div>
+            </div>
+          ) : authorUsername ? (
             <Link href={`/profile/${encodeURIComponent(authorUsername)}`} className="flex items-center gap-3">
               <Avatar src={authorAvatar} name={authorName} size="lg" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-foreground hover:underline">{authorName}</span>
+                  {isPublicService && (
+                    <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-500">
+                      Public Service
+                    </span>
+                  )}
                   {author?.isVerified && <span className="text-primary">✓</span>}
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -480,6 +503,11 @@ export default function PostDetailPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-foreground">{authorName}</span>
+                  {isPublicService && (
+                    <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-500">
+                      Public Service
+                    </span>
+                  )}
                   {author?.isVerified && <span className="text-primary">✓</span>}
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -809,3 +837,5 @@ export default function PostDetailPage() {
     </div>
   );
 }
+
+

@@ -17,6 +17,7 @@ import {
 import { formatDistanceToNow } from 'date-fns';
 
 import { Card, Button, Avatar } from '@/components/ui';
+import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { notifications, type Notification } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
@@ -51,6 +52,9 @@ export default function NotificationsPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [time, setTime] = useState('');
+
+  const resolveSenderName = (sender?: Notification['sender']) =>
+    sender?.role === 'SUPERUSER' ? "Clerk's Office" : sender?.displayName || 'User';
 
   const loadNotifications = async () => {
     try {
@@ -143,7 +147,7 @@ export default function NotificationsPage() {
     <div className="flex flex-col h-full min-h-0">
       {/* Header (fixed) */}
       <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
-        <div className="flex items-center justify-btween gap-40">
+        <div className="flex items-center justify-btween gap-20">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
             <p className="font-medium text-foreground text-sm">
@@ -160,10 +164,7 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="text-center md:text-left hidden md:block">
-            <span className="font-medium text-sm text-primary">Theme:</span>
-            <p className="font-medium text-foreground text-sm">Light</p>
-          </div>
+          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
 
         {/* Refresh (matches Explore behavior) */}
@@ -247,7 +248,7 @@ export default function NotificationsPage() {
                       {notification.sender ? (
                         <Avatar
                           src={notification.sender.avatar}
-                          name={notification.sender.displayName}
+                          name={resolveSenderName(notification.sender)}
                           size="md"
                         />
                       ) : (
@@ -277,7 +278,7 @@ export default function NotificationsPage() {
                     <Link href={`/notifications/${notification.id}`} className="block flex-1">
                       <p className="text-foreground">
                         {notification.sender && (
-                          <span className="font-semibold">{notification.sender.displayName} </span>
+                          <span className="font-semibold">{resolveSenderName(notification.sender)} </span>
                         )}
                         {notification.body}
                       </p>

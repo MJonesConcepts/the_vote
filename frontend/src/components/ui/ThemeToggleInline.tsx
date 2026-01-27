@@ -1,0 +1,21 @@
+'use client';
+
+import { useAppTheme } from '@/lib/appTheme';
+
+export default function ThemeToggleInline({ className }: { className?: string }) {
+  const { theme, toggle } = useAppTheme();
+  const label = theme === 'dark' ? 'Dark' : 'Light';
+
+  return (
+    <div className={className}>
+      <span className="font-medium text-sm text-primary">Theme:</span>
+      <button
+        type="button"
+        onClick={toggle}
+        className="block font-medium text-foreground text-sm hover:text-primary transition-colors"
+      >
+        {label}
+      </button>
+    </div>
+  );
+}

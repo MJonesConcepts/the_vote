@@ -24,6 +24,9 @@ export default function NotificationDetailsPage() {
   const [isActing, setIsActing] = useState(false);
   const [error, setError] = useState('');
 
+  const resolveSenderName = (sender?: Notification['sender']) =>
+    sender?.role === 'SUPERUSER' ? "Clerk's Office" : sender?.displayName || 'User';
+
   useEffect(() => {
     if (!isAuthenticated) {
       router.push('/auth/login');
@@ -126,7 +129,7 @@ export default function NotificationDetailsPage() {
             {item.sender ? (
               <Avatar
                 src={item.sender.avatar}
-                name={item.sender.displayName}
+                name={resolveSenderName(item.sender)}
                 size="md"
               />
             ) : null}

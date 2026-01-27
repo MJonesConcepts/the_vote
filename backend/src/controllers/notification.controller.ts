@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { notificationService } from "../services/notification.service.js";
 import { ApiResponse } from "../utils/helpers.js";
+import prisma from "../config/database.js";
 
 export class NotificationController {
   /**
@@ -101,6 +102,48 @@ export class NotificationController {
     try {
       await notificationService.clearAll(req.user!.userId);
       res.json(ApiResponse.success(null, "All notifications cleared"));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Admin: create notification(s)
+   * POST /api/v1/notifications/admin/send
+   */
+  async adminCreate(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { receiverId, receiverIds, broadcast, type, title, body, data } = req.body || {};
+      let targets: string[] = [];
+
+      if (broadcast) {
+        const users = await prisma.user.findMany({ select: { id: true } });
+        targets = users.map((u) => u.id);
+      } else if (Array.isArray(receiverIds) && receiverIds.length > 0) {
+        targets = receiverIds;
+      } else if (receiverId) {
+        targets = [receiverId];
+      }
+
+      if (targets.length === 0) {
+        res.status(400).json(ApiResponse.error("No recipients provided"));
+        return;
+      }
+
+      await Promise.all(
+        targets.map((id) =>
+          notificationService.createAndSend(
+            id,
+            type || "SYSTEM",
+            title,
+            body,
+            req.user!.userId,
+            data
+          )
+        )
+      );
+
+      res.json(ApiResponse.success({ sent: targets.length }, "Notification sent"));
     } catch (error) {
       next(error);
     }

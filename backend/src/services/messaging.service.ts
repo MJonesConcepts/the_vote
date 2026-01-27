@@ -5,7 +5,8 @@ import {
   AppError, 
   parsePagination, 
   createPaginationMeta,
-  generateInviteCode 
+  generateInviteCode,
+  sanitizeUserWithContext
 } from '../utils/helpers.js';
 import { socketService } from './socket.service.js';
 
@@ -106,7 +107,7 @@ export class MessagingService {
 
         return {
           id: conv.id,
-          otherUser: sanitizeUser(otherUser),
+          otherUser: sanitizeUserWithContext(otherUser, "standard"),
           lastMemo: lastMemo ? await this.formatMemo(lastMemo, userId) : null,
           unreadCount,
           lastMemoAt: conv.lastMemoAt,
@@ -597,7 +598,7 @@ export class MessagingService {
 
     return {
       id: memo.id,
-      sender: sanitizeUser(memo.sender),
+      sender: sanitizeUserWithContext(memo.sender, "standard"),
       content: memo.isDeleted ? null : memo.content,
       mediaUrls: memo.isDeleted ? [] : memo.mediaUrls,
       mediaTypes: memo.mediaTypes,

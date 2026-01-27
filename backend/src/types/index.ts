@@ -23,6 +23,7 @@ export interface CreatePostRequest {
   mediaTypes?: string[];
   visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
   isAnonymous?: boolean;
+  postType?: 'STANDARD' | 'PUBLIC_SERVICE' | 'SPONSORED';
 }
 
 export interface CreatePrimerRequest {
@@ -126,6 +127,7 @@ export interface SafeUser {
   website: string | null;
   isVerified: boolean;
   isPrivate: boolean;
+  role?: 'USER' | 'SUPERUSER';
   createdAt: Date;
 }
 
@@ -148,6 +150,7 @@ export interface FeedItem {
   content: string;
   title?: string;
    propositionCode: string;
+  postType?: string;
   mediaUrls: string[];
   mediaTypes: string[];
   visibility: string;
@@ -301,6 +304,7 @@ export interface JWTPayload {
   userId: string;
   email: string;
   username: string;
+  role?: 'USER' | 'SUPERUSER';
   iat?: number;
   exp?: number;
 }

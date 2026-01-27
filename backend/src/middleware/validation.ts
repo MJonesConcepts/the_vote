@@ -97,6 +97,7 @@ export const createPostSchema = z.object({
     mediaTypes: z.array(z.string()).optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
     isAnonymous: z.boolean().optional(),
+    postType: z.enum(['STANDARD', 'PUBLIC_SERVICE', 'SPONSORED']).optional(),
   }),
 });
 
@@ -188,6 +189,24 @@ export const createGroupSchema = z.object({
     isPublic: z.boolean().optional(),
     memberIds: z.array(objectId).optional(),
   }),
+});
+
+// Admin notification schema
+export const adminNotificationSchema = z.object({
+  body: z
+    .object({
+      receiverId: objectId.optional(),
+      receiverIds: z.array(objectId).optional(),
+      broadcast: z.boolean().optional(),
+      type: z.string().min(1).max(50).optional(),
+      title: z.string().min(1).max(120),
+      body: z.string().min(1).max(500),
+      data: z.any().optional(),
+    })
+    .refine((data) => data.broadcast || data.receiverId || (data.receiverIds && data.receiverIds.length > 0), {
+      message: 'receiverId, receiverIds, or broadcast is required',
+      path: ['receiverId'],
+    }),
 });
 
 // The Floor: Channel schema

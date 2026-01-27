@@ -1,6 +1,6 @@
 import prisma from "../config/database.js";
 import { NotificationResponse } from "../types/index.js";
-import { AppError, sanitizeUser, parsePagination, createPaginationMeta } from "../utils/helpers.js";
+import { AppError, sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext } from "../utils/helpers.js";
 import { socketService } from "./socket.service.js";
 
 function ensureRequestId(
@@ -97,7 +97,7 @@ export class NotificationService {
       type: n.type,
       title: n.title,
       body: n.body,
-      sender: n.sender ? sanitizeUser(n.sender) : null,
+      sender: n.sender ? sanitizeUserWithContext(n.sender, "standard") : null,
       data: n.data,
       isRead: n.isRead,
       createdAt: n.createdAt,
@@ -126,7 +126,7 @@ export class NotificationService {
       type: n.type,
       title: n.title,
       body: n.body,
-      sender: n.sender ? sanitizeUser(n.sender) : null,
+      sender: n.sender ? sanitizeUserWithContext(n.sender, "standard") : null,
       data,
       isRead: n.isRead,
       createdAt: n.createdAt,
@@ -194,7 +194,7 @@ export class NotificationService {
       type: notification.type,
       title: notification.title,
       body: notification.body,
-      sender: notification.sender ? sanitizeUser(notification.sender) : null,
+      sender: notification.sender ? sanitizeUserWithContext(notification.sender, "standard") : null,
       data: notification.data,
       isRead: notification.isRead,
       createdAt: notification.createdAt,

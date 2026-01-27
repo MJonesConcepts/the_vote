@@ -9,6 +9,7 @@ import {
   calculatePercentage,
   extractHashtags,
   extractMentions,
+  sanitizeUserWithContext,
 } from "../utils/helpers.js";
 import { socketService } from "./socket.service.js";
 
@@ -520,7 +521,7 @@ export class PropositionService {
             isPrivate: false,
             createdAt: proposition.createdAt,
           }
-        : sanitizeUser(proposition.author),
+        : sanitizeUserWithContext(proposition.author, "standard"),
       title: proposition.title,
       content: proposition.content,
       mediaUrls: proposition.mediaUrls,

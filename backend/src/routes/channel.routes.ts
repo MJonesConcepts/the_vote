@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authenticate, optionalAuth } from "../middleware/auth.js";
+import { blockSuperuserInteractions } from "../middleware/permissions.js";
 import { validate, createChannelSchema } from "../middleware/validation.js";
 import {
   createChannel,
@@ -34,9 +35,9 @@ router.get("/:id/videos", optionalAuth, getChannelVideos);
 // Subscriptions
 router.post("/:id/subscribe", authenticate, subscribeChannel);
 router.delete("/:id/subscribe", authenticate, unsubscribeChannel);
-router.post("/:id/yay", authenticate, yayChannel);
-router.delete("/:id/yay", authenticate, removeYayChannel);
-router.post("/:id/nay", authenticate, nayChannel);
-router.delete("/:id/nay", authenticate, removeNayChannel);
+router.post("/:id/yay", authenticate, blockSuperuserInteractions, yayChannel);
+router.delete("/:id/yay", authenticate, blockSuperuserInteractions, removeYayChannel);
+router.post("/:id/nay", authenticate, blockSuperuserInteractions, nayChannel);
+router.delete("/:id/nay", authenticate, blockSuperuserInteractions, removeNayChannel);
 
 export default router;

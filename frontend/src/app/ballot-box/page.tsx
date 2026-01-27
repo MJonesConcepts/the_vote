@@ -15,6 +15,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Card, Avatar, Button } from '@/components/ui';
+import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { propositions, type Proposition } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
@@ -195,10 +196,7 @@ export default function BallotBoxPage() {
             </div>
           </div>
 
-          <div className="text-center md:text-left hidden md:block">
-            <span className="font-medium text-sm text-primary">Theme:</span>
-            <p className="font-medium text-foreground text-sm">Light</p>
-          </div>
+          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
 
         <div className="flex items-center gap-2">

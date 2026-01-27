@@ -20,6 +20,7 @@ model User {
   username         String    @unique
   displayName      String
   password         String
+  role             UserRole  @default(USER)
   passwordResetToken   String?
   passwordResetExpires DateTime?
   avatar           String?
@@ -206,6 +207,11 @@ model Channel {
   @@index([createdAt])
 }
 
+enum UserRole {
+  USER
+  SUPERUSER
+}
+
 model Video {
   id             String   @id @default(auto()) @map("_id") @db.ObjectId
   channelId      String   @db.ObjectId
@@ -353,6 +359,7 @@ model Post {
   id          String     @id @default(auto()) @map("_id") @db.ObjectId
   authorId    String     @db.ObjectId
   author      User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  postType    PostType   @default(STANDARD)
   content     String
   mediaUrls   String[]
   mediaTypes  String[]
@@ -378,6 +385,12 @@ model Post {
   @@index([authorId])
   @@index([createdAt])
   @@index([visibility])
+}
+
+enum PostType {
+  STANDARD
+  PUBLIC_SERVICE
+  SPONSORED
 }
 
 model Primer {
