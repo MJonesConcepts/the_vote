@@ -13,6 +13,7 @@ import commentRoutes from './comment.routes.js';
 import channelRoutes from './channel.routes.js';
 import videoRoutes from './video.routes.js';
 import playlistRoutes from './playlist.routes.js';
+import adPostRoutes from './adpost.routes.js';
 
 const router = Router();
 
@@ -40,5 +41,6 @@ router.use('/comments', commentRoutes);
 router.use('/channels', channelRoutes);
 router.use('/videos', videoRoutes);
 router.use('/playlists', playlistRoutes);
+router.use('/adposts', adPostRoutes);
 
 export default router;

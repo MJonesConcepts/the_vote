@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { clsx } from 'clsx';
 import {
   Settings,
@@ -14,10 +14,11 @@ import {
   Save,
   Eye,
   EyeOff,
+  BarChart2,
 } from 'lucide-react';
 
 import { Card, Button, Input, Avatar } from '@/components/ui';
-import { users, auth } from '@/lib/api';
+import { users, auth, adposts, type AdPost } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 const TIME_ZONES = [
@@ -47,10 +48,11 @@ const TIME_ZONES = [
   { value: 'Pacific/Auckland', label: 'Auckland' },
 ];
 
-type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy';
+type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
 
 export default function SettingsPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, updateUser, logout, isAuthenticated } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
@@ -58,6 +60,14 @@ export default function SettingsPage() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+
+  const [adsLoading, setAdsLoading] = useState(false);
+  const [adsData, setAdsData] = useState<{
+    totals: { views: number; clicks: number };
+    ads: AdPost[];
+    daily: { date: string; views: number; clicks: number }[];
+  } | null>(null);
+  const [adminAds, setAdminAds] = useState<AdPost[]>([]);
 
   // Profile form
   const [profileForm, setProfileForm] = useState({
@@ -95,6 +105,40 @@ export default function SettingsPage() {
       router.push('/auth/login');
     }
   }, [isAuthenticated, router]);
+
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab && ['profile', 'account', 'notifications', 'privacy', 'ads'].includes(tab)) {
+      setActiveTab(tab as SettingsTab);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (activeTab !== 'ads') return;
+    setAdsLoading(true);
+    if (user?.role === 'SUPERUSER') {
+      adposts
+        .adminList()
+        .then((res) => {
+          setAdminAds(res.data || []);
+        })
+        .catch((err: any) => {
+          setError(err?.message || 'Failed to load ads');
+        })
+        .finally(() => setAdsLoading(false));
+      return;
+    }
+
+    adposts
+      .analytics(30)
+      .then((res) => {
+        setAdsData(res.data);
+      })
+      .catch((err: any) => {
+        setError(err?.message || 'Failed to load ad analytics');
+      })
+      .finally(() => setAdsLoading(false));
+  }, [activeTab]);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -200,6 +244,7 @@ export default function SettingsPage() {
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'privacy', label: 'Privacy', icon: Eye },
+    { id: 'ads', label: 'Ads', icon: BarChart2 },
   ];
 
   if (!user) return null;
@@ -533,6 +578,154 @@ export default function SettingsPage() {
                     </div>
                   ))}
                 </div>
+              </Card>
+            )}
+
+            {/* Ads Tab */}
+            {activeTab === 'ads' && (
+              <Card>
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground">Ad Analytics</h2>
+                    <p className="text-sm text-muted-foreground">Track the performance of your sponsored posts.</p>
+                  </div>
+                  <Button onClick={() => router.push('/create?type=adpost')}>Create Ad</Button>
+                </div>
+
+                {adsLoading && (
+                  <div className="text-sm text-muted-foreground">Loading analytics…</div>
+                )}
+
+                {!adsLoading && user?.role === 'SUPERUSER' && (
+                  <div className="space-y-4">
+                    {adminAds.length === 0 ? (
+                      <div className="text-sm text-muted-foreground">No ads yet.</div>
+                    ) : (
+                      adminAds.map((ad) => (
+                        <div
+                          key={ad.id}
+                          className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/20 p-4"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Avatar
+                              src={ad.author?.avatar}
+                              name={ad.author?.displayName || 'User'}
+                              size="md"
+                            />
+                            <div>
+                              <div className="font-medium text-foreground">
+                                {ad.title || 'Untitled Ad'}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {ad.author?.displayName || 'Unknown'} · {ad.status || 'PENDING'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={clsx(
+                                'text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full',
+                                ad.status === 'APPROVED'
+                                  ? 'bg-emerald-500/10 text-emerald-500'
+                                  : ad.status === 'REJECTED'
+                                    ? 'bg-red-500/10 text-red-500'
+                                    : 'bg-yellow-500/10 text-yellow-500'
+                              )}
+                            >
+                              {ad.status || 'PENDING'}
+                            </span>
+                            <Button
+                              size="sm"
+                              variant={ad.status === 'APPROVED' ? 'outline' : 'primary'}
+                              onClick={async () => {
+                                if (!ad.id) return;
+                                if (ad.status === 'APPROVED') {
+                                  await adposts.reject(ad.id);
+                                } else {
+                                  await adposts.approve(ad.id);
+                                }
+                                const refreshed = await adposts.adminList();
+                                setAdminAds(refreshed.data || []);
+                              }}
+                            >
+                              {ad.status === 'APPROVED' ? 'Deactivate' : 'Activate'}
+                            </Button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {!adsLoading && user?.role !== 'SUPERUSER' && adsData && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="rounded-xl border border-border bg-muted/30 p-4">
+                        <div className="text-xs uppercase tracking-wide text-muted-foreground">Total Views</div>
+                        <div className="text-2xl font-semibold text-foreground">{adsData.totals.views}</div>
+                      </div>
+                      <div className="rounded-xl border border-border bg-muted/30 p-4">
+                        <div className="text-xs uppercase tracking-wide text-muted-foreground">Total Clicks</div>
+                        <div className="text-2xl font-semibold text-foreground">{adsData.totals.clicks}</div>
+                      </div>
+                      <div className="rounded-xl border border-border bg-muted/30 p-4">
+                        <div className="text-xs uppercase tracking-wide text-muted-foreground">CTR</div>
+                        <div className="text-2xl font-semibold text-foreground">
+                          {adsData.totals.views
+                            ? `${((adsData.totals.clicks / adsData.totals.views) * 100).toFixed(1)}%`
+                            : '0%'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground mb-3">Your Ad Posts</h3>
+                      {adsData.ads.length === 0 ? (
+                        <div className="text-sm text-muted-foreground">No ad posts yet.</div>
+                      ) : (
+                        <div className="space-y-3">
+                          {adsData.ads.map((ad) => (
+                            <div
+                              key={ad.id}
+                              className="flex flex-col gap-2 rounded-xl border border-border bg-muted/20 p-4"
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="font-medium text-foreground">
+                                  {ad.title || 'Untitled Ad'}
+                                </div>
+                                <span
+                                  className={clsx(
+                                    'text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full',
+                                    ad.status === 'APPROVED'
+                                      ? 'bg-emerald-500/10 text-emerald-500'
+                                      : ad.status === 'REJECTED'
+                                        ? 'bg-red-500/10 text-red-500'
+                                        : 'bg-yellow-500/10 text-yellow-500'
+                                  )}
+                                >
+                                  {ad.status || 'PENDING'}
+                                </span>
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                Views: {ad.viewCount ?? 0} · Clicks: {ad.clickCount ?? 0}
+                              </div>
+                              {ad.linkUrl && (
+                                <a
+                                  href={ad.linkUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-xs text-primary underline"
+                                >
+                                  {ad.linkUrl}
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </Card>
             )}
           </div>

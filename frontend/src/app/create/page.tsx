@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { clsx } from 'clsx';
 import {
@@ -21,15 +21,16 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Input } from '@/components/ui';
-import { posts, primers, propositions, memos, notifications, users, type MemoType } from '@/lib/api';
+import { posts, primers, propositions, adposts, memos, notifications, users, API_URL, type MemoType } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+import RichTextEditor from '@/components/richtext/RichTextEditor';
 
 type ContentType =
   | 'post'
   | 'primer'
   | 'proposition'
   | 'public_service'
-  | 'sponsored'
+  | 'adpost'
   | 'notification'
   | 'memo';
 type Visibility = 'PUBLIC' | 'ASSOCIATES' | 'PRIVATE';
@@ -66,7 +67,7 @@ export default function CreatePage() {
     if (allowSuperuser) {
       if (
         raw === 'public_service' ||
-        raw === 'sponsored' ||
+        raw === 'adpost' ||
         raw === 'primer' ||
         raw === 'proposition' ||
         raw === 'notification' ||
@@ -78,7 +79,7 @@ export default function CreatePage() {
       return 'public_service';
     }
 
-    if (raw === 'primer' || raw === 'post') return raw as ContentType;
+    if (raw === 'primer' || raw === 'post' || raw === 'adpost') return raw as ContentType;
     if (raw === 'proposition') return 'primer';
     return 'post';
   };
@@ -88,6 +89,8 @@ export default function CreatePage() {
   const [contentType, setContentType] = useState<ContentType>(initialType);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [richContent, setRichContent] = useState<string>('');
+  const [richContentText, setRichContentText] = useState<string>('');
   const [category, setCategory] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
@@ -96,6 +99,7 @@ export default function CreatePage() {
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [mediaLinks, setMediaLinks] = useState<string[]>([]);
   const [mediaLinkInput, setMediaLinkInput] = useState('');
+  const [linkUrl, setLinkUrl] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [allowTextResponse, setAllowTextResponse] = useState(false);
   const [notificationScope, setNotificationScope] = useState<'all' | 'single' | 'multiple'>('single');
@@ -103,6 +107,7 @@ export default function CreatePage() {
   const [memoRecipient, setMemoRecipient] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [editingAdId, setEditingAdId] = useState<string | null>(null);
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -113,6 +118,43 @@ export default function CreatePage() {
   useEffect(() => {
     setContentType(initialType);
   }, [initialType]);
+
+  const hasPrefilledLink = useRef(false);
+  useEffect(() => {
+    if (hasPrefilledLink.current) return;
+    const raw = searchParams.get('mediaLink');
+    if (!raw) return;
+    try {
+      const url = new URL(raw);
+      const normalized = url.toString();
+      setMediaLinks((prev) => (prev.includes(normalized) ? prev : [...prev, normalized]));
+      hasPrefilledLink.current = true;
+    } catch {
+      // ignore invalid url
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const adId = searchParams.get('edit');
+    if (!adId || contentType !== 'adpost') return;
+    setEditingAdId(adId);
+    adposts.getById(adId).then((res) => {
+      const ad = res.data;
+      setTitle(ad.title || '');
+      setVisibility((ad.visibility as Visibility) || 'PUBLIC');
+      setLinkUrl(ad.linkUrl || '');
+      setMediaLinks(Array.isArray(ad.mediaUrls) ? ad.mediaUrls.filter((u) => u.startsWith('http')) : []);
+      setRichContent(ad.content || '');
+      try {
+        const parsed = JSON.parse(ad.content || '');
+        if (parsed?.text) setRichContentText(parsed.text);
+      } catch {
+        setRichContentText(ad.content || '');
+      }
+    }).catch(() => {
+      setError('Failed to load ad for editing');
+    });
+  }, [searchParams, contentType]);
 
   const handleAddTag = () => {
     const tag = tagInput.trim().toLowerCase().replace(/^#/, '');
@@ -298,9 +340,12 @@ export default function CreatePage() {
     e.preventDefault();
     setError('');
 
-    const trimmedContent = content.trim();
-    const isPostContent =
-      contentType === 'post' || contentType === 'public_service' || contentType === 'sponsored';
+    const trimmedContent = useRichEditor ? richContentText.trim() : content.trim();
+    const submitContent = useRichEditor
+      ? (richContent || JSON.stringify({ type: 'richtext', html: '', text: '' }))
+      : trimmedContent;
+  const isPostContent =
+    contentType === 'post' || contentType === 'public_service' || contentType === 'adpost';
 
     if (contentType === 'notification' && !trimmedContent) {
       return setError('Notification body is required');
@@ -381,12 +426,12 @@ export default function CreatePage() {
         const convo = await memos.startConversation(recipientId);
         const { mediaUrls, mediaTypes, memoType } = await getMemoMediaPayload();
 
-        await memos.sendMemo(convo.data.conversationId, {
-          content: trimmedContent || undefined,
-          mediaUrls,
-          mediaTypes,
-          memoType,
-        });
+          await memos.sendMemo(convo.data.conversationId, {
+            content: trimmedContent || undefined,
+            mediaUrls,
+            mediaTypes,
+            memoType,
+          });
 
         router.push(`/memos?user=${encodeURIComponent(recipientId)}`);
         return;
@@ -411,16 +456,32 @@ export default function CreatePage() {
 
       const { mediaUrls, mediaTypes } = await getMediaPayload(effectiveLinks);
 
+      if (contentType === 'adpost') {
+        const payload = {
+          title: title.trim() || undefined,
+          content: submitContent,
+          mediaUrls,
+          mediaTypes,
+          linkUrl: linkUrl.trim() || undefined,
+          visibility,
+          isAnonymous: false,
+        };
+        const result = editingAdId
+          ? await adposts.update(editingAdId, payload)
+          : await adposts.create(payload);
+
+        router.push(`/settings?tab=ads&created=${encodeURIComponent(result.data.id)}`);
+        return;
+      }
+
       if (isPostContent) {
         const postType =
           contentType === 'public_service'
             ? 'PUBLIC_SERVICE'
-            : contentType === 'sponsored'
-              ? 'SPONSORED'
-              : undefined;
+            : undefined;
 
         const result = await posts.create({
-          content: trimmedContent,
+          content: submitContent,
           mediaUrls,
           mediaTypes,
           visibility,
@@ -436,7 +497,7 @@ export default function CreatePage() {
         const validOptions = voteOptions.filter((o) => o.trim());
         const result = await primers.create({
           title: title.trim(),
-          content: trimmedContent,
+          content: submitContent,
           category,
           tags,
           mediaUrls,
@@ -455,7 +516,7 @@ export default function CreatePage() {
         const validOptions = voteOptions.filter((o) => o.trim());
         const result = await propositions.create({
           title: title.trim(),
-          content: trimmedContent,
+          content: submitContent,
           category,
           tags,
           mediaUrls,
@@ -476,6 +537,15 @@ export default function CreatePage() {
     }
   };
 
+  const handleRichImageUpload = async (file: File): Promise<string | null> => {
+    const res = await memos.uploadMedia([file]);
+    const raw = res.data?.mediaUrls?.[0];
+    if (!raw) return null;
+    if (raw.startsWith('http') || raw.startsWith('data:')) return raw;
+    const apiOrigin = API_URL.replace(/\/api\/v1$/, '');
+    return `${apiOrigin}${raw.startsWith('/') ? '' : '/'}${raw}`;
+  };
+
   const visibilityOptions = [
     { value: 'PUBLIC', label: 'Public', icon: Globe, desc: 'Anyone can see' },
     { value: 'ASSOCIATES', label: 'Associates', icon: Users, desc: 'Only associates' },
@@ -483,10 +553,10 @@ export default function CreatePage() {
   ];
 
   const isPostContent =
-    contentType === 'post' || contentType === 'public_service' || contentType === 'sponsored';
+    contentType === 'post' || contentType === 'public_service' || contentType === 'adpost';
   const isVoteContent = contentType === 'primer' || contentType === 'proposition';
   const supportsTitle =
-    contentType === 'primer' || contentType === 'proposition' || contentType === 'notification';
+    contentType === 'primer' || contentType === 'proposition' || contentType === 'notification' || contentType === 'adpost';
   const supportsCategory = isVoteContent;
   const supportsVoteOptions = isVoteContent;
   const supportsTags = isVoteContent;
@@ -494,9 +564,15 @@ export default function CreatePage() {
   const supportsAnonymous = contentType === 'post' || isVoteContent;
   const supportsMedia = isPostContent || isVoteContent || contentType === 'memo';
   const supportsMediaLinks = isPostContent || isVoteContent;
+  const useRichEditor =
+    contentType === 'post' ||
+    contentType === 'primer' ||
+    contentType === 'adpost' ||
+    contentType === 'public_service' ||
+    (contentType === 'proposition' && isSuperuser);
 
   const typeOptions = isSuperuser
-    ? [
+      ? [
         {
           value: 'public_service' as ContentType,
           label: 'Public Service',
@@ -504,10 +580,10 @@ export default function CreatePage() {
           desc: "Official updates from the Clerk's Office.",
         },
         {
-          value: 'sponsored' as ContentType,
-          label: 'Sponsored',
+          value: 'adpost' as ContentType,
+          label: 'Ad Post',
           icon: BadgeDollarSign,
-          desc: 'Marketing or sponsored announcement.',
+          desc: 'Create a sponsored ad (requires approval).',
         },
         {
           value: 'primer' as ContentType,
@@ -540,6 +616,12 @@ export default function CreatePage() {
           label: 'Post',
           icon: PenSquare,
           desc: 'Share thoughts, updates, or media with your network.',
+        },
+        {
+          value: 'adpost' as ContentType,
+          label: 'Ad Post',
+          icon: BadgeDollarSign,
+          desc: 'Create a sponsored ad (requires approval).',
         },
         {
           value: 'primer' as ContentType,
@@ -603,7 +685,16 @@ export default function CreatePage() {
                 }
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                required={contentType !== 'notification'}
+                required={contentType !== 'notification' && contentType !== 'adpost'}
+              />
+            )}
+
+            {contentType === 'adpost' && (
+              <Input
+                label="Destination link (optional)"
+                placeholder="https://your-site.com/landing-page"
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
               />
             )}
 
@@ -611,31 +702,55 @@ export default function CreatePage() {
               <label className="block text-sm font-medium text-foreground mb-2">
                 {contentType === 'post' && "What's on your mind?"}
                 {contentType === 'public_service' && 'Public service message'}
-                {contentType === 'sponsored' && 'Sponsored message'}
+                {contentType === 'adpost' && 'Sponsored ad copy'}
                 {contentType === 'primer' && 'Content'}
                 {contentType === 'proposition' && 'Proposition details'}
                 {contentType === 'notification' && 'Notification body'}
                 {contentType === 'memo' && 'Memo message'}
               </label>
-              <textarea
-                placeholder={
-                  contentType === 'post'
-                    ? 'Share your thoughts...'
-                    : contentType === 'public_service'
-                      ? 'Share the public service update...'
-                      : contentType === 'sponsored'
-                        ? 'Share the sponsored message...'
-                        : contentType === 'notification'
-                          ? 'Write the notification message...'
-                          : contentType === 'memo'
-                            ? 'Write the memo...'
-                            : 'Explain what the community should vote on...'
-                }
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="w-full min-h-[150px] bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none"
-                required
-              />
+              {useRichEditor ? (
+                <RichTextEditor
+                  value={richContent}
+                  onChange={(payload) => {
+                    setRichContent(JSON.stringify(payload));
+                    setRichContentText(payload.text || '');
+                  }}
+                  onImageUpload={handleRichImageUpload}
+                  placeholder={
+                    contentType === 'post'
+                      ? 'Share your thoughts...'
+                      : contentType === 'public_service'
+                        ? 'Share the public service update...'
+                        : contentType === 'adpost'
+                          ? 'Write your ad copy...'
+                          : contentType === 'notification'
+                            ? 'Write the notification message...'
+                            : contentType === 'memo'
+                              ? 'Write the memo...'
+                              : 'Explain what the community should vote on...'
+                  }
+                />
+              ) : (
+                <textarea
+                  placeholder={
+                    contentType === 'post'
+                      ? 'Share your thoughts...'
+                      : contentType === 'public_service'
+                        ? 'Share the public service update...'
+                        : contentType === 'adpost'
+                          ? 'Write your ad copy...'
+                          : contentType === 'notification'
+                            ? 'Write the notification message...'
+                            : contentType === 'memo'
+                              ? 'Write the memo...'
+                              : 'Explain what the community should vote on...'
+                  }
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  className="w-full min-h-[150px] bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none"
+                  required
+                />
+              )}
             </div>
 
             {contentType === 'notification' && (
@@ -973,7 +1088,7 @@ export default function CreatePage() {
               <Button type="submit" isLoading={isSubmitting} className="flex-1">
                 {contentType === 'post' && 'Post'}
                 {contentType === 'public_service' && 'Publish'}
-                {contentType === 'sponsored' && 'Publish Sponsored'}
+                {contentType === 'adpost' && 'Submit Ad'}
                 {contentType === 'primer' && 'Create Vote'}
                 {contentType === 'proposition' && 'Publish Proposition'}
                 {contentType === 'notification' && 'Send Notification'}

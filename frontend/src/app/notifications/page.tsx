@@ -13,12 +13,14 @@ import {
   Check,
   Trash2,
   RefreshCw,
+  Megaphone,
+  XCircle,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 import { Card, Button, Avatar } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
-import { notifications, type Notification } from '@/lib/api';
+import { notifications, adposts, type Notification } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 const notificationIcons: Record<string, any> = {
@@ -31,6 +33,9 @@ const notificationIcons: Record<string, any> = {
   ASSOCIATE_REQUEST: UserPlus,
   ASSOCIATE_ACCEPTED: UserPlus,
   MENTION: MessageCircle,
+  AD_ACTIVATION_REQUEST: Megaphone,
+  AD_APPROVED: Megaphone,
+  AD_REJECTED: XCircle,
 };
 
 const notificationColors: Record<string, string> = {
@@ -43,6 +48,9 @@ const notificationColors: Record<string, string> = {
   ASSOCIATE_REQUEST: 'text-primary bg-primary/20',
   ASSOCIATE_ACCEPTED: 'text-primary bg-primary/20',
   MENTION: 'text-blue-400 bg-blue-400/20',
+  AD_ACTIVATION_REQUEST: 'text-primary bg-primary/20',
+  AD_APPROVED: 'text-emerald-400 bg-emerald-400/20',
+  AD_REJECTED: 'text-red-400 bg-red-400/20',
 };
 
 export default function NotificationsPage() {
@@ -126,6 +134,19 @@ export default function NotificationsPage() {
       setItems((prev) => prev.filter((item) => item.id !== id));
     } catch (error) {
       console.error('Failed to delete notification:', error);
+    }
+  };
+
+  const handleAdDecision = async (adPostId: string, action: 'approve' | 'reject') => {
+    try {
+      if (action === 'approve') {
+        await adposts.approve(adPostId);
+      } else {
+        await adposts.reject(adPostId);
+      }
+      loadNotifications();
+    } catch (error) {
+      console.error('Failed to update ad status:', error);
     }
   };
 
@@ -291,6 +312,37 @@ export default function NotificationsPage() {
                           return formatDistanceToNow(d, { addSuffix: true });
                         })()}
                       </p>
+
+                      {notification.type === 'AD_ACTIVATION_REQUEST' && notification.data?.adPostId && (
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <span className="text-xs rounded-full px-2 py-1 bg-yellow-500/10 text-yellow-500 font-semibold">
+                            Pending
+                          </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleAdDecision(notification.data?.adPostId as string, 'approve');
+                            }}
+                          >
+                            Activate
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleAdDecision(notification.data?.adPostId as string, 'reject');
+                            }}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      )}
                     </Link>
 
                     {/* Actions */}

@@ -75,6 +75,14 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     return formatDistanceToNow(d, { addSuffix: true });
   }, [localProp]);
 
+  const stripUrls = (input?: string | null) => {
+    if (!input) return '';
+    const urlRegex = /https?:\/\/\S+/gi;
+    return input.replace(urlRegex, '').replace(/\s{2,}/g, ' ').trim();
+  };
+
+  const displayContent = stripUrls(localProp.content ?? '');
+
   const { timeLeftLabel } = useMemo(() => {
     const raw = (localProp as any)?.votingEndsAt;
     const end = raw ? new Date(String(raw)) : null;
@@ -323,7 +331,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         </h3>
         {!compact && (
           <p className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-2">
-            {localProp.content}
+            {displayContent}
           </p>
         )}
       </Link>
@@ -365,9 +373,9 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
               href={mediaSrc}
               target="_blank"
               rel="noreferrer"
-              className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+              className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
             >
-              {mediaSrc}
+              Open link
             </a>
           ) : (
             <img src={mediaSrc} alt="Proposition media" className="w-full max-h-60 object-cover" />

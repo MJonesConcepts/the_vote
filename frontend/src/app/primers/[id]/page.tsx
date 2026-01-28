@@ -18,8 +18,10 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Avatar } from '@/components/ui';
+import ImageGroup from '@/components/media/ImageGroup';
 import { primers, type Primer, type Comment, API_URL } from '@/lib/api';
 import ShareDialog from '@/components/share/ShareDialog';
+import RichTextRenderer from '@/components/richtext/RichTextRenderer';
 import { useAuthStore } from '@/store/auth';
 
 const safeNum = (n: any) => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
@@ -230,6 +232,30 @@ export default function PrimerDetailPage() {
   const createdAt = safeDate(primer?.createdAt);
   const displayTime = createdAt ? formatDistanceToNow(createdAt, { addSuffix: true }) : 'Unknown time';
 
+  const stripUrls = (input?: string | null) => {
+    if (!input) return '';
+    const urlRegex = /https?:\/\/\S+/gi;
+    return input.replace(urlRegex, '').replace(/\s{2,}/g, ' ').trim();
+  };
+
+  const stripUrlsFromContent = (content?: string | null) => {
+    if (!content) return '';
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed?.type === 'richtext') {
+        const html =
+          typeof parsed.html === 'string' ? parsed.html.replace(/https?:\/\/\S+/gi, '') : '';
+        const text = typeof parsed.text === 'string' ? stripUrls(parsed.text) : '';
+        return JSON.stringify({ ...parsed, html, text });
+      }
+    } catch {
+      // ignore
+    }
+    return stripUrls(content);
+  };
+
+  const displayContent = stripUrlsFromContent(primer?.content ?? '');
+
   const isAnonymous = Boolean(primer?.isAnonymous);
   const author = primer?.author;
   const authorUsername = author?.username ? String(author.username) : null;
@@ -266,6 +292,19 @@ export default function PrimerDetailPage() {
   const isVideo = resolvedMediaType.startsWith('video') || resolvedMediaType === 'video';
   const isAudio = resolvedMediaType.startsWith('audio') || resolvedMediaType === 'audio';
   const isLink = firstMediaType === 'link';
+
+  const resolvedMediaEntries = mediaUrls.map((raw, idx) => {
+    const src =
+      raw.startsWith('http') || raw.startsWith('data:')
+        ? raw
+        : `${apiOrigin}${raw.startsWith('/') ? '' : '/'}${raw}`;
+    const type = mediaTypes[idx] || inferType(src);
+    return { src, type };
+  });
+  const imageItems = resolvedMediaEntries
+    .filter((item) => String(item.type).startsWith('image'))
+    .map((item) => ({ src: item.src }));
+  const hasImageGroup = imageItems.length > 1;
 
   const getEmbed = (url: string | null) => {
     if (!url) return null;
@@ -462,54 +501,59 @@ export default function PrimerDetailPage() {
           )}
 
           {/* Content */}
-          <p className="text-muted-foreground whitespace-pre-wrap mb-6 text-lg leading-relaxed">{primer.content}</p>
+            <RichTextRenderer
+              content={displayContent}
+              className="text-muted-foreground whitespace-pre-wrap mb-6 text-lg leading-relaxed richtext-body"
+            />
 
-          {mediaSrc && (
-            <div ref={mediaContainerRef} className="mb-6 rounded-xl overflow-hidden">
-              {embed ? (
-                <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
-                  <iframe
-                    src={isInView ? embed.src : 'about:blank'}
-                    className="w-full h-[350px]"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    title="Embedded media"
-                  />
-                </div>
-              ) : isVideo ? (
-                <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
-                  <video
+            {mediaSrc && (
+              <div ref={mediaContainerRef} className="mb-6 rounded-xl overflow-hidden">
+                {hasImageGroup ? (
+                  <ImageGroup images={imageItems} />
+                ) : embed ? (
+                  <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                    <iframe
+                      src={isInView ? embed.src : 'about:blank'}
+                      className="w-full h-[350px]"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      title="Embedded media"
+                    />
+                  </div>
+                ) : isVideo ? (
+                  <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                    <video
+                      src={mediaSrc}
+                      controls
+                      muted
+                      autoPlay
+                      playsInline
+                      loop
+                      ref={mediaRef as React.RefObject<HTMLVideoElement>}
+                      className="w-full max-h-[350px] object-contain"
+                    />
+                  </div>
+                ) : isAudio ? (
+                  <audio
+                    ref={mediaRef as React.RefObject<HTMLAudioElement>}
                     src={mediaSrc}
                     controls
-                    muted
-                    autoPlay
-                    playsInline
-                    loop
-                    ref={mediaRef as React.RefObject<HTMLVideoElement>}
-                    className="w-full max-h-[350px] object-contain"
+                    className="w-full"
                   />
-                </div>
-              ) : isAudio ? (
-                <audio
-                  ref={mediaRef as React.RefObject<HTMLAudioElement>}
-                  src={mediaSrc}
-                  controls
-                  className="w-full"
-                />
-              ) : isLink ? (
-                <a
-                  href={mediaSrc}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
-                >
-                  {mediaSrc}
-                </a>
-              ) : (
-                <img src={mediaSrc} alt="Primer media" className="w-full max-h-96 object-cover" />
-              )}
-            </div>
-          )}
+                ) : isLink ? (
+                  <a
+                    href={mediaSrc}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
+                  >
+                    Open link
+                  </a>
+                ) : (
+                  <img src={mediaSrc} alt="Primer media" className="w-full max-h-96 object-cover" />
+                )}
+              </div>
+            )}
 
           {/* Category & Tags */}
           <div className="flex flex-wrap gap-2 mb-6">

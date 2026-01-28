@@ -89,6 +89,16 @@ export interface CreateStoryRequest {
   visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
 }
 
+export interface CreateAdPostRequest {
+  title?: string;
+  content: string;
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+  linkUrl?: string;
+  visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
+  isAnonymous?: boolean;
+}
+
 export interface SearchRequest {
   query: string;
   type?: 'all' | 'users' | 'posts' | 'primers' | 'propositions' | 'hashtags';
@@ -144,23 +154,26 @@ export interface UserProfile extends SafeUser {
 }
 
 export interface FeedItem {
-  type: 'post' | 'primer' | 'proposition' | 'result';
+  type: 'post' | 'primer' | 'proposition' | 'adpost' | 'result';
   id: string;
   author: SafeUser;
   content: string;
   title?: string;
-   propositionCode: string;
+  propositionCode?: string;
   postType?: string;
   mediaUrls: string[];
   mediaTypes: string[];
   visibility: string;
   isAnonymous: boolean;
+  linkUrl?: string | null;
+  approvedAt?: Date | null;
+  viewCount?: number;
+  clickCount?: number;
   allowTextResponse?: boolean;
-  viewCount: number;
-  yayCount: number;
-  nayCount: number;
-  commentCount: number;
-  shareCount: number;
+  yayCount?: number;
+  nayCount?: number;
+  commentCount?: number;
+  shareCount?: number;
   hasYayed?: boolean;
   hasNayed?: boolean;
   hasBookmarked?: boolean;

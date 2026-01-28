@@ -22,15 +22,18 @@ import {
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns';
 
 import { Card, Button, Avatar } from '@/components/ui';
+import ImageGroup from '@/components/media/ImageGroup';
 import {
   API_URL,
   getToken,
   memos as memoApi,
+  videos,
   search,
   users,
   type Conversation,
   type Memo,
   type MemoType,
+  type Video,
   type User,
 } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -52,6 +55,7 @@ export default function MemosPage() {
     return localStorage.getItem('lastMemoConversationId');
   });
   const [memos, setMemos] = useState<Memo[]>([]);
+  const [repostVideos, setRepostVideos] = useState<Record<string, Video>>({});
   const [newMemo, setNewMemo] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -65,7 +69,6 @@ export default function MemosPage() {
   const [memoSearchQuery, setMemoSearchQuery] = useState('');
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const [showMobileChat, setShowMobileChat] = useState(false);
-  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   const resolveDisplayName = (u?: User | null) =>
     u?.role === 'SUPERUSER' ? "Clerk's Office" : u?.displayName || 'User';
@@ -317,21 +320,54 @@ export default function MemosPage() {
   }, [selectedConversation?.id]);
 
   useEffect(() => {
+    const loadReposts = async () => {
+      const urls = memos
+        .map((memo) => parseRepostUrl(memo.content))
+        .filter(Boolean) as string[];
+      if (urls.length === 0) return;
+
+      const next: Record<string, Video> = { ...repostVideos };
+      const toFetch: string[] = [];
+
+      urls.forEach((url) => {
+        try {
+          const u = new URL(url);
+          const parts = u.pathname.split('/').filter(Boolean);
+          if (parts[0] === 'the-floor' && parts[1] === 'watch' && parts[2]) {
+            const id = parts[2];
+            if (!next[id]) toFetch.push(id);
+          }
+        } catch {
+          // ignore
+        }
+      });
+
+      if (toFetch.length === 0) return;
+      const results = await Promise.all(
+        toFetch.map((id) =>
+          videos
+            .getById(id)
+            .then((res) => ({ id, video: res.data }))
+            .catch(() => null)
+        )
+      );
+      const updated: Record<string, Video> = { ...next };
+      results.forEach((item) => {
+        if (item?.id && item.video) updated[item.id] = item.video;
+      });
+      setRepostVideos(updated);
+    };
+
+    loadReposts();
+  }, [memos]);
+
+  useEffect(() => {
     if (!selectedConversation?.id) return;
     if (typeof window !== 'undefined') {
       localStorage.setItem('lastMemoConversationId', selectedConversation.id);
     }
   }, [selectedConversation?.id]);
 
-  // Close lightbox on escape
-  useEffect(() => {
-    if (!lightboxUrl) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightboxUrl(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxUrl]);
 
   const handleSelectConversation = (conversation: Conversation) => {
     setSelectedConversationId(conversation.id);
@@ -403,6 +439,19 @@ export default function MemosPage() {
       if (kind === 'audio') return 'AUDIO';
     }
     return 'FILE';
+  };
+
+  const parseRepostUrl = (content?: string | null) => {
+    if (!content) return null;
+    const marker = content.match(/::repost::(https?:\/\/[^\s]+)\s*/i);
+    if (marker?.[1]) return marker[1];
+    const direct = content.match(/https?:\/\/[^\s]+\/the-floor\/watch\/[^\s]+/i);
+    return direct?.[0] ?? null;
+  };
+
+  const stripRepostMarker = (content?: string | null) => {
+    if (!content) return '';
+    return content.replace(/::repost::(https?:\/\/[^\s]+)\s*/i, '').trim();
   };
 
   const emitTyping = () => {
@@ -523,26 +572,6 @@ export default function MemosPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      {lightboxUrl && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setLightboxUrl(null)}
-        >
-          <button
-            type="button"
-            className="absolute top-4 right-4 text-white text-2xl"
-            onClick={() => setLightboxUrl(null)}
-          >
-            x
-          </button>
-          <img
-            src={lightboxUrl}
-            alt="Memo attachment"
-            className="max-h-[85vh] max-w-[90vw] rounded-lg shadow-xl"
-            onClick={(event) => event.stopPropagation()}
-          />
-        </div>
-      )}
       <div className="h-[calc(100vh-8rem)] max-w-5xl mx-auto">
         <Card padding="none" className="h-full flex overflow-hidden">
           {/* Conversations List */}
@@ -780,77 +809,114 @@ export default function MemosPage() {
                             ) : (
                               !isOwn && <div className="w-8" />
                             )}
-                            <div
-                              className={clsx(
-                                'max-w-[70%] px-4 py-2 rounded-2xl',
-                                isOwn
-                                  ? 'bg-[#F8F1E7] text-foreground rounded-br-md'
-                                  : 'bg-accent text-accent-foreground rounded-bl-md'
-                              )}
-                            >
-                              <p>{memo.content}</p>
-                              {memo.mediaUrls.length > 0 && (
-                                <div className="mt-2 space-y-2">
-                                  <div className="grid grid-cols-2 gap-2">
-                                    {memo.mediaUrls.map((url, idx) => {
-                                    const mediaType = memo.mediaTypes[idx] || '';
-                                    if (mediaType.startsWith('image/')) {
-                                      return (
-                                        <button
-                                          key={`${memo.id}-img-${idx}`}
-                                          type="button"
-                                          onClick={() => setLightboxUrl(url)}
-                                          className="rounded-lg overflow-hidden"
-                                        >
-                                          <img
-                                            src={url}
-                                            alt="Memo attachment"
-                                            className="rounded-lg w-full h-auto hover:opacity-90 transition"
-                                          />
-                                        </button>
-                                      );
-                                    }
-                                    if (mediaType.startsWith('video/')) {
-                                      return (
-                                        <video
-                                          key={`${memo.id}-video-${idx}`}
-                                          src={url}
-                                          controls
-                                          className="rounded-lg max-w-full"
-                                        />
-                                      );
-                                    }
-                                    if (mediaType.startsWith('audio/')) {
-                                      return (
-                                        <audio
-                                          key={`${memo.id}-audio-${idx}`}
-                                          src={url}
-                                          controls
-                                          className="w-full"
-                                        />
-                                      );
-                                    }
-                                    return (
-                                      <a
-                                        key={`${memo.id}-file-${idx}`}
-                                        href={url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="text-xs underline"
-                                      >
-                                        Open attachment
-                                      </a>
-                                    );
-                                  })}
-                                  </div>
-                                </div>
-                              )}
                               <div
                                 className={clsx(
-                                  'flex items-center gap-1 mt-1 text-xs',
-                                  isOwn ? 'text-foreground/70' : 'text-accent-foreground/70'
+                                  'max-w-[70%] px-4 py-2 rounded-2xl',
+                                  isOwn
+                                    ? 'bg-emerald-950/70 text-emerald-50 rounded-br-md'
+                                    : 'bg-emerald-800/70 text-emerald-50 rounded-bl-md'
                                 )}
                               >
+                                {stripRepostMarker(memo.content) ? (
+                                  <p>{stripRepostMarker(memo.content)}</p>
+                                ) : null}
+                                {(() => {
+                                  const repostUrl = parseRepostUrl(memo.content);
+                                  if (!repostUrl) return null;
+                                  try {
+                                    const u = new URL(repostUrl);
+                                    const parts = u.pathname.split('/').filter(Boolean);
+                                    if (parts[0] !== 'the-floor' || parts[1] !== 'watch' || !parts[2]) return null;
+                                    const vidId = parts[2];
+                                    const video = repostVideos[vidId];
+                                    if (!video) return null;
+                                    const thumb =
+                                      video.thumbnailUrl || '/thumbnails/prop_thumb_2.png';
+                                    return (
+                                      <div className="mt-2">
+                                        <a href={repostUrl} className="block">
+                                          <div className="relative aspect-video rounded-lg overflow-hidden bg-black/70">
+                                            <img src={thumb} alt="Video thumbnail" className="w-full h-full object-cover" />
+                                            <div className="absolute inset-0 flex items-center justify-center">
+                                              <div className="rounded-full bg-black/60 px-3 py-2 text-xs text-white">Watch video</div>
+                                            </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    );
+                                  } catch {
+                                    return null;
+                                  }
+                                })()}
+                              {memo.mediaUrls.length > 0 && (() => {
+                                const apiOrigin = API_URL.replace(/\/api\/v1$/, '');
+                                const resolveUrl = (raw: string) =>
+                                  raw.startsWith('http') || raw.startsWith('data:')
+                                    ? raw
+                                    : `${apiOrigin}${raw.startsWith('/') ? '' : '/'}${raw}`;
+                                const inferType = (url: string) => {
+                                  const lower = url.toLowerCase();
+                                  if (lower.startsWith('data:image/')) return 'image';
+                                  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.gif') || lower.endsWith('.webp')) return 'image';
+                                  if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) return 'video';
+                                  if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.ogg')) return 'audio';
+                                  return '';
+                                };
+                                const entries = memo.mediaUrls.map((raw, idx) => {
+                                  const src = resolveUrl(raw);
+                                  const type = memo.mediaTypes[idx] || inferType(src);
+                                  return { src, type };
+                                });
+                                const imageItems = entries.filter((e) => String(e.type).startsWith('image')).map((e) => ({ src: e.src }));
+                                const otherItems = entries.filter((e) => !String(e.type).startsWith('image'));
+
+                                return (
+                                  <div className="mt-2 space-y-2">
+                                    {imageItems.length > 0 && (
+                                      <ImageGroup images={imageItems} />
+                                    )}
+                                    {otherItems.map((item, idx) => {
+                                      if (String(item.type).startsWith('video')) {
+                                        return (
+                                          <video
+                                            key={`${memo.id}-video-${idx}`}
+                                            src={item.src}
+                                            controls
+                                            className="rounded-lg max-w-full"
+                                          />
+                                        );
+                                      }
+                                      if (String(item.type).startsWith('audio')) {
+                                        return (
+                                          <audio
+                                            key={`${memo.id}-audio-${idx}`}
+                                            src={item.src}
+                                            controls
+                                            className="w-full"
+                                          />
+                                        );
+                                      }
+                                      return (
+                                        <a
+                                          key={`${memo.id}-file-${idx}`}
+                                          href={item.src}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="text-xs underline"
+                                        >
+                                          Open attachment
+                                        </a>
+                                      );
+                                    })}
+                                  </div>
+                                );
+                              })()}
+                                <div
+                                  className={clsx(
+                                    'flex items-center gap-1 mt-1 text-xs',
+                                    isOwn ? 'text-emerald-100/70' : 'text-emerald-100/70'
+                                  )}
+                                >
                                 <span>{formatMemoTime(memo.createdAt)}</span>
                                 {isOwn && (
                                   memo.isRead ? (
@@ -899,13 +965,14 @@ export default function MemosPage() {
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <input
-                      ref={imageInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => addAttachment(e.target.files, 'image')}
-                    />
+                      <input
+                        ref={imageInputRef}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={(e) => addAttachment(e.target.files, 'image')}
+                      />
                     <input
                       ref={videoInputRef}
                       type="file"

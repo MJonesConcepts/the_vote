@@ -13,9 +13,11 @@ import {
   ChevronUp,
   Search,
   MoreVertical,
+  Share2,
 } from 'lucide-react';
 
 import { Avatar, Button } from '@/components/ui';
+import ShareDialog from '@/components/share/ShareDialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthStore } from '@/store/auth';
 import {
@@ -71,6 +73,8 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
   const [isSubsLoading, setIsSubsLoading] = useState(false);
   const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareTarget, setShareTarget] = useState<{ title: string; url: string } | null>(null);
 
   const visibleNav = navExpanded ? floorNav : floorNav.slice(0, 5);
   const visibleSubs = subsExpanded ? subscriptions : subscriptions.slice(0, 5);
@@ -363,6 +367,15 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
         : isFavorites
           ? 'No favorites yet.'
           : 'No videos yet.';
+
+  const openShareForVideo = (item: Video) => {
+    const id = (item as any)?._id ?? item?.id;
+    if (!id) return;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const url = `${origin}/the-floor/watch/${encodeURIComponent(String(id))}`;
+    setShareTarget({ title: item.title || 'Video', url });
+    setShareOpen(true);
+  };
 
   const handleToggleFavorite = async (video: Video) => {
     if (!isAuthenticated) return;
@@ -686,21 +699,34 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                             >
                               <MoreVertical className="w-4 h-4 text-emerald-100/80" />
                             </button>
-                            {openMenuId === String(item._id || item.id || '') ? (
-                              <div className="absolute right-0 mt-2 w-44 rounded-xl border border-emerald-900/70 bg-[#0f1a17] shadow-lg">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    handleToggleFavorite(item as Video);
-                                  }}
-                                  className="w-full text-left px-4 py-2 text-xs text-emerald-100 hover:bg-emerald-900/40 rounded-xl"
-                                >
-                                  {item.hasFavorited ? 'Remove from favorites' : 'Add to favorites'}
-                                </button>
-                              </div>
-                            ) : null}
+                              {openMenuId === String(item._id || item.id || '') ? (
+                                <div className="absolute right-0 mt-2 w-44 rounded-xl border border-emerald-900/70 bg-[#0f1a17] shadow-lg">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      handleToggleFavorite(item as Video);
+                                    }}
+                                    className="w-full text-left px-4 py-2 text-xs text-emerald-100 hover:bg-emerald-900/40 rounded-xl"
+                                  >
+                                    {item.hasFavorited ? 'Remove from favorites' : 'Add to favorites'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      setOpenMenuId(null);
+                                      openShareForVideo(item as Video);
+                                    }}
+                                    className="w-full text-left px-4 py-2 text-xs text-emerald-100 hover:bg-emerald-900/40 rounded-xl flex items-center gap-2"
+                                  >
+                                    <Share2 className="w-4 h-4" />
+                                    Share
+                                  </button>
+                                </div>
+                              ) : null}
                           </div>
                         </div>
                         <Link
@@ -728,6 +754,15 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
           </div>
         </main>
       </div>
+      <ShareDialog
+        open={shareOpen && !!shareTarget}
+        onClose={() => setShareOpen(false)}
+        itemTitle={shareTarget?.title ?? 'Video'}
+        itemUrl={shareTarget?.url ?? ''}
+        enableExternal
+        enableMemo
+        enablePrimer
+      />
     </div>
   );
 }

@@ -17,8 +17,10 @@ import {
 } from "lucide-react";
 
 import { Card, Button, Avatar } from "@/components/ui";
-import { posts, primers, propositions, type Post, type Comment, ApiError, API_URL, type Primer, type Proposition } from "@/lib/api";
+import ImageGroup from "@/components/media/ImageGroup";
+import { posts, primers, propositions, videos, type Post, type Comment, ApiError, API_URL, type Primer, type Proposition, type Video } from "@/lib/api";
 import ShareDialog from "@/components/share/ShareDialog";
+import RichTextRenderer from "@/components/richtext/RichTextRenderer";
 import { useAuthStore } from "@/store/auth";
 
 const safeNum = (n: any) => (typeof n === "number" && Number.isFinite(n) ? n : 0);
@@ -43,8 +45,8 @@ export default function PostDetailPage() {
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
-  const [repostItem, setRepostItem] = useState<Post | Primer | Proposition | null>(null);
-  const [repostType, setRepostType] = useState<'post' | 'primer' | 'proposition' | null>(null);
+  const [repostItem, setRepostItem] = useState<Post | Primer | Proposition | Video | null>(null);
+  const [repostType, setRepostType] = useState<'post' | 'primer' | 'proposition' | 'video' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToastLocal = (message: string) => {
@@ -290,6 +292,19 @@ export default function PostDetailPage() {
   const isAudio = resolvedMediaType.startsWith("audio") || resolvedMediaType === "audio";
   const isLink = firstMediaType === "link";
 
+  const resolvedMediaEntries = mediaUrls.map((raw, idx) => {
+    const src =
+      raw.startsWith("http") || raw.startsWith("data:")
+        ? raw
+        : `${apiOrigin}${raw.startsWith("/") ? "" : "/"}${raw}`;
+    const type = mediaTypes[idx] || inferType(src);
+    return { src, type };
+  });
+  const imageItems = resolvedMediaEntries
+    .filter((item) => String(item.type).startsWith("image"))
+    .map((item) => ({ src: item.src }));
+  const hasImageGroup = imageItems.length > 1;
+
   const getEmbed = (url: string | null) => {
     if (!url) return null;
     try {
@@ -340,6 +355,27 @@ export default function PostDetailPage() {
   const displayText = repostUrl
     ? post?.content?.replace(/::repost::(https?:\/\/[^\s]+)\s*/i, '').trim()
     : post?.content;
+  const stripUrls = (input?: string | null) => {
+    if (!input) return '';
+    const urlRegex = /https?:\/\/\S+/gi;
+    return input.replace(urlRegex, '').replace(/\s{2,}/g, ' ').trim();
+  };
+  const stripUrlsFromContent = (content?: string | null) => {
+    if (!content) return '';
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed?.type === 'richtext') {
+        const html =
+          typeof parsed.html === 'string' ? parsed.html.replace(/https?:\/\/\S+/gi, '') : '';
+        const text = typeof parsed.text === 'string' ? stripUrls(parsed.text) : '';
+        return JSON.stringify({ ...parsed, html, text });
+      }
+    } catch {
+      // ignore
+    }
+    return stripUrls(content);
+  };
+  const displayContent = stripUrlsFromContent(displayText ?? '');
 
   useEffect(() => {
     if (!repostUrl) {
@@ -351,8 +387,9 @@ export default function PostDetailPage() {
     try {
       const url = new URL(repostUrl);
       const parts = url.pathname.split('/').filter(Boolean);
-      const type = parts[0] as 'posts' | 'primers' | 'propositions' | undefined;
+      const type = parts[0] as 'posts' | 'primers' | 'propositions' | 'the-floor' | undefined;
       const id = parts[1];
+      const maybeVideoId = parts[2];
       if (!type || !id) return;
 
       const load = async () => {
@@ -369,6 +406,10 @@ export default function PostDetailPage() {
             const res = await propositions.getById(id);
             setRepostItem(res.data as any);
             setRepostType('proposition');
+          } else if (type === 'the-floor' && id === 'watch' && maybeVideoId) {
+            const res = await videos.getById(maybeVideoId);
+            setRepostItem(res.data as any);
+            setRepostType('video');
           }
         } catch {
           setRepostItem(null);
@@ -522,27 +563,42 @@ export default function PostDetailPage() {
           </button>
         </div>
 
-        <p className="text-foreground text-lg whitespace-pre-wrap mb-4">{displayText}</p>
+          <RichTextRenderer content={displayContent ?? ''} className="text-foreground text-lg whitespace-pre-wrap mb-4 richtext-body" />
 
         {repostUrl && repostItem && repostType && (
           <div className="mb-6 rounded-xl border border-border bg-muted/30 p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Avatar
-                src={(repostItem as any).author?.avatar ?? null}
-                name={(repostItem as any).author?.displayName || 'User'}
-                size="sm"
-              />
-              <div className="text-sm">
-                <div className="font-medium text-foreground">
-                  {(repostItem as any).author?.displayName || 'User'}
-                </div>
-                {(repostItem as any).author?.username && (
-                  <div className="text-muted-foreground text-xs">
-                    @{(repostItem as any).author?.username}
+            {repostType === 'video' ? (
+              <div className="flex items-center gap-2 mb-2">
+                <Avatar
+                  src={(repostItem as any).channel?.avatar ?? null}
+                  name={(repostItem as any).channel?.name || 'Channel'}
+                  size="sm"
+                />
+                <div className="text-sm">
+                  <div className="font-medium text-foreground">
+                    {(repostItem as any).channel?.name || 'Channel'}
                   </div>
-                )}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex items-center gap-2 mb-2">
+                <Avatar
+                  src={(repostItem as any).author?.avatar ?? null}
+                  name={(repostItem as any).author?.displayName || 'User'}
+                  size="sm"
+                />
+                <div className="text-sm">
+                  <div className="font-medium text-foreground">
+                    {(repostItem as any).author?.displayName || 'User'}
+                  </div>
+                  {(repostItem as any).author?.username && (
+                    <div className="text-muted-foreground text-xs">
+                      @{(repostItem as any).author?.username}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             {(repostItem as any).title && (
               <div className="text-sm font-semibold text-foreground mb-1">
@@ -551,10 +607,26 @@ export default function PostDetailPage() {
             )}
 
             <div className="text-sm text-muted-foreground whitespace-pre-wrap mb-2">
-              {(repostItem as any).content}
+              {repostType === 'video'
+                ? stripUrls((repostItem as any).description ?? '')
+                : stripUrls((repostItem as any).content ?? '')}
             </div>
 
             {(() => {
+              if (repostType === 'video') {
+                const vidId = (repostItem as any)?.id ?? (repostItem as any)?._id ?? '';
+                const thumb = (repostItem as any).thumbnailUrl || '/thumbnails/prop_thumb_2.png';
+                return (
+                  <Link href={`/the-floor/watch/${vidId}`} className="block">
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-black/70">
+                      <img src={thumb} alt="Video thumbnail" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="rounded-full bg-black/60 px-3 py-2 text-xs text-white">Watch video</div>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              }
               const mediaUrls = Array.isArray((repostItem as any).mediaUrls)
                 ? (repostItem as any).mediaUrls
                 : [];
@@ -613,9 +685,9 @@ export default function PostDetailPage() {
                     href={src}
                     target="_blank"
                     rel="noreferrer"
-                    className="block border border-border rounded-lg p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+                    className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
                   >
-                    {src}
+                    Open shared link
                   </a>
                 );
               }
@@ -630,17 +702,22 @@ export default function PostDetailPage() {
             })()}
 
             <div className="mt-2 text-xs text-muted-foreground">
-              {repostType === 'post' ? 'Original Post' : repostType === 'primer' ? 'Original Primer' : 'Original Proposition'} ·{' '}
-              <a href={repostUrl} className="underline" target="_blank" rel="noreferrer">
-                View
-              </a>
+              {repostType === 'post'
+                ? 'Original Post'
+                : repostType === 'primer'
+                  ? 'Original Primer'
+                  : repostType === 'proposition'
+                    ? 'Original Proposition'
+                    : 'Original Video'}
             </div>
           </div>
         )}
 
         {mediaSrc && (
           <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
-            {embed ? (
+            {hasImageGroup ? (
+              <ImageGroup images={imageItems} />
+            ) : embed ? (
               <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
                 <iframe
                   src={isInView ? embed.src : "about:blank"}
@@ -675,9 +752,9 @@ export default function PostDetailPage() {
                 href={mediaSrc}
                 target="_blank"
                 rel="noreferrer"
-                className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+                className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
               >
-                {mediaSrc}
+                Open link
               </a>
             ) : (
               <img
@@ -837,5 +914,7 @@ export default function PostDetailPage() {
     </div>
   );
 }
+
+
 
 

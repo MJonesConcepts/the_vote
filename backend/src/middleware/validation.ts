@@ -92,7 +92,7 @@ export const refreshTokenSchema = z.object({
 // Post schemas
 export const createPostSchema = z.object({
   body: z.object({
-    content: z.string().min(1, 'Content is required').max(5000, 'Content too long'),
+    content: z.string().min(1, 'Content is required').max(50000, 'Content too long'),
     mediaUrls: z.array(z.string().url()).optional(),
     mediaTypes: z.array(z.string()).optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
@@ -105,7 +105,7 @@ export const createPostSchema = z.object({
 export const createPrimerSchema = z.object({
   body: z.object({
     title: z.string().min(5, 'Title must be at least 5 characters').max(200, 'Title too long'),
-    content: z.string().min(20, 'Content must be at least 20 characters').max(10000, 'Content too long'),
+    content: z.string().min(20, 'Content must be at least 20 characters').max(200000, 'Content too long'),
     mediaUrls: z.array(z.string().url()).optional(),
     mediaTypes: z.array(z.string()).optional(),
     category: z.enum([
@@ -129,7 +129,7 @@ export const createPrimerSchema = z.object({
 export const createPropositionSchema = z.object({
   body: z.object({
     title: z.string().min(5, 'Title must be at least 5 characters').max(200, 'Title too long'),
-    content: z.string().min(20, 'Content must be at least 20 characters').max(10000, 'Content too long'),
+    content: z.string().min(20, 'Content must be at least 20 characters').max(200000, 'Content too long'),
     mediaUrls: z.array(z.string().url()).optional(),
     mediaTypes: z.array(z.string()).optional(),
     category: z.enum([
@@ -279,6 +279,49 @@ export const createStorySchema = z.object({
     mediaType: z.string().min(1, 'Media type is required'),
     caption: z.string().max(500).optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
+  }),
+});
+
+// Ad post schema
+export const createAdPostSchema = z.object({
+  body: z.object({
+    title: z.string().max(200, 'Title too long').optional(),
+    content: z.string().min(1, 'Content is required').max(200000, 'Content too long'),
+    mediaUrls: z.array(z.string().url()).optional(),
+    mediaTypes: z.array(z.string()).optional(),
+    linkUrl: z.string().url().optional(),
+    visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
+    isAnonymous: z.boolean().optional(),
+  }),
+});
+
+export const adPostEventSchema = z.object({
+  params: z.object({
+    id: objectId,
+  }),
+  body: z.object({
+    type: z.enum(['VIEW', 'CLICK']),
+  }),
+});
+
+export const adPostAnalyticsSchema = z.object({
+  query: z.object({
+    days: z.string().regex(/^\d+$/).optional(),
+  }),
+});
+
+export const updateAdPostSchema = z.object({
+  params: z.object({
+    id: objectId,
+  }),
+  body: z.object({
+    title: z.string().max(200, 'Title too long').optional(),
+    content: z.string().min(1, 'Content is required').max(200000, 'Content too long').optional(),
+    mediaUrls: z.array(z.string().url()).optional(),
+    mediaTypes: z.array(z.string()).optional(),
+    linkUrl: z.string().url().optional(),
+    visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
+    isAnonymous: z.boolean().optional(),
   }),
 });
 

@@ -2,7 +2,7 @@ import prisma from "../config/database.js";
 import { FeedItem } from "../types/index.js";
 import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext } from "../utils/helpers.js";
 
-type FeedType = "post" | "primer" | "proposition";
+type FeedType = "post" | "primer" | "proposition" | "adpost";
 
 /** -------------------------------------------------------
  * Helpers (recent > popular > random) for explore/infinite
@@ -193,7 +193,7 @@ export class FeedService {
     const followingIds = following.map((f) => f.followingId);
     const authorIds = [...followingIds, userId];
 
-    const [posts, primers, propositions] = await Promise.all([
+    const [posts, primers, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
         where: {
           authorId: { in: authorIds },
@@ -241,12 +241,19 @@ export class FeedService {
         orderBy: { createdAt: "desc" },
         take: take * 2,
       }),
+      prisma.adPost.findMany({
+        where: { status: "APPROVED", visibility: "PUBLIC" as any },
+        include: { author: true },
+        orderBy: { createdAt: "desc" },
+        take: take * 2,
+      }),
     ]);
 
     const combined = [
       ...posts.map((p) => ({ ...p, _type: "post" as const })),
       ...primers.map((p) => ({ ...p, _type: "primer" as const })),
       ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
+      ...adposts.map((p) => ({ ...p, _type: "adpost" as const })),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     const paginated = combined.slice(skip, skip + take);
@@ -336,16 +343,17 @@ export class FeedService {
   async getExploreFeed(userId?: string, page?: number, limit?: number) {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
-    const [postsTotal, primersTotal, propositionsTotal] = await Promise.all([
+    const [postsTotal, primersTotal, propositionsTotal, adpostsTotal] = await Promise.all([
       prisma.post.count({ where: { visibility: "PUBLIC" as any, isArchived: false } }),
       prisma.primer.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
       prisma.proposition.count({ where: { visibility: "PUBLIC" as any } as any }),
+      prisma.adPost.count({ where: { visibility: "PUBLIC" as any, status: "APPROVED" as any } }),
     ]);
 
-    const total = postsTotal + primersTotal + propositionsTotal;
+    const total = postsTotal + primersTotal + propositionsTotal + adpostsTotal;
     const fetchTake = skip + take;
 
-    const [posts, primers, propositions] = await Promise.all([
+    const [posts, primers, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
         where: { visibility: "PUBLIC" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -368,12 +376,19 @@ export class FeedService {
         orderBy: { createdAt: "desc" },
         take: fetchTake,
       }),
+      prisma.adPost.findMany({
+        where: { visibility: "PUBLIC" as any, status: "APPROVED" as any },
+        include: { author: true },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
     ]);
 
     const combined = [
       ...posts.map((p) => ({ ...p, _type: "post" as const })),
       ...primers.map((p) => ({ ...p, _type: "primer" as const })),
       ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
+      ...adposts.map((p) => ({ ...p, _type: "adpost" as const })),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     const pageSlice = combined.slice(skip, skip + take);
@@ -404,7 +419,7 @@ export class FeedService {
 
     const WINDOW = 250;
 
-    const [posts, primers, propositions] = await Promise.all([
+    const [posts, primers, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
         where: { visibility: "PUBLIC" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -427,12 +442,19 @@ export class FeedService {
         orderBy: { createdAt: "desc" },
         take: WINDOW,
       }),
+      prisma.adPost.findMany({
+        where: { visibility: "PUBLIC" as any, status: "APPROVED" as any },
+        include: { author: true },
+        orderBy: { createdAt: "desc" },
+        take: WINDOW,
+      }),
     ]);
 
     const combined = [
       ...posts.map((p) => ({ ...p, _type: "post" as const })),
       ...primers.map((p) => ({ ...p, _type: "primer" as const })),
       ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
+      ...adposts.map((p) => ({ ...p, _type: "adpost" as const })),
     ];
 
     if (combined.length === 0) {
@@ -543,6 +565,10 @@ export class FeedService {
         visibility: item.visibility,
         isAnonymous: item.isAnonymous,
         viewCount: item.viewCount,
+        clickCount: item.clickCount,
+        linkUrl: item.linkUrl,
+        status: item.status,
+        approvedAt: item.approvedAt,
         yayCount: item?._count?.yays ?? 0,
         nayCount: item?._count?.nays ?? 0,
         commentCount: item?._count?.comments ?? 0,

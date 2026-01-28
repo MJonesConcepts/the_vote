@@ -325,6 +325,24 @@ export interface Post {
   mediaTypes?: string[];
 }
 
+export interface AdPost {
+  id: string;
+  title?: string | null;
+  content: string;
+  createdAt: string;
+  updatedAt?: string;
+  author?: User;
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+  linkUrl?: string | null;
+  visibility?: string;
+  isAnonymous?: boolean;
+  status?: "PENDING" | "APPROVED" | "REJECTED";
+  approvedAt?: string | null;
+  viewCount?: number;
+  clickCount?: number;
+}
+
 export type PrimerStatus = "ACTIVE" | "CONVERTED" | "ARCHIVED";
 
 export interface Primer {
@@ -1152,6 +1170,80 @@ export const posts = {
 };
 
 /* =====================================================
+   AD POSTS
+===================================================== */
+export type CreateAdPostPayload = {
+  title?: string | null;
+  content: string;
+  mediaUrls?: string[] | string;
+  mediaTypes?: string[] | string;
+  linkUrl?: string | null;
+  visibility?: string;
+  isAnonymous?: boolean;
+};
+
+export const adposts = {
+  create: (payload: CreateAdPostPayload) => {
+    const normalized: CreateAdPostPayload = {
+      ...payload,
+      mediaUrls: toStringArray(payload.mediaUrls),
+      mediaTypes: toStringArray(payload.mediaTypes),
+      visibility: payload.visibility ?? "PUBLIC",
+      isAnonymous: payload.isAnonymous ?? false,
+    };
+    return fetchAPI<ApiResponse<AdPost>>("/adposts", {
+      method: "POST",
+      body: JSON.stringify(normalized),
+    });
+  },
+
+  listMine: () => fetchAPI<ApiResponse<AdPost[]>>("/adposts/mine"),
+
+  listApproved: (page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<AdPost>>(`/adposts/approved?page=${page}&limit=${limit}`),
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<AdPost>>(`/adposts/${encodeURIComponent(id)}`),
+
+  approve: (id: string) =>
+    fetchAPI<ApiResponse<AdPost>>(`/adposts/${encodeURIComponent(id)}/approve`, {
+      method: "POST",
+    }),
+
+  reject: (id: string) =>
+    fetchAPI<ApiResponse<AdPost>>(`/adposts/${encodeURIComponent(id)}/reject`, {
+      method: "POST",
+    }),
+
+  recordEvent: (id: string, type: "VIEW" | "CLICK") =>
+    fetchAPI<ApiResponse<{ ok: boolean }>>(`/adposts/${encodeURIComponent(id)}/event`, {
+      method: "POST",
+      body: JSON.stringify({ type }),
+    }),
+
+  analytics: (days = 30) =>
+    fetchAPI<ApiResponse<{ totals: { views: number; clicks: number }; ads: AdPost[]; daily: { date: string; views: number; clicks: number }[] }>>(
+      `/adposts/analytics/summary?days=${days}`
+    ),
+
+  adminList: () => fetchAPI<ApiResponse<AdPost[]>>("/adposts/admin/all"),
+
+  update: (id: string, payload: CreateAdPostPayload) => {
+    const normalized: CreateAdPostPayload = {
+      ...payload,
+      mediaUrls: toStringArray(payload.mediaUrls),
+      mediaTypes: toStringArray(payload.mediaTypes),
+      visibility: payload.visibility ?? "PUBLIC",
+      isAnonymous: payload.isAnonymous ?? false,
+    };
+    return fetchAPI<ApiResponse<AdPost>>(`/adposts/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(normalized),
+    });
+  },
+};
+
+/* =====================================================
    PROPOSITIONS
 ===================================================== */
 export type CreatePropositionPayload = {
@@ -1246,11 +1338,11 @@ export const propositions = {
 ===================================================== */
 
 type RawFeedItem =
-  | { type: "POST" | "PRIMER" | "PROPOSITION"; data?: any; item?: any; createdAt?: string }
+  | { type: "POST" | "PRIMER" | "PROPOSITION" | "ADPOST"; data?: any; item?: any; createdAt?: string }
   | any;
 
 export interface FeedItem {
-  type: "post" | "primer" | "proposition";
+  type: "post" | "primer" | "proposition" | "adpost";
   id: string;
   author: User;
   createdAt: string;
@@ -1260,6 +1352,10 @@ export interface FeedItem {
   mediaUrls?: string[];
   mediaTypes?: string[];
   postType?: "STANDARD" | "PUBLIC_SERVICE" | "SPONSORED";
+  linkUrl?: string | null;
+  status?: string | null;
+  approvedAt?: string | null;
+  clickCount?: number;
   yayCount?: number;
   nayCount?: number;
   commentCount?: number;
@@ -1275,7 +1371,7 @@ export interface FeedItem {
 
   data?: any;
   item?: any;
-  legacyType?: "POST" | "PRIMER" | "PROPOSITION";
+  legacyType?: "POST" | "PRIMER" | "PROPOSITION" | "ADPOST";
 }
 
 export interface TrendingHashtag {
@@ -1285,12 +1381,13 @@ export interface TrendingHashtag {
   count?: number;
 }
 
-function normalizeFeedType(t: any): "post" | "primer" | "proposition" {
+function normalizeFeedType(t: any): "post" | "primer" | "proposition" | "adpost" {
   if (!t) return "post";
   const s = String(t);
   if (s === "POST" || s === "post") return "post";
   if (s === "PRIMER" || s === "primer") return "primer";
   if (s === "PROPOSITION" || s === "proposition") return "proposition";
+  if (s === "ADPOST" || s === "adpost") return "adpost";
   return "post";
 }
 
@@ -1305,7 +1402,7 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     return raw as FeedItem;
   }
 
-  const legacyType = raw?.type as "POST" | "PRIMER" | "PROPOSITION" | undefined;
+  const legacyType = raw?.type as "POST" | "PRIMER" | "PROPOSITION" | "ADPOST" | undefined;
   const type = normalizeFeedType(raw?.type);
 
   const payload = raw?.data ?? raw?.item ?? raw ?? {};
@@ -1326,6 +1423,10 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     mediaUrls: Array.isArray(payload?.mediaUrls) ? payload.mediaUrls : undefined,
     mediaTypes: Array.isArray(payload?.mediaTypes) ? payload.mediaTypes : undefined,
     postType: payload?.postType ?? undefined,
+    linkUrl: payload?.linkUrl ?? undefined,
+    status: payload?.status ?? undefined,
+    approvedAt: payload?.approvedAt ?? undefined,
+    clickCount: payload?.clickCount ?? undefined,
 
     yayCount: payload?.yayCount ?? undefined,
     nayCount: payload?.nayCount ?? undefined,

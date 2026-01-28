@@ -8,11 +8,13 @@ import clsx from 'clsx';
 import { ThumbsUp, ThumbsDown, MessageCircle, Share2, Bookmark } from 'lucide-react';
 
 import { Avatar, Card } from '@/components/ui';
-import { posts, primers, propositions, API_URL } from '@/lib/api';
-import type { Post, Primer, Proposition } from '@/lib/api';
+import ImageGroup from '@/components/media/ImageGroup';
+import { posts, primers, propositions, videos, API_URL } from '@/lib/api';
+import type { Post, Primer, Proposition, Video } from '@/lib/api';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
+import RichTextRenderer from '@/components/richtext/RichTextRenderer';
 import { showToast } from '@/lib/toast';
 
 interface PostCardProps {
@@ -33,10 +35,14 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const [isBookmarking, setIsBookmarking] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
-  const [repostItem, setRepostItem] = useState<Post | Primer | Proposition | null>(null);
-  const [repostType, setRepostType] = useState<'post' | 'primer' | 'proposition' | null>(null);
+  const [repostItem, setRepostItem] = useState<Post | Primer | Proposition | Video | null>(null);
+  const [repostType, setRepostType] = useState<'post' | 'primer' | 'proposition' | 'video' | null>(null);
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const repostMediaContainerRef = useRef<HTMLDivElement | null>(null);
+  const repostMediaRef = useRef<HTMLMediaElement | null>(null);
+  const [repostMuted, setRepostMuted] = useState(true);
+  const [repostInView, setRepostInView] = useState(true);
 
  useEffect(() => {
   const nextId = String((post as any)?._id ?? post?.id ?? "");
@@ -72,6 +78,28 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
     return formatDistanceToNow(d, { addSuffix: true });
   }, [localPost]);
 
+  const stripUrls = (input?: string | null) => {
+    if (!input) return '';
+    const urlRegex = /https?:\/\/\S+/gi;
+    return input.replace(urlRegex, '').replace(/\s{2,}/g, ' ').trim();
+  };
+
+  const stripUrlsFromContent = (content?: string | null) => {
+    if (!content) return '';
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed?.type === 'richtext') {
+        const html =
+          typeof parsed.html === 'string' ? parsed.html.replace(/https?:\/\/\S+/gi, '') : '';
+        const text = typeof parsed.text === 'string' ? stripUrls(parsed.text) : '';
+        return JSON.stringify({ ...parsed, html, text });
+      }
+    } catch {
+      // ignore
+    }
+    return stripUrls(content);
+  };
+
   const parseRepost = (content: string | undefined | null) => {
     if (!content) return null;
     const match = content.match(/::repost::(https?:\/\/[^\s]+)\s*/i);
@@ -83,6 +111,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const displayText = repostUrl
     ? localPost.content?.replace(/::repost::(https?:\/\/[^\s]+)\s*/i, '').trim()
     : localPost.content;
+  const displayContent = stripUrlsFromContent(displayText ?? '');
 
   useEffect(() => {
     if (!repostUrl) {
@@ -94,8 +123,9 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
     try {
       const url = new URL(repostUrl);
       const parts = url.pathname.split('/').filter(Boolean);
-      const type = parts[0] as 'posts' | 'primers' | 'propositions' | undefined;
+      const type = parts[0] as 'posts' | 'primers' | 'propositions' | 'the-floor' | undefined;
       const id = parts[1];
+      const maybeVideoId = parts[2];
       if (!type || !id) return;
 
       const load = async () => {
@@ -112,6 +142,10 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             const res = await propositions.getById(id);
             setRepostItem(res.data as any);
             setRepostType('proposition');
+          } else if (type === 'the-floor' && id === 'watch' && maybeVideoId) {
+            const res = await videos.getById(maybeVideoId);
+            setRepostItem(res.data as any);
+            setRepostType('video');
           }
         } catch {
           setRepostItem(null);
@@ -310,6 +344,19 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const embedSrc = embed ? (isInView ? embed.src : 'about:blank') : null;
   const isLink = firstMediaType === 'link';
 
+  const resolvedMediaEntries = mediaUrls.map((raw, idx) => {
+    const src =
+      raw.startsWith('http') || raw.startsWith('data:')
+        ? raw
+        : `${apiOrigin}${raw.startsWith('/') ? '' : '/'}${raw}`;
+    const type = mediaTypes[idx] || inferType(src);
+    return { src, type };
+  });
+  const imageItems = resolvedMediaEntries
+    .filter((item) => String(item.type).startsWith('image'))
+    .map((item) => ({ src: item.src }));
+  const hasImageGroup = imageItems.length > 1;
+
   useEffect(() => {
     const container = mediaContainerRef.current;
     if (!container) return;
@@ -343,6 +390,40 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
     observer.observe(container);
     return () => observer.disconnect();
   }, [mediaSrc, isVideo, isAudio]);
+
+  useEffect(() => {
+    const container = repostMediaContainerRef.current;
+    if (!container) return;
+
+    const getScrollParent = (el: HTMLElement | null): HTMLElement | null => {
+      let node = el?.parentElement ?? null;
+      while (node) {
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+          return node;
+        }
+        node = node.parentElement;
+      }
+      return null;
+    };
+
+    const root = getScrollParent(container);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setRepostInView(entry.isIntersecting);
+        if (!entry.isIntersecting) {
+          if (repostMediaRef.current) repostMediaRef.current.muted = true;
+        }
+      },
+      { root, threshold: 0.2 }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [repostType, repostItem]);
 
   return (
     <Card className="p-4">
@@ -402,11 +483,25 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       </div>
 
       <Link href={`/posts/${postId}`}>
-        <p className="whitespace-pre-wrap mb-4">{displayText}</p>
+        <RichTextRenderer content={displayContent ?? ''} className="mb-4 richtext-body" />
       </Link>
 
       {repostUrl && repostItem && repostType && (
         <div className="mb-4 rounded-xl border border-border bg-muted/30 p-3">
+          {repostType === 'video' ? (
+            <div className="flex items-center gap-2 mb-2">
+              <Avatar
+                src={(repostItem as any).channel?.avatar ?? null}
+                name={(repostItem as any).channel?.name || 'Channel'}
+                size="sm"
+              />
+              <div className="text-sm">
+                <div className="font-medium text-foreground">
+                  {(repostItem as any).channel?.name || 'Channel'}
+                </div>
+              </div>
+            </div>
+          ) : (
           <div className="flex items-center gap-2 mb-2">
             <Avatar
               src={(repostItem as any).author?.avatar ?? null}
@@ -424,6 +519,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               )}
             </div>
           </div>
+          )}
 
           {(repostItem as any).title && (
             <div className="text-sm font-semibold text-foreground mb-1">
@@ -432,13 +528,65 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
           )}
 
           <div className="text-sm text-muted-foreground whitespace-pre-wrap mb-2">
-            {(repostItem as any).content}
+            {repostType === 'video'
+              ? stripUrls((repostItem as any).description ?? '')
+              : stripUrls((repostItem as any).content ?? '')}
           </div>
 
-          {(() => {
-            const mediaUrls = Array.isArray((repostItem as any).mediaUrls)
-              ? (repostItem as any).mediaUrls
-              : [];
+          <div ref={repostMediaContainerRef}>
+            {(() => {
+              if (repostType === 'video') {
+                const vidId = (repostItem as any)?.id ?? (repostItem as any)?._id ?? '';
+                const thumb = (repostItem as any).thumbnailUrl || '/thumbnails/prop_thumb_2.png';
+                const rawMedia = (repostItem as any).mediaUrl ?? '';
+                const mediaType = String((repostItem as any).mediaType ?? '');
+                const videoSrc =
+                  rawMedia && (rawMedia.startsWith('http') || rawMedia.startsWith('data:'))
+                    ? rawMedia
+                    : `${API_URL.replace(/\/api\/v1$/, '')}${rawMedia.startsWith('/') ? '' : '/'}${rawMedia}`;
+                return (
+                  <div className="relative aspect-video rounded-lg overflow-hidden bg-black/70">
+                  <Link href={`/the-floor/watch/${vidId}`} className="absolute inset-0 block">
+                    {mediaType.startsWith('video') ? (
+                      <video
+                        src={videoSrc}
+                        muted={repostMuted}
+                        autoPlay
+                        playsInline
+                        loop
+                        ref={repostMediaRef as React.RefObject<HTMLVideoElement>}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img src={thumb} alt="Video thumbnail" className="w-full h-full object-cover" />
+                    )}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="rounded-full bg-black/60 px-3 py-2 text-xs text-white">Watch video</div>
+                    </div>
+                  </Link>
+                  {mediaType.startsWith('video') ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setRepostMuted((prev) => {
+                          const next = !prev;
+                          if (repostMediaRef.current) repostMediaRef.current.muted = next;
+                          return next;
+                        });
+                      }}
+                      className="absolute bottom-2 left-2 z-10 rounded-full bg-black/70 px-2 py-1 text-xs text-white hover:bg-black/80"
+                    >
+                      {repostMuted ? 'Unmute' : 'Mute'}
+                    </button>
+                  ) : null}
+                </div>
+                );
+              }
+              const mediaUrls = Array.isArray((repostItem as any).mediaUrls)
+                ? (repostItem as any).mediaUrls
+                : [];
             const mediaTypes = Array.isArray((repostItem as any).mediaTypes)
               ? (repostItem as any).mediaTypes
               : [];
@@ -474,11 +622,13 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               }
             })();
 
-            if (embed) {
+            const embedSrc = embed ? (repostInView ? embed : 'about:blank') : null;
+
+            if (embedSrc) {
               return (
                 <div className="w-full max-h-[350px] bg-black flex items-center justify-center rounded-lg overflow-hidden">
                   <iframe
-                    src={embed}
+                    src={embedSrc}
                     className="w-full h-[350px]"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
@@ -494,9 +644,9 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                   href={src}
                   target="_blank"
                   rel="noreferrer"
-                  className="block border border-border rounded-lg p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+                  className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
                 >
-                  {src}
+                  Open shared link
                 </a>
               );
             }
@@ -508,20 +658,26 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                 className="w-full max-h-48 object-cover rounded-lg"
               />
             );
-          })()}
+            })()}
+          </div>
 
           <div className="mt-2 text-xs text-muted-foreground">
-            {repostType === 'post' ? 'Original Post' : repostType === 'primer' ? 'Original Primer' : 'Original Proposition'} ·{' '}
-            <a href={repostUrl} className="underline" target="_blank" rel="noreferrer">
-              View
-            </a>
+            {repostType === 'post'
+              ? 'Original Post'
+              : repostType === 'primer'
+                ? 'Original Primer'
+                : repostType === 'proposition'
+                  ? 'Original Proposition'
+                  : 'Original Video'}
           </div>
         </div>
       )}
 
       {mediaSrc && (
         <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
-          {embed ? (
+          {hasImageGroup ? (
+            <ImageGroup images={imageItems} />
+          ) : embed ? (
             <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
               <iframe
                 src={embedSrc ?? ''}
@@ -556,9 +712,9 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               href={mediaSrc}
               target="_blank"
               rel="noreferrer"
-              className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+              className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
             >
-              {mediaSrc}
+              Open link
             </a>
           ) : (
             <img

@@ -358,9 +358,9 @@ export default function PropositionDetailPage() {
                   href={mediaSrc}
                   target="_blank"
                   rel="noreferrer"
-                  className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+                  className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
                 >
-                  {mediaSrc}
+                  Open link
                 </a>
               ) : (
                 <img

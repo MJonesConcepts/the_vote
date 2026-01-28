@@ -15,10 +15,12 @@ import {
 } from 'lucide-react';
 
 import { Avatar, Card } from '@/components/ui';
+import ImageGroup from '@/components/media/ImageGroup';
 import { primers, type Primer, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'next/navigation';
 import ShareDialog from '@/components/share/ShareDialog';
+import RichTextRenderer from '@/components/richtext/RichTextRenderer';
 
 interface PrimerCardProps {
   primer: Primer;
@@ -92,6 +94,30 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
     if (Number.isNaN(d.getTime())) return 'just now';
     return formatDistanceToNow(d, { addSuffix: true });
   }, [localPrimer]);
+
+  const stripUrls = (input?: string | null) => {
+    if (!input) return '';
+    const urlRegex = /https?:\/\/\S+/gi;
+    return input.replace(urlRegex, '').replace(/\s{2,}/g, ' ').trim();
+  };
+
+  const stripUrlsFromContent = (content?: string | null) => {
+    if (!content) return '';
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed?.type === 'richtext') {
+        const html =
+          typeof parsed.html === 'string' ? parsed.html.replace(/https?:\/\/\S+/gi, '') : '';
+        const text = typeof parsed.text === 'string' ? stripUrls(parsed.text) : '';
+        return JSON.stringify({ ...parsed, html, text });
+      }
+    } catch {
+      // ignore
+    }
+    return stripUrls(content);
+  };
+
+  const displayContent = stripUrlsFromContent(localPrimer.content ?? '');
 
   const handleYay = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -291,6 +317,19 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   const embed = getEmbed(mediaSrc);
   const embedSrc = embed ? (isInView ? embed.src : 'about:blank') : null;
 
+  const resolvedMediaEntries = mediaUrls.map((raw, idx) => {
+    const src =
+      raw.startsWith('http') || raw.startsWith('data:')
+        ? raw
+        : `${apiOrigin}${raw.startsWith('/') ? '' : '/'}${raw}`;
+    const type = mediaTypes[idx] || inferType(src);
+    return { src, type };
+  });
+  const imageItems = resolvedMediaEntries
+    .filter((item) => String(item.type).startsWith('image'))
+    .map((item) => ({ src: item.src }));
+  const hasImageGroup = imageItems.length > 1;
+
   useEffect(() => {
     const container = mediaContainerRef.current;
     if (!container) return;
@@ -404,65 +443,68 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
         <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-primary transition-colors">
           {localPrimer.title}
         </h3>
-        <p className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-3">
-          {localPrimer.content}
-        </p>
+          <RichTextRenderer
+            content={displayContent}
+            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-3 richtext-body"
+          />
       </Link>
 
-      {mediaSrc && (
-        <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
-          {embed ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
-              <iframe
-                src={embedSrc ?? ''}
-                className="w-full h-[350px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                title="Embedded media"
-              />
-            </div>
-          ) : isVideo ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
-              <video
+        {mediaSrc && (
+          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+            {hasImageGroup ? (
+              <ImageGroup images={imageItems} />
+            ) : embed ? (
+              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                <iframe
+                  src={embedSrc ?? ''}
+                  className="w-full h-[350px]"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  title="Embedded media"
+                />
+              </div>
+            ) : isVideo ? (
+              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+                <video
+                  src={mediaSrc}
+                  controls
+                  muted
+                  autoPlay
+                  playsInline
+                  loop
+                  ref={mediaRef as React.RefObject<HTMLVideoElement>}
+                  className="w-full max-h-[350px] object-contain"
+                />
+              </div>
+            ) : isAudio ? (
+              <audio
+                ref={mediaRef as React.RefObject<HTMLAudioElement>}
                 src={mediaSrc}
                 controls
-                muted
-                autoPlay
-                playsInline
-                loop
-                ref={mediaRef as React.RefObject<HTMLVideoElement>}
-                className="w-full max-h-[350px] object-contain"
+                className="w-full"
               />
-            </div>
-          ) : isAudio ? (
-            <audio
-              ref={mediaRef as React.RefObject<HTMLAudioElement>}
-              src={mediaSrc}
-              controls
-              className="w-full"
-            />
           ) : isLink ? (
             <a
               href={mediaSrc}
               target="_blank"
               rel="noreferrer"
-              className="block border border-border rounded-xl p-3 bg-muted/40 hover:bg-muted transition-colors break-all text-sm text-foreground"
+              className="inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground hover:bg-muted transition-colors"
             >
-              {mediaSrc}
+              Open link
             </a>
           ) : (
-            <img
-              src={mediaSrc}
-              alt="Primer media"
-              className="w-full max-h-96 object-cover"
-              onError={(e) => {
-                console.error('Image failed to load:', mediaSrc);
-                (e.currentTarget as HTMLImageElement).style.display = 'none';
-              }}
-            />
-          )}
-        </div>
-      )}
+              <img
+                src={mediaSrc}
+                alt="Primer media"
+                className="w-full max-h-96 object-cover"
+                onError={(e) => {
+                  console.error('Image failed to load:', mediaSrc);
+                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            )}
+          </div>
+        )}
 
       <div className="flex flex-wrap gap-2 mb-4">
         <span className="badge bg-muted text-muted-foreground">{localPrimer.category}</span>
