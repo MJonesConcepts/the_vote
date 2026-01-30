@@ -10,7 +10,7 @@ import { memos, primers } from '@/lib/api';
 import { showToast } from '@/lib/toast';
 import { useAuthStore } from '@/store/auth';
 
-type Visibility = 'PUBLIC' | 'ASSOCIATES' | 'PRIVATE';
+type Visibility = 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
 
 type MediaFile = {
   id: string;
@@ -174,7 +174,7 @@ export default function PrimerShareForm({ initialMediaLink, onClose }: Props) {
 
   const visibilityOptions = [
     { value: 'PUBLIC', label: 'Public', icon: Globe, desc: 'Anyone can see' },
-    { value: 'ASSOCIATES', label: 'Associates', icon: Users, desc: 'Only associates' },
+    { value: 'ASSOCIATES_ONLY', label: 'Associates', icon: Users, desc: 'Only associates' },
     { value: 'PRIVATE', label: 'Private', icon: Lock, desc: 'Only you' },
   ];
 

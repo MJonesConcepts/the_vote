@@ -491,12 +491,24 @@ export interface Memo {
   createdAt: string;
 }
 
+export type Draft = Primer;
+
 export interface Conversation {
   id: string;
   otherUser: User;
   lastMemo?: Memo | null;
   unreadCount: number;
   lastMemoAt?: string;
+}
+
+export interface MemoContact {
+  id: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  label?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 /* =====================================================
@@ -692,6 +704,41 @@ export const memos = {
   markRead: (memoId: string) =>
     fetchAPI<ApiResponse<null>>(`/memos/${encodeURIComponent(memoId)}/read`, {
       method: "POST",
+    }),
+
+  getContacts: (page = 1, limit = 100) =>
+    fetchAPI<PaginatedResponse<MemoContact>>(
+      `/memos/contacts?page=${page}&limit=${limit}`
+    ),
+
+  createContact: (payload: {
+    name: string;
+    email?: string;
+    phone?: string;
+    label?: string;
+  }) =>
+    fetchAPI<ApiResponse<MemoContact>>(`/memos/contacts`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateContact: (
+    id: string,
+    payload: {
+      name?: string;
+      email?: string;
+      phone?: string;
+      label?: string;
+    }
+  ) =>
+    fetchAPI<ApiResponse<MemoContact>>(`/memos/contacts/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteContact: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/memos/contacts/${encodeURIComponent(id)}`, {
+      method: "DELETE",
     }),
 };
 
@@ -1055,6 +1102,72 @@ export const primers = {
 };
 
 /* =====================================================
+   DRAFTS
+===================================================== */
+export type CreateDraftPayload = CreatePrimerPayload;
+
+export const drafts = {
+  create: (payload: CreateDraftPayload) => {
+    const normalized: CreateDraftPayload = {
+      ...payload,
+      tags: toStringArray(payload.tags),
+      mediaUrls: toStringArray(payload.mediaUrls),
+      mediaTypes: toStringArray(payload.mediaTypes),
+      options: toStringArray(payload.options),
+      visibility: payload.visibility ?? "PUBLIC",
+      isAnonymous: payload.isAnonymous ?? false,
+    };
+
+    return fetchAPI<ApiResponse<Draft>>("/drafts", {
+      method: "POST",
+      body: JSON.stringify(normalized),
+    });
+  },
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Draft>>(`/drafts/${encodeURIComponent(id)}`),
+
+  getFeed: (page = 1, limit = 20, category?: string) =>
+    fetchAPI<PaginatedResponse<Draft>>(
+      `/drafts?page=${page}&limit=${limit}${
+        category ? `&category=${encodeURIComponent(category)}` : ""
+      }`
+    ),
+
+  yay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number; converted: boolean; propositionId?: string }>>(
+      `/drafts/${encodeURIComponent(id)}/yay`,
+      { method: "POST" }
+    ),
+
+  removeYay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number }>>(`/drafts/${encodeURIComponent(id)}/yay`, {
+      method: "DELETE",
+    }),
+
+  nay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/drafts/${encodeURIComponent(id)}/nay`, {
+      method: "POST",
+    }),
+
+  removeNay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayCount: number }>>(`/drafts/${encodeURIComponent(id)}/nay`, {
+      method: "DELETE",
+    }),
+
+  getComments: (id: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<Comment>>(
+      `/drafts/${encodeURIComponent(id)}/comments?page=${page}&limit=${limit}`
+    ),
+
+  createComment: (id: string, content: string, parentId?: string) =>
+    fetchAPI<ApiResponse<Comment>>(`/drafts/${encodeURIComponent(id)}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ content, parentId }),
+    }),
+};
+
+/* =====================================================
    POSTS
 ===================================================== */
 export type CreatePostPayload = {
@@ -1338,11 +1451,11 @@ export const propositions = {
 ===================================================== */
 
 type RawFeedItem =
-  | { type: "POST" | "PRIMER" | "PROPOSITION" | "ADPOST"; data?: any; item?: any; createdAt?: string }
+  | { type: "POST" | "PRIMER" | "DRAFT" | "PROPOSITION" | "ADPOST"; data?: any; item?: any; createdAt?: string }
   | any;
 
 export interface FeedItem {
-  type: "post" | "primer" | "proposition" | "adpost";
+  type: "post" | "primer" | "draft" | "proposition" | "adpost";
   id: string;
   author: User;
   createdAt: string;
@@ -1371,7 +1484,7 @@ export interface FeedItem {
 
   data?: any;
   item?: any;
-  legacyType?: "POST" | "PRIMER" | "PROPOSITION" | "ADPOST";
+  legacyType?: "POST" | "PRIMER" | "DRAFT" | "PROPOSITION" | "ADPOST";
 }
 
 export interface TrendingHashtag {
@@ -1381,11 +1494,12 @@ export interface TrendingHashtag {
   count?: number;
 }
 
-function normalizeFeedType(t: any): "post" | "primer" | "proposition" | "adpost" {
+function normalizeFeedType(t: any): "post" | "primer" | "draft" | "proposition" | "adpost" {
   if (!t) return "post";
   const s = String(t);
   if (s === "POST" || s === "post") return "post";
   if (s === "PRIMER" || s === "primer") return "primer";
+  if (s === "DRAFT" || s === "draft") return "draft";
   if (s === "PROPOSITION" || s === "proposition") return "proposition";
   if (s === "ADPOST" || s === "adpost") return "adpost";
   return "post";
@@ -1397,12 +1511,12 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     raw &&
     typeof raw === "object" &&
     raw.id &&
-    (raw.type === "post" || raw.type === "primer" || raw.type === "proposition")
+      (raw.type === "post" || raw.type === "primer" || raw.type === "draft" || raw.type === "proposition")
   ) {
     return raw as FeedItem;
   }
 
-  const legacyType = raw?.type as "POST" | "PRIMER" | "PROPOSITION" | "ADPOST" | undefined;
+  const legacyType = raw?.type as "POST" | "PRIMER" | "DRAFT" | "PROPOSITION" | "ADPOST" | undefined;
   const type = normalizeFeedType(raw?.type);
 
   const payload = raw?.data ?? raw?.item ?? raw ?? {};

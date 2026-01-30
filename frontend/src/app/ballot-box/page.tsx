@@ -8,13 +8,14 @@ import {
   Box,
   RefreshCw,
   Clock,
-  Users,
   CheckCircle2,
-  Vote,
   Filter,
   ChevronDown,
+  ChevronLeft, 
+  ChevronRight,
 } from 'lucide-react';
-import { Card, Avatar, Button } from '@/components/ui';
+import { Card, 
+  Button } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { propositions, type Proposition } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -38,12 +39,34 @@ const categories = [
 ];
 type TabType = 'active' | 'results';
 
+const carouselThumbs = [
+  '/thumbnails/prop_thumb_1.png',
+  '/thumbnails/prop_thumb_2.png',
+  '/thumbnails/prop_thumb_3.png',
+  '/thumbnails/prop_thumb_4.png',
+  '/thumbnails/prop_thumb_5.png',
+  '/thumbnails/prop_thumb_6.png',
+];
+
+type CarouselItem = {
+  id: string;
+  code: string;
+  title: string;
+  votes: number;
+  image: string;
+};
+
 export default function BallotBoxPage() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
   const [items, setItems] = useState<Proposition[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+  const [carouselPosition, setCarouselPosition] = useState(0);
+  const [carouselItems, setCarouselItems] = useState<CarouselItem[]>([]);
+  const [isCarouselLoading, setIsCarouselLoading] = useState(false);
+
   const [hasMore, setHasMore] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [activeTab, setActiveTab] = useState<TabType>('active');
@@ -135,6 +158,43 @@ export default function BallotBoxPage() {
     return () => clearInterval(interval);
   }, [user?.timeZone]);
 
+  // Load carousel propositions (random thumbnails per load)
+    useEffect(() => {
+      const loadCarousel = async () => {
+        try {
+          setIsCarouselLoading(true);
+          const res = await propositions.getActive(1, 12);
+          const items = Array.isArray(res.data) ? res.data : [];
+          const mapped = items.map((p) => {
+            const code = String(p.propositionCode || p.id || '').replace(/^#/, '');
+            const image =
+              carouselThumbs[Math.floor(Math.random() * carouselThumbs.length)];
+            return {
+              id: String(p.id || ''),
+              code,
+              title: String(p.title || 'Untitled proposition'),
+              votes: Number(
+                (p as any)?.totalVotes ??
+                  (p as any)?._count?.votes ??
+                  (p as any)?.votesCount ??
+                  0
+              ),
+              image,
+            } as CarouselItem;
+          });
+          setCarouselItems(mapped);
+          setCarouselPosition(0);
+        } catch (error) {
+          console.error('Failed to load carousel propositions:', error);
+          setCarouselItems([]);
+        } finally {
+          setIsCarouselLoading(false);
+        }
+      };
+  
+      loadCarousel();
+    }, []);
+
   // Infinite scroll observer
   useEffect(() => {
     const target = observerTarget.current;
@@ -157,6 +217,19 @@ export default function BallotBoxPage() {
     observer.observe(target);
     return () => observer.disconnect();
   }, [loadPropositions, selectedCategory]);
+
+  // Carousel controls
+  const handleCarouselNext = () => {
+    if (carouselPosition < Math.max(0, carouselItems.length - 3)) {
+      setCarouselPosition((prev) => prev + 1);
+    }
+  };
+
+  const handleCarouselPrev = () => {
+    if (carouselPosition > 0) {
+      setCarouselPosition((prev) => prev - 1);
+    }
+  };
 
   const handleRefresh = () => {
     pageRef.current = 1;
@@ -255,6 +328,73 @@ export default function BallotBoxPage() {
               className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`}
             />
           </button>
+        </div>
+      </div>
+
+      {/* Carousel */}
+      <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
+        <div className="relative">
+          <div className="overflow-hidden rounded-lg relative">
+            {isCarouselLoading && carouselItems.length === 0 ? (
+              <div className="h-[150px] flex items-center justify-center text-muted-foreground text-sm">
+                Loading propositions...
+              </div>
+            ) : null}
+            <div
+              className="flex gap-4 transition-transform duration-300 ease-out"
+              style={{
+                transform: `translateX(calc(-${carouselPosition} * (245px + 16px)))`,
+              }}
+            >
+              {carouselItems.map((proposition) => (
+                <Link
+                  key={proposition.id}
+                  href={`/propositions/${encodeURIComponent(proposition.id)}`}
+                  className="flex-shrink-0 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative block"
+                  style={{ width: '245px', height: '150px' }}
+                >
+                  <img
+                    src={proposition.image}
+                    alt={proposition.title}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1494172961521-33799ddd43a5?w=400&h=300&fit=crop';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
+                  <div className="absolute inset-0 flex flex-col justify-between p-3">
+                    <div className="space-y-1">
+                      <h3 className="font-bold text-xl text-primary drop-shadow-lg">
+                        {`Prop: #${proposition.code}`}
+                      </h3>
+                      <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
+                        {proposition.title}
+                      </h4>
+                    </div>
+                    <p className="text-sm font-semibold text-accent drop-shadow-lg">
+                      {proposition.votes.toLocaleString()} votes
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* Carousel Navigation */}
+            <button
+              onClick={handleCarouselPrev}
+              disabled={carouselPosition === 0 || carouselItems.length <= 3}
+              className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            >
+              <ChevronLeft className="w-5 h-5 text-white" />
+            </button>
+            <button
+              onClick={handleCarouselNext}
+              disabled={carouselPosition >= Math.max(0, carouselItems.length - 3)}
+              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            >
+              <ChevronRight className="w-5 h-5 text-white" />
+            </button>
+          </div>
         </div>
       </div>
 

@@ -22,6 +22,17 @@ export default function ChannelDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
+  const [durationOverrides, setDurationOverrides] = useState<Record<string, string>>({});
+
+  const formatDuration = (seconds?: number | null) => {
+    if (seconds == null || !Number.isFinite(seconds)) return null;
+    const s = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    return `${m}:${String(r).padStart(2, '0')}`;
+  };
 
   useEffect(() => {
     if (!channelId) return;
@@ -195,6 +206,8 @@ export default function ChannelDetailPage() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => {
             const vid = (video as any)?.id ?? (video as any)?._id ?? '';
+            const durationLabel = formatDuration(video.durationSeconds) ?? durationOverrides[String(vid)] ?? null;
+            const channelName = video.channel?.name ?? channel?.name ?? 'Channel';
             return (
               <Link key={vid} href={`/the-floor/watch/${vid}`} className="group">
               <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60">
@@ -203,14 +216,45 @@ export default function ChannelDetailPage() {
                   alt={video.title}
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
                 />
+                {video.mediaType?.startsWith('video/') ? (
+                  <video
+                    src={video.mediaUrl}
+                    preload="metadata"
+                    className="hidden"
+                    onLoadedMetadata={(event) => {
+                      const id = String(vid);
+                      if (!id || durationLabel) return;
+                      const label = formatDuration(event.currentTarget.duration);
+                      if (!label) return;
+                      setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                    }}
+                  />
+                ) : null}
+                {durationLabel ? (
+                  <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
+                    {durationLabel}
+                  </span>
+                ) : null}
               </div>
               <div className="mt-3">
                 <p className="font-semibold text-emerald-50 leading-snug line-clamp-2">{video.title}</p>
-                <p className="text-xs text-emerald-200/60">
-                  {video.viewCount ?? 0} views • {formatDistanceToNow(new Date(video.createdAt || Date.now()), { addSuffix: true })}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-emerald-200/70">
+                  <span className="text-sm text-emerald-200/70">{channelName}</span>
+                  <span className="text-xs text-emerald-200/60">
+                    {video.viewCount ?? 0} views • {formatDistanceToNow(new Date(video.createdAt || Date.now()), { addSuffix: true })}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-emerald-200/60">
+                  <span className="text-xs text-emerald-200/50">
+                    {video.commentCount ?? 0} comments
+                  </span>
+                  <span className="text-xs text-emerald-200/60">
+                    Yay {video.yayCount ?? 0} • Nay {video.nayCount ?? 0}
+                  </span>
+                </div>
               </div>
               </Link>
+
             );
           })}
         </div>

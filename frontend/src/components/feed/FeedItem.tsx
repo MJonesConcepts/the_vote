@@ -4,12 +4,14 @@ import {
   type FeedItem as FeedItemType,
   type Post,
   type Primer,
+  type Draft,
   type Proposition,
   type AdPost,
 } from '@/lib/api';
 
 import PostCard from './PostCard';
 import { PrimerCard } from './PrimerCard';
+import { DraftCard } from './DraftCard';
 import { PropositionCard } from './PropositionCard';
 import AdPostCard from './AdPostCard';
 
@@ -21,11 +23,12 @@ interface FeedItemProps {
   onPostRemove?: () => void;
 }
 
-function normalizeType(t: unknown): 'POST' | 'PRIMER' | 'PROPOSITION' | 'ADPOST' | null {
+function normalizeType(t: unknown): 'POST' | 'PRIMER' | 'DRAFT' | 'PROPOSITION' | 'ADPOST' | null {
   if (!t) return null;
   const s = String(t).toUpperCase();
   if (s === 'POST') return 'POST';
   if (s === 'PRIMER') return 'PRIMER';
+  if (s === 'DRAFT') return 'DRAFT';
   if (s === 'PROPOSITION') return 'PROPOSITION';
   if (s === 'ADPOST') return 'ADPOST';
   return null;
@@ -94,6 +97,9 @@ export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
 
     case 'PRIMER':
       return <PrimerCard primer={payload as Primer} />;
+
+    case 'DRAFT':
+      return <DraftCard draft={payload as Draft} />;
 
     case 'ADPOST':
       return <AdPostCard ad={payload as AdPost} />;

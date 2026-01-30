@@ -18,6 +18,7 @@ let didInitAuth = false;
 
 export default function AppLayout({ children, showRightSidebar = true }: AppLayoutProps) {
   const pathname = usePathname();
+  const isMemosPage = pathname.startsWith("/memos");
   
   const { user, isLoading, checkAuth } = useAuthStore();
   const [activeNav, setActiveNav] = useState("home");
@@ -60,6 +61,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     setActiveNav("ballot_box");
     else if (pathname.startsWith("/search")) setActiveNav("search");
     else if (pathname.startsWith("/primers")) setActiveNav("primers");
+    else if (pathname.startsWith("/drafts")) setActiveNav("drafts");
     else if (pathname.startsWith("/propositions")) setActiveNav("propositions");
     else if (pathname.startsWith("/memos")) setActiveNav("memos");
     else if (pathname.startsWith("/notifications")) setActiveNav("notifications");
@@ -74,6 +76,10 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     (profile as any)?.primersCount ??
     (profile as any)?.primerCount ??
     0;
+  const draftsCount =
+    (profile as any)?.draftsCount ??
+    (profile as any)?.draftCount ??
+    0;
 
   const currentUser = {
     id: user?.id || "guest",
@@ -83,7 +89,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     followers: profile?.followersCount ?? 0,
     following: profile?.followingCount ?? 0,
     posts: profile?.postsCount ?? 0,
-    primers: primersCount, // ✅ THIS is what was missing
+    primers: primersCount,
+    drafts: draftsCount,
     propositions: profile?.propositionsCount ?? 0,
     votes: profile?.votesCount ?? 0,
   };
@@ -108,7 +115,13 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <div className="w-px bg-gradient-to-b from-emerald-400/55 via-emerald-500/25 to-transparent rounded-full" />
             <div className="w-px bg-gradient-to-b from-emerald-400/35 via-emerald-500/15 to-transparent rounded-full" />
           </div>
-          <div className="flex-none w-full max-w-3xl flex flex-col min-h-0 min-w-0">{children}</div>
+          <div
+            className={`flex flex-col min-h-0 min-w-0 ${
+              isMemosPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-3xl"
+            }`}
+          >
+            {children}
+          </div>
           {showRightSidebar && (
             <>
               <div className="hidden xl:flex w-[3px] items-stretch gap-px">

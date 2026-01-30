@@ -21,19 +21,20 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Input } from '@/components/ui';
-import { posts, primers, propositions, adposts, memos, notifications, users, API_URL, type MemoType } from '@/lib/api';
+import { posts, primers, drafts, propositions, adposts, memos, notifications, users, API_URL, type MemoType } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import RichTextEditor from '@/components/richtext/RichTextEditor';
 
 type ContentType =
   | 'post'
   | 'primer'
+  | 'draft'
   | 'proposition'
   | 'public_service'
   | 'adpost'
   | 'notification'
   | 'memo';
-type Visibility = 'PUBLIC' | 'ASSOCIATES' | 'PRIVATE';
+type Visibility = 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
 
 interface MediaFile {
   id: string;
@@ -69,6 +70,7 @@ export default function CreatePage() {
         raw === 'public_service' ||
         raw === 'adpost' ||
         raw === 'primer' ||
+        raw === 'draft' ||
         raw === 'proposition' ||
         raw === 'notification' ||
         raw === 'memo'
@@ -79,7 +81,7 @@ export default function CreatePage() {
       return 'public_service';
     }
 
-    if (raw === 'primer' || raw === 'post' || raw === 'adpost') return raw as ContentType;
+    if (raw === 'primer' || raw === 'draft' || raw === 'post' || raw === 'adpost') return raw as ContentType;
     if (raw === 'proposition') return 'primer';
     return 'post';
   };
@@ -359,11 +361,11 @@ export default function CreatePage() {
       return setError('Content is required');
     }
 
-    if ((contentType === 'primer' || contentType === 'proposition') && !title.trim()) {
+    if ((contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') && !title.trim()) {
       return setError('Title is required');
     }
 
-    if ((contentType === 'primer' || contentType === 'proposition') && !category) {
+    if ((contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') && !category) {
       return setError('Category is required');
     }
 
@@ -375,7 +377,7 @@ export default function CreatePage() {
       return setError('Recipient user ID or username is required.');
     }
 
-    if (contentType === 'primer' || contentType === 'proposition') {
+    if (contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') {
       const validOptions = voteOptions.filter((o) => o.trim());
       if (validOptions.length < 2) return setError('At least 2 vote options are required');
     }
@@ -493,9 +495,10 @@ export default function CreatePage() {
         return;
       }
 
-      if (contentType === 'primer') {
+      if (contentType === 'primer' || contentType === 'draft') {
         const validOptions = voteOptions.filter((o) => o.trim());
-        const result = await primers.create({
+        const service = contentType === 'draft' ? drafts : primers;
+        const result = await service.create({
           title: title.trim(),
           content: submitContent,
           category,
@@ -508,7 +511,7 @@ export default function CreatePage() {
           allowTextResponse,
         });
 
-        router.push(`/primers/${result.data.id}`);
+        router.push(contentType === 'draft' ? `/drafts/${result.data.id}` : `/primers/${result.data.id}`);
         return;
       }
 
@@ -548,15 +551,15 @@ export default function CreatePage() {
 
   const visibilityOptions = [
     { value: 'PUBLIC', label: 'Public', icon: Globe, desc: 'Anyone can see' },
-    { value: 'ASSOCIATES', label: 'Associates', icon: Users, desc: 'Only associates' },
+    { value: 'ASSOCIATES_ONLY', label: 'Associates', icon: Users, desc: 'Only associates' },
     { value: 'PRIVATE', label: 'Private', icon: Lock, desc: 'Only you' },
   ];
 
   const isPostContent =
     contentType === 'post' || contentType === 'public_service' || contentType === 'adpost';
-  const isVoteContent = contentType === 'primer' || contentType === 'proposition';
+  const isVoteContent = contentType === 'primer' || contentType === 'draft' || contentType === 'proposition';
   const supportsTitle =
-    contentType === 'primer' || contentType === 'proposition' || contentType === 'notification' || contentType === 'adpost';
+    contentType === 'primer' || contentType === 'draft' || contentType === 'proposition' || contentType === 'notification' || contentType === 'adpost';
   const supportsCategory = isVoteContent;
   const supportsVoteOptions = isVoteContent;
   const supportsTags = isVoteContent;
@@ -567,6 +570,7 @@ export default function CreatePage() {
   const useRichEditor =
     contentType === 'post' ||
     contentType === 'primer' ||
+    contentType === 'draft' ||
     contentType === 'adpost' ||
     contentType === 'public_service' ||
     (contentType === 'proposition' && isSuperuser);
@@ -586,10 +590,10 @@ export default function CreatePage() {
           desc: 'Create a sponsored ad (requires approval).',
         },
         {
-          value: 'primer' as ContentType,
-          label: 'Primer',
+          value: 'draft' as ContentType,
+          label: 'Draft',
           icon: Lightbulb,
-          desc: 'Create a voting primer.',
+          desc: 'Create a draft (same as a primer).',
         },
         {
           value: 'proposition' as ContentType,
@@ -624,10 +628,10 @@ export default function CreatePage() {
           desc: 'Create a sponsored ad (requires approval).',
         },
         {
-          value: 'primer' as ContentType,
-          label: 'Primer',
+          value: 'draft' as ContentType,
+          label: 'Draft',
           icon: Lightbulb,
-          desc: 'Create an idea with vote options that can become a proposition.',
+          desc: 'Create a draft (same as a primer).',
         },
       ];
 
@@ -703,7 +707,7 @@ export default function CreatePage() {
                 {contentType === 'post' && "What's on your mind?"}
                 {contentType === 'public_service' && 'Public service message'}
                 {contentType === 'adpost' && 'Sponsored ad copy'}
-                {contentType === 'primer' && 'Content'}
+                {(contentType === 'primer' || contentType === 'draft') && 'Content'}
                 {contentType === 'proposition' && 'Proposition details'}
                 {contentType === 'notification' && 'Notification body'}
                 {contentType === 'memo' && 'Memo message'}
@@ -1090,6 +1094,7 @@ export default function CreatePage() {
                 {contentType === 'public_service' && 'Publish'}
                 {contentType === 'adpost' && 'Submit Ad'}
                 {contentType === 'primer' && 'Create Vote'}
+                {contentType === 'draft' && 'Create Draft'}
                 {contentType === 'proposition' && 'Publish Proposition'}
                 {contentType === 'notification' && 'Send Notification'}
                 {contentType === 'memo' && 'Send Memo'}

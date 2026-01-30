@@ -15,6 +15,8 @@ import {
   ImageIcon,
   Camera,
   Mic,
+  UserPlus,
+  Paperclip,
   Smile,
   Check,
   CheckCheck,
@@ -22,26 +24,35 @@ import {
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns';
 
 import { Card, Button, Avatar } from '@/components/ui';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import ImageGroup from '@/components/media/ImageGroup';
 import {
   API_URL,
   getToken,
   memos as memoApi,
   videos,
-  search,
   users,
   type Conversation,
   type Memo,
   type MemoType,
+  type MemoContact,
   type Video,
   type User,
 } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+import { showToast } from '@/lib/toast';
 
 type Attachment = {
   id: string;
   file: File;
-  kind: 'image' | 'video' | 'audio' | 'camera';
+  kind: 'image' | 'video' | 'audio' | 'camera' | 'file';
 };
 
 export default function MemosPage() {
@@ -58,20 +69,48 @@ export default function MemosPage() {
   const [repostVideos, setRepostVideos] = useState<Record<string, Video>>({});
   const [newMemo, setNewMemo] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
   const [isMemosLoading, setIsMemosLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<User[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
   const [associates, setAssociates] = useState<User[]>([]);
   const [isAssociatesLoading, setIsAssociatesLoading] = useState(false);
+  const [externalContacts, setExternalContacts] = useState<MemoContact[]>([]);
+  const [isContactsLoading, setIsContactsLoading] = useState(false);
+  const [isContactDialogOpen, setIsContactDialogOpen] = useState(false);
+  const [isContactSaving, setIsContactSaving] = useState(false);
+  const [contactError, setContactError] = useState('');
+  const [contactForm, setContactForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    label: '',
+  });
   const [memoSearchQuery, setMemoSearchQuery] = useState('');
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const [showMobileChat, setShowMobileChat] = useState(false);
-
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
+  const [sharePreview, setSharePreview] = useState<string | null>(null);
+  const [shareFileName, setShareFileName] = useState<string | null>(null);
+  const [contactFilter, setContactFilter] = useState<'all' | 'associates' | 'others'>('all');
   const resolveDisplayName = (u?: User | null) =>
     u?.role === 'SUPERUSER' ? "Clerk's Office" : u?.displayName || 'User';
+
+  const resolvePreviewUrl = (value: string) => {
+    try {
+      const parsed = new URL(value);
+      return parsed.toString();
+    } catch {
+      return null;
+    }
+  };
+
+  const isPreviewImage = (src: string) =>
+    /^data:image\//i.test(src) || /\.(png|jpe?g|gif|webp|svg)$/i.test(src);
+
+  const isPreviewVideo = (src: string) =>
+    /^data:video\//i.test(src) || /\.(mp4|webm|mov)$/i.test(src);
 
   const selectedConversation = useMemo(
     () =>
@@ -87,6 +126,7 @@ export default function MemosPage() {
   const videoInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const documentInputRef = useRef<HTMLInputElement>(null);
   const socketRef = useRef<Socket | null>(null);
   const typingTimeoutRef = useRef<number | null>(null);
   const selectedConversationIdRef = useRef<string | null>(null);
@@ -97,7 +137,7 @@ export default function MemosPage() {
       if (!isAuthenticated) return;
 
       try {
-        setIsLoading(true);
+
         const response = await memoApi.getConversations(1, 100);
         setConversations(response.data);
 
@@ -128,7 +168,7 @@ export default function MemosPage() {
       } catch (error) {
         console.error('Failed to load conversations:', error);
       } finally {
-        setIsLoading(false);
+
       }
     };
 
@@ -170,31 +210,24 @@ export default function MemosPage() {
     loadAssociates();
   }, [isAuthenticated, currentUser?.id]);
 
-  // Load search results
+  // Load external contacts
   useEffect(() => {
-    if (!isAuthenticated) return;
-    const trimmed = searchQuery.trim();
-    if (!trimmed) {
-      setSearchResults([]);
-      return;
-    }
-
-    const handle = setTimeout(async () => {
+    const loadContacts = async () => {
+      if (!isAuthenticated) return;
       try {
-        setIsSearching(true);
-        const response = await search.query(trimmed, 'users');
-        const usersFound = response.data.users.filter((u) => u.id !== currentUser?.id);
-        setSearchResults(usersFound);
+        setIsContactsLoading(true);
+        const response = await memoApi.getContacts(1, 200);
+        setExternalContacts(response.data);
       } catch (error) {
-        console.error('Failed to search associates:', error);
-        setSearchResults([]);
+        console.error('Failed to load contacts:', error);
+        setExternalContacts([]);
       } finally {
-        setIsSearching(false);
+        setIsContactsLoading(false);
       }
-    }, 300);
+    };
 
-    return () => clearTimeout(handle);
-  }, [searchQuery, isAuthenticated, currentUser?.id]);
+    loadContacts();
+  }, [isAuthenticated]);
 
   // Socket connection
   useEffect(() => {
@@ -367,59 +400,90 @@ export default function MemosPage() {
       localStorage.setItem('lastMemoConversationId', selectedConversation.id);
     }
   }, [selectedConversation?.id]);
+  useEffect(() => {
+    if (!sharePreview || !sharePreview.startsWith('blob:')) return;
+    return () => {
+      URL.revokeObjectURL(sharePreview);
+    };
+  }, [sharePreview]);
 
-
-  const handleSelectConversation = (conversation: Conversation) => {
-    setSelectedConversationId(conversation.id);
-    setShowMobileChat(true);
-    setConversations((prev) =>
-      prev.map((c) => (c.id === conversation.id ? { ...c, unreadCount: 0 } : c))
-    );
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('lastMemoConversationId', conversation.id);
-    }
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isDragActive) setIsDragActive(true);
   };
 
-  const handleSelectAssociate = async (user: User) => {
-    const existingConvo = conversations.find((c) => c.otherUser.id === user.id);
-    if (existingConvo) {
-      setSelectedConversationId(existingConvo.id);
+  const handleDragLeave = () => {
+    setIsDragActive(false);
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragActive(false);
+    const files = event.dataTransfer.files;
+    if (!files || files.length === 0) return;
+    addAttachment(files, 'file');
+    const file = files[0];
+    if (!file) return;
+    setShareFileName(file.name);
+    setShareUrl('');
+    setSharePreview(URL.createObjectURL(file));
+  };
+
+  const handleShareUrlChange = (value: string) => {
+    setShareUrl(value);
+    setShareFileName(null);
+    const preview = resolvePreviewUrl(value.trim());
+    setSharePreview(preview);
+  };
+
+  const handleShareUrlSubmit = () => {
+    const trimmed = shareUrl.trim();
+    if (!trimmed) return;
+    setNewMemo(trimmed);
+    inputRef.current?.focus();
+  };
+
+  const handleSelectAssociate = async (associate: User) => {
+    const existing = conversations.find((c) => c.otherUser.id === associate.id);
+    if (existing) {
+      setSelectedConversationId(existing.id);
       setShowMobileChat(true);
-      setConversations((prev) =>
-        prev.map((c) => (c.id === existingConvo.id ? { ...c, unreadCount: 0 } : c))
-      );
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('lastMemoConversationId', existingConvo.id);
-      }
       return;
     }
-
     try {
-      const newConvo = await memoApi.startConversation(user.id);
+      const response = await memoApi.startConversation(associate.id);
       const newConversation: Conversation = {
-        id: newConvo.data.conversationId,
-        otherUser: user,
+        id: response.data.conversationId,
+        otherUser: associate,
         unreadCount: 0,
         lastMemoAt: new Date().toISOString(),
       };
       setConversations((prev) => [newConversation, ...prev]);
       setSelectedConversationId(newConversation.id);
       setShowMobileChat(true);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('lastMemoConversationId', newConversation.id);
-      }
     } catch (error) {
-      console.error('Failed to start memo thread:', error);
+      console.error('Failed to start conversation:', error);
+      showToast('Unable to start a new memo thread yet.');
     }
   };
 
   const addAttachment = (files: FileList | null, kind: Attachment['kind']) => {
     if (!files || files.length === 0) return;
-    const next = Array.from(files).map((file) => ({
-      id: `${kind}-${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2, 8)}`,
-      file,
-      kind,
-    }));
+    const maxFiles = 6;
+    const available = Math.max(0, maxFiles - attachments.length);
+    if (available === 0) {
+      showToast('You can attach up to 6 files.');
+      return;
+    }
+
+    const next = Array.from(files)
+      .slice(0, available)
+      .map((file) => ({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file,
+        kind,
+      }));
+    if (next.length === 0) return;
     setAttachments((prev) => [...prev, ...next]);
   };
 
@@ -427,10 +491,17 @@ export default function MemosPage() {
     setAttachments((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const deriveMemoType = (items: Attachment[], content: string): MemoType => {
-    if (content) return 'TEXT';
+  const deriveMemoType = (items: Attachment[], text: string): MemoType => {
+    if (text.trim()) return 'TEXT';
+    if (items.length === 0) return 'TEXT';
     const kinds = new Set(
-      items.map((item) => (item.kind === 'camera' ? 'image' : item.kind))
+      items.map((item) => {
+        const type = item.file.type;
+        if (type.startsWith('image/')) return 'image';
+        if (type.startsWith('video/')) return 'video';
+        if (type.startsWith('audio/')) return 'audio';
+        return 'file';
+      })
     );
     if (kinds.size === 1) {
       const [kind] = Array.from(kinds);
@@ -443,15 +514,67 @@ export default function MemosPage() {
 
   const parseRepostUrl = (content?: string | null) => {
     if (!content) return null;
-    const marker = content.match(/::repost::(https?:\/\/[^\s]+)\s*/i);
-    if (marker?.[1]) return marker[1];
-    const direct = content.match(/https?:\/\/[^\s]+\/the-floor\/watch\/[^\s]+/i);
-    return direct?.[0] ?? null;
+    const match = content.match(/::repost::(https?:\/\/[^\s]+)\s*/i);
+    return match ? match[1] : null;
   };
 
   const stripRepostMarker = (content?: string | null) => {
     if (!content) return '';
     return content.replace(/::repost::(https?:\/\/[^\s]+)\s*/i, '').trim();
+  };
+
+  const handleDocumentSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    addAttachment(files, 'file');
+    const file = files[0];
+    if (file) {
+      setShareFileName(file.name);
+      setShareUrl('');
+      setSharePreview(URL.createObjectURL(file));
+    }
+    event.target.value = '';
+  };
+
+  const resetContactForm = () => {
+    setContactForm({ name: '', email: '', phone: '', label: '' });
+    setContactError('');
+  };
+
+  const handleCreateContact = async () => {
+    const name = contactForm.name.trim();
+    const email = contactForm.email.trim();
+    const phone = contactForm.phone.trim();
+    if (!name) {
+      setContactError('Name is required.');
+      return;
+    }
+    if (!email && !phone) {
+      setContactError('Email or phone is required.');
+      return;
+    }
+
+    try {
+      setIsContactSaving(true);
+      const response = await memoApi.createContact({
+        name,
+        email: email || undefined,
+        phone: phone || undefined,
+        label: contactForm.label.trim() || undefined,
+      });
+      setExternalContacts((prev) => {
+        const filtered = prev.filter((c) => c.id !== response.data.id);
+        return [response.data, ...filtered];
+      });
+      setIsContactDialogOpen(false);
+      resetContactForm();
+      showToast('Contact saved.');
+    } catch (error) {
+      console.error('Failed to create contact:', error);
+      setContactError('Could not save contact yet.');
+    } finally {
+      setIsContactSaving(false);
+    }
   };
 
   const emitTyping = () => {
@@ -551,6 +674,28 @@ export default function MemosPage() {
     if (aTime !== bTime) return bTime - aTime;
     return resolveDisplayName(a.associate).localeCompare(resolveDisplayName(b.associate));
   });
+  const contactSearchTerm = searchQuery.trim().toLowerCase();
+  const displayAssociates = sortedAssociates.filter(({ associate }) => {
+    if (!contactSearchTerm) return true;
+    return (
+      resolveDisplayName(associate).toLowerCase().includes(contactSearchTerm) ||
+      associate.username.toLowerCase().includes(contactSearchTerm)
+    );
+  });
+  const filteredOtherContacts = externalContacts.filter((contact) => {
+    if (!contactSearchTerm) return true;
+    const haystack = [
+      contact.name,
+      contact.email ?? '',
+      contact.phone ?? '',
+      contact.label ?? '',
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(contactSearchTerm);
+  });
+  const showAssociates = contactFilter !== 'others';
+  const showOthers = contactFilter !== 'associates';
   const memoSearchTerm = memoSearchQuery.trim().toLowerCase();
   const visibleMemos = memoSearchTerm
     ? memos.filter((memo) =>
@@ -571,142 +716,191 @@ export default function MemosPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="h-[calc(100vh-8rem)] max-w-5xl mx-auto">
-        <Card padding="none" className="h-full flex overflow-hidden">
-          {/* Conversations List */}
+    <div className="h-full min-h-0">
+      <div className="flex h-full min-h-0 w-full">
+        <div className="flex-1 flex min-h-0 w-full">
+                    {/* Icon Rail */}
+          <div className="hidden md:flex w-[56px] flex-col items-center gap-3 py-4 border-r border-border bg-muted/30">
+            <Avatar src={currentUser?.avatar} name={resolveDisplayName(currentUser)} size="sm" />
+            <div className="w-8 h-px bg-border" />
+            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
+              <img
+                src="/nav/messaging_i.png"
+                alt="Memos"
+                className="w-5 h-5 block dark:hidden"
+              />
+              <img
+                src="/nav/messaging_iw.png"
+                alt="Memos"
+                className="w-5 h-5 hidden dark:block"
+              />
+            </button>
+            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
+              <Phone className="w-5 h-5" />
+            </button>
+            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
+              <Video className="w-5 h-5" />
+            </button>
+            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
+              <Search className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Contacts Panel */}
           <div
             className={clsx(
-              'w-full md:w-80 lg:w-96 border-r border-border flex flex-col',
+              'w-full md:w-80 border-l border-border bg-muted/20 flex flex-col order-3',
               showMobileChat && 'hidden md:flex'
             )}
           >
-            {/* Header */}
-            <div className="p-4 border-b border-border">
-              <h1 className="text-xl font-display font-bold text-foreground mb-4">
-                Memos
-              </h1>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input
-                  type="text"
-                  placeholder="Search associates..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="input-field pl-10 py-2"
-                />
-              </div>
+                      {/* Header */}
+          <div className="p-4 border-b border-border">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-foreground">Contacts</h2>
+              <button
+                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+                onClick={() => setIsContactDialogOpen(true)}
+              >
+                <UserPlus className="w-5 h-5" />
+              </button>
             </div>
+            <div className="relative mb-3">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search contacts"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="input-field pl-10 py-2"
+              />
+            </div>
+            <div className="flex gap-2">
+              {(['all', 'associates', 'others'] as const).map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setContactFilter(filter)}
+                  className={clsx(
+                    'px-3 py-1 rounded-full text-xs font-medium transition',
+                    contactFilter === filter
+                      ? 'bg-primary/20 text-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  )}
+                >
+                  {filter === 'all' ? 'All' : filter === 'associates' ? 'Associates' : 'Other'}
+                </button>
+              ))}
+            </div>
+          </div>
 
-            {/* Associates */}
-            <div className="flex-1 overflow-y-auto">
-              {isLoading || isAssociatesLoading || isSearching ? (
-                <div className="p-4 space-y-4">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center gap-3 animate-pulse">
-                      <div className="w-12 h-12 rounded-full bg-muted" />
-                      <div className="flex-1">
-                        <div className="h-4 w-24 bg-muted rounded mb-1" />
-                        <div className="h-3 w-32 bg-muted rounded" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : searchQuery.trim() ? (
-                searchResults.length === 0 ? (
-                  <div className="p-8 text-center">
-                    <MessageCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">No associates found</p>
-                  </div>
+          {/* Associates */}
+          <div className="flex-1 overflow-y-auto p-3 space-y-4">
+            {showAssociates && (
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+                  The Vote Associates
+                </p>
+                {isAssociatesLoading ? (
+                  <p className="text-sm text-muted-foreground">Loading contacts...</p>
+                ) : displayAssociates.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No associates found.</p>
                 ) : (
-                  searchResults.map((user) => (
+                  displayAssociates.map(({ associate, conversation }) => (
                     <button
-                      key={user.id}
-                      onClick={() => handleSelectAssociate(user)}
-                      className="w-full flex items-center gap-3 p-4 hover:bg-muted transition-all text-left"
+                      key={associate.id}
+                      onClick={() => handleSelectAssociate(associate)}
+                      className={clsx(
+                        'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
+                        selectedConversation?.id === conversation?.id
+                          ? 'bg-emerald-900/60'
+                          : 'hover:bg-muted/30 dark:hover:bg-white/5'
+                      )}
                     >
-                      <Avatar
-                        src={user.avatar}
-                        name={resolveDisplayName(user)}
-                        size="lg"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <span className="font-medium text-foreground truncate block">
-                          {resolveDisplayName(user)}
-                        </span>
-                        <span className="text-sm text-muted-foreground truncate">
-                          @{user.username}
-                        </span>
-                      </div>
-                    </button>
-                  ))
-                )
-              ) : sortedAssociates.length === 0 ? (
-                <div className="p-8 text-center">
-                  <MessageCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">No associates yet</p>
-                </div>
-              ) : (
-                sortedAssociates.map(({ associate, conversation }) => (
-                  <button
-                    key={associate.id}
-                    onClick={() => {
-                      if (conversation) {
-                        handleSelectConversation(conversation);
-                      } else {
-                        handleSelectAssociate(associate);
-                      }
-                    }}
-                    className={clsx(
-                      'w-full flex items-center gap-3 p-4 hover:bg-muted transition-all text-left',
-                      conversation && selectedConversation?.id === conversation.id && 'bg-muted'
-                    )}
-                  >
-                    <div className="relative">
                       <Avatar
                         src={associate.avatar}
                         name={resolveDisplayName(associate)}
-                        size="lg"
+                        size="md"
                       />
-                      {conversation && conversation.unreadCount > 0 && (
-                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center text-xs font-bold text-white">
-                          {conversation.unreadCount}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-medium text-foreground truncate">
-                          {resolveDisplayName(associate)}
-                        </span>
-                        {conversation?.lastMemoAt && (
-                          <span className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(conversation.lastMemoAt), {
-                              addSuffix: false,
-                            })}
+                      <div className="flex-1 text-left min-w-0">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-medium text-foreground truncate">
+                            {resolveDisplayName(associate)}
                           </span>
+                          {conversation?.lastMemoAt && (
+                            <span className="text-xs text-muted-foreground">
+                              {formatDistanceToNow(new Date(conversation.lastMemoAt), {
+                                addSuffix: false,
+                              })}
+                            </span>
+                          )}
+                        </div>
+                        {conversation?.lastMemo ? (
+                          <p className="text-sm text-muted-foreground truncate">
+                            {conversation.lastMemo.content}
+                          </p>
+                        ) : (
+                          <p className="text-sm text-muted-foreground truncate">
+                            @{associate.username}
+                          </p>
                         )}
                       </div>
-                      {conversation?.lastMemo ? (
-                        <p className="text-sm text-muted-foreground truncate">
-                          {conversation.lastMemo.content}
-                        </p>
-                      ) : (
-                        <p className="text-sm text-muted-foreground truncate">
-                          @{associate.username}
-                        </p>
-                      )}
+                      {conversation?.unreadCount ? (
+                        <span className="text-xs bg-primary text-white rounded-full px-2 py-0.5">
+                          {conversation.unreadCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+
+            {showOthers && (
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+                  Other Contacts
+                </p>
+                {isContactsLoading ? (
+                  <p className="text-sm text-muted-foreground">Loading contacts...</p>
+                ) : filteredOtherContacts.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No other contacts found.</p>
+                ) : (
+                  filteredOtherContacts.map((contact) => (
+                    <div
+                      key={contact.id}
+                      className="w-full flex items-center gap-3 p-3 rounded-xl border bg-card border-transparent dark:bg-transparent dark:border-white/70"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-emerald-900/60 flex items-center justify-center text-xs font-semibold text-emerald-50">
+                        {contact.name
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')
+                          .slice(0, 2)}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate">{contact.name}</p>
+                        {contact.label && (
+                          <p className="text-xs text-muted-foreground truncate">{contact.label}</p>
+                        )}
+                        {contact.email && (
+                          <p className="text-xs text-muted-foreground truncate">{contact.email}</p>
+                        )}
+                        {contact.phone && (
+                          <p className="text-xs text-muted-foreground truncate">{contact.phone}</p>
+                        )}
+                      </div>
                     </div>
-                  </button>
-                ))
-              )}
-            </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
+        </div>
 
           {/* Chat Area */}
           <div
             className={clsx(
-              'flex-1 flex flex-col',
+              'flex-[1.5] flex flex-col order-2 max-w-none w-full min-w-0',
               !showMobileChat && 'hidden md:flex'
             )}
           >
@@ -995,6 +1189,14 @@ export default function MemosPage() {
                       className="hidden"
                       onChange={(e) => addAttachment(e.target.files, 'camera')}
                     />
+                    <input
+                      ref={documentInputRef}
+                      type="file"
+                      multiple
+                      accept="application/*,text/*,image/*,video/*,audio/*"
+                      className="hidden"
+                      onChange={handleDocumentSelect}
+                    />
                     <button
                       type="button"
                       className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
@@ -1053,19 +1255,180 @@ export default function MemosPage() {
             ) : (
               <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
                 <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
-                  <MessageCircle className="w-10 h-10 text-muted-foreground" />
+                  <img
+                    src="/nav/messaging_i.png"
+                    alt="Memos"
+                    className="w-10 h-10 block dark:hidden"
+                  />
+                  <img
+                    src="/nav/messaging_iw.png"
+                    alt="Memos"
+                    className="w-10 h-10 hidden dark:block"
+                  />
                 </div>
                 <h2 className="text-xl font-semibold text-foreground mb-2">
                   Your Memos
                 </h2>
-                <p className="text-muted-foreground max-w-sm">
+                <p className="text-muted-foreground max-w-sm mb-6">
                   Select a conversation to start a memo thread or find someone new to chat with.
                 </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setIsContactDialogOpen(true)}
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    Add Contact
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => documentInputRef.current?.click()}
+                  >
+                    <Paperclip className="w-4 h-4 mr-2" />
+                    Send Document
+                  </Button>
+                </div>
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  className={clsx(
+                    'max-w-2xl w-full rounded-2xl border border-dashed px-6 py-6 text-center transition-colors',
+                    isDragActive
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border bg-muted/20'
+                  )}
+                >
+                  <p className="text-sm text-muted-foreground">
+                    Drag and drop documents or media here, or paste a URL below to preview.
+                  </p>
+                  <div className="mt-4 flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="url"
+                      value={shareUrl}
+                      onChange={(e) => handleShareUrlChange(e.target.value)}
+                      placeholder="Paste a URL to preview..."
+                      className="input-field flex-1 py-2"
+                    />
+                    <Button type="button" variant="secondary" onClick={handleShareUrlSubmit}>
+                      Share URL
+                    </Button>
+                  </div>
+                  {sharePreview && (
+                    <div className="mt-4 rounded-xl border border-border bg-card p-3 text-left">
+                      {isPreviewImage(sharePreview) ? (
+                        <img src={sharePreview} alt="Preview" className="w-full max-h-48 object-cover rounded-lg" />
+                      ) : isPreviewVideo(sharePreview) ? (
+                        <video src={sharePreview} controls className="w-full max-h-48 rounded-lg" />
+                      ) : (
+                        <div className="text-sm text-foreground break-all">{sharePreview}</div>
+                      )}
+                      {shareFileName && (
+                        <p className="text-xs text-muted-foreground mt-2">{shareFileName}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
-        </Card>
+        </div>
+        <Dialog
+          open={isContactDialogOpen}
+          onOpenChange={(open) => {
+            setIsContactDialogOpen(open);
+            if (!open) resetContactForm();
+          }}
+        >
+          <DialogContent className="bg-card">
+            <DialogHeader>
+              <DialogTitle>Add Contact</DialogTitle>
+              <DialogDescription>
+                Save non-Vote contacts so you can find them quickly.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="Full name"
+                value={contactForm.name}
+                onChange={(e) => setContactForm((prev) => ({ ...prev, name: e.target.value }))}
+                className="input-field"
+              />
+              <input
+                type="email"
+                placeholder="Email address"
+                value={contactForm.email}
+                onChange={(e) => setContactForm((prev) => ({ ...prev, email: e.target.value }))}
+                className="input-field"
+              />
+              <input
+                type="tel"
+                placeholder="Phone number"
+                value={contactForm.phone}
+                onChange={(e) => setContactForm((prev) => ({ ...prev, phone: e.target.value }))}
+                className="input-field"
+              />
+              <input
+                type="text"
+                placeholder="Label (optional)"
+                value={contactForm.label}
+                onChange={(e) => setContactForm((prev) => ({ ...prev, label: e.target.value }))}
+                className="input-field"
+              />
+              {contactError && (
+                <p className="text-sm text-destructive">{contactError}</p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setIsContactDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="button" onClick={handleCreateContact} disabled={isContactSaving}>
+                {isContactSaving ? 'Saving...' : 'Save Contact'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

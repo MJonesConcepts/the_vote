@@ -48,6 +48,7 @@ model User {
   approvedAdPosts AdPost[] @relation("AdPostApprover")
   adPostEvents AdPostEvent[]
   primers      Primer[]
+  drafts       Draft[]
   propositions Proposition[]
   votes        Vote[]
   yays         Yay[]
@@ -72,6 +73,7 @@ model User {
   conversationsInitiated Conversation[] @relation("ConversationInitiator")
   conversationsReceived  Conversation[] @relation("ConversationReceiver")
   memosSent           Memo[]
+  externalContacts       ExternalContact[]
   groupMemberships       GroupMember[]
   groupsCreated          Group[]        @relation("GroupCreator")
 
@@ -493,7 +495,54 @@ model Primer {
   @@index([createdAt])
 }
 
+model Draft {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  authorId String @db.ObjectId
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  title       String
+  content     String
+  mediaUrls   String[]
+  mediaTypes  String[]
+  category    Category
+  tags        String[]
+  options     String[] @default([])
+  visibility  Visibility @default(PUBLIC)
+  isAnonymous Boolean    @default(false)
+  allowTextResponse Boolean @default(false)
+
+  viewCount  Int          @default(0)
+  status     DraftStatus  @default(ACTIVE)
+  isArchived Boolean      @default(false)
+  archivedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  yays      Yay[]
+  nays      Nay[]
+  comments  Comment[]
+  shares    Share[]
+  bookmarks Bookmark[]
+  mentions  Mention[]
+
+  draftHashtags DraftHashtag[]
+
+  @@index([authorId])
+  @@index([status])
+  @@index([category])
+  @@index([createdAt])
+}
+
 enum PrimerStatus {
+  ACTIVE
+  ARCHIVED
+  EXPIRED
+  CLOSED
+}
+
+enum DraftStatus {
   ACTIVE
   ARCHIVED
   EXPIRED
@@ -610,6 +659,9 @@ model Yay {
   primerId String? @db.ObjectId
   primer   Primer? @relation(fields: [primerId], references: [id], onDelete: Cascade)
 
+  draftId String? @db.ObjectId
+  draft   Draft? @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
   propositionId String?      @db.ObjectId
   proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
 
@@ -621,10 +673,12 @@ model Yay {
   @@index([userId])
   @@index([postId])
   @@index([primerId])
+  @@index([draftId])
   @@index([propositionId])
   @@index([commentId])
   @@index([userId, postId])
   @@index([userId, primerId])
+  @@index([userId, draftId])
   @@index([userId, propositionId])
   @@index([userId, commentId])
 }
@@ -640,6 +694,9 @@ model Nay {
   primerId String? @db.ObjectId
   primer   Primer? @relation(fields: [primerId], references: [id], onDelete: Cascade)
 
+  draftId String? @db.ObjectId
+  draft   Draft? @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
   propositionId String?      @db.ObjectId
   proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
 
@@ -651,10 +708,12 @@ model Nay {
   @@index([userId])
   @@index([postId])
   @@index([primerId])
+  @@index([draftId])
   @@index([propositionId])
   @@index([commentId])
   @@index([userId, postId])
   @@index([userId, primerId])
+  @@index([userId, draftId])
   @@index([userId, propositionId])
   @@index([userId, commentId])
 }
@@ -669,6 +728,8 @@ model Comment {
   post          Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
   primerId      String?      @db.ObjectId
   primer        Primer?      @relation(fields: [primerId], references: [id], onDelete: Cascade)
+  draftId       String?      @db.ObjectId
+  draft         Draft?       @relation(fields: [draftId], references: [id], onDelete: Cascade)
   propositionId String?      @db.ObjectId
   proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
   videoId       String?      @db.ObjectId
@@ -688,6 +749,7 @@ model Comment {
   @@index([authorId])
   @@index([postId])
   @@index([primerId])
+  @@index([draftId])
   @@index([propositionId])
   @@index([videoId])
   @@index([parentId])
@@ -702,6 +764,8 @@ model Share {
   post          Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
   primerId      String?      @db.ObjectId
   primer        Primer?      @relation(fields: [primerId], references: [id], onDelete: Cascade)
+  draftId       String?      @db.ObjectId
+  draft         Draft?       @relation(fields: [draftId], references: [id], onDelete: Cascade)
   propositionId String?      @db.ObjectId
   proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
   comment       String?
@@ -710,6 +774,7 @@ model Share {
   @@index([userId])
   @@index([postId])
   @@index([primerId])
+  @@index([draftId])
   @@index([propositionId])
 }
 
@@ -724,6 +789,9 @@ model Bookmark {
   primerId String? @db.ObjectId
   primer   Primer? @relation(fields: [primerId], references: [id], onDelete: Cascade)
 
+  draftId String? @db.ObjectId
+  draft   Draft? @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
   propositionId String?      @db.ObjectId
   proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
 
@@ -735,10 +803,12 @@ model Bookmark {
   @@index([userId])
   @@index([postId])
   @@index([primerId])
+  @@index([draftId])
   @@index([propositionId])
   @@index([commentId])
   @@index([userId, postId])
   @@index([userId, primerId])
+  @@index([userId, draftId])
   @@index([userId, propositionId])
   @@index([userId, commentId])
 }
@@ -755,6 +825,7 @@ model Hashtag {
 
   postHashtags        PostHashtag[]
   primerHashtags      PrimerHashtag[]
+  draftHashtags       DraftHashtag[]
   propositionHashtags PropositionHashtag[]
 
   @@index([usageCount])
@@ -788,6 +859,20 @@ model PrimerHashtag {
   @@index([hashtagId])
 }
 
+model DraftHashtag {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  draftId   String   @db.ObjectId
+  hashtagId String   @db.ObjectId
+  createdAt DateTime @default(now())
+
+  draft   Draft   @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  hashtag Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@unique([draftId, hashtagId])
+  @@index([draftId])
+  @@index([hashtagId])
+}
+
 model PropositionHashtag {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   propositionId String   @db.ObjectId
@@ -811,6 +896,8 @@ model Mention {
   post          Post?        @relation(fields: [postId], references: [id], onDelete: Cascade)
   primerId      String?      @db.ObjectId
   primer        Primer?      @relation(fields: [primerId], references: [id], onDelete: Cascade)
+  draftId       String?      @db.ObjectId
+  draft         Draft?       @relation(fields: [draftId], references: [id], onDelete: Cascade)
   propositionId String?      @db.ObjectId
   proposition   Proposition? @relation(fields: [propositionId], references: [id], onDelete: Cascade)
   commentId     String?      @db.ObjectId
@@ -820,6 +907,7 @@ model Mention {
   @@index([mentionedUserId])
   @@index([postId])
   @@index([primerId])
+  @@index([draftId])
   @@index([propositionId])
   @@index([commentId])
 }
@@ -1034,6 +1122,21 @@ enum NotificationType {
   AD_APPROVED
   AD_REJECTED
   SYSTEM
+}
+
+model ExternalContact {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId   String   @db.ObjectId
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  email     String?
+  phone     String?
+  label     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+  @@index([createdAt])
 }
 
 model Report {

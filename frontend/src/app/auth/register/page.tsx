@@ -87,13 +87,7 @@ export default function RegisterPage() {
     }
 
     setAvatarFile(file);
-    
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setAvatarPreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    setAvatarPreview(URL.createObjectURL(file));
     setError('');
   };
 
@@ -343,7 +337,8 @@ router.push('/feed');
             {' '}and{' '}
             <Link href="/privacy" className="text-muted-foreground hover:text-muted-foreground">Privacy Policy</Link>.
           </p>
-      </Card>
+        </Card>
+
     </div>
   );
 }

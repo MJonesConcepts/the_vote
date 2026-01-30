@@ -191,6 +191,40 @@ export const createGroupSchema = z.object({
   }),
 });
 
+// Memo contact schemas
+export const createMemoContactSchema = z.object({
+  body: z
+    .object({
+      name: z.string().min(1, 'Name is required').max(120, 'Name too long'),
+      email: z.string().email('Invalid email').optional().or(z.literal('')),
+      phone: z.string().min(3).max(30).optional().or(z.literal('')),
+      label: z.string().max(80).optional(),
+    })
+    .refine((data) => data.email || data.phone, {
+      message: 'Email or phone is required',
+      path: ['email'],
+    }),
+});
+
+export const updateMemoContactSchema = z.object({
+  params: z.object({
+    id: objectId,
+  }),
+  body: z
+    .object({
+      name: z.string().min(1).max(120).optional(),
+      email: z.string().email('Invalid email').optional().or(z.literal('')),
+      phone: z.string().min(3).max(30).optional().or(z.literal('')),
+      label: z.string().max(80).optional(),
+    })
+    .refine((data) => Object.keys(data).length > 0, {
+      message: 'At least one field is required',
+    })
+    .refine((data) => data.email || data.phone || data.name || data.label, {
+      message: 'At least one field is required',
+    }),
+});
+
 // Admin notification schema
 export const adminNotificationSchema = z.object({
   body: z
@@ -342,7 +376,7 @@ export const updateProfileSchema = z.object({
 // Report schema
 export const createReportSchema = z.object({
   body: z.object({
-    contentType: z.enum(['user', 'post', 'primer', 'proposition', 'comment', 'memo']).optional(),
+    contentType: z.enum(['user', 'post', 'primer', 'draft', 'proposition', 'comment', 'memo']).optional(),
     contentId: objectId.optional(),
     reportedUserId: objectId.optional(),
     reason: z.enum([
@@ -374,7 +408,7 @@ export const idParamSchema = z.object({
 export const searchSchema = z.object({
   query: z.object({
     q: z.string().min(1, 'Search query is required'),
-    type: z.enum(['all', 'users', 'posts', 'primers', 'propositions', 'hashtags']).optional(),
+    type: z.enum(['all', 'users', 'posts', 'primers', 'drafts', 'propositions', 'hashtags']).optional(),
     page: z.string().regex(/^\d+$/).optional(),
     limit: z.string().regex(/^\d+$/).optional(),
   }),

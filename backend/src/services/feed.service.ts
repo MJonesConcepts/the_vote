@@ -2,7 +2,7 @@ import prisma from "../config/database.js";
 import { FeedItem } from "../types/index.js";
 import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext } from "../utils/helpers.js";
 
-type FeedType = "post" | "primer" | "proposition" | "adpost";
+type FeedType = "post" | "primer" | "draft" | "proposition" | "adpost";
 
 /** -------------------------------------------------------
  * Helpers (recent > popular > random) for explore/infinite
@@ -104,6 +104,7 @@ export class FeedService {
   private async getUserInteractionMaps(userId: string, items: any[]) {
     const postIds = items.filter((i) => i._type === "post").map((i) => i.id);
     const primerIds = items.filter((i) => i._type === "primer").map((i) => i.id);
+    const draftIds = items.filter((i) => i._type === "draft").map((i) => i.id);
     const propIds = items.filter((i) => i._type === "proposition").map((i) => i.id);
 
     const [
@@ -115,6 +116,9 @@ export class FeedService {
       primerBookmarks,
       propYays,
       propNays,
+      draftYays,
+      draftNays,
+      draftBookmarks,
       propBookmarks,
       votes,
     ] = await Promise.all([
@@ -136,6 +140,16 @@ export class FeedService {
         : Promise.resolve([]),
       primerIds.length
         ? prisma.bookmark.findMany({ where: { userId, primerId: { in: primerIds } }, select: { primerId: true } })
+        : Promise.resolve([]),
+
+      draftIds.length
+        ? prisma.yay.findMany({ where: { userId, draftId: { in: draftIds } }, select: { draftId: true } })
+        : Promise.resolve([]),
+      draftIds.length
+        ? prisma.nay.findMany({ where: { userId, draftId: { in: draftIds } }, select: { draftId: true } })
+        : Promise.resolve([]),
+      draftIds.length
+        ? prisma.bookmark.findMany({ where: { userId, draftId: { in: draftIds } }, select: { draftId: true } })
         : Promise.resolve([]),
 
       propIds.length
@@ -170,6 +184,11 @@ export class FeedService {
         nayed: new Set(primerNays.map((x: any) => String(x.primerId))),
         bookmarked: new Set(primerBookmarks.map((x: any) => String(x.primerId))),
       },
+      draft: {
+        yayed: new Set(draftYays.map((x: any) => String(x.draftId))),
+        nayed: new Set(draftNays.map((x: any) => String(x.draftId))),
+        bookmarked: new Set(draftBookmarks.map((x: any) => String(x.draftId))),
+      },
       proposition: {
         yayed: new Set(propYays.map((x: any) => String(x.propositionId))),
         nayed: new Set(propNays.map((x: any) => String(x.propositionId))),
@@ -185,24 +204,48 @@ export class FeedService {
   async getHomeFeed(userId: string, page?: number, limit?: number) {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
-    const following = await prisma.follow.findMany({
-      where: { followerId: userId },
-      select: { followingId: true },
-    });
+    const [following, associates] = await Promise.all([
+      prisma.follow.findMany({
+        where: { followerId: userId },
+        select: { followingId: true },
+      }),
+      prisma.associate.findMany({
+        where: {
+          status: "ACCEPTED" as any,
+          OR: [{ initiatorId: userId }, { receiverId: userId }],
+        },
+        select: { initiatorId: true, receiverId: true },
+      }),
+    ]);
 
     const followingIds = following.map((f) => f.followingId);
-    const authorIds = [...followingIds, userId];
+    const associateIds = Array.from(
+      new Set(
+        associates
+          .flatMap((a) => [a.initiatorId, a.receiverId])
+          .filter((id) => id && id !== userId)
+      )
+    );
 
-    const [posts, primers, propositions, adposts] = await Promise.all([
+    const postOr: any[] = [{ authorId: userId }];
+    if (followingIds.length) {
+      postOr.push({
+        authorId: { in: followingIds },
+        visibility: { in: ["PUBLIC", "FOLLOWERS_ONLY"] as any },
+      });
+    }
+    if (associateIds.length) {
+      postOr.push({
+        authorId: { in: associateIds },
+        visibility: { in: ["PUBLIC", "ASSOCIATES_ONLY"] as any },
+      });
+    }
+
+    const [posts, primers, drafts, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
         where: {
-          authorId: { in: authorIds },
           isArchived: false,
-          OR: [
-            { visibility: "PUBLIC" as any },
-            { visibility: "FOLLOWERS_ONLY" as any, authorId: { in: followingIds } },
-            { authorId: userId },
-          ],
+          OR: postOr,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
@@ -210,14 +253,19 @@ export class FeedService {
       }),
       prisma.primer.findMany({
         where: {
-          authorId: { in: authorIds },
           status: "ACTIVE" as any,
           isArchived: false,
-          OR: [
-            { visibility: "PUBLIC" as any },
-            { visibility: "FOLLOWERS_ONLY" as any, authorId: { in: followingIds } },
-            { authorId: userId },
-          ],
+          OR: postOr,
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: take * 2,
+      }),
+      prisma.draft.findMany({
+        where: {
+          status: "ACTIVE" as any,
+          isArchived: false,
+          OR: postOr,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
@@ -225,13 +273,8 @@ export class FeedService {
       }),
       prisma.proposition.findMany({
         where: {
-          authorId: { in: authorIds },
           status: "VOTING" as any,
-          OR: [
-            { visibility: "PUBLIC" as any },
-            { visibility: "FOLLOWERS_ONLY" as any, authorId: { in: followingIds } },
-            { authorId: userId },
-          ],
+          OR: postOr,
         },
         include: {
           author: true,
@@ -252,6 +295,7 @@ export class FeedService {
     const combined = [
       ...posts.map((p) => ({ ...p, _type: "post" as const })),
       ...primers.map((p) => ({ ...p, _type: "primer" as const })),
+      ...drafts.map((p) => ({ ...p, _type: "draft" as const })),
       ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
       ...adposts.map((p) => ({ ...p, _type: "adpost" as const })),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -292,7 +336,7 @@ export class FeedService {
       return { data: [], pagination: createPaginationMeta(0, 1, take) };
     }
 
-    const [posts, primers] = await Promise.all([
+    const [posts, primers, drafts] = await Promise.all([
       prisma.post.findMany({
         where: {
           authorId: { in: associateIds },
@@ -320,11 +364,26 @@ export class FeedService {
         orderBy: { createdAt: "desc" },
         take: take * 2,
       }),
+      prisma.draft.findMany({
+        where: {
+          authorId: { in: associateIds },
+          status: "ACTIVE" as any,
+          isArchived: false,
+          OR: [
+            { visibility: "PUBLIC" as any },
+            { visibility: "ASSOCIATES_ONLY" as any },
+          ],
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: take * 2,
+      }),
     ]);
 
     const combined = [
       ...posts.map((p) => ({ ...p, _type: "post" as const })),
       ...primers.map((p) => ({ ...p, _type: "primer" as const })),
+      ...drafts.map((p) => ({ ...p, _type: "draft" as const })),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     const sliced = combined.slice(0, take);
@@ -343,17 +402,18 @@ export class FeedService {
   async getExploreFeed(userId?: string, page?: number, limit?: number) {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
-    const [postsTotal, primersTotal, propositionsTotal, adpostsTotal] = await Promise.all([
+    const [postsTotal, primersTotal, draftsTotal, propositionsTotal, adpostsTotal] = await Promise.all([
       prisma.post.count({ where: { visibility: "PUBLIC" as any, isArchived: false } }),
       prisma.primer.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
+      prisma.draft.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
       prisma.proposition.count({ where: { visibility: "PUBLIC" as any } as any }),
       prisma.adPost.count({ where: { visibility: "PUBLIC" as any, status: "APPROVED" as any } }),
     ]);
 
-    const total = postsTotal + primersTotal + propositionsTotal + adpostsTotal;
+    const total = postsTotal + primersTotal + draftsTotal + propositionsTotal + adpostsTotal;
     const fetchTake = skip + take;
 
-    const [posts, primers, propositions, adposts] = await Promise.all([
+    const [posts, primers, drafts, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
         where: { visibility: "PUBLIC" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -361,6 +421,12 @@ export class FeedService {
         take: fetchTake,
       }),
       prisma.primer.findMany({
+        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+      prisma.draft.findMany({
         where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
@@ -387,6 +453,7 @@ export class FeedService {
     const combined = [
       ...posts.map((p) => ({ ...p, _type: "post" as const })),
       ...primers.map((p) => ({ ...p, _type: "primer" as const })),
+      ...drafts.map((p) => ({ ...p, _type: "draft" as const })),
       ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
       ...adposts.map((p) => ({ ...p, _type: "adpost" as const })),
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -419,7 +486,7 @@ export class FeedService {
 
     const WINDOW = 250;
 
-    const [posts, primers, propositions, adposts] = await Promise.all([
+    const [posts, primers, drafts, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
         where: { visibility: "PUBLIC" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -427,6 +494,12 @@ export class FeedService {
         take: WINDOW,
       }),
       prisma.primer.findMany({
+        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: WINDOW,
+      }),
+      prisma.draft.findMany({
         where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
@@ -453,6 +526,7 @@ export class FeedService {
     const combined = [
       ...posts.map((p) => ({ ...p, _type: "post" as const })),
       ...primers.map((p) => ({ ...p, _type: "primer" as const })),
+      ...drafts.map((p) => ({ ...p, _type: "draft" as const })),
       ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
       ...adposts.map((p) => ({ ...p, _type: "adpost" as const })),
     ];
@@ -536,6 +610,15 @@ export class FeedService {
           }
         : {};
 
+    const draftFlags =
+      userId && maps && type === "draft"
+        ? {
+            hasYayed: maps.draft.yayed.has(id),
+            hasNayed: maps.draft.nayed.has(id),
+            hasBookmarked: maps.draft.bookmarked.has(id),
+          }
+        : {};
+
     const propositionFlags =
       userId && maps && type === "proposition"
         ? {
@@ -578,6 +661,7 @@ export class FeedService {
 
         ...(postFlags as any),
         ...(primerFlags as any),
+        ...(draftFlags as any),
         ...(propositionFlags as any),
 
         options: item.options,

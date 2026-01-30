@@ -9,8 +9,6 @@ import {
   Link as LinkIcon,
   Calendar,
   Settings,
-  Users,
-  MessageCircle,
   MoreHorizontal,
   CheckCircle2,
   Grid3X3,
@@ -309,12 +307,13 @@ useEffect(() => {
         <Card padding="none" className="overflow-hidden">
           {/* Cover Image */}
           <div
-            className="h-48 bg-gradient-to-br from-vote-600 to-vote-800"
+            className="h-64 bg-gradient-to-br from-vote-600 to-vote-800 bg-cover bg-center"
             style={
               (profile as any).coverImage
                 ? {
                     backgroundImage: `url(${(profile as any).coverImage})`,
                     backgroundSize: 'cover',
+                    backgroundPosition: 'center',
                   }
                 : undefined
             }
@@ -322,109 +321,116 @@ useEffect(() => {
 
           {/* Profile Info */}
           <div className="px-6 pb-6">
-            <div className="flex items-end justify-between -mt-16 mb-4">
-              <div className="w-32 h-32 border-4 border-card rounded-full">
-              <Avatar
-                src={profile.avatar}
-                name={profile.displayName}
-                size="lg"
-              />
-            </div>
+            <div className="flex items-end gap-5 -mt-20 mb-4">
+              <div className="w-40 h-40 border-4 border-card rounded-full overflow-hidden bg-card">
+                <Avatar
+                  src={profile.avatar}
+                  name={profile.displayName}
+                  size="xl"
+                  className="w-full h-full"
+                />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-2xl font-display font-bold text-foreground">
+                      {profile.displayName}
+                    </h1>
+                    {(profile as any).isVerified && (
+                      <CheckCircle2 className="w-5 h-5 text-primary fill-vote-500" />
+                    )}
+                  </div>
 
-              <div className="flex items-center gap-2 mb-4">
-                {isOwnProfile ? (
-                  <Link href="/settings">
-                    <Button variant="secondary" size="sm">
-                      <Settings className="w-4 h-4 mr-2" />
-                      Edit Profile
-                    </Button>
-                  </Link>
-                ) : (
-                  <>
-                    <Button variant="secondary" size="sm" onClick={handleMessage}>
-                      <MessageCircle className="w-4 h-4" />
-                    </Button>
-
-                    {/* 3-dot menu */}
-                    <div className="relative" ref={menuRef}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setMenuOpen((v) => !v)}
-                        disabled={actionLoading}
-                        aria-expanded={menuOpen}
-                        aria-haspopup="menu"
-                      >
-                        <MoreHorizontal className="w-4 h-4" />
-                      </Button>
-
-                      {menuOpen && (
-                        <div
-                          role="menu"
-                          className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-50"
+                  <div className="flex items-center gap-2">
+                    {isOwnProfile ? (
+                      <Link href="/settings">
+                        <Button variant="secondary" size="sm">
+                          <Settings className="w-4 h-4 mr-2" />
+                          Edit Profile
+                        </Button>
+                      </Link>
+                    ) : (
+                      <>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={handleMessage}
+                          aria-label="Send memo"
+                          className="px-2"
                         >
-                          <button
-                            type="button"
-                            role="menuitem"
-                            disabled={actionLoading || isBlocked}
-                            onClick={handleFollowToggle}
-                            className={clsx(
-                              'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
-                              (actionLoading || isBlocked) && 'opacity-50 cursor-not-allowed'
-                            )}
-                          >
-                            {isFollowing ? 'Unfollow' : 'Follow'}
-                          </button>
+                          <img src="/nav/messaging_iw.png" alt="" className="w-4 h-4" />
+                        </Button>
 
-                          <button
-                            type="button"
-                            role="menuitem"
-                            disabled={actionLoading || isBlocked}
-                            onClick={handleAssociateToggle}
-                            className={clsx(
-                              'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
-                              (actionLoading || isBlocked) && 'opacity-50 cursor-not-allowed'
-                            )}
-                          >
-                            {isAssociated ? 'Disassociate' : 'Associate request'}
-                          </button>
-
-                          <div className="h-px bg-border" />
-
-                          <button
-                            type="button"
-                            role="menuitem"
+                        {/* 3-dot menu */}
+                        <div className="relative" ref={menuRef}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setMenuOpen((v) => !v)}
                             disabled={actionLoading}
-                            onClick={handleBlockToggle}
-                            className={clsx(
-                              'w-full text-left px-4 py-3 text-sm transition',
-                              isBlocked
-                                ? 'hover:bg-muted'
-                                : 'text-destructive hover:bg-destructive/10',
-                              actionLoading && 'opacity-50 cursor-not-allowed'
-                            )}
+                            aria-expanded={menuOpen}
+                            aria-haspopup="menu"
                           >
-                            {isBlocked ? 'Unblock' : 'Block'}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
 
-            {/* Name & Username */}
-            <div className="mb-4">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-display font-bold text-foreground">
-                  {profile.displayName}
-                </h1>
-                {(profile as any).isVerified && (
-                  <CheckCircle2 className="w-5 h-5 text-primary fill-vote-500" />
-                )}
+                          {menuOpen && (
+                            <div
+                              role="menu"
+                              className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-50"
+                            >
+                              <button
+                                type="button"
+                                role="menuitem"
+                                disabled={actionLoading || isBlocked}
+                                onClick={handleFollowToggle}
+                                className={clsx(
+                                  'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
+                                  (actionLoading || isBlocked) && 'opacity-50 cursor-not-allowed'
+                                )}
+                              >
+                                {isFollowing ? 'Unfollow' : 'Follow'}
+                              </button>
+
+                              <button
+                                type="button"
+                                role="menuitem"
+                                disabled={actionLoading || isBlocked}
+                                onClick={handleAssociateToggle}
+                                className={clsx(
+                                  'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
+                                  (actionLoading || isBlocked) && 'opacity-50 cursor-not-allowed'
+                                )}
+                              >
+                                {isAssociated ? 'Disassociate' : 'Associate request'}
+                              </button>
+
+                              <div className="h-px bg-border" />
+
+                              <button
+                                type="button"
+                                role="menuitem"
+                                disabled={actionLoading}
+                                onClick={handleBlockToggle}
+                                className={clsx(
+                                  'w-full text-left px-4 py-3 text-sm transition',
+                                  isBlocked
+                                    ? 'hover:bg-muted'
+                                    : 'text-destructive hover:bg-destructive/10',
+                                  actionLoading && 'opacity-50 cursor-not-allowed'
+                                )}
+                              >
+                                {isBlocked ? 'Unblock' : 'Block'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <p className="text-muted-foreground mt-1">@{profile.username}</p>
               </div>
-              <p className="text-muted-foreground">@{profile.username}</p>
             </div>
 
             {/* Bio */}

@@ -39,6 +39,8 @@ export interface CreatePrimerRequest {
   allowTextResponse?: boolean;
 }
 
+export type CreateDraftRequest = CreatePrimerRequest;
+
 export interface CreatePropositionRequest {
   title: string;
   content: string;
@@ -101,7 +103,7 @@ export interface CreateAdPostRequest {
 
 export interface SearchRequest {
   query: string;
-  type?: 'all' | 'users' | 'posts' | 'primers' | 'propositions' | 'hashtags';
+  type?: 'all' | 'users' | 'posts' | 'primers' | 'drafts' | 'propositions' | 'hashtags';
   page?: number;
   limit?: number;
 }
@@ -147,6 +149,7 @@ export interface UserProfile extends SafeUser {
   associatesCount: number;
   postsCount: number;
   primersCount: number;
+  draftsCount: number;
   propositionsCount: number;
   isFollowing?: boolean;
   isAssociate?: boolean;
@@ -154,7 +157,7 @@ export interface UserProfile extends SafeUser {
 }
 
 export interface FeedItem {
-  type: 'post' | 'primer' | 'proposition' | 'adpost' | 'result';
+  type: 'post' | 'primer' | 'draft' | 'proposition' | 'adpost' | 'result';
   id: string;
   author: SafeUser;
   content: string;
@@ -220,6 +223,16 @@ export interface MemoResponse {
   createdAt: Date;
 }
 
+export interface MemoContactResponse {
+  id: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  label?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface NotificationResponse {
   id: string;
   type: string;
@@ -253,6 +266,7 @@ export interface SearchResults {
   users?: SafeUser[];
   posts?: FeedItem[];
   primers?: FeedItem[];
+  drafts?: FeedItem[];
   propositions?: FeedItem[];
   hashtags?: TrendingHashtag[];
 }

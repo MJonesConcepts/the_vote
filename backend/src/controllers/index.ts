@@ -2,6 +2,7 @@ export { authController } from './auth.controller.js';
 export { userController } from './user.controller.js';
 export { postController } from './post.controller.js';
 export { primerController } from './primer.controller.js';
+export { draftController } from './draft.controller.js';
 export { propositionController } from './proposition.controller.js';
 export { messagingController } from './messaging.controller.js';
 export { feedController } from './feed.controller.js';

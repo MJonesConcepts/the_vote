@@ -29,6 +29,7 @@ interface CommentResponse {
 type CommentTarget =
   | { kind: "post"; id: string; notifyLabel: "postId" }
   | { kind: "primer"; id: string; notifyLabel: "primerId" }
+  | { kind: "draft"; id: string; notifyLabel: "draftId" }
   | { kind: "proposition"; id: string; notifyLabel: "propositionId" }
   | { kind: "video"; id: string; notifyLabel: "videoId" };
 
@@ -52,6 +53,18 @@ export class CommentService {
   ): Promise<CommentResponse> {
     return this.createOnTarget(
       { kind: "primer", id: primerId, notifyLabel: "primerId" },
+      userId,
+      data,
+    );
+  }
+
+  async createOnDraft(
+    draftId: string,
+    userId: string,
+    data: CreateCommentRequest,
+  ): Promise<CommentResponse> {
+    return this.createOnTarget(
+      { kind: "draft", id: draftId, notifyLabel: "draftId" },
       userId,
       data,
     );
@@ -101,6 +114,7 @@ export class CommentService {
         // attach correct FK
         ...(target.kind === "post" ? { postId: target.id } : {}),
         ...(target.kind === "primer" ? { primerId: target.id } : {}),
+        ...(target.kind === "draft" ? { draftId: target.id } : {}),
         ...(target.kind === "proposition" ? { propositionId: target.id } : {}),
         ...(target.kind === "video" ? { videoId: target.id } : {}),
       },
@@ -167,6 +181,15 @@ export class CommentService {
       });
       if (!primer) throw new AppError("Primer not found", 404);
       return primer;
+    }
+
+    if (target.kind === "draft") {
+      const draft = await prisma.draft.findFirst({
+        where: { id: target.id },
+        select: { id: true, authorId: true },
+      });
+      if (!draft) throw new AppError("Draft not found", 404);
+      return draft;
     }
 
     if (target.kind === "proposition") {
@@ -325,6 +348,29 @@ export class CommentService {
 
     return {
       data: formatted,
+      pagination: createPaginationMeta(total, currentPage, currentLimit),
+    };
+  }
+
+  async getDraftComments(draftId: string, userId?: string, page?: number, limit?: number) {
+    const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
+
+    const [comments, total] = await Promise.all([
+      prisma.comment.findMany({
+        where: { draftId, parentId: null },
+        include: {
+          author: true,
+          _count: { select: { yays: true, nays: true, replies: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take,
+      }),
+      prisma.comment.count({ where: { draftId, parentId: null } }),
+    ]);
+
+    return {
+      data: await Promise.all(comments.map((c) => this.formatComment(c, userId))),
       pagination: createPaginationMeta(total, currentPage, currentLimit),
     };
   }

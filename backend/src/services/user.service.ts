@@ -25,6 +25,7 @@ export class UserService {
       followingCount,
       postsCount,
       primersCount,
+      draftsCount,
       propositionsCount,
       votesCount,
       associatesCount,
@@ -33,6 +34,7 @@ export class UserService {
       prisma.follow.count({ where: { followerId: userId } }),
       prisma.post.count({ where: { authorId: userId } }),
       prisma.primer.count({ where: { authorId: userId } }),
+      prisma.draft.count({ where: { authorId: userId } }),
       prisma.proposition.count({ where: { authorId: userId } }),
       prisma.vote.count({ where: { userId } }),
       prisma.associate.count({
@@ -88,6 +90,7 @@ export class UserService {
       associatesCount,
       postsCount,
       primersCount,
+      draftsCount,
       propositionsCount,
       votesCount,
       isFollowing,

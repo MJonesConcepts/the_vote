@@ -1,9 +1,18 @@
 import { Router, Request, Response } from 'express';
 import { messagingService } from '../services/messaging.service.js';
 import { authenticate } from '../middleware/auth.js';
-import { validate, sendMemoSchema, createGroupSchema } from '../middleware/validation.js';
+import {
+  validate,
+  sendMemoSchema,
+  createGroupSchema,
+  createMemoContactSchema,
+  updateMemoContactSchema,
+  idParamSchema,
+  paginationSchema,
+} from '../middleware/validation.js';
 import { ApiResponse, asyncHandler } from '../utils/helpers.js';
 import { memoUpload, uploadMemoMedia } from '../controllers/memoMedia.controller.js';
+import { memoContactsController } from '../controllers/memoContacts.controller.js';
 
 const router = Router();
 
@@ -17,6 +26,35 @@ router.post(
   authenticate,
   memoUpload.array('files', 6),
   asyncHandler(uploadMemoMedia)
+);
+
+// Memo contacts (non-Vote)
+router.get(
+  '/contacts',
+  authenticate,
+  validate(paginationSchema),
+  (req: Request, res: Response, next) => memoContactsController.list(req, res, next)
+);
+
+router.post(
+  '/contacts',
+  authenticate,
+  validate(createMemoContactSchema),
+  (req: Request, res: Response, next) => memoContactsController.create(req, res, next)
+);
+
+router.patch(
+  '/contacts/:id',
+  authenticate,
+  validate(updateMemoContactSchema),
+  (req: Request, res: Response, next) => memoContactsController.update(req, res, next)
+);
+
+router.delete(
+  '/contacts/:id',
+  authenticate,
+  validate(idParamSchema),
+  (req: Request, res: Response, next) => memoContactsController.remove(req, res, next)
 );
 
 // Get conversations

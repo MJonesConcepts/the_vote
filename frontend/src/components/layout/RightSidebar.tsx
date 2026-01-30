@@ -83,12 +83,26 @@ export function RightSidebar() {
 
   const associateCards = useMemo(() => {
     const stripUrls = (text: string) => text.replace(/https?:\/\/\S+/gi, '').trim();
+    const stripUrlsFromContent = (content?: string | null) => {
+      if (!content) return '';
+      const raw = String(content);
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed?.type === 'richtext') {
+          const text = typeof parsed.text === 'string' ? parsed.text : '';
+          return stripUrls(text);
+        }
+      } catch {
+        // ignore and fall through
+      }
+      return stripUrls(raw);
+    };
     return associateItems.map((item: any) => {
       const data = item.data ?? item;
       const author = data.author || item.author || {};
       const createdAt = data.createdAt || item.createdAt;
       const rawContent = typeof data.content === 'string' ? data.content : '';
-      const cleanContent = stripUrls(rawContent);
+      const cleanContent = stripUrlsFromContent(rawContent);
       return {
         id: String(data.id || item.id || ''),
         type: String(item.type || data.type || '').toLowerCase(),
@@ -104,7 +118,9 @@ export function RightSidebar() {
         href:
           String(item.type || data.type || '').toLowerCase() === 'primer'
             ? `/primers/${encodeURIComponent(String(data.id || item.id || ''))}`
-            : `/posts/${encodeURIComponent(String(data.id || item.id || ''))}`,
+            : String(item.type || data.type || '').toLowerCase() === 'draft'
+              ? `/drafts/${encodeURIComponent(String(data.id || item.id || ''))}`
+              : `/posts/${encodeURIComponent(String(data.id || item.id || ''))}`,
       };
     });
   }, [associateItems]);
@@ -194,14 +210,14 @@ export function RightSidebar() {
                 </div>
                 <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                   <span className="uppercase tracking-wide text-[10px] text-primary/80">
-                    {post.type === 'primer' ? 'Primer' : 'Post'}
+                    {post.type === 'primer' ? 'Primer' : post.type === 'draft' ? 'Draft' : 'Post'}
                   </span>
                   <span>Yay {post.yayCount}</span>
                   <span>|</span>
                   <span>Nay {post.nayCount}</span>
                 </div>
                 <p className="text-muted-foreground text-xs mt-1 line-clamp-2">
-                  {post.type === 'primer' ? post.title : post.content}
+                  {post.type === 'primer' || post.type === 'draft' ? post.title : post.content}
                 </p>
               </Link>
             ))

@@ -20,13 +20,14 @@ interface LeftSidebarProps {
     following?: number;
     posts?: number;
     primers?: number;
+    drafts?: number;
     propositions?: number;
     votes?: number;
 
     followersCount?: number;
     followingCount?: number;
     postsCount?: number;
-    primersCount?: number;
+    draftsCount?: number;
     propositionsCount?: number;
     votesCount?: number;
   };
@@ -38,6 +39,7 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   home: { inactive: '/nav/home_i.png', active: '/nav/home_a.png', darkInactive: '/nav/home_iw.png' },
   propositions: { inactive: '/nav/props_i.png', active: '/nav/props_a.png', darkInactive: '/nav/props_iw.png' },
   primers: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
+  drafts: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
   explore: { inactive: '/nav/trend_i.png', active: '/nav/trend_a.png', darkInactive: '/nav/trend_iw.png' },
   the_floor: { inactive: '/nav/video_i.png', active: '/nav/video_a.png', darkInactive: '/nav/video_iw.png' },
   ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkInactive: '/nav/vote_iw.png' },
@@ -54,7 +56,7 @@ const navItems = [
   { id: 'ballot_box', label: 'Ballot Box', href: '/ballot-box' },
   { id: 'the_floor', label: 'The Floor', href: '/the-floor' },
   { id: 'search', label: 'Search', href: '/search' },
-  { id: 'primers', label: 'Primers', href: '/primers' },
+  { id: 'drafts', label: 'Drafts', href: '/drafts' },
   { id: 'propositions', label: 'Propositions', href: '/propositions' },
   { id: 'memos', label: 'Memos', href: '/memos' },
   { id: 'notifications', label: 'Notifications', href: '/notifications' },
@@ -72,7 +74,7 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
   const followingCount = user.following ?? user.followingCount ?? 0;
   const followersCount = user.followers ?? user.followersCount ?? 0;
   const postsCount = user.posts ?? user.postsCount ?? 0;
-  const primersCount = user.primers ?? user.primersCount ?? 0;
+  const draftsCount = user.drafts ?? user.draftsCount ?? 0;
   const votesCount = user.votes ?? user.votesCount ?? 0;
 
   const handleAuthButton = async () => {
@@ -148,8 +150,8 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
             <p className="text-xs text-foreground/60">Posts</p>
           </div>
           <div>
-            <p className="text-lg font-bold text-accent">{primersCount}</p>
-            <p className="text-xs text-foreground/60">Primers</p>
+            <p className="text-lg font-bold text-accent">{draftsCount}</p>
+            <p className="text-xs text-foreground/60">Drafts</p>
           </div>
           <div>
             <p className="text-lg font-bold text-primary">{votesCount}</p>

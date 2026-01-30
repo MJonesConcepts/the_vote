@@ -58,6 +58,7 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
   const [isLoading, setIsLoading] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
@@ -168,6 +169,35 @@ export default function SettingsPage() {
       setError(err.message || 'Failed to upload avatar');
     } finally {
       setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be smaller than 5MB');
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      setError('Please upload an image file');
+      return;
+    }
+
+    setIsUploadingCover(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await users.uploadCoverImage(file);
+      updateUser(response.data);
+      setSuccess('Cover image updated successfully!');
+    } catch (err: any) {
+      setError(err.message || 'Failed to upload cover image');
+    } finally {
+      setIsUploadingCover(false);
     }
   };
 
@@ -306,6 +336,40 @@ export default function SettingsPage() {
             {activeTab === 'profile' && (
               <Card>
                 <h2 className="text-lg font-semibold text-foreground mb-6">Edit Profile</h2>
+
+                {/* Cover Image */}
+                <div className="mb-8">
+                  <div
+                    className="relative h-40 rounded-2xl overflow-hidden border border-border bg-muted"
+                    style={
+                      user.coverImage
+                        ? {
+                            backgroundImage: `url(${user.coverImage})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                          }
+                        : undefined
+                    }
+                  >
+                    <label
+                      htmlFor="cover-upload"
+                      className="absolute bottom-3 right-3 p-2 bg-primary rounded-full text-white hover:bg-primary transition-all cursor-pointer shadow-lg"
+                    >
+                      <Camera className="w-4 h-4" />
+                      <input
+                        id="cover-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCoverUpload}
+                        className="hidden"
+                        disabled={isUploadingCover}
+                      />
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Cover image (recommended 1600x900, max 5MB)
+                  </p>
+                </div>
 
                 {/* Avatar */}
                 <div className="flex items-center gap-6 mb-8">

@@ -6,7 +6,7 @@ export class SearchService {
   // Global search
   async search(
     query: string,
-    type: "all" | "users" | "posts" | "primers" | "propositions" | "hashtags" = "all",
+    type: "all" | "users" | "posts" | "primers" | "drafts" | "propositions" | "hashtags" = "all",
     userId?: string,
     page?: number,
     limit?: number
@@ -90,6 +90,34 @@ export class SearchService {
       });
 
       results.primers = await Promise.all(primers.map((p) => this.formatPrimer(p, userId)));
+    }
+
+    // -----------------------------
+    // DRAFTS
+    // -----------------------------
+    if (type === "all" || type === "drafts") {
+      const drafts = await prisma.draft.findMany({
+        where: {
+          OR: [
+            { title: { contains: query, mode: "insensitive" } },
+            { content: { contains: query, mode: "insensitive" } },
+          ],
+          visibility: "PUBLIC",
+          status: "ACTIVE",
+          isArchived: false,
+        },
+        include: {
+          author: true,
+          _count: {
+            select: { yays: true, nays: true, comments: true, shares: true },
+          },
+        },
+        skip: type === "drafts" ? skip : 0,
+        take: type === "drafts" ? take : 5,
+        orderBy: { createdAt: "desc" },
+      });
+
+      results.drafts = await Promise.all(drafts.map((d) => this.formatDraft(d, userId)));
     }
 
     // -----------------------------
@@ -344,6 +372,57 @@ export class SearchService {
       hasNayed,
       createdAt: primer.createdAt,
       updatedAt: primer.updatedAt,
+    };
+  }
+
+  private async formatDraft(draft: any, userId?: string): Promise<FeedItem> {
+    let hasYayed = false;
+    let hasNayed = false;
+
+    if (userId) {
+      const [yay, nay] = await Promise.all([
+        prisma.yay.findFirst({ where: { userId, draftId: draft.id } }),
+        prisma.nay.findFirst({ where: { userId, draftId: draft.id } }),
+      ]);
+
+      hasYayed = !!yay;
+      hasNayed = !!nay;
+    }
+
+    return {
+      type: "draft",
+      id: draft.id,
+      author: draft.isAnonymous
+        ? {
+            id: "anonymous",
+            email: "",
+            username: "anonymous",
+            displayName: "Anonymous",
+            avatar: null,
+            coverImage: null,
+            bio: null,
+            location: null,
+            website: null,
+            isVerified: false,
+            isPrivate: false,
+            createdAt: draft.createdAt,
+          }
+        : sanitizeUserWithContext(draft.author, "standard"),
+      title: draft.title,
+      content: draft.content,
+      mediaUrls: draft.mediaUrls,
+      mediaTypes: draft.mediaTypes,
+      visibility: draft.visibility,
+      isAnonymous: draft.isAnonymous,
+      viewCount: draft.viewCount,
+      yayCount: draft._count?.yays ?? 0,
+      nayCount: draft._count?.nays ?? 0,
+      commentCount: draft._count?.comments ?? 0,
+      shareCount: draft._count?.shares ?? 0,
+      hasYayed,
+      hasNayed,
+      createdAt: draft.createdAt,
+      updatedAt: draft.updatedAt,
     };
   }
 

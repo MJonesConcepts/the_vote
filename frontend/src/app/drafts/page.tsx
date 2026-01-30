@@ -1,0 +1,194 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { clsx } from 'clsx';
+import { Lightbulb, Plus, Filter } from 'lucide-react';
+
+import { DraftCard } from '@/components/feed';
+import { Card, Button } from '@/components/ui';
+import { drafts, type Draft } from '@/lib/api';
+import { useAuthStore } from '@/store/auth';
+
+const categories = [
+  'ALL',
+  'POLITICS',
+  'TECHNOLOGY',
+  'SCIENCE',
+  'HEALTH',
+  'EDUCATION',
+  'ENVIRONMENT',
+  'ECONOMY',
+  'SOCIAL',
+  'ENTERTAINMENT',
+  'SPORTS',
+  'LIFESTYLE',
+];
+
+export default function DraftsPage() {
+  const { isAuthenticated, user } = useAuthStore();
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [items, setItems] = useState<Draft[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [time, setTime] = useState('');
+
+  const loadDrafts = async (pageNum: number = 1, append: boolean = false) => {
+    try {
+      setIsLoading(true);
+      const category = selectedCategory === 'ALL' ? undefined : selectedCategory;
+      const response = await drafts.getFeed(pageNum, 20, category);
+
+      if (append) {
+        setItems((prev) => [...prev, ...response.data]);
+      } else {
+        setItems(response.data);
+      }
+      setHasMore(response.pagination.hasNext ?? response.pagination.hasMore ?? false);
+    } catch (error) {
+      console.error('Failed to load drafts:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      const tz = user?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+      setTime(
+        now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: tz,
+        })
+      );
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 60000);
+    return () => clearInterval(interval);
+  }, [user?.timeZone]);
+
+  useEffect(() => {
+    setPage(1);
+    loadDrafts(1);
+  }, [selectedCategory]);
+
+  const loadMore = () => {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    loadDrafts(nextPage, true);
+  };
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
+        <div className="flex items-center justify-between gap-20">
+          <div className="text-center md:text-left">
+            <span className="font-medium text-sm text-primary">Location:</span>
+            <p className="font-medium text-foreground text-sm">
+              {user?.location || 'Unknown location'} ({time})
+            </p>
+          </div>
+
+          <div className="flex flex-row items-center justify-between gap-5">
+            <div>
+              <img src="/nav/primers_a.png" className="w-9 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-display font-bold text-accent">Drafts</h1>
+            </div>
+          </div>
+
+          <div className="text-center md:text-left hidden md:block">
+            <span className="font-medium text-sm text-primary">Theme:</span>
+            <p className="font-medium text-foreground text-sm">Light</p>
+          </div>
+        </div>
+
+        {isAuthenticated && (
+          <Link href="/create?type=draft">
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              New Draft
+            </Button>
+          </Link>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2 overflow-x-auto pb-2">
+        <Filter className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+        {categories.map((category) => (
+          <button
+            key={category}
+            onClick={() => setSelectedCategory(category)}
+            className={clsx(
+              'px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all',
+              selectedCategory === category
+                ? 'bg-yay/20 text-yay'
+                : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted'
+            )}
+          >
+            {category.charAt(0) + category.slice(1).toLowerCase()}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide pr-2">
+        {isLoading && items.length === 0 ? (
+          <div className="space-y-6">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="animate-pulse">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full bg-muted" />
+                  <div className="space-y-2">
+                    <div className="h-4 w-32 bg-muted rounded" />
+                    <div className="h-3 w-24 bg-muted rounded" />
+                  </div>
+                </div>
+                <div className="h-6 w-3/4 bg-muted rounded mb-2" />
+                <div className="h-4 w-full bg-muted rounded mb-4" />
+                <div className="h-10 w-full bg-muted rounded-xl" />
+              </Card>
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <Card className="text-center py-12">
+            <Lightbulb className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground mb-2">No drafts in this category yet</p>
+            <p className="text-muted-foreground text-sm mb-4">
+              Be the first to share your idea!
+            </p>
+            {isAuthenticated && (
+              <Link href="/create?type=draft">
+                <Button>Create Draft</Button>
+              </Link>
+            )}
+          </Card>
+        ) : (
+          <div className="space-y-6">
+            {items.map((item, index) => (
+              <div
+                key={item.id}
+                className="animate-fade-in"
+                style={{ animationDelay: `${index * 0.05}s` }}
+              >
+                <DraftCard draft={item} />
+              </div>
+            ))}
+
+            {hasMore && (
+              <div className="flex justify-center pt-4">
+                <Button variant="secondary" onClick={loadMore} isLoading={isLoading}>
+                  Load more
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

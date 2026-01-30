@@ -33,6 +33,8 @@ export function MainLayout({ children, showSidebar = true }: MainLayoutProps) {
       setActiveNav('search');
     } else if (pathname.startsWith('/primers')) {
       setActiveNav('primers');
+    } else if (pathname.startsWith('/drafts')) {
+      setActiveNav('drafts');
     } else if (pathname.startsWith('/propositions')) {
       setActiveNav('propositions');
     } else if (pathname.startsWith('/memos')) {
@@ -68,10 +70,14 @@ export function MainLayout({ children, showSidebar = true }: MainLayoutProps) {
     );
   }
 
+  const isMemosPage = pathname.startsWith('/memos');
+
   return (
     <div className="flex flex-col w-full min-h-screen overflow-hidden">
       <main className="flex-1 flex justify-center overflow-hidden px-4 py-2 w-full">
-        <div className="flex gap-4 overflow-hidden w-full max-w-[1400px]">
+        <div
+          className={`flex gap-4 overflow-hidden w-full ${isMemosPage ? '' : 'max-w-[1400px]'}`}
+        >
           {/* Left Sidebar - Always visible on lg+ screens */}
           <LeftSidebar
             user={currentUser}

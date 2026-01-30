@@ -3,7 +3,7 @@ import { userService } from '../services/user.service.js';
 import { authenticate, optionalAuth } from '../middleware/auth.js';
 import { validate, updateProfileSchema, idParamSchema } from '../middleware/validation.js';
 import { ApiResponse, asyncHandler } from '../utils/helpers.js';
-import { uploadAvatar, removeAvatar, upload } from '../controllers/avatar.controller.js';
+import { uploadAvatar, uploadCoverImage, removeAvatar, upload } from '../controllers/avatar.controller.js';
 
 const router = Router();
 
@@ -34,6 +34,14 @@ router.post(
   authenticate,
   upload.single('avatar'),
   asyncHandler(uploadAvatar)
+);
+
+// ✅ Upload cover image (frontend expects /users/profile/cover)
+router.post(
+  '/profile/cover',
+  authenticate,
+  upload.single('coverImage'),
+  asyncHandler(uploadCoverImage)
 );
 
 // Remove avatar (existing)

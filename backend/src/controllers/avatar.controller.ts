@@ -89,6 +89,62 @@ export async function uploadAvatar(req: Request, res: Response, next: NextFuncti
 }
 
 /**
+ * Upload cover image
+ * POST /api/v1/users/profile/cover
+ */
+export async function uploadCoverImage(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.file) {
+      throw new AppError('No file uploaded', 400);
+    }
+
+    const userId = req.user!.userId;
+
+    const result = await new Promise<any>((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: 'the-vote/covers',
+          public_id: `cover_${userId}_${Date.now()}`,
+          transformation: [
+            { width: 1600, height: 900, crop: 'fill', gravity: 'auto' },
+            { quality: 'auto:good' },
+          ],
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
+
+      uploadStream.end(req.file!.buffer);
+    });
+
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: { coverImage: result.secure_url },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        displayName: true,
+        avatar: true,
+        coverImage: true,
+        bio: true,
+        location: true,
+        website: true,
+        isVerified: true,
+        isPrivate: true,
+        createdAt: true,
+      },
+    });
+
+    res.json(ApiResponse.success(user, 'Cover image uploaded successfully'));
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
  * Remove avatar
  * DELETE /api/v1/users/avatar
  */
