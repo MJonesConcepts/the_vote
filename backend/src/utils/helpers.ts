@@ -3,22 +3,42 @@ import config from '../config/index.js';
 import { SafeUser } from '../types/index.js';
 
 // Remove sensitive fields from user object
-export const sanitizeUser = (user: User): SafeUser => ({
-  id: user.id,
-  email: user.email,
-  username: user.username,
-  displayName: user.displayName,
-  avatar: user.avatar,
-  coverImage: user.coverImage,
-  bio: user.bio,
-  location: user.location,
-  timeZone: (user as any).timeZone ?? null,
-  website: user.website,
-  isVerified: user.isVerified,
-  isPrivate: user.isPrivate,
-  role: (user as any).role ?? 'USER',
-  createdAt: user.createdAt,
+const fallbackUser = (): SafeUser => ({
+  id: '',
+  email: '',
+  username: 'unknown',
+  displayName: 'Unknown',
+  avatar: null,
+  coverImage: null,
+  bio: null,
+  location: null,
+  timeZone: null,
+  website: null,
+  isVerified: false,
+  isPrivate: false,
+  role: 'USER',
+  createdAt: new Date(0),
 });
+
+export const sanitizeUser = (user: User | null | undefined): SafeUser => {
+  if (!user) return fallbackUser();
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    displayName: user.displayName,
+    avatar: user.avatar,
+    coverImage: user.coverImage,
+    bio: user.bio,
+    location: user.location,
+    timeZone: (user as any).timeZone ?? null,
+    website: user.website,
+    isVerified: user.isVerified,
+    isPrivate: user.isPrivate,
+    role: (user as any).role ?? 'USER',
+    createdAt: user.createdAt,
+  };
+};
 
 export const isSuperuser = (user?: { role?: string | null } | null): boolean =>
   user?.role === 'SUPERUSER';
@@ -36,7 +56,7 @@ export const applyAvatarOverride = (user: SafeUser, avatar?: string | null): Saf
 });
 
 export const sanitizeUserWithContext = (
-  user: User,
+  user: User | null | undefined,
   context: 'standard' | 'sponsored' = 'standard'
 ): SafeUser => {
   const base = sanitizeUser(user);

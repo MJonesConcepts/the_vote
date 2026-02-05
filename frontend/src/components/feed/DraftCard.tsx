@@ -454,7 +454,7 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (
-              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+              <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
                 <iframe
                   src={embedSrc ?? ''}
                   className="w-full h-[350px]"
@@ -464,7 +464,7 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
                 />
               </div>
             ) : isVideo ? (
-              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+              <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
                 <video
                   src={mediaSrc}
                   controls
@@ -493,15 +493,17 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
               Open link
             </a>
           ) : (
-              <img
-                src={mediaSrc}
-                alt="Draft media"
-                className="w-full max-h-96 object-cover"
-                onError={(e) => {
-                  console.error('Image failed to load:', mediaSrc);
-                  (e.currentTarget as HTMLImageElement).style.display = 'none';
-                }}
-              />
+              <div className="w-full max-h-96 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+                <img
+                  src={mediaSrc}
+                  alt="Draft media"
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    console.error('Image failed to load:', mediaSrc);
+                    (e.currentTarget as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+              </div>
             )}
           </div>
         )}

@@ -9,6 +9,7 @@ type AuthState = {
 
   login: (emailOrUsername: string, password: string) => Promise<void>;
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<void>;
+  verifyEmail: (token: string) => Promise<User>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
@@ -93,6 +94,30 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       isAuthenticated: true,
       isLoading: false,
     });
+  },
+
+  verifyEmail: async (token: string) => {
+    set({ isLoading: true });
+
+    const response = await auth.verifyEmail(token);
+    const user = response?.data?.user;
+    const accessToken = response?.data?.accessToken;
+    const refreshToken = response?.data?.refreshToken;
+
+    if (!user || !accessToken || !refreshToken) {
+      set({ isLoading: false });
+      throw new Error("Verification succeeded but user/tokens were missing from the response.");
+    }
+
+    setTokens(accessToken, refreshToken);
+    storeUser(user);
+    set({
+      user,
+      isAuthenticated: true,
+      isLoading: false,
+    });
+
+    return user;
   },
 
   logout: async () => {

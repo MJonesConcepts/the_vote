@@ -114,7 +114,7 @@ export default function PostActionsMenu({
       <button
         type="button"
         onClick={(e) => {
-          stop(e);
+          e.stopPropagation();
           setOpen((v) => !v);
         }}
         disabled={busy !== null}

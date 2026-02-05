@@ -198,6 +198,8 @@ export interface User {
   isVerified?: boolean;
   isPrivate?: boolean;
   createdAt?: string;
+  matrixUserId?: string;
+  matrixDeviceId?: string;
   coverImage?: string | null;
   bio?: string | null;
   location?: string | null;
@@ -354,6 +356,7 @@ export interface Primer {
   tags?: string[];
   mediaUrls?: string[];
   mediaTypes?: string[];
+  coverImage?: string;
   options?: string[];
 
   visibility?: string;
@@ -425,6 +428,7 @@ export type Proposition = {
   hasYayed?: boolean;
   hasNayed?: boolean;
   hasBookmarked?: boolean;
+  result?: boolean;
 };
 export interface PropositionDetail extends Proposition {
   status: PropositionStatus;
@@ -472,7 +476,8 @@ export type MemoType =
   | "POLL"
   | "LOCATION"
   | "CONTACT"
-  | "STICKER";
+  | "STICKER"
+  | "CALL";
 
 export interface Memo {
   id: string;
@@ -511,6 +516,17 @@ export interface MemoContact {
   updatedAt?: string;
 }
 
+export interface MemoGroup {
+  id: string;
+  name: string;
+  avatar?: string | null;
+  memberCount: number;
+  role: string;
+  lastMemo?: Memo | null;
+  unreadCount: number;
+  lastMemoAt?: string;
+}
+
 /* =====================================================
    AUTH (NO TOKENS OBJECT)
 ===================================================== */
@@ -538,9 +554,21 @@ export const auth = {
       body: JSON.stringify({ email, username, displayName, location, timeZone, password }),
     }),
 
+  verifyEmail: (token: string) =>
+    fetchAPI<ApiResponse<AuthPayload>>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
+
   me: () => fetchAPI<ApiResponse<User>>("/auth/me"),
 
   logout: () => fetchAPI<ApiResponse<null>>("/auth/logout", { method: "POST" }),
+
+  changePassword: (currentPassword: string, newPassword: string) =>
+    fetchAPI<ApiResponse<null>>("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
 };
 
 /* =====================================================
@@ -553,6 +581,11 @@ export const users = {
   getByUsername: (username: string) =>
     fetchAPI<ApiResponse<UserProfile>>(
       `/users/username/${encodeURIComponent(username)}`
+    ),
+
+  getByMatrixUserId: (matrixUserId: string) =>
+    fetchAPI<ApiResponse<UserProfile>>(
+      `/users/matrix/${encodeURIComponent(matrixUserId)}`
     ),
 
   updateProfile: (payload: Partial<User>) =>
@@ -580,6 +613,11 @@ export const users = {
       body: form,
     });
   },
+
+  removeAvatar: () =>
+    fetchAPI<ApiResponse<User>>(`/users/profile/avatar`, {
+      method: "DELETE",
+    }),
 
   follow: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/follow`, {
@@ -672,6 +710,18 @@ export const memos = {
     });
   },
 
+  getCallToken: (conversationId: string) =>
+    fetchAPI<
+      ApiResponse<{
+        url: string;
+        token: string;
+        roomId: string;
+      }>
+    >(`/memos/call-token`, {
+      method: "POST",
+      body: JSON.stringify({ conversationId }),
+    }),
+
   startConversation: (userId: string) =>
     fetchAPI<ApiResponse<{ conversationId: string }>>(
       `/memos/conversations/${encodeURIComponent(userId)}`,
@@ -695,6 +745,34 @@ export const memos = {
   ) =>
     fetchAPI<ApiResponse<Memo>>(
       `/memos/conversations/${encodeURIComponent(conversationId)}/memos`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  getGroups: (page = 1, limit = 100) =>
+    fetchAPI<PaginatedResponse<MemoGroup>>(
+      `/memos/groups?page=${page}&limit=${limit}`
+    ),
+
+  getGroupMemos: (groupId: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<Memo>>(
+      `/memos/groups/${encodeURIComponent(groupId)}/memos?page=${page}&limit=${limit}`
+    ),
+
+  sendGroupMemo: (
+    groupId: string,
+    payload: {
+      content?: string;
+      mediaUrls?: string[];
+      mediaTypes?: string[];
+      memoType?: MemoType;
+      replyToId?: string;
+    }
+  ) =>
+    fetchAPI<ApiResponse<Memo>>(
+      `/memos/groups/${encodeURIComponent(groupId)}/memos`,
       {
         method: "POST",
         body: JSON.stringify(payload),
@@ -929,6 +1007,11 @@ export const comments = {
     fetchAPI<PaginatedResponse<Comment>>(
       `/comments/${encodeURIComponent(id)}/replies?page=${page}&limit=${limit}`
     ),
+
+  remove: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/comments/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 
   yay: (id: string) =>
     fetchAPI<ApiResponse<{ yayCount: number }>>(`/comments/${encodeURIComponent(id)}/yay`, {
@@ -1165,6 +1248,12 @@ export const drafts = {
       method: "POST",
       body: JSON.stringify({ content, parentId }),
     }),
+
+  convertToProposition: (id: string) =>
+    fetchAPI<ApiResponse<{ propositionId?: string }>>(
+      `/drafts/${encodeURIComponent(id)}/convert`,
+      { method: "POST" }
+    ),
 };
 
 /* =====================================================
@@ -1419,7 +1508,7 @@ export const propositions = {
   getById: (id: string) =>
     fetchAPI<ApiResponse<Proposition>>(`/propositions/${encodeURIComponent(id)}`),
 
-  vote: (id: string, optionId: string, textResponse?: string) =>
+  vote: (id: string, optionId?: string, textResponse?: string) =>
     fetchAPI<ApiResponse<{ options: VoteOption[]; totalVotes: number }>>(
       `/propositions/${encodeURIComponent(id)}/vote`,
       {

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "The Vote",
+  "version": "0.1.0",
+  "identifier": "app.thevote.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:3000",
+    "frontendDist": "../out"
+  },
+  "app": {
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "title": "The Vote",
+        "width": 1280,
+        "height": 800,
+        "resizable": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": ["msi", "dmg", "appimage"],
+    "icon": []
+  },
+  "plugins": {
+    "updater": {
+      "active": true,
+      "endpoints": ["https://thevote.mariosonline.site/updates/latest.json"],
+      "pubkey": "/home/mario_jones/.tauri/thevote.key.pub"
+    },
+    "store": {
+      "auto_save": true
+    }
+  }
+}

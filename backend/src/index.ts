@@ -26,13 +26,38 @@ const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
   : [config.frontendUrl];
 
+const isPrivateHost = (hostname: string) => {
+  if (['localhost', '127.0.0.1', '::1'].includes(hostname)) return true;
+  if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+  const match = hostname.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (match) {
+    const second = Number(match[1]);
+    if (second >= 16 && second <= 31) return true;
+  }
+  return false;
+};
+
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
-    
+
     if (allowedOrigins.includes(origin)) {
       callback(null, true);
+      return;
+    }
+
+    if (config.nodeEnv === 'development') {
+      try {
+        const { hostname } = new URL(origin);
+        if (isPrivateHost(hostname)) {
+          callback(null, true);
+          return;
+        }
+      } catch {
+        // fall through to deny
+      }
     } else {
       callback(new Error('Not allowed by CORS'));
     }
@@ -150,17 +175,38 @@ const startServer = async () => {
 
     // Start HTTP server
     server.listen(config.port, () => {
+      const BLUE = '\x1b[34m';
+      const CYAN = '\x1b[36m';
+      const GREEN = '\x1b[32m';
+      const RESET = '\x1b[0m';
+      const innerWidth = 46;
+
+      const padLine = (text: string) => text.padEnd(innerWidth, ' ');
+      const line = (text: string) => `║${padLine(text)}║`;
+      const colorize = (text: string, color: string) => `${color}${text}${RESET}`;
+
+      const titleText = 'THE VOTE API SERVER';
+      const ballotText = '[x]';
+      const titleRaw = padLine(`     ${ballotText}  ${titleText}`);
+      const titleColored = titleRaw
+        .replace(ballotText, colorize(ballotText, CYAN))
+        .replace(titleText, colorize(titleText, BLUE));
+
+      const readyText = 'Ready to accept connections!';
+      const readyRaw = padLine(`     ${readyText}`);
+      const readyColored = readyRaw.replace(readyText, colorize(readyText, GREEN));
+
       console.log(`
 ╔══════════════════════════════════════════════╗
-║                                              ║
-║     🗳️  The Vote API Server                  ║
-║                                              ║
-║     Environment: ${config.nodeEnv.padEnd(25)}║
-║     Port: ${String(config.port).padEnd(32)}║
-║     API Version: ${config.apiVersion.padEnd(25)}║
-║                                              ║
-║     Ready to accept connections!             ║
-║                                              ║
+${line('')}
+║${titleColored}║
+${line('')}
+${line(`     Environment: ${config.nodeEnv}`)}
+${line(`     Port: ${String(config.port)}`)}
+${line(`     API Version: ${config.apiVersion}`)}
+${line('')}
+║${readyColored}║
+${line('')}
 ╚══════════════════════════════════════════════╝
       `);
     });

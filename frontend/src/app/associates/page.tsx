@@ -268,7 +268,7 @@ export default function AssociatesPage() {
                       </div>
                       <Button
                         size="sm"
-                        variant={isAssociate ? 'secondary' : 'default'}
+                        variant={isAssociate ? 'secondary' : 'primary'}
                         disabled={isAssociate || pendingUserId === suggestionId}
                         onClick={() => handleAssociate(suggestionId)}
                       >

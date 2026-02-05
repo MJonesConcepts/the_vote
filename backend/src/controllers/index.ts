@@ -1,4 +1,5 @@
 export { authController } from './auth.controller.js';
+export { matrixAuthController } from './matrixAuth.controller.js';
 export { userController } from './user.controller.js';
 export { postController } from './post.controller.js';
 export { primerController } from './primer.controller.js';

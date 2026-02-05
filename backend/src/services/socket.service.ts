@@ -9,11 +9,51 @@ class SocketService {
   private io: SocketServer | null = null;
   private userSockets: Map<string, Set<string>> = new Map();
 
+  private getAllowedOrigins(): string[] {
+    return process.env.ALLOWED_ORIGINS
+      ? process.env.ALLOWED_ORIGINS.split(',').map((origin) => origin.trim())
+      : [config.frontendUrl];
+  }
+
+  private isPrivateHost(hostname: string): boolean {
+    if (['localhost', '127.0.0.1', '::1'].includes(hostname)) return true;
+    if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+    if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+    const match = hostname.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+    if (match) {
+      const second = Number(match[1]);
+      if (second >= 16 && second <= 31) return true;
+    }
+    return false;
+  }
+
   // Initialize socket server
   initialize(server: HTTPServer): void {
+    const allowedOrigins = this.getAllowedOrigins();
     this.io = new SocketServer(server, {
       cors: {
-        origin: config.frontendUrl,
+        origin: (origin, callback) => {
+          if (!origin) return callback(null, true);
+
+          if (allowedOrigins.includes(origin)) {
+            callback(null, true);
+            return;
+          }
+
+          if (config.nodeEnv === 'development') {
+            try {
+              const { hostname } = new URL(origin);
+              if (this.isPrivateHost(hostname)) {
+                callback(null, true);
+                return;
+              }
+            } catch {
+              // fall through to deny
+            }
+          }
+
+          callback(new Error('Not allowed by CORS'));
+        },
         methods: ['GET', 'POST'],
         credentials: true,
       },
@@ -102,6 +142,56 @@ class SocketService {
         : `group:${data.groupId}`;
       socket.to(room).emit('typing:stop', { userId, ...data });
     });
+
+    // Handle call invites
+    socket.on(
+      'call:invite',
+      (data: { toUserId: string; conversationId: string; mode: 'voice' | 'video' }) => {
+        if (!data?.toUserId || !data?.conversationId) return;
+        this.emitToUser(data.toUserId, 'call:invite', {
+          conversationId: data.conversationId,
+          fromUserId: userId,
+          mode: data.mode,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    );
+
+    socket.on(
+      'call:accept',
+      (data: { toUserId: string; conversationId: string }) => {
+        if (!data?.toUserId || !data?.conversationId) return;
+        this.emitToUser(data.toUserId, 'call:accept', {
+          conversationId: data.conversationId,
+          fromUserId: userId,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    );
+
+    socket.on(
+      'call:reject',
+      (data: { toUserId: string; conversationId: string }) => {
+        if (!data?.toUserId || !data?.conversationId) return;
+        this.emitToUser(data.toUserId, 'call:reject', {
+          conversationId: data.conversationId,
+          fromUserId: userId,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    );
+
+    socket.on(
+      'call:end',
+      (data: { toUserId: string; conversationId: string }) => {
+        if (!data?.toUserId || !data?.conversationId) return;
+        this.emitToUser(data.toUserId, 'call:end', {
+          conversationId: data.conversationId,
+          fromUserId: userId,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    );
 
     // Handle disconnection
     socket.on('disconnect', () => {

@@ -41,7 +41,8 @@ export default function FeedPage() {
   const [postDraft, setPostDraft] = useState('');
   const [postError, setPostError] = useState('');
   const [isPosting, setIsPosting] = useState(false);
-  const observerTarget = useRef<HTMLDivElement | null>(null);
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
+  const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
   
 
   const handleCreatePost = async () => {
@@ -93,6 +94,7 @@ export default function FeedPage() {
 
   // Use refs for values that should not trigger re-renders
   const pageRef = useRef(1);
+  const cursorRef = useRef<string | undefined>(undefined);
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const isAuthenticatedRef = useRef(isAuthenticated);
@@ -168,22 +170,50 @@ export default function FeedPage() {
     setIsLoading(true);
 
     try {
-      const response = isAuthenticatedRef.current
-        ? await feed.getHome(pageNum, 20)
-        : await feed.getExplore(pageNum, 20);
+      if (isAuthenticatedRef.current) {
+        const response = await feed.getHome(pageNum, 20);
+        const newItems = response.data || [];
 
-      const newItems = response.data || [];
-      
-      if (append) {
-        setFeedItems((prev) => [...prev, ...newItems]);
+        if (append) {
+          setFeedItems((prev) => [...prev, ...newItems]);
+        } else {
+          setFeedItems(newItems);
+        }
+
+        const hasNext = response.pagination?.hasNext ?? response.pagination?.hasMore ?? false;
+        const moreAvailable = hasNext && newItems.length > 0;
+        setHasMore(moreAvailable);
+        hasMoreRef.current = moreAvailable;
       } else {
-        setFeedItems(newItems);
+        const fetchPage = async (cursor: string | undefined) => {
+          const res = await feed.getExploreInfinite(cursor, 10);
+          const payload = res.data;
+          return {
+            payload,
+            items: (payload?.data ?? []) as FeedItemType[],
+            nextCursor: payload?.cursor as string | undefined,
+          };
+        };
+
+        let { payload, items: newItems, nextCursor } = await fetchPage(cursorRef.current);
+
+        if (newItems.length === 0 && !nextCursor) {
+          cursorRef.current = undefined;
+          ({ payload, items: newItems, nextCursor } = await fetchPage(undefined));
+        }
+
+        cursorRef.current = nextCursor;
+
+        if (append) {
+          setFeedItems((prev) => [...prev, ...newItems]);
+        } else {
+          setFeedItems(newItems);
+        }
+
+        // Explore-style continuous feed for guests.
+        setHasMore(true);
+        hasMoreRef.current = true;
       }
-      
-      const hasNext = response.pagination?.hasNext ?? response.pagination?.hasMore ?? false;
-      const moreAvailable = hasNext && newItems.length > 0;
-      setHasMore(moreAvailable);
-      hasMoreRef.current = moreAvailable;
     } catch (error) {
       console.error('Failed to load feed:', error);
       if (!append) {
@@ -201,6 +231,7 @@ export default function FeedPage() {
   // Initial load
   useEffect(() => {
     pageRef.current = 1;
+    cursorRef.current = undefined;
     hasMoreRef.current = true;
     setFeedItems([]);
     setHasMore(true);
@@ -210,26 +241,32 @@ export default function FeedPage() {
 
   // Infinite scroll observer - stable callback that uses refs
   useEffect(() => {
-    const target = observerTarget.current;
-    if (!target) return;
+    if (!targetEl) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry.isIntersecting && hasMoreRef.current && !loadingRef.current) {
-          pageRef.current += 1;
-          loadFeed(pageRef.current, true);
+        if (!entry?.isIntersecting || loadingRef.current) return;
+        const canLoad = isAuthenticatedRef.current ? hasMoreRef.current : true;
+        if (canLoad) {
+          if (isAuthenticatedRef.current) {
+            pageRef.current += 1;
+            loadFeed(pageRef.current, true);
+          } else {
+            loadFeed(1, true);
+          }
         }
       },
       { 
         threshold: 0.1,
-        rootMargin: '100px'
+        root: rootEl,
+        rootMargin: '200px'
       }
     );
 
-    observer.observe(target);
+    observer.observe(targetEl);
     return () => observer.disconnect();
-  }, [loadFeed]);
+  }, [loadFeed, rootEl, targetEl]);
 
   // Carousel controls
   const handleCarouselNext = () => {
@@ -246,6 +283,7 @@ export default function FeedPage() {
 
   const handleRefresh = () => {
     pageRef.current = 1;
+    cursorRef.current = undefined;
     hasMoreRef.current = true;
     setFeedItems([]);
     setHasMore(true);
@@ -394,7 +432,7 @@ export default function FeedPage() {
       </div>
 
       {/* Feed with Infinite Scroll - This is the scrollable area */}
-      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3">
+      <div ref={setRootEl} className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3">
         {isInitialLoad ? (
           // Loading skeletons
           <div className="max-w-3xl w-full mx-auto space-y-4">
@@ -428,38 +466,36 @@ export default function FeedPage() {
           </Card>
         ) : (
           // Feed items
-          <>
-            <div className="max-w-3xl w-full mx-auto space-y-3">
-              {feedItems.map((item, index) => {
-              const data = getItemData(item);
-              if (!data || !data.id) return null;
+          <div className="max-w-3xl w-full mx-auto space-y-3">
+            {feedItems.map((item, index) => {
+            const data = getItemData(item);
+            if (!data || !data.id) return null;
 
-              return (
-                <FeedItem
-                  key={`${item.type}-${data.id}`}
-                  item={item}
-                />
-              );
-              })}
-            </div>
-
-            {/* Infinite scroll trigger */}
-            <div
-              ref={observerTarget}
-              className="h-20 flex items-center justify-center"
-            >
-              {isLoading && (
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  <span className="text-sm">Loading more...</span>
-                </div>
-              )}
-              {!hasMore && feedItems.length > 0 && (
-                <p className="text-sm text-muted-foreground">You've reached the end</p>
-              )}
-            </div>
-          </>
+            return (
+              <FeedItem
+                key={`${item.type}-${data.id}`}
+                item={item}
+              />
+            );
+            })}
+          </div>
         )}
+
+        {/* Infinite scroll trigger (always rendered) */}
+        <div
+          ref={setTargetEl}
+          className="h-20 flex items-center justify-center"
+        >
+          {isLoading && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              <span className="text-sm">Loading more...</span>
+            </div>
+          )}
+          {isAuthenticated && !hasMore && feedItems.length > 0 && (
+            <p className="text-sm text-muted-foreground">You've reached the end</p>
+          )}
+        </div>
       </div>
     </div>
   );

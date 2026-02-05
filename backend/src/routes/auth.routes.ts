@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authController } from "../controllers/auth.controller.js";
 import { authenticate } from "../middleware/auth.js";
-import { validate, registerSchema, loginSchema, refreshTokenSchema } from "../middleware/validation.js";
+import { validate, registerSchema, loginSchema, refreshTokenSchema, verifyEmailSchema } from "../middleware/validation.js";
 
 const router = Router();
 
@@ -25,6 +25,9 @@ router.post("/change-password", authenticate, authController.changePassword);
 
 // Forgot password
 router.post("/forgot-password", authController.forgotPassword);
+
+// Verify email
+router.post("/verify-email", validate(verifyEmailSchema), authController.verifyEmail);
 
 // Get current user
 router.get("/me", authenticate, authController.me);

@@ -30,6 +30,10 @@ export default function AuthLayout({
       <main className="flex-1 flex">
         {/* Left side - Branding */}
         <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary/10 via-transparent to-accent/10 relative overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-10 bg-repeat pointer-events-none"
+            style={{ backgroundImage: "url('/patterns/people_pattern.png')", backgroundSize: '240px' }}
+          />
           {/* Background effects */}
           <div className="absolute top-1/4 -left-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
           <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />

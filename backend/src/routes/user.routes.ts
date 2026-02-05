@@ -58,22 +58,35 @@ router.delete(
   asyncHandler(removeAvatar)
 );
 
-// Get user by ID
-router.get(
-  '/:id',
-  optionalAuth,
-  asyncHandler(async (req: Request, res: Response) => {
-    const user = await userService.getById(req.params.id, req.user?.userId);
-    res.json(ApiResponse.success(user));
-  })
-);
-
 // Get user by username
 router.get(
   '/username/:username',
   optionalAuth,
   asyncHandler(async (req: Request, res: Response) => {
     const user = await userService.getByUsername(req.params.username, req.user?.userId);
+    res.json(ApiResponse.success(user));
+  })
+);
+
+// Get user by Matrix user ID
+router.get(
+  '/matrix/:matrixUserId',
+  optionalAuth,
+  asyncHandler(async (req: Request, res: Response) => {
+    const user = await userService.getByMatrixUserId(
+      req.params.matrixUserId,
+      req.user?.userId
+    );
+    res.json(ApiResponse.success(user));
+  })
+);
+
+// Get user by ID
+router.get(
+  '/:id',
+  optionalAuth,
+  asyncHandler(async (req: Request, res: Response) => {
+    const user = await userService.getById(req.params.id, req.user?.userId);
     res.json(ApiResponse.success(user));
   })
 );

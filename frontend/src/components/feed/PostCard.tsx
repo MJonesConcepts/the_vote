@@ -288,11 +288,11 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const isVideo = resolvedMediaType.startsWith('video') || resolvedMediaType === 'video';
   const isAudio = resolvedMediaType.startsWith('audio') || resolvedMediaType === 'audio';
 
-  const isAnonymous = !!localPost.isAnonymous && !isPublicService;
   const authorUsername = localPost.author?.username;
   const postType = localPost.postType ?? 'STANDARD';
   const isSponsored = postType === 'SPONSORED';
   const isPublicService = postType === 'PUBLIC_SERVICE';
+  const isAnonymous = !!localPost.isAnonymous && !isPublicService;
   const authorDisplayName = isPublicService
     ? "Clerk's Office"
     : localPost.author?.displayName || 'User';
@@ -545,7 +545,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                     ? rawMedia
                     : `${API_URL.replace(/\/api\/v1$/, '')}${rawMedia.startsWith('/') ? '' : '/'}${rawMedia}`;
                 return (
-                  <div className="relative aspect-video rounded-lg overflow-hidden bg-black/70">
+                  <div className="relative aspect-video rounded-lg overflow-hidden bg-[#040b08]/70">
                   <Link href={`/the-floor/watch/${vidId}`} className="absolute inset-0 block">
                     {mediaType.startsWith('video') ? (
                       <video
@@ -626,7 +626,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
 
             if (embedSrc) {
               return (
-                <div className="w-full max-h-[350px] bg-black flex items-center justify-center rounded-lg overflow-hidden">
+                <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center rounded-lg overflow-hidden">
                   <iframe
                     src={embedSrc}
                     className="w-full h-[350px]"
@@ -652,11 +652,13 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             }
 
             return (
-              <img
-                src={src}
-                alt="Reposted media"
-                className="w-full max-h-48 object-cover rounded-lg"
-              />
+              <div className="w-full max-h-48 bg-[#040b08] rounded-lg overflow-hidden flex items-center justify-center">
+                <img
+                  src={src}
+                  alt="Reposted media"
+                  className="w-full h-full object-contain"
+                />
+              </div>
             );
             })()}
           </div>
@@ -674,11 +676,11 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       )}
 
       {mediaSrc && (
-        <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
-          {hasImageGroup ? (
-            <ImageGroup images={imageItems} />
+          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+            {hasImageGroup ? (
+              <ImageGroup images={imageItems} />
           ) : embed ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <iframe
                 src={embedSrc ?? ''}
                 className="w-full h-[350px]"
@@ -688,7 +690,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               />
             </div>
           ) : isVideo ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video
                 src={mediaSrc}
                 controls
@@ -717,15 +719,17 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               Open link
             </a>
           ) : (
-            <img
-              src={mediaSrc}
-              alt="Post media"
-              className="w-full max-h-96 object-cover"
-              onError={(e) => {
-                console.error('Image failed to load:', mediaSrc);
-                (e.currentTarget as HTMLImageElement).style.display = 'none';
-              }}
-            />
+            <div className="w-full max-h-96 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+              <img
+                src={mediaSrc}
+                alt="Post media"
+                className="w-full h-full object-contain"
+                onError={(e) => {
+                  console.error('Image failed to load:', mediaSrc);
+                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            </div>
           )}
         </div>
       )}

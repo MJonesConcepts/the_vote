@@ -184,7 +184,9 @@ export default function SearchPage() {
         {isLoading && (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse h-24" />
+              <Card key={i} className="animate-pulse" padding="none">
+                <div className="h-24" />
+              </Card>
             ))}
           </div>
         )}

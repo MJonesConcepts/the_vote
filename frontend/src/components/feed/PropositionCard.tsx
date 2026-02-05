@@ -339,7 +339,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       {mediaSrc && (
         <div ref={mediaContainerRef} className="relative mb-4 rounded-xl overflow-hidden">
           {embed ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <iframe
                 src={isInView ? embed.src : 'about:blank'}
                 className="w-full h-[350px]"
@@ -349,7 +349,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
               />
             </div>
           ) : isVideo ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video
                 src={mediaSrc}
                 controls
@@ -378,7 +378,13 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
               Open link
             </a>
           ) : (
-            <img src={mediaSrc} alt="Proposition media" className="w-full max-h-60 object-cover" />
+            <div className="w-full max-h-60 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+              <img
+                src={mediaSrc}
+                alt="Proposition media"
+                className="w-full h-full object-contain"
+              />
+            </div>
           )}
 
           {localProp.propositionCode && (

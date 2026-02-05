@@ -89,6 +89,12 @@ export const refreshTokenSchema = z.object({
   }),
 });
 
+export const verifyEmailSchema = z.object({
+  body: z.object({
+    token: z.string().min(1, "Verification token is required"),
+  }),
+});
+
 // Post schemas
 export const createPostSchema = z.object({
   body: z.object({
@@ -173,7 +179,7 @@ export const sendMemoSchema = z.object({
     content: z.string().max(5000).optional(),
     mediaUrls: z.array(z.string().url()).optional(),
     mediaTypes: z.array(z.string()).optional(),
-    memoType: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'AUDIO', 'FILE', 'POLL', 'LOCATION', 'CONTACT', 'STICKER']).optional(),
+    memoType: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'AUDIO', 'FILE', 'POLL', 'LOCATION', 'CONTACT', 'STICKER', 'CALL']).optional(),
     replyToId: objectId.optional(),
   }).refine(data => data.content || (data.mediaUrls && data.mediaUrls.length > 0), {
     message: 'Either content or media is required',
@@ -188,6 +194,12 @@ export const createGroupSchema = z.object({
     avatar: z.string().url().optional(),
     isPublic: z.boolean().optional(),
     memberIds: z.array(objectId).optional(),
+  }),
+});
+
+export const callTokenSchema = z.object({
+  body: z.object({
+    conversationId: objectId,
   }),
 });
 

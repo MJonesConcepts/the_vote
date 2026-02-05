@@ -20,5 +20,7 @@ export function showToast(message: string, duration = 2500) {
 
 export function subscribeToasts(listener: ToastListener) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }

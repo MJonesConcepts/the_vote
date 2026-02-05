@@ -2,7 +2,8 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {
@@ -38,6 +39,10 @@ model User {
   phoneVerified    Boolean   @default(false)
   twoFactorEnabled Boolean   @default(false)
   twoFactorSecret  String?
+  matrixAccessToken String?
+  matrixUserId      String?
+  matrixDeviceId    String?
+  matrixTokenUpdatedAt DateTime?
   lastSeen         DateTime  @default(now())
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
@@ -103,6 +108,7 @@ model User {
   // Sessions
   sessions      Session[]
   refreshTokens RefreshToken[]
+  emailVerificationTokens EmailVerificationToken[]
 
   // Poll participation
   pollResponses PollResponse[]
@@ -133,6 +139,18 @@ model RefreshToken {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 // ============================================
@@ -923,6 +941,7 @@ model Conversation {
   initiator     User      @relation("ConversationInitiator", fields: [initiatorId], references: [id], onDelete: Cascade)
   receiverId    String    @db.ObjectId
   receiver      User      @relation("ConversationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  matrixRoomId  String?
   memos      Memo[]
   lastMemoAt DateTime  @default(now())
   createdAt     DateTime  @default(now())

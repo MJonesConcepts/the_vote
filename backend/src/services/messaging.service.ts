@@ -73,6 +73,7 @@ export class MessagingService {
           initiator: true,
           receiver: true,
           memos: {
+            include: { sender: true },
             orderBy: { createdAt: 'desc' },
             take: 1,
           },
@@ -584,6 +585,11 @@ export class MessagingService {
 
   // Helper to format memo
   private async formatMemo(memo: any, userId: string): Promise<MemoResponse> {
+    const readBy = Array.isArray(memo.readBy) ? memo.readBy : [];
+    const deliveredTo = Array.isArray(memo.deliveredTo) ? memo.deliveredTo : [];
+    const mediaUrls = Array.isArray(memo.mediaUrls) ? memo.mediaUrls : [];
+    const mediaTypes = Array.isArray(memo.mediaTypes) ? memo.mediaTypes : [];
+
     let replyTo: MemoResponse | undefined;
 
     if (memo.replyToId) {
@@ -600,16 +606,16 @@ export class MessagingService {
       id: memo.id,
       sender: sanitizeUserWithContext(memo.sender, "standard"),
       content: memo.isDeleted ? null : memo.content,
-      mediaUrls: memo.isDeleted ? [] : memo.mediaUrls,
-      mediaTypes: memo.mediaTypes,
+      mediaUrls: memo.isDeleted ? [] : mediaUrls,
+      mediaTypes,
       memoType: memo.memoType,
       conversationId: memo.conversationId ?? null,
       groupId: memo.groupId ?? null,
       replyTo,
       isEdited: memo.isEdited,
       isDeleted: memo.isDeleted,
-      isRead: memo.readBy.includes(userId) || memo.senderId === userId,
-      isDelivered: memo.deliveredTo.length > 1 || memo.senderId === userId,
+      isRead: readBy.includes(userId) || memo.senderId === userId,
+      isDelivered: deliveredTo.length > 1 || memo.senderId === userId,
       createdAt: memo.createdAt,
     };
   }

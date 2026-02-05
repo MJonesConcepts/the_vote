@@ -72,7 +72,7 @@ export interface SendMemoRequest {
   content?: string;
   mediaUrls?: string[];
   mediaTypes?: string[];
-  memoType?: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'FILE' | 'POLL' | 'LOCATION' | 'CONTACT' | 'STICKER';
+  memoType?: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'FILE' | 'POLL' | 'LOCATION' | 'CONTACT' | 'STICKER' | 'CALL';
   replyToId?: string;
 }
 

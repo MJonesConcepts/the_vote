@@ -467,11 +467,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
           <button className="p-2 rounded-full hover:bg-emerald-900/50">
             <Bell className="w-5 h-5" />
           </button>
-          {headerAvatar ? (
-            <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" />
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-emerald-900/50 border border-emerald-800/60" />
-          )}
+          <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" />
         </div>
       </header>
 

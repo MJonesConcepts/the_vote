@@ -55,11 +55,11 @@ export default function ImageGroup({ images, className, max = 4 }: ImageGroupPro
               type="button"
               onClick={() => openAt(idx)}
               className={clsx(
-                'relative overflow-hidden rounded-lg bg-black/10',
+                'relative overflow-hidden rounded-lg bg-[#040b08] flex items-center justify-center',
                 isLarge && 'row-span-2'
               )}
             >
-              <img src={img.src} alt={img.alt || 'Shared image'} className="w-full h-full object-cover" />
+              <img src={img.src} alt={img.alt || 'Shared image'} className="w-full h-full object-contain" />
               {showOverlay ? (
                 <div className="absolute inset-0 bg-black/50 text-white flex items-center justify-center text-2xl font-semibold">
                   +{extraCount}
@@ -92,11 +92,13 @@ export default function ImageGroup({ images, className, max = 4 }: ImageGroupPro
             </button>
           ) : null}
 
-          <img
-            src={images[activeIndex].src}
-            alt={images[activeIndex].alt || 'Shared image'}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-lg"
-          />
+          <div className="w-[90vw] h-[85vh] max-w-[90vw] max-h-[85vh] bg-[#040b08] rounded-lg flex items-center justify-center">
+            <img
+              src={images[activeIndex].src}
+              alt={images[activeIndex].alt || 'Shared image'}
+              className="w-full h-full object-contain"
+            />
+          </div>
 
           {images.length > 1 ? (
             <button

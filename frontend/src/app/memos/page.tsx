@@ -5,6 +5,17 @@ import { useSearchParams } from 'next/navigation';
 import { clsx } from 'clsx';
 import { io, type Socket } from 'socket.io-client';
 import {
+  LiveKitRoom,
+  RoomAudioRenderer,
+  TrackLoop,
+  VideoTrack,
+  useLocalParticipant,
+  useParticipants,
+  useTracks,
+} from '@livekit/components-react';
+import { isTrackReference } from '@livekit/components-core';
+import { Room, Track } from 'livekit-client';
+import {
   MessageCircle,
   Send,
   Search,
@@ -15,6 +26,13 @@ import {
   ImageIcon,
   Camera,
   Mic,
+  MicOff,
+  VideoOff,
+  ScreenShare,
+  ScreenShareOff,
+  Maximize2,
+  Minimize2,
+  PhoneOff,
   UserPlus,
   Paperclip,
   Smile,
@@ -35,19 +53,23 @@ import {
 import ImageGroup from '@/components/media/ImageGroup';
 import {
   API_URL,
+  ApiError,
   getToken,
   memos as memoApi,
+  posts,
   videos,
   users,
   type Conversation,
   type Memo,
+  type MemoGroup,
   type MemoType,
   type MemoContact,
-  type Video,
+  type Video as VideoItem,
   type User,
 } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { showToast } from '@/lib/toast';
+import { useAppTheme } from '@/lib/appTheme';
 
 type Attachment = {
   id: string;
@@ -55,9 +77,162 @@ type Attachment = {
   kind: 'image' | 'video' | 'audio' | 'camera' | 'file';
 };
 
+type CallSession = {
+  url: string;
+  token: string;
+  roomId: string;
+};
+
+const normalizeCallSession = (data: any): CallSession | null => {
+  if (!data) return null;
+  const token = data.token || data.jwt;
+  const url = data.url;
+  const roomId = data.roomId || data.room_id || data.room || '';
+  if (!token || !url) return null;
+  return { url, token, roomId };
+};
+
+type ParticipantInfo = {
+  name: string;
+  avatar?: string | null;
+  isLocal: boolean;
+};
+
+const CallStage = ({
+  mode,
+  resolveParticipant,
+}: {
+  mode: 'voice' | 'video';
+  resolveParticipant: (identity?: string | null, isLocal?: boolean) => ParticipantInfo;
+}) => {
+  const tracks = useTracks(
+    [Track.Source.Camera, Track.Source.ScreenShare],
+    { onlySubscribed: false }
+  );
+  const participants = useParticipants();
+  const { localParticipant } = useLocalParticipant();
+  const trackRefs = tracks.filter(isTrackReference).filter((t) => t.participant);
+  const [featuredTrack, setFeaturedTrack] = useState<typeof trackRefs[number] | null>(null);
+
+  useEffect(() => {
+    if (trackRefs.length === 0) {
+      setFeaturedTrack(null);
+      return;
+    }
+    if (!featuredTrack) return;
+    const stillExists = trackRefs.some(
+      (track) =>
+        track.participant.identity === featuredTrack.participant.identity &&
+        track.source === featuredTrack.source
+    );
+    if (!stillExists) {
+      setFeaturedTrack(null);
+    }
+  }, [trackRefs, featuredTrack]);
+
+  if (mode === 'voice') {
+    return (
+      <div className="h-full w-full flex items-center justify-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl px-6">
+          {participants.map((participant) => {
+            const isLocal = participant === localParticipant;
+            const info = resolveParticipant(participant.identity, isLocal);
+            return (
+              <div
+                key={participant.identity}
+                className="bg-emerald-900/40 border border-emerald-700/50 rounded-2xl p-6 text-center"
+              >
+                <Avatar
+                  src={info.avatar ?? undefined}
+                  name={info.name}
+                  size="lg"
+                  className="mx-auto"
+                />
+                <div className="mt-3 text-sm text-emerald-100">
+                  {info.isLocal ? 'ME' : info.name}
+                </div>
+                {info.isLocal && (
+                  <div className="text-xs text-emerald-300/70 mt-1">ME</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (featuredTrack) {
+    return (
+      <div className="h-full w-full p-4 flex flex-col gap-4">
+        <button
+          type="button"
+          onClick={() => setFeaturedTrack(null)}
+          className="self-start text-xs uppercase tracking-[0.2em] text-emerald-200 hover:text-emerald-50"
+        >
+          Back to grid
+        </button>
+        <div className="relative flex-1 rounded-2xl overflow-hidden bg-black/90">
+          <VideoTrack
+            participant={featuredTrack.participant}
+            publication={featuredTrack.publication}
+            source={featuredTrack.source}
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="flex gap-3 overflow-x-auto">
+          {trackRefs.map((trackRef) => (
+            <button
+              key={trackRef.publication?.trackSid ?? `${trackRef.participant.identity}-${trackRef.source}`}
+              type="button"
+              onClick={() => setFeaturedTrack(trackRef)}
+              className="relative h-20 w-28 rounded-xl overflow-hidden bg-black/70 border border-emerald-500/40"
+            >
+              <VideoTrack
+                participant={trackRef.participant}
+                publication={trackRef.publication}
+                source={trackRef.source}
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-full w-full p-4">
+      <div className="grid h-full w-full grid-cols-1 md:grid-cols-2 gap-4">
+        {trackRefs.length === 0 && (
+          <div className="col-span-full flex items-center justify-center text-emerald-100/60">
+            Waiting for video streams...
+          </div>
+        )}
+        {trackRefs.map((trackRef) => (
+          <div
+            key={trackRef.publication?.trackSid ?? `${trackRef.participant.identity}-${trackRef.source}`}
+            className="relative w-full h-full rounded-2xl overflow-hidden bg-black/80"
+            onClick={() => setFeaturedTrack(trackRef)}
+          >
+            <VideoTrack
+              participant={trackRef.participant}
+              publication={trackRef.publication}
+              source={trackRef.source}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export default function MemosPage() {
   const searchParams = useSearchParams();
   const { user: currentUser, isAuthenticated } = useAuthStore();
+  const { theme } = useAppTheme();
+  const isDark = theme === 'dark';
   const userParam = searchParams.get('user') || '';
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -65,8 +240,16 @@ export default function MemosPage() {
     if (typeof window === 'undefined') return null;
     return localStorage.getItem('lastMemoConversationId');
   });
+  const [activePanel, setActivePanel] = useState<'messages' | 'calls' | 'status' | 'groups'>(
+    'messages'
+  );
+  const [groups, setGroups] = useState<MemoGroup[]>([]);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [groupMemos, setGroupMemos] = useState<Memo[]>([]);
+  const [isGroupsLoading, setIsGroupsLoading] = useState(false);
+  const [isGroupMemosLoading, setIsGroupMemosLoading] = useState(false);
   const [memos, setMemos] = useState<Memo[]>([]);
-  const [repostVideos, setRepostVideos] = useState<Record<string, Video>>({});
+  const [repostVideos, setRepostVideos] = useState<Record<string, VideoItem>>({});
   const [newMemo, setNewMemo] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
 
@@ -94,8 +277,223 @@ export default function MemosPage() {
   const [sharePreview, setSharePreview] = useState<string | null>(null);
   const [shareFileName, setShareFileName] = useState<string | null>(null);
   const [contactFilter, setContactFilter] = useState<'all' | 'associates' | 'others'>('all');
+  const [isCallOpen, setIsCallOpen] = useState(false);
+  const [isCallFullscreen, setIsCallFullscreen] = useState(false);
+  const [callMode, setCallMode] = useState<'voice' | 'video'>('video');
+  const [callSession, setCallSession] = useState<CallSession | null>(null);
+  const [activeCallConversationId, setActiveCallConversationId] = useState<string | null>(null);
+  const activeCallConversationIdRef = useRef<string | null>(null);
+  const [callRoomInstance, setCallRoomInstance] = useState<Room | null>(null);
+  const [callConnectEnabled, setCallConnectEnabled] = useState(true);
+  const [callRuntimeError, setCallRuntimeError] = useState<string | null>(null);
+  const [isMicMuted, setIsMicMuted] = useState(false);
+  const [isCameraOff, setIsCameraOff] = useState(false);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [isCallAuthLoading, setIsCallAuthLoading] = useState(false);
+  const [callAuthError, setCallAuthError] = useState<string | null>(null);
+  const [isAudioUnlocked, setIsAudioUnlocked] = useState(false);
+  const [callSoundEnabled, setCallSoundEnabled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('callSoundEnabled') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [notificationPermission, setNotificationPermission] = useState<
+    NotificationPermission | 'unsupported'
+  >('unsupported');
+  const [callBannerMessage, setCallBannerMessage] = useState<string | null>(null);
+  const [incomingCall, setIncomingCall] = useState<{
+    conversationId: string;
+    fromUserId: string;
+    mode: 'voice' | 'video';
+    createdAt: string;
+  } | null>(null);
+  const [incomingCaller, setIncomingCaller] = useState<User | null>(null);
+  const [isCallPickerOpen, setIsCallPickerOpen] = useState(false);
+  const [pendingCallMode, setPendingCallMode] = useState<'voice' | 'video'>('video');
+  const [isNetworkCallOpen, setIsNetworkCallOpen] = useState(false);
+  const [networkMatrixId, setNetworkMatrixId] = useState('');
+  const [isNetworkCallLoading, setIsNetworkCallLoading] = useState(false);
+  const [postDraft, setPostDraft] = useState('');
+  const [postError, setPostError] = useState('');
+  const [isPosting, setIsPosting] = useState(false);
   const resolveDisplayName = (u?: User | null) =>
     u?.role === 'SUPERUSER' ? "Clerk's Office" : u?.displayName || 'User';
+  const resolveUserIdFromIdentity = (identity?: string | null) => {
+    if (!identity) return null;
+    const localPart = identity.split(':')[0]?.replace('@', '');
+    if (!localPart) return null;
+    if (localPart.startsWith('thevote_')) {
+      return localPart.replace('thevote_', '');
+    }
+    return null;
+  };
+
+  const primeCallSound = async () => {
+    try {
+      const audio = ringAudioRef.current;
+      const outgoingAudio = ringOutgoingAudioRef.current;
+      if (!audio && !outgoingAudio) return false;
+      const primeOne = async (element: HTMLAudioElement | null) => {
+        if (!element) return;
+        const previousVolume = element.volume;
+        element.volume = 0;
+        element.muted = false;
+        await element.play();
+        element.pause();
+        element.currentTime = 0;
+        element.volume = previousVolume;
+      };
+      await primeOne(audio);
+      await primeOne(outgoingAudio);
+      setIsAudioUnlocked(true);
+      return true;
+    } catch {
+      setIsAudioUnlocked(false);
+      return false;
+    }
+  };
+
+  const playGavelKnock = async () => {
+    try {
+      const audio = ringAudioRef.current;
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.volume = 1;
+        audio.muted = false;
+        await audio.play();
+        setIsAudioUnlocked(true);
+        return;
+      }
+      if (!ringAudioContextRef.current) {
+        ringAudioContextRef.current = new AudioContext();
+      }
+      const ctx = ringAudioContextRef.current;
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+      setIsAudioUnlocked(ctx.state === 'running');
+      if (ctx.state !== 'running') return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 440;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } catch {
+      setIsAudioUnlocked(false);
+    }
+  };
+
+  const testCallSound = async (notifyOnFailure = false) => {
+    try {
+      await playGavelKnock();
+    } catch {
+      if (notifyOnFailure) {
+        showToast('Unable to play call sound. Check site audio permissions.');
+      }
+    }
+  };
+
+  const enableCallSounds = async () => {
+    setCallSoundEnabled(true);
+    try {
+      window.localStorage.setItem('callSoundEnabled', 'true');
+    } catch {
+      // ignore storage failures
+    }
+    await primeCallSound();
+    await testCallSound(true);
+  };
+
+  const stopRingPulse = () => {
+    if (ringIntervalRef.current) {
+      window.clearInterval(ringIntervalRef.current);
+      ringIntervalRef.current = null;
+    }
+    const audio = ringAudioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+    const outgoingAudio = ringOutgoingAudioRef.current;
+    if (outgoingAudio) {
+      outgoingAudio.pause();
+      outgoingAudio.currentTime = 0;
+    }
+    if (ringAudioContextRef.current) {
+      ringAudioContextRef.current.close().catch(() => undefined);
+      ringAudioContextRef.current = null;
+    }
+  };
+
+  const startRingPulse = async (tone: 'incoming' | 'outgoing' = 'incoming') => {
+    if (!callSoundEnabled) return;
+    const audio = tone === 'outgoing' ? ringOutgoingAudioRef.current : ringAudioRef.current;
+    if (audio) {
+      audio.loop = false;
+      audio.muted = false;
+      audio.volume = tone === 'outgoing' ? 0.55 : 1;
+      const playOnce = async () => {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+          await audio.play();
+        } catch {
+          // ignore
+        }
+      };
+      await playOnce();
+      if (!ringIntervalRef.current) {
+        ringIntervalRef.current = window.setInterval(playOnce, 3000);
+      }
+      return;
+    }
+    await playGavelKnock();
+    if (!ringIntervalRef.current) {
+      ringIntervalRef.current = window.setInterval(() => {
+        void playGavelKnock();
+      }, 3000);
+    }
+  };
+
+  const requestCallNotifications = async () => {
+    if (typeof window === 'undefined') return;
+    if (!('Notification' in window)) {
+      setNotificationPermission('unsupported');
+      return;
+    }
+    try {
+      const result = await Notification.requestPermission();
+      setNotificationPermission(result);
+    } catch {
+      setNotificationPermission('denied');
+    }
+  };
+
+  const disableCallSounds = () => {
+    setCallSoundEnabled(false);
+    setIsAudioUnlocked(false);
+    try {
+      window.localStorage.setItem('callSoundEnabled', 'false');
+    } catch {
+      // ignore storage failures
+    }
+  };
+  const resolveMatrixUserId = (identity?: string | null) => {
+    if (!identity) return null;
+    const parts = identity.split(':');
+    if (parts.length < 2) return identity;
+    return `${parts[0]}:${parts[1]}`;
+  };
 
   const resolvePreviewUrl = (value: string) => {
     try {
@@ -112,6 +510,49 @@ export default function MemosPage() {
   const isPreviewVideo = (src: string) =>
     /^data:video\//i.test(src) || /\.(mp4|webm|mov)$/i.test(src);
 
+  const toAlphaSequence = (index: number) => {
+    let value = index + 1;
+    let result = '';
+    while (value > 0) {
+      value -= 1;
+      result = String.fromCharCode(65 + (value % 26)) + result;
+      value = Math.floor(value / 26);
+    }
+    return result;
+  };
+
+  const deriveAstroRoomId = (conversationId: string) => {
+    const signs = [
+      'Aquarius',
+      'Pisces',
+      'Aries',
+      'Taurus',
+      'Gemini',
+      'Cancer',
+      'Leo',
+      'Virgo',
+      'Libra',
+      'Scorpio',
+      'Sagittarius',
+      'Capricorn',
+    ];
+
+    let hash = 5381;
+    for (let i = 0; i < conversationId.length; i += 1) {
+      hash = (hash * 33) ^ conversationId.charCodeAt(i);
+    }
+    const unsigned = hash >>> 0;
+
+    const totalPerLetter = signs.length * 999;
+    const letterIndex = Math.floor(unsigned / totalPerLetter);
+    const numberIndex = Math.floor(unsigned / signs.length) % 999;
+    const signIndex = unsigned % signs.length;
+
+    const letter = toAlphaSequence(letterIndex);
+    const number = String(numberIndex + 1).padStart(3, '0');
+    return `${signs[signIndex]}_${number}${letter}`;
+  };
+
   const selectedConversation = useMemo(
     () =>
       selectedConversationId
@@ -119,6 +560,10 @@ export default function MemosPage() {
         : null,
     [conversations, selectedConversationId]
   );
+  const callRoomId = useMemo(() => {
+    if (!selectedConversation) return '';
+    return deriveAstroRoomId(selectedConversation.id);
+  }, [selectedConversation?.id]);
 
   const memosEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -130,6 +575,15 @@ export default function MemosPage() {
   const socketRef = useRef<Socket | null>(null);
   const typingTimeoutRef = useRef<number | null>(null);
   const selectedConversationIdRef = useRef<string | null>(null);
+  const selectedGroupIdRef = useRef<string | null>(null);
+  const callRoomRef = useRef<Room | null>(null);
+  const ringIntervalRef = useRef<number | null>(null);
+  const ringAudioContextRef = useRef<AudioContext | null>(null);
+  const ringPlayRef = useRef<(() => void) | null>(null);
+  const ringAudioRef = useRef<HTMLAudioElement | null>(null);
+  const ringOutgoingAudioRef = useRef<HTMLAudioElement | null>(null);
+  const ringPrimedRef = useRef<boolean>(false);
+  const outgoingRingRef = useRef<string | null>(null);
 
   // Load conversations
   useEffect(() => {
@@ -229,6 +683,88 @@ export default function MemosPage() {
     loadContacts();
   }, [isAuthenticated]);
 
+  // Load groups
+  useEffect(() => {
+    const loadGroups = async () => {
+      if (!isAuthenticated) return;
+      try {
+        setIsGroupsLoading(true);
+        const response = await memoApi.getGroups(1, 100);
+        setGroups(response.data);
+      } catch (error) {
+        console.error('Failed to load groups:', error);
+        setGroups([]);
+      } finally {
+        setIsGroupsLoading(false);
+      }
+    };
+
+    loadGroups();
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!incomingCall) {
+      setIncomingCaller(null);
+      stopRingPulse();
+      return;
+    }
+
+    const fromUserId = incomingCall.fromUserId;
+    const fromConversation = conversations.find((c) => c.otherUser.id === fromUserId);
+    const fromAssociate = associates.find((a) => a.id === fromUserId);
+    const fallback = fromConversation?.otherUser || fromAssociate;
+    if (fallback) {
+      setIncomingCaller(fallback);
+    }
+
+    let cancelled = false;
+    if (!fallback) {
+      users
+        .getById(fromUserId)
+        .then((res) => {
+          if (cancelled) return;
+          setIncomingCaller(res.data as User);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setIncomingCaller(null);
+        });
+    }
+
+    startRingPulse('incoming');
+    ringPlayRef.current = () => {
+      void startRingPulse('incoming');
+    };
+
+    return () => {
+      cancelled = true;
+      ringPlayRef.current = null;
+      stopRingPulse();
+    };
+  }, [incomingCall, conversations, associates, callSoundEnabled]);
+
+  useEffect(() => {
+    const unlock = () => {
+      if (!ringAudioContextRef.current) return;
+      if (ringAudioContextRef.current.state === 'suspended') {
+        ringAudioContextRef.current.resume().then(() => setIsAudioUnlocked(true)).catch(() => undefined);
+      }
+    };
+    window.addEventListener('pointerdown', unlock);
+    return () => window.removeEventListener('pointerdown', unlock);
+  }, []);
+
+  useEffect(() => {
+    const primeOnGesture = () => {
+      if (!callSoundEnabled || ringPrimedRef.current) return;
+      primeCallSound().then((ok) => {
+        if (ok) ringPrimedRef.current = true;
+      });
+    };
+    window.addEventListener('pointerdown', primeOnGesture);
+    return () => window.removeEventListener('pointerdown', primeOnGesture);
+  }, [callSoundEnabled]);
+
   // Socket connection
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -241,6 +777,36 @@ export default function MemosPage() {
 
     socket.on('memo:new', (memo: Memo) => {
       const conversationId = memo.conversationId ?? null;
+      const groupId = memo.groupId ?? null;
+
+      if (groupId) {
+        if (memo.sender.id !== currentUser?.id) {
+          if (selectedGroupIdRef.current === groupId) {
+            setGroupMemos((prev) => {
+              if (prev.some((existing) => existing.id === memo.id)) return prev;
+              return [...prev, memo];
+            });
+          }
+        }
+
+        setGroups((prev) => {
+          const existing = prev.find((g) => g.id === groupId);
+          if (!existing) return prev;
+          const isActive = selectedGroupIdRef.current === groupId;
+          const bumped = {
+            ...existing,
+            lastMemo: memo,
+            lastMemoAt: memo.createdAt,
+            unreadCount:
+              memo.sender.id === currentUser?.id || isActive
+                ? existing.unreadCount
+                : existing.unreadCount + 1,
+          };
+          return [bumped, ...prev.filter((g) => g.id !== groupId)];
+        });
+        return;
+      }
+
       if (memo.sender.id === currentUser?.id) return;
       if (conversationId && selectedConversationIdRef.current === conversationId) {
         setMemos((prev) => {
@@ -297,6 +863,57 @@ export default function MemosPage() {
       }
     });
 
+    socket.on(
+      'call:invite',
+      (data: { conversationId: string; fromUserId: string; mode: 'voice' | 'video'; createdAt: string }) => {
+        if (!data?.conversationId || !data?.fromUserId) return;
+        if (data.fromUserId === currentUser?.id) return;
+        setIncomingCall({
+          conversationId: data.conversationId,
+          fromUserId: data.fromUserId,
+          mode: data.mode,
+          createdAt: data.createdAt,
+        });
+        if (callSoundEnabled) {
+          void testCallSound(true);
+        }
+      }
+    );
+
+    socket.on('call:accept', (data: { conversationId: string; fromUserId: string }) => {
+      if (!data?.conversationId) return;
+      if (data.fromUserId === currentUser?.id) return;
+      if (outgoingRingRef.current === data.conversationId) {
+        stopRingPulse();
+        outgoingRingRef.current = null;
+      }
+      showToast('Call accepted');
+    });
+
+    socket.on('call:reject', (data: { conversationId: string; fromUserId: string }) => {
+      if (!data?.conversationId) return;
+      if (data.fromUserId === currentUser?.id) return;
+      if (outgoingRingRef.current === data.conversationId) {
+        stopRingPulse();
+        outgoingRingRef.current = null;
+      }
+      setCallBannerMessage('Associate Unavailable, Please Try Again Later');
+      window.setTimeout(() => setCallBannerMessage(null), 6000);
+    });
+
+    socket.on('call:end', (data: { conversationId: string; fromUserId: string }) => {
+      if (!data?.conversationId) return;
+      if (data.fromUserId === currentUser?.id) return;
+      if (data.conversationId !== activeCallConversationIdRef.current) return;
+      if (outgoingRingRef.current === data.conversationId) {
+        stopRingPulse();
+        outgoingRingRef.current = null;
+      }
+      setCallBannerMessage('Call ended by the other user.');
+      window.setTimeout(() => setCallBannerMessage(null), 6000);
+      closeCall({ notifyPeer: false });
+    });
+
     return () => {
       socket.disconnect();
       socketRef.current = null;
@@ -314,6 +931,17 @@ export default function MemosPage() {
       socket.emit('leave:conversation', selectedConversation.id);
     };
   }, [selectedConversation?.id]);
+
+  // Join/leave group rooms
+  useEffect(() => {
+    selectedGroupIdRef.current = selectedGroupId ?? null;
+    const socket = socketRef.current;
+    if (!socket || !selectedGroupId) return;
+    socket.emit('join:group', selectedGroupId);
+    return () => {
+      socket.emit('leave:group', selectedGroupId);
+    };
+  }, [selectedGroupId]);
 
   // Load memos when conversation is selected
   useEffect(() => {
@@ -341,6 +969,25 @@ export default function MemosPage() {
     loadMemos();
   }, [selectedConversation]);
 
+  // Load group memos when group is selected
+  useEffect(() => {
+    const loadGroupMemos = async () => {
+      if (!selectedGroupId) return;
+      try {
+        setIsGroupMemosLoading(true);
+        const response = await memoApi.getGroupMemos(selectedGroupId, 1, 200);
+        const ordered = response.data.reverse();
+        setGroupMemos(ordered);
+      } catch (error) {
+        console.error('Failed to load group memos:', error);
+      } finally {
+        setIsGroupMemosLoading(false);
+      }
+    };
+
+    loadGroupMemos();
+  }, [selectedGroupId]);
+
   // Scroll to bottom when memos change
   useEffect(() => {
     memosEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -353,13 +1000,48 @@ export default function MemosPage() {
   }, [selectedConversation?.id]);
 
   useEffect(() => {
+    activeCallConversationIdRef.current = activeCallConversationId;
+  }, [activeCallConversationId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!('Notification' in window)) {
+      setNotificationPermission('unsupported');
+      return;
+    }
+    setNotificationPermission(Notification.permission);
+  }, []);
+
+  useEffect(() => {
+    setMemoSearchQuery('');
+  }, [selectedGroupId]);
+
+  useEffect(() => {
+    if (activePanel === 'calls' || activePanel === 'status') {
+      setShowMobileChat(true);
+    }
+    if (activePanel === 'groups' && selectedGroupId) {
+      setShowMobileChat(true);
+    }
+  }, [activePanel, selectedGroupId]);
+
+  useEffect(() => {
+    if (isCallOpen) return;
+    setCallSession(null);
+    setIsCallOpen(false);
+    setIsCallFullscreen(false);
+    setCallConnectEnabled(true);
+    setCallRuntimeError(null);
+  }, [selectedConversation?.id, isCallOpen]);
+
+  useEffect(() => {
     const loadReposts = async () => {
       const urls = memos
         .map((memo) => parseRepostUrl(memo.content))
         .filter(Boolean) as string[];
       if (urls.length === 0) return;
 
-      const next: Record<string, Video> = { ...repostVideos };
+      const next: Record<string, VideoItem> = { ...repostVideos };
       const toFetch: string[] = [];
 
       urls.forEach((url) => {
@@ -384,7 +1066,7 @@ export default function MemosPage() {
             .catch(() => null)
         )
       );
-      const updated: Record<string, Video> = { ...next };
+      const updated: Record<string, VideoItem> = { ...next };
       results.forEach((item) => {
         if (item?.id && item.video) updated[item.id] = item.video;
       });
@@ -406,6 +1088,13 @@ export default function MemosPage() {
       URL.revokeObjectURL(sharePreview);
     };
   }, [sharePreview]);
+  useEffect(() => {
+    if (!isCallOpen) {
+      setIsMicMuted(false);
+      setIsCameraOff(false);
+      setIsScreenSharing(false);
+    }
+  }, [isCallOpen]);
 
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -443,13 +1132,10 @@ export default function MemosPage() {
     inputRef.current?.focus();
   };
 
-  const handleSelectAssociate = async (associate: User) => {
+  const ensureConversation = async (associate: User): Promise<Conversation | null> => {
     const existing = conversations.find((c) => c.otherUser.id === associate.id);
-    if (existing) {
-      setSelectedConversationId(existing.id);
-      setShowMobileChat(true);
-      return;
-    }
+    if (existing) return existing;
+
     try {
       const response = await memoApi.startConversation(associate.id);
       const newConversation: Conversation = {
@@ -459,12 +1145,20 @@ export default function MemosPage() {
         lastMemoAt: new Date().toISOString(),
       };
       setConversations((prev) => [newConversation, ...prev]);
-      setSelectedConversationId(newConversation.id);
-      setShowMobileChat(true);
+      return newConversation;
     } catch (error) {
       console.error('Failed to start conversation:', error);
       showToast('Unable to start a new memo thread yet.');
+      return null;
     }
+  };
+
+  const handleSelectAssociate = async (associate: User) => {
+    const conversation = await ensureConversation(associate);
+    if (!conversation) return;
+    setSelectedConversationId(conversation.id);
+    setShowMobileChat(true);
+    setActivePanel('messages');
   };
 
   const addAttachment = (files: FileList | null, kind: Attachment['kind']) => {
@@ -536,6 +1230,259 @@ export default function MemosPage() {
     event.target.value = '';
   };
 
+  const logCallMemo = async (conversationId: string, content: string) => {
+    try {
+      await memoApi.sendMemo(conversationId, {
+        content,
+        memoType: 'CALL',
+      });
+    } catch (error) {
+      // Ignore call log failures
+    }
+  };
+
+  const openCall = async (
+    conversation: Conversation,
+    mode: 'voice' | 'video',
+    options: { notify?: boolean; log?: boolean } = {}
+  ) => {
+    const { notify = true, log = true } = options;
+
+    if (selectedConversationId !== conversation.id) {
+      setCallSession(null);
+      setCallAuthError(null);
+      setCallRuntimeError(null);
+    }
+
+    setSelectedConversationId(conversation.id);
+    setShowMobileChat(true);
+
+    if (!callRoomRef.current) {
+      const room = new Room();
+      callRoomRef.current = room;
+      setCallRoomInstance(room);
+    }
+
+    setCallMode(mode);
+    setIsCallOpen(true);
+    setIsCallFullscreen(false);
+    setIsMicMuted(false);
+    setIsCameraOff(mode === 'voice');
+    setIsScreenSharing(false);
+    setActiveCallConversationId(conversation.id);
+    setCallAuthError(null);
+    setCallRuntimeError(null);
+    setCallConnectEnabled(true);
+
+    if (notify) {
+      const socket = socketRef.current;
+      if (socket) {
+        socket.emit('call:invite', {
+          toUserId: conversation.otherUser.id,
+          conversationId: conversation.id,
+          mode,
+        });
+      }
+    }
+    if (notify) {
+      outgoingRingRef.current = conversation.id;
+      await startRingPulse('outgoing');
+    }
+
+    if (log) {
+      logCallMemo(conversation.id, 'Started a call');
+    }
+
+    if (!callSession) {
+      setIsCallAuthLoading(true);
+      memoApi
+        .getCallToken(conversation.id)
+        .then((res) => {
+          const normalized = normalizeCallSession(res.data);
+          if (!normalized) {
+            setCallAuthError('Invalid call token response.');
+            return;
+          }
+          setCallSession(normalized);
+        })
+        .catch((error) => {
+          if (error instanceof ApiError) {
+            const message =
+              (error.body && (error.body.message || error.body.error)) ||
+              error.message ||
+              'Unable to start call authentication.';
+            setCallAuthError(String(message));
+          } else {
+            setCallAuthError('Unable to start call authentication.');
+          }
+        })
+        .finally(() => setIsCallAuthLoading(false));
+    }
+  };
+
+  const handleAcceptIncomingCall = async () => {
+    if (!incomingCall) return;
+    stopRingPulse();
+    const conversation =
+      conversations.find((c) => c.id === incomingCall.conversationId) || null;
+    if (!conversation) {
+      setIncomingCall(null);
+      return;
+    }
+    const socket = socketRef.current;
+    if (socket) {
+      socket.emit('call:accept', {
+        toUserId: incomingCall.fromUserId,
+        conversationId: incomingCall.conversationId,
+      });
+    }
+    setIncomingCall(null);
+    await openCall(conversation, incomingCall.mode, { notify: false, log: false });
+  };
+
+  const handleRejectIncomingCall = async () => {
+    if (!incomingCall) return;
+    stopRingPulse();
+    const socket = socketRef.current;
+    if (socket) {
+      socket.emit('call:reject', {
+        toUserId: incomingCall.fromUserId,
+        conversationId: incomingCall.conversationId,
+      });
+    }
+    logCallMemo(incomingCall.conversationId, 'Call rejected');
+    setIncomingCall(null);
+  };
+
+  const handleOpenCallPicker = (mode: 'voice' | 'video') => {
+    setPendingCallMode(mode);
+    setIsCallPickerOpen(true);
+  };
+
+  const handleStartCallForAssociate = async (associate: User) => {
+    const conversation = await ensureConversation(associate);
+    if (!conversation) return;
+    setIsCallPickerOpen(false);
+    await openCall(conversation, pendingCallMode, { notify: true, log: true });
+  };
+
+  const handleStartNetworkCall = async () => {
+    const trimmed = networkMatrixId.trim();
+    if (!trimmed) return;
+    try {
+      setIsNetworkCallLoading(true);
+      const result = await users.getByMatrixUserId(trimmed);
+      const associate = result.data as User;
+      const conversation = await ensureConversation(associate);
+      if (!conversation) return;
+      setIsNetworkCallOpen(false);
+      setNetworkMatrixId('');
+      await openCall(conversation, pendingCallMode, { notify: true, log: true });
+    } catch (error: any) {
+      showToast(error?.message || 'Matrix ID not found.');
+    } finally {
+      setIsNetworkCallLoading(false);
+    }
+  };
+
+  const toggleMic = async () => {
+    const room = callRoomRef.current;
+    if (!room) return;
+    const nextMuted = !isMicMuted;
+    await room.localParticipant.setMicrophoneEnabled(!nextMuted);
+    setIsMicMuted(nextMuted);
+  };
+
+  const enableCamera = async (enabled: boolean) => {
+    const room = callRoomRef.current;
+    if (!room) return;
+
+    try {
+      const publication = await room.localParticipant.setCameraEnabled(enabled);
+      if (enabled && !publication) {
+        setIsCameraOff(true);
+        return;
+      }
+      setIsCameraOff(!enabled);
+      return;
+    } catch (error) {
+      const name = (error as Error | undefined)?.name || '';
+      if (enabled && name === 'NotFoundError') {
+        try {
+          const devices = await Room.getLocalDevices('videoinput', true);
+          if (devices.length > 0) {
+            const fallbackPub = await room.localParticipant.setCameraEnabled(true, {
+              deviceId: devices[0].deviceId,
+            });
+            if (!fallbackPub) {
+              setIsCameraOff(true);
+              return;
+            }
+            setIsCameraOff(false);
+            return;
+          }
+        } catch {
+          // fall through to disable
+        }
+      }
+      setIsCameraOff(true);
+    }
+  };
+
+  const toggleCamera = async () => {
+    const room = callRoomRef.current;
+    if (!room) return;
+    const nextOff = !isCameraOff;
+    try {
+      await enableCamera(!nextOff);
+    } catch {
+      setIsCameraOff(true);
+    }
+  };
+
+  const toggleScreenShare = async () => {
+    const room = callRoomRef.current;
+    if (!room) return;
+    const nextSharing = !isScreenSharing;
+    await room.localParticipant.setScreenShareEnabled(nextSharing);
+    setIsScreenSharing(nextSharing);
+  };
+
+  const switchCallMode = async (mode: 'voice' | 'video') => {
+    if (callMode === mode) return;
+    setCallMode(mode);
+    if (mode === 'video') {
+      setIsCameraOff(false);
+      await enableCamera(true);
+      return;
+    }
+    setIsCameraOff(true);
+    await enableCamera(false);
+  };
+
+  const closeCall = (options: { notifyPeer?: boolean } = {}) => {
+    const { notifyPeer = true } = options;
+    stopRingPulse();
+    outgoingRingRef.current = null;
+    if (notifyPeer && activeCallConversationId) {
+      const conversation = conversations.find((c) => c.id === activeCallConversationId);
+      const socket = socketRef.current;
+      if (conversation && socket) {
+        socket.emit('call:end', {
+          toUserId: conversation.otherUser.id,
+          conversationId: conversation.id,
+        });
+      }
+    }
+    callRoomRef.current?.disconnect();
+    callRoomRef.current = null;
+    setCallRoomInstance(null);
+    setIsCallOpen(false);
+    setIsCallFullscreen(false);
+    setCallSession(null);
+    setActiveCallConversationId(null);
+  };
+
   const resetContactForm = () => {
     setContactForm({ name: '', email: '', phone: '', label: '' });
     setContactError('');
@@ -591,7 +1538,9 @@ export default function MemosPage() {
 
   const handleSendMemo = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedConversation || isSending) return;
+    if (isSending) return;
+    const isGroupMode = activePanel === 'groups' && selectedGroupId;
+    if (!selectedConversation && !isGroupMode) return;
 
     const memoContent = newMemo.trim();
     if (!memoContent && attachments.length === 0) return;
@@ -625,31 +1574,63 @@ export default function MemosPage() {
         isDeleted: false,
         createdAt: new Date().toISOString(),
       };
-      setMemos((prev) => [...prev, tempMemo]);
 
-      const response = await memoApi.sendMemo(selectedConversation.id, {
-        content: memoContent || undefined,
-        mediaUrls,
-        mediaTypes,
-        memoType,
-      });
-      // Replace temp memo with real one
-      setMemos((prev) =>
-        prev.map((m) => (m.id === tempMemo.id ? response.data : m))
-      );
+      if (isGroupMode) {
+        setGroupMemos((prev) => [...prev, tempMemo]);
+        const response = await memoApi.sendGroupMemo(selectedGroupId, {
+          content: memoContent || undefined,
+          mediaUrls,
+          mediaTypes,
+          memoType,
+        });
+        setGroupMemos((prev) =>
+          prev.map((m) => (m.id === tempMemo.id ? response.data : m))
+        );
+      } else if (selectedConversation) {
+        setMemos((prev) => [...prev, tempMemo]);
+        const response = await memoApi.sendMemo(selectedConversation.id, {
+          content: memoContent || undefined,
+          mediaUrls,
+          mediaTypes,
+          memoType,
+        });
+        setMemos((prev) =>
+          prev.map((m) => (m.id === tempMemo.id ? response.data : m))
+        );
+      }
     } catch (error) {
       console.error('Failed to send memo:', error);
       // Remove temp memo on error
-      setMemos((prev) => prev.filter((m) => !m.id.startsWith('temp-')));
+      if (activePanel === 'groups') {
+        setGroupMemos((prev) => prev.filter((m) => !m.id.startsWith('temp-')));
+      } else {
+        setMemos((prev) => prev.filter((m) => !m.id.startsWith('temp-')));
+      }
       setNewMemo(memoContent); // Restore memo
       setAttachments(pendingAttachments);
     } finally {
       setIsSending(false);
       const socket = socketRef.current;
-      if (socket && selectedConversation?.id) {
+      if (socket && selectedConversation?.id && activePanel !== 'groups') {
         socket.emit('typing:stop', { conversationId: selectedConversation.id });
       }
       inputRef.current?.focus();
+    }
+  };
+
+  const handleCreatePost = async () => {
+    const text = postDraft.trim();
+    if (!text) return;
+    setIsPosting(true);
+    setPostError('');
+    try {
+      await posts.create({ content: text, visibility: 'PUBLIC' });
+      setPostDraft('');
+      showToast('Post shared.');
+    } catch (error: any) {
+      setPostError(error?.message || 'Failed to create post');
+    } finally {
+      setIsPosting(false);
     }
   };
 
@@ -682,6 +1663,19 @@ export default function MemosPage() {
       associate.username.toLowerCase().includes(contactSearchTerm)
     );
   });
+  const callConversations = conversations
+    .filter((c) => c.lastMemo?.memoType === 'CALL')
+    .sort((a, b) => {
+      const aTime = a.lastMemoAt ? new Date(a.lastMemoAt).getTime() : 0;
+      const bTime = b.lastMemoAt ? new Date(b.lastMemoAt).getTime() : 0;
+      return bTime - aTime;
+    });
+  const displayCallConversations = callConversations.filter((conversation) => {
+    if (!contactSearchTerm) return true;
+    const name = resolveDisplayName(conversation.otherUser).toLowerCase();
+    const username = conversation.otherUser.username.toLowerCase();
+    return name.includes(contactSearchTerm) || username.includes(contactSearchTerm);
+  });
   const filteredOtherContacts = externalContacts.filter((contact) => {
     if (!contactSearchTerm) return true;
     const haystack = [
@@ -696,12 +1690,80 @@ export default function MemosPage() {
   });
   const showAssociates = contactFilter !== 'others';
   const showOthers = contactFilter !== 'associates';
+  const selectedGroup = selectedGroupId
+    ? groups.find((g) => g.id === selectedGroupId) ?? null
+    : null;
+  const displayGroups = groups.filter((group) => {
+    if (!contactSearchTerm) return true;
+    return group.name.toLowerCase().includes(contactSearchTerm);
+  });
+  const participantLookup = useMemo(() => {
+    const map = new Map<string, User>();
+    const mapById = new Map<string, User>();
+    if (currentUser?.matrixUserId) {
+      map.set(currentUser.matrixUserId, currentUser);
+    }
+    if (currentUser?.id) {
+      mapById.set(currentUser.id, currentUser);
+    }
+    associates.forEach((user) => {
+      if (user.matrixUserId) map.set(user.matrixUserId, user);
+      mapById.set(user.id, user);
+    });
+    conversations.forEach((conversation) => {
+      const user = conversation.otherUser;
+      if (user?.matrixUserId) map.set(user.matrixUserId, user);
+      if (user?.id) mapById.set(user.id, user);
+    });
+    return { byMatrix: map, byId: mapById };
+  }, [currentUser, associates, conversations]);
+  const resolveParticipant = (identity?: string | null, isLocal?: boolean): ParticipantInfo => {
+    if (isLocal) {
+      return {
+        name: 'ME',
+        avatar: currentUser?.avatar ?? null,
+        isLocal: true,
+      };
+    }
+    const matrixId = resolveMatrixUserId(identity ?? undefined);
+    const userId = resolveUserIdFromIdentity(identity ?? undefined);
+    const user =
+      (matrixId && participantLookup.byMatrix.get(matrixId)) ||
+      (userId && participantLookup.byId.get(userId));
+    if (user) {
+      return {
+        name: resolveDisplayName(user),
+        avatar: user.avatar ?? null,
+        isLocal: false,
+      };
+    }
+    return {
+      name: 'Connected',
+      avatar: null,
+      isLocal: false,
+    };
+  };
+  const unreadMemoCount = conversations.reduce(
+    (sum, convo) => sum + (convo.unreadCount || 0),
+    0
+  );
+  const callCount = callConversations.length;
+  const groupsCount = groups.length;
+  const isMessagePanel = activePanel === 'messages';
+  const isCallPanel = activePanel === 'calls';
+  const isStatusPanel = activePanel === 'status';
+  const isGroupPanel = activePanel === 'groups';
   const memoSearchTerm = memoSearchQuery.trim().toLowerCase();
   const visibleMemos = memoSearchTerm
     ? memos.filter((memo) =>
         (memo.content || '').toLowerCase().includes(memoSearchTerm)
       )
     : memos;
+  const visibleGroupMemos = memoSearchTerm
+    ? groupMemos.filter((memo) =>
+        (memo.content || '').toLowerCase().includes(memoSearchTerm)
+      )
+    : groupMemos;
 
   if (!isAuthenticated) {
     return (
@@ -716,195 +1778,292 @@ export default function MemosPage() {
   }
 
   return (
-    <div className="h-full min-h-0">
-      <div className="flex h-full min-h-0 w-full">
-        <div className="flex-1 flex min-h-0 w-full">
-                    {/* Icon Rail */}
-          <div className="hidden md:flex w-[56px] flex-col items-center gap-3 py-4 border-r border-border bg-muted/30">
-            <Avatar src={currentUser?.avatar} name={resolveDisplayName(currentUser)} size="sm" />
+    <div className="h-full min-h-0 flex flex-col">
+      <audio ref={ringAudioRef} preload="auto" src="/sounds/call-beep-1s.wav" />
+      <audio ref={ringOutgoingAudioRef} preload="auto" src="/sounds/call-ringback-1s.wav" />
+      <div className="flex flex-1 min-h-0 w-full">
+        {/* Icon Rail */}
+          <div className="hidden md:flex w-[68px] flex-col items-center gap-3 py-4 border-r border-border bg-muted/30">
+            <div className="w-10 h-10 rounded-2xl bg-white/70 dark:bg-white/10 flex items-center justify-center">
+              <img src="/nav/messaging_a.png" alt="Memos" className="w-6 h-6" />
+            </div>
             <div className="w-8 h-px bg-border" />
-            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
+            <button
+              type="button"
+              onClick={() => setActivePanel('messages')}
+              className={clsx(
+                'relative p-2 rounded-lg transition',
+                activePanel === 'messages'
+                  ? 'bg-emerald-900/60'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              )}
+              title="Messages"
+            >
               <img
-                src="/nav/messaging_i.png"
-                alt="Memos"
-                className="w-5 h-5 block dark:hidden"
+                src={activePanel === 'messages' ? '/nav/admin_a.png' : '/nav/admin_i.png'}
+                alt="Messages"
+                className={clsx('w-5 h-5', activePanel !== 'messages' && isDark && 'invert')}
               />
-              <img
-                src="/nav/messaging_iw.png"
-                alt="Memos"
-                className="w-5 h-5 hidden dark:block"
-              />
+              {unreadMemoCount > 0 && (
+                <span className="absolute -top-1 -right-1 text-[10px] bg-emerald-600 text-white rounded-full px-1.5 py-0.5">
+                  {unreadMemoCount}
+                </span>
+              )}
             </button>
-            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
+            <button
+              type="button"
+              onClick={() => setActivePanel('calls')}
+              className={clsx(
+                'relative p-2 rounded-lg transition',
+                activePanel === 'calls'
+                  ? 'bg-emerald-900/60'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              )}
+              title="Calls"
+            >
               <Phone className="w-5 h-5" />
+              {callCount > 0 && (
+                <span className="absolute -top-1 -right-1 text-[10px] bg-emerald-600 text-white rounded-full px-1.5 py-0.5">
+                  {callCount}
+                </span>
+              )}
             </button>
-            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
-              <Video className="w-5 h-5" />
-            </button>
-            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
-              <Search className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Contacts Panel */}
-          <div
-            className={clsx(
-              'w-full md:w-80 border-l border-border bg-muted/20 flex flex-col order-3',
-              showMobileChat && 'hidden md:flex'
-            )}
-          >
-                      {/* Header */}
-          <div className="p-4 border-b border-border">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-foreground">Contacts</h2>
-              <button
-                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
-                onClick={() => setIsContactDialogOpen(true)}
-              >
-                <UserPlus className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="relative mb-3">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search contacts"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="input-field pl-10 py-2"
+            <button
+              type="button"
+              onClick={() => setActivePanel('status')}
+              className={clsx(
+                'p-2 rounded-lg transition',
+                activePanel === 'status'
+                  ? 'bg-emerald-900/60'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              )}
+              title="Status"
+            >
+              <img
+                src={activePanel === 'status' ? '/nav/feedback_a.png' : '/nav/feedback_w.png'}
+                alt="Status"
+                className="w-5 h-5"
               />
-            </div>
-            <div className="flex gap-2">
-              {(['all', 'associates', 'others'] as const).map((filter) => (
-                <button
-                  key={filter}
-                  type="button"
-                  onClick={() => setContactFilter(filter)}
-                  className={clsx(
-                    'px-3 py-1 rounded-full text-xs font-medium transition',
-                    contactFilter === filter
-                      ? 'bg-primary/20 text-primary'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                  )}
-                >
-                  {filter === 'all' ? 'All' : filter === 'associates' ? 'Associates' : 'Other'}
-                </button>
-              ))}
-            </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActivePanel('groups')}
+              className={clsx(
+                'relative p-2 rounded-lg transition',
+                activePanel === 'groups'
+                  ? 'bg-emerald-900/60'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              )}
+              title="Groups"
+            >
+              <img
+                src={activePanel === 'groups' ? '/nav/associates_a.png' : '/nav/associates_i.png'}
+                alt="Groups"
+                className={clsx('w-5 h-5', activePanel !== 'groups' && isDark && 'invert')}
+              />
+              {groupsCount > 0 && (
+                <span className="absolute -top-1 -right-1 text-[10px] bg-emerald-600 text-white rounded-full px-1.5 py-0.5">
+                  {groupsCount}
+                </span>
+              )}
+            </button>
           </div>
 
-          {/* Associates */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-4">
-            {showAssociates && (
-              <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
-                  The Vote Associates
-                </p>
-                {isAssociatesLoading ? (
-                  <p className="text-sm text-muted-foreground">Loading contacts...</p>
-                ) : displayAssociates.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No associates found.</p>
-                ) : (
-                  displayAssociates.map(({ associate, conversation }) => (
-                    <button
-                      key={associate.id}
-                      onClick={() => handleSelectAssociate(associate)}
-                      className={clsx(
-                        'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
-                        selectedConversation?.id === conversation?.id
-                          ? 'bg-emerald-900/60'
-                          : 'hover:bg-muted/30 dark:hover:bg-white/5'
-                      )}
-                    >
-                      <Avatar
-                        src={associate.avatar}
-                        name={resolveDisplayName(associate)}
-                        size="md"
-                      />
-                      <div className="flex-1 text-left min-w-0">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium text-foreground truncate">
-                            {resolveDisplayName(associate)}
-                          </span>
-                          {conversation?.lastMemoAt && (
-                            <span className="text-xs text-muted-foreground">
-                              {formatDistanceToNow(new Date(conversation.lastMemoAt), {
-                                addSuffix: false,
-                              })}
-                            </span>
-                          )}
-                        </div>
-                        {conversation?.lastMemo ? (
-                          <p className="text-sm text-muted-foreground truncate">
-                            {conversation.lastMemo.content}
-                          </p>
-                        ) : (
-                          <p className="text-sm text-muted-foreground truncate">
-                            @{associate.username}
-                          </p>
-                        )}
-                      </div>
-                      {conversation?.unreadCount ? (
-                        <span className="text-xs bg-primary text-white rounded-full px-2 py-0.5">
-                          {conversation.unreadCount}
-                        </span>
-                      ) : null}
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-
-            {showOthers && (
-              <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
-                  Other Contacts
-                </p>
-                {isContactsLoading ? (
-                  <p className="text-sm text-muted-foreground">Loading contacts...</p>
-                ) : filteredOtherContacts.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No other contacts found.</p>
-                ) : (
-                  filteredOtherContacts.map((contact) => (
-                    <div
-                      key={contact.id}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl border bg-card border-transparent dark:bg-transparent dark:border-white/70"
-                    >
-                      <div className="w-10 h-10 rounded-full bg-emerald-900/60 flex items-center justify-center text-xs font-semibold text-emerald-50">
-                        {contact.name
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .slice(0, 2)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{contact.name}</p>
-                        {contact.label && (
-                          <p className="text-xs text-muted-foreground truncate">{contact.label}</p>
-                        )}
-                        {contact.email && (
-                          <p className="text-xs text-muted-foreground truncate">{contact.email}</p>
-                        )}
-                        {contact.phone && (
-                          <p className="text-xs text-muted-foreground truncate">{contact.phone}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-          {/* Chat Area */}
+        {/* Chat Area */}
           <div
             className={clsx(
-              'flex-[1.5] flex flex-col order-2 max-w-none w-full min-w-0',
+              'flex-[1.5] flex flex-col order-2 max-w-none w-full min-w-0 relative',
               !showMobileChat && 'hidden md:flex'
             )}
           >
-            {selectedConversation ? (
+            {callBannerMessage && (
+              <div className="absolute top-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-rose-400/50 bg-rose-100/90 px-4 py-2 text-xs font-semibold text-rose-900 shadow-lg">
+                {callBannerMessage}
+              </div>
+            )}
+            {isCallOpen && selectedConversation && (
+              <div
+                className={clsx(
+                  'bg-emerald-950/95 border border-emerald-700/50 flex flex-col',
+                  isCallFullscreen
+                    ? 'fixed inset-0 z-50'
+                    : 'absolute inset-0 z-30 m-4 rounded-2xl overflow-hidden'
+                )}
+              >
+                <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-800/60">
+                  <div>
+                    <div className="text-xs uppercase tracking-[0.3em] text-emerald-300/80">
+                      The Vote Memos
+                    </div>
+                    <div className="text-sm text-emerald-100">
+                      {callMode === 'video' ? 'Video Call' : 'Voice Call'} ·{' '}
+                      {resolveDisplayName(selectedConversation.otherUser)}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center rounded-full border border-emerald-600/50 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => switchCallMode('voice')}
+                        className={clsx(
+                          'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
+                          callMode === 'voice'
+                            ? 'bg-emerald-500/70 text-emerald-950'
+                            : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
+                        )}
+                      >
+                        Voice
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => switchCallMode('video')}
+                        className={clsx(
+                          'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
+                          callMode === 'video'
+                            ? 'bg-emerald-500/70 text-emerald-950'
+                            : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
+                        )}
+                      >
+                        Video
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsCallFullscreen((prev) => !prev)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-emerald-700/60 hover:bg-emerald-600/70"
+                    >
+                      {isCallFullscreen ? (
+                        <Minimize2 className="h-4 w-4" />
+                      ) : (
+                        <Maximize2 className="h-4 w-4" />
+                      )}
+                      {isCallFullscreen ? 'Exit' : 'Full'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => closeCall()}
+                      className="flex items-center gap-2 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-rose-600/80 hover:bg-rose-500/90"
+                    >
+                      <PhoneOff className="h-4 w-4" />
+                      End Call
+                    </button>
+                  </div>
+                </div>
+                <div className="relative flex-1 bg-black">
+                  {callSession ? (
+                    <LiveKitRoom
+                      token={callSession.token}
+                      serverUrl={callSession.url}
+                      connect={callConnectEnabled}
+                      room={callRoomInstance ?? undefined}
+                      options={{
+                        reconnectPolicy: {
+                          nextRetryDelayInMs: (context) => {
+                            if (context.retryCount >= 3) return null;
+                            return Math.min(1000 * (context.retryCount + 1), 3000);
+                          },
+                        },
+                      }}
+                      data-lk-theme="default"
+                      className="absolute inset-0 z-0"
+                      onConnected={() => {
+                        const room = callRoomRef.current;
+                        if (!room?.localParticipant) return;
+                        room.localParticipant.setMicrophoneEnabled(!isMicMuted);
+                        const shouldEnableCamera = callMode === 'video' && !isCameraOff;
+                        enableCamera(shouldEnableCamera);
+                      }}
+                      onDisconnected={() => {
+                        callRoomRef.current = null;
+                        closeCall({ notifyPeer: false });
+                      }}
+                      onError={() => {
+                        setCallRuntimeError(
+                          'LiveKit connection failed. Check your server URL and credentials.'
+                        );
+                        setCallConnectEnabled(false);
+                      }}
+                    >
+                      <RoomAudioRenderer />
+                      <CallStage mode={callMode} resolveParticipant={resolveParticipant} />
+                    </LiveKitRoom>
+                  ) : (
+                    <div className="h-full flex items-center justify-center text-emerald-100/70">
+                      Select a conversation to start a call.
+                    </div>
+                  )}
+                  <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-black/75 border border-white/10 rounded-full px-4 py-3 shadow-xl">
+                    <button
+                      type="button"
+                      onClick={toggleMic}
+                      className={clsx(
+                        'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
+                        isMicMuted
+                          ? 'bg-rose-600/80 border-rose-400/60'
+                          : 'bg-emerald-900/70 border-emerald-500/40 hover:bg-emerald-800/80'
+                      )}
+                      title={isMicMuted ? 'Unmute' : 'Mute'}
+                    >
+                      {isMicMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleCamera}
+                      className={clsx(
+                        'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
+                        isCameraOff
+                          ? 'bg-rose-600/80 border-rose-400/60'
+                          : 'bg-emerald-900/70 border-emerald-500/40 hover:bg-emerald-800/80'
+                      )}
+                      title={isCameraOff ? 'Camera On' : 'Camera Off'}
+                    >
+                      {isCameraOff ? <VideoOff className="h-5 w-5" /> : <Camera className="h-5 w-5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleScreenShare}
+                      className={clsx(
+                        'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
+                        isScreenSharing
+                          ? 'bg-emerald-500/80 border-emerald-300/60 text-emerald-950'
+                          : 'bg-emerald-900/70 border-emerald-500/40 hover:bg-emerald-800/80'
+                      )}
+                      title={isScreenSharing ? 'Stop Sharing' : 'Share Screen'}
+                    >
+                      {isScreenSharing ? (
+                        <ScreenShareOff className="h-5 w-5" />
+                      ) : (
+                        <ScreenShare className="h-5 w-5" />
+                      )}
+                    </button>
+                    <div className="hidden sm:flex flex-col pl-2">
+                      <span className="text-[10px] uppercase tracking-[0.3em] text-emerald-200">
+                        Powered by Element
+                      </span>
+                      <span className="text-xs text-white/70">Room: {callRoomId || '—'}</span>
+                    </div>
+                  </div>
+                  {callAuthError && (
+                    <div className="absolute top-4 right-4 bg-rose-600/90 text-white text-xs px-3 py-2 rounded-lg">
+                      {callAuthError}
+                    </div>
+                  )}
+                  {callRuntimeError && !callAuthError && (
+                    <div className="absolute top-4 right-4 bg-rose-600/90 text-white text-xs px-3 py-2 rounded-lg">
+                      {callRuntimeError}
+                    </div>
+                  )}
+                  {isCallAuthLoading && (
+                    <div className="absolute top-4 left-4 bg-emerald-900/80 text-emerald-100 text-xs px-3 py-2 rounded-lg">
+                      Syncing your Matrix session...
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {isMessagePanel && selectedConversation && (
               <>
                 {/* Chat Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border">
@@ -943,10 +2102,24 @@ export default function MemosPage() {
                         className="input-field pl-9 py-1.5 text-sm w-48"
                       />
                     </div>
-                    <button className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        selectedConversation && openCall(selectedConversation, 'voice')
+                      }
+                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+                      title="Start voice call"
+                    >
                       <Phone className="w-5 h-5" />
                     </button>
-                    <button className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        selectedConversation && openCall(selectedConversation, 'video')
+                      }
+                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+                      title="Start video call"
+                    >
                       <Video className="w-5 h-5" />
                     </button>
                     <button className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg">
@@ -956,7 +2129,11 @@ export default function MemosPage() {
                 </div>
 
                 {/* Memos */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                <div className="relative flex-1 overflow-y-auto p-4 space-y-4">
+                  <div
+                    className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
+                    style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
+                  />
                   {isMemosLoading ? (
                     <div className="flex items-center justify-center h-full">
                       <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
@@ -1125,9 +2302,9 @@ export default function MemosPage() {
                         );
                       })}
                       {memoSearchTerm && visibleMemos.length === 0 && (
-                          <p className="text-sm text-muted-foreground text-center py-8">
-                            No memos match your search.
-                          </p>
+                        <p className="text-sm text-muted-foreground text-center py-8">
+                          No memos match your search.
+                        </p>
                       )}
                       <div ref={memosEndRef} />
                     </>
@@ -1252,8 +2429,364 @@ export default function MemosPage() {
                   </div>
                 </form>
               </>
-            ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
+            )}
+
+            {isGroupPanel && selectedGroup && (
+              <>
+                <div className="flex items-center justify-between p-4 border-b border-border">
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setShowMobileChat(false)}
+                      className="md:hidden p-2 -ml-2 text-muted-foreground hover:text-foreground"
+                    >
+                      <ArrowLeft className="w-5 h-5" />
+                    </button>
+                    <Avatar src={selectedGroup.avatar} name={selectedGroup.name} size="md" />
+                    <div>
+                      <h2 className="font-semibold text-foreground">{selectedGroup.name}</h2>
+                      <p className="text-sm text-muted-foreground">
+                        {selectedGroup.memberCount} members
+                      </p>
+                    </div>
+                  </div>
+                  <div className="relative hidden sm:block">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <input
+                      type="text"
+                      value={memoSearchQuery}
+                      onChange={(e) => setMemoSearchQuery(e.target.value)}
+                      placeholder="Search memos"
+                      className="input-field pl-9 py-1.5 text-sm w-48"
+                    />
+                  </div>
+                </div>
+
+                <div className="relative flex-1 overflow-y-auto p-4 space-y-4">
+                  <div
+                    className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
+                    style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
+                  />
+                  {isGroupMemosLoading ? (
+                    <div className="flex items-center justify-center h-full">
+                      <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
+                    </div>
+                  ) : groupMemos.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-full text-center">
+                      <Avatar src={selectedGroup.avatar} name={selectedGroup.name} size="xl" className="mb-4" />
+                      <h3 className="font-semibold text-foreground mb-1">{selectedGroup.name}</h3>
+                      <p className="text-muted-foreground text-sm">
+                        Start the conversation with your group.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      {visibleGroupMemos.map((memo, index, list) => {
+                        const isOwn = memo.sender.id === currentUser?.id;
+                        const showAvatar =
+                          !isOwn &&
+                          (index === 0 || list[index - 1].sender.id !== memo.sender.id);
+
+                        return (
+                          <div
+                            key={memo.id}
+                            className={clsx('flex items-end gap-2', isOwn && 'flex-row-reverse')}
+                          >
+                            {showAvatar ? (
+                              <Avatar
+                                src={memo.sender.avatar}
+                                name={resolveDisplayName(memo.sender)}
+                                size="sm"
+                              />
+                            ) : (
+                              !isOwn && <div className="w-8" />
+                            )}
+                            <div
+                              className={clsx(
+                                'max-w-[70%] px-4 py-2 rounded-2xl',
+                                isOwn
+                                  ? 'bg-emerald-950/70 text-emerald-50 rounded-br-md'
+                                  : 'bg-emerald-800/70 text-emerald-50 rounded-bl-md'
+                              )}
+                            >
+                              {stripRepostMarker(memo.content) ? (
+                                <p>{stripRepostMarker(memo.content)}</p>
+                              ) : null}
+                              {memo.mediaUrls.length > 0 && (() => {
+                                const apiOrigin = API_URL.replace(/\/api\/v1$/, '');
+                                const resolveUrl = (raw: string) =>
+                                  raw.startsWith('http') || raw.startsWith('data:')
+                                    ? raw
+                                    : `${apiOrigin}${raw.startsWith('/') ? '' : '/'}${raw}`;
+                                const inferType = (url: string) => {
+                                  const lower = url.toLowerCase();
+                                  if (lower.startsWith('data:image/')) return 'image';
+                                  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.gif') || lower.endsWith('.webp')) return 'image';
+                                  if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) return 'video';
+                                  if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.ogg')) return 'audio';
+                                  return '';
+                                };
+                                const entries = memo.mediaUrls.map((raw, idx) => {
+                                  const src = resolveUrl(raw);
+                                  const type = memo.mediaTypes[idx] || inferType(src);
+                                  return { src, type };
+                                });
+                                const imageItems = entries.filter((e) => String(e.type).startsWith('image')).map((e) => ({ src: e.src }));
+                                const otherItems = entries.filter((e) => !String(e.type).startsWith('image'));
+
+                                return (
+                                  <div className="mt-2 space-y-2">
+                                    {imageItems.length > 0 && (
+                                      <ImageGroup images={imageItems} />
+                                    )}
+                                    {otherItems.map((item, idx) => {
+                                      if (String(item.type).startsWith('video')) {
+                                        return (
+                                          <video
+                                            key={`${memo.id}-video-${idx}`}
+                                            src={item.src}
+                                            controls
+                                            className="rounded-lg max-w-full"
+                                          />
+                                        );
+                                      }
+                                      if (String(item.type).startsWith('audio')) {
+                                        return (
+                                          <audio
+                                            key={`${memo.id}-audio-${idx}`}
+                                            src={item.src}
+                                            controls
+                                            className="w-full"
+                                          />
+                                        );
+                                      }
+                                      return (
+                                        <a
+                                          key={`${memo.id}-file-${idx}`}
+                                          href={item.src}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="text-xs underline"
+                                        >
+                                          Open attachment
+                                        </a>
+                                      );
+                                    })}
+                                  </div>
+                                );
+                              })()}
+                              <div className="flex items-center gap-1 mt-1 text-xs text-emerald-100/70">
+                                <span>{formatMemoTime(memo.createdAt)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {memoSearchTerm && visibleGroupMemos.length === 0 && (
+                        <p className="text-sm text-muted-foreground text-center py-8">
+                          No memos match your search.
+                        </p>
+                      )}
+                      <div ref={memosEndRef} />
+                    </>
+                  )}
+                </div>
+
+                {/* Memo Input */}
+                <form onSubmit={handleSendMemo} className="p-4 border-t border-border">
+                  {attachments.length > 0 && (
+                    <div className="mb-3 flex flex-wrap gap-2">
+                      {attachments.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground"
+                        >
+                          <span className="truncate max-w-[160px]">{item.file.name}</span>
+                          <button
+                            type="button"
+                            className="text-foreground/60 hover:text-foreground"
+                            onClick={() => removeAttachment(item.id)}
+                          >
+                            x
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      ref={imageInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => addAttachment(e.target.files, 'image')}
+                    />
+                    <input
+                      ref={videoInputRef}
+                      type="file"
+                      accept="video/*"
+                      className="hidden"
+                      onChange={(e) => addAttachment(e.target.files, 'video')}
+                    />
+                    <input
+                      ref={audioInputRef}
+                      type="file"
+                      accept="audio/*"
+                      className="hidden"
+                      onChange={(e) => addAttachment(e.target.files, 'audio')}
+                    />
+                    <input
+                      ref={cameraInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => addAttachment(e.target.files, 'camera')}
+                    />
+                    <input
+                      ref={documentInputRef}
+                      type="file"
+                      multiple
+                      accept="application/*,text/*,image/*,video/*,audio/*"
+                      className="hidden"
+                      onChange={handleDocumentSelect}
+                    />
+                    <button
+                      type="button"
+                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+                      onClick={() => imageInputRef.current?.click()}
+                    >
+                      <ImageIcon className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+                      onClick={() => videoInputRef.current?.click()}
+                    >
+                      <Video className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+                      onClick={() => audioInputRef.current?.click()}
+                    >
+                      <Mic className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+                      onClick={() => cameraInputRef.current?.click()}
+                    >
+                      <Camera className="w-5 h-5" />
+                    </button>
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={newMemo}
+                      onChange={(e) => setNewMemo(e.target.value)}
+                      placeholder="Type a memo..."
+                      className="input-field flex-1 py-2"
+                    />
+                    <button type="button" className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg">
+                      <Smile className="w-5 h-5" />
+                    </button>
+                    <Button
+                      type="submit"
+                      disabled={(!newMemo.trim() && attachments.length === 0) || isSending}
+                      size="sm"
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </form>
+              </>
+            )}
+
+            {isCallPanel && (
+              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
+                <div
+                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
+                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
+                />
+                <div className="max-w-xl w-full space-y-4">
+                  <h2 className="text-2xl font-semibold text-foreground">Call Center</h2>
+                  <p className="text-muted-foreground">
+                    Start a new call with an associate or dial a Matrix ID directly.
+                  </p>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <Button type="button" onClick={() => handleOpenCallPicker(pendingCallMode)}>
+                      Start Call
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={() => setIsNetworkCallOpen(true)}>
+                      Network Call
+                    </Button>
+                  </div>
+                  <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                    <button
+                      type="button"
+                      onClick={() => setPendingCallMode('voice')}
+                      className={clsx(
+                        'px-3 py-1 rounded-full border',
+                        pendingCallMode === 'voice'
+                          ? 'border-emerald-500 text-emerald-600'
+                          : 'border-border'
+                      )}
+                    >
+                      Voice
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingCallMode('video')}
+                      className={clsx(
+                        'px-3 py-1 rounded-full border',
+                        pendingCallMode === 'video'
+                          ? 'border-emerald-500 text-emerald-600'
+                          : 'border-border'
+                      )}
+                    >
+                      Video
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {isStatusPanel && (
+              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
+                <div
+                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
+                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
+                />
+                <div className="w-full max-w-2xl text-left space-y-4">
+                  <h2 className="text-2xl font-semibold text-foreground">Create a Post</h2>
+                  <Card className="p-4 space-y-3">
+                    <textarea
+                      value={postDraft}
+                      onChange={(e) => setPostDraft(e.target.value)}
+                      placeholder="Share an update..."
+                      className="w-full min-h-[120px] bg-transparent outline-none resize-none text-foreground"
+                    />
+                    {postError && <p className="text-sm text-rose-500">{postError}</p>}
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        onClick={handleCreatePost}
+                        disabled={!postDraft.trim() || isPosting}
+                      >
+                        {isPosting ? 'Posting...' : 'Post'}
+                      </Button>
+                    </div>
+                  </Card>
+                </div>
+              </div>
+            )}
+
+            {isMessagePanel && !selectedConversation && (
+              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
+                <div
+                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
+                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
+                />
                 <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
                   <img
                     src="/nav/messaging_i.png"
@@ -1333,8 +2866,371 @@ export default function MemosPage() {
                 </div>
               </div>
             )}
+
+            {isGroupPanel && !selectedGroup && (
+              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
+                <div
+                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
+                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
+                />
+                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+                  <img
+                    src="/nav/associates_i.png"
+                    alt="Groups"
+                    className={clsx('w-10 h-10', isDark && 'invert')}
+                  />
+                </div>
+                <h2 className="text-xl font-semibold text-foreground mb-2">Your Groups</h2>
+                <p className="text-muted-foreground max-w-sm mb-6">
+                  Select a group to start chatting together.
+                </p>
+              </div>
+            )}
+          </div>
+
+        {/* Contacts Panel */}
+        <div
+          className={clsx(
+            'w-full md:w-80 border-l border-border bg-muted/20 flex flex-col order-3',
+            showMobileChat && 'hidden md:flex'
+          )}
+        >
+          {/* Header */}
+          <div className="p-4 border-b border-border">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-foreground">
+                {activePanel === 'messages'
+                  ? 'Messages'
+                  : activePanel === 'calls'
+                    ? 'Calls'
+                    : activePanel === 'groups'
+                      ? 'Groups'
+                      : 'Status'}
+              </h2>
+              {activePanel === 'messages' && (
+                <button
+                  className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+                  onClick={() => setIsContactDialogOpen(true)}
+                >
+                  <UserPlus className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+            {activePanel !== 'status' && (
+              <div className="relative mb-3">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="input-field pl-10 py-2"
+                />
+              </div>
+            )}
+            {activePanel === 'messages' && (
+              <div className="flex gap-2">
+                {(['all', 'associates', 'others'] as const).map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setContactFilter(filter)}
+                    className={clsx(
+                      'px-3 py-1 rounded-full text-xs font-medium transition',
+                      contactFilter === filter
+                        ? 'bg-primary/20 text-primary'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                    )}
+                  >
+                    {filter === 'all' ? 'All' : filter === 'associates' ? 'Associates' : 'Other'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Contacts */}
+          <div className="flex-1 overflow-y-auto p-3 space-y-4">
+            {activePanel === 'messages' && (
+              <>
+                {showAssociates && (
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+                      Recent Chats
+                    </p>
+                    {isAssociatesLoading ? (
+                      <p className="text-sm text-muted-foreground">Loading contacts...</p>
+                    ) : displayAssociates.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">No associates found.</p>
+                    ) : (
+                      displayAssociates.map(({ associate, conversation }) => (
+                        <button
+                          key={associate.id}
+                          onClick={() => handleSelectAssociate(associate)}
+                          className={clsx(
+                            'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
+                            selectedConversation?.id === conversation?.id
+                              ? 'bg-emerald-900/60'
+                              : 'hover:bg-muted/30 dark:hover:bg-white/5'
+                          )}
+                        >
+                          <Avatar
+                            src={associate.avatar}
+                            name={resolveDisplayName(associate)}
+                            size="md"
+                          />
+                          <div className="flex-1 text-left min-w-0">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="font-medium text-foreground truncate">
+                                {resolveDisplayName(associate)}
+                              </span>
+                              {conversation?.lastMemoAt && (
+                                <span className="text-xs text-muted-foreground">
+                                  {formatDistanceToNow(new Date(conversation.lastMemoAt), {
+                                    addSuffix: false,
+                                  })}
+                                </span>
+                              )}
+                            </div>
+                            {conversation?.lastMemo ? (
+                              <p className="text-sm text-muted-foreground truncate">
+                                {conversation.lastMemo.content}
+                              </p>
+                            ) : (
+                              <p className="text-sm text-muted-foreground truncate">
+                                @{associate.username}
+                              </p>
+                            )}
+                          </div>
+                          {conversation?.unreadCount ? (
+                            <span className="text-xs bg-primary text-white rounded-full px-2 py-0.5">
+                              {conversation.unreadCount}
+                            </span>
+                          ) : null}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {showOthers && (
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+                      Other Contacts
+                    </p>
+                    {isContactsLoading ? (
+                      <p className="text-sm text-muted-foreground">Loading contacts...</p>
+                    ) : filteredOtherContacts.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">No other contacts found.</p>
+                    ) : (
+                      filteredOtherContacts.map((contact) => (
+                        <div
+                          key={contact.id}
+                          className="w-full flex items-center gap-3 p-3 rounded-xl border bg-card border-transparent dark:bg-transparent dark:border-white/70"
+                        >
+                          <div className="w-10 h-10 rounded-full bg-emerald-900/60 flex items-center justify-center text-xs font-semibold text-emerald-50">
+                            {contact.name
+                              .split(' ')
+                              .map((n) => n[0])
+                              .join('')
+                              .slice(0, 2)}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-foreground truncate">
+                              {contact.name}
+                            </p>
+                            {contact.label && (
+                              <p className="text-xs text-muted-foreground truncate">
+                                {contact.label}
+                              </p>
+                            )}
+                            {contact.email && (
+                              <p className="text-xs text-muted-foreground truncate">
+                                {contact.email}
+                              </p>
+                            )}
+                            {contact.phone && (
+                              <p className="text-xs text-muted-foreground truncate">
+                                {contact.phone}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+
+            {activePanel === 'calls' && (
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+                  Recent Calls
+                </p>
+                {displayCallConversations.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No recent calls yet.</p>
+                ) : (
+                  displayCallConversations.map((conversation) => (
+                    <button
+                      key={conversation.id}
+                      onClick={() => {
+                        setSelectedConversationId(conversation.id);
+                        setShowMobileChat(true);
+                      }}
+                      className={clsx(
+                        'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
+                        selectedConversation?.id === conversation.id
+                          ? 'bg-emerald-900/60'
+                          : 'hover:bg-muted/30 dark:hover:bg-white/5'
+                      )}
+                    >
+                      <Avatar
+                        src={conversation.otherUser.avatar}
+                        name={resolveDisplayName(conversation.otherUser)}
+                        size="md"
+                      />
+                      <div className="flex-1 text-left min-w-0">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-medium text-foreground truncate">
+                            {resolveDisplayName(conversation.otherUser)}
+                          </span>
+                          {conversation.lastMemoAt && (
+                            <span className="text-xs text-muted-foreground">
+                              {formatDistanceToNow(new Date(conversation.lastMemoAt), {
+                                addSuffix: false,
+                              })}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {conversation.lastMemo?.content || 'Call log'}
+                        </p>
+                      </div>
+                      {conversation.unreadCount ? (
+                        <span className="text-xs bg-primary text-white rounded-full px-2 py-0.5">
+                          {conversation.unreadCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activePanel === 'groups' && (
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+                  Recent Groups
+                </p>
+                {isGroupsLoading ? (
+                  <p className="text-sm text-muted-foreground">Loading groups...</p>
+                ) : displayGroups.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No groups yet.</p>
+                ) : (
+                  displayGroups.map((group) => (
+                    <button
+                      key={group.id}
+                      onClick={() => {
+                        setSelectedGroupId(group.id);
+                        setShowMobileChat(true);
+                      }}
+                      className={clsx(
+                        'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
+                        selectedGroupId === group.id
+                          ? 'bg-emerald-900/60'
+                          : 'hover:bg-muted/30 dark:hover:bg-white/5'
+                      )}
+                    >
+                      <Avatar
+                        src={group.avatar}
+                        name={group.name}
+                        size="md"
+                      />
+                      <div className="flex-1 text-left min-w-0">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-medium text-foreground truncate">
+                            {group.name}
+                          </span>
+                          {group.lastMemoAt && (
+                            <span className="text-xs text-muted-foreground">
+                              {formatDistanceToNow(new Date(group.lastMemoAt), {
+                                addSuffix: false,
+                              })}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {group.lastMemo?.content || `${group.memberCount} members`}
+                        </p>
+                      </div>
+                      {group.unreadCount ? (
+                        <span className="text-xs bg-primary text-white rounded-full px-2 py-0.5">
+                          {group.unreadCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activePanel === 'status' && (
+              <div className="text-sm text-muted-foreground">
+                Create a new post without leaving your memos.
+              </div>
+            )}
           </div>
         </div>
+        {incomingCall && (
+          <div className="fixed bottom-6 right-6 z-[60] w-[320px] rounded-2xl border border-emerald-500/40 bg-emerald-950/95 p-4 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-emerald-500/20 flex items-center justify-center animate-pulse">
+                <Phone className="h-5 w-5 text-emerald-200" />
+              </div>
+              <div className="flex-1">
+                <p className="text-xs uppercase tracking-[0.3em] text-emerald-300/70">
+                  Incoming Call
+                </p>
+                <p className="text-sm text-emerald-50 font-semibold">
+                  {incomingCaller
+                    ? resolveDisplayName(incomingCaller)
+                    : 'Unknown Caller'}
+                </p>
+                <p className="text-xs text-emerald-200/70">
+                  {incomingCall.mode === 'video' ? 'Video call' : 'Voice call'}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center gap-2">
+              <Button type="button" className="flex-1" onClick={handleAcceptIncomingCall}>
+                Accept
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                className="flex-1"
+                onClick={handleRejectIncomingCall}
+              >
+                Reject
+              </Button>
+            </div>
+            {!isAudioUnlocked && (
+              <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-900/40 px-3 py-2 text-xs text-emerald-100">
+                <div className="flex items-center justify-between gap-2">
+                  <span>Tap to enable ring sound.</span>
+                  <button
+                    type="button"
+                    className="rounded-full border border-emerald-400/60 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-emerald-50 hover:bg-emerald-700/60"
+                    onClick={enableCallSounds}
+                  >
+                    Enable
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         <Dialog
           open={isContactDialogOpen}
           onOpenChange={(open) => {
@@ -1392,6 +3288,76 @@ export default function MemosPage() {
               </Button>
               <Button type="button" onClick={handleCreateContact} disabled={isContactSaving}>
                 {isContactSaving ? 'Saving...' : 'Save Contact'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog
+          open={isCallPickerOpen}
+          onOpenChange={(open) => setIsCallPickerOpen(open)}
+        >
+          <DialogContent className="bg-card">
+            <DialogHeader>
+              <DialogTitle>Select an associate</DialogTitle>
+              <DialogDescription>
+                Choose who you want to call.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2 max-h-[320px] overflow-y-auto">
+              {sortedAssociates.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No associates available.</p>
+              ) : (
+                sortedAssociates.map(({ associate }) => (
+                  <button
+                    key={associate.id}
+                    type="button"
+                    onClick={() => handleStartCallForAssociate(associate)}
+                    className="w-full flex items-center gap-3 rounded-xl border border-border p-3 hover:bg-muted"
+                  >
+                    <Avatar
+                      src={associate.avatar}
+                      name={resolveDisplayName(associate)}
+                      size="sm"
+                    />
+                    <span className="text-sm font-medium text-foreground">
+                      {resolveDisplayName(associate)}
+                    </span>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      @{associate.username}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={isNetworkCallOpen} onOpenChange={(open) => setIsNetworkCallOpen(open)}>
+          <DialogContent className="bg-card">
+            <DialogHeader>
+              <DialogTitle>Network Call</DialogTitle>
+              <DialogDescription>
+                Enter a Matrix ID to start a call.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="@user:server.com"
+                value={networkMatrixId}
+                onChange={(e) => setNetworkMatrixId(e.target.value)}
+                className="input-field"
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setIsNetworkCallOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="button" onClick={handleStartNetworkCall} disabled={isNetworkCallLoading}>
+                {isNetworkCallLoading ? 'Calling...' : 'Start Call'}
               </Button>
             </DialogFooter>
           </DialogContent>

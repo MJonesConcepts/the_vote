@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { AppError, sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
+import { sendVerificationEmail } from "./email.service.js";
 
 type RegisterInput = {
   email: string;
@@ -55,6 +56,11 @@ function verifyRefreshToken(token: string): { userId: string; tokenId: string } 
   }
 }
 
+function buildVerificationLink(token: string) {
+  const base = config.frontendUrl.replace(/\/$/, "");
+  return `${base}/auth/verify?token=${encodeURIComponent(token)}`;
+}
+
 export class AuthService {
   /**
    * POST /auth/register
@@ -81,6 +87,23 @@ export class AuthService {
         password: passwordHash,
       },
     });
+
+    const verificationToken = crypto.randomUUID();
+    const verifyExpiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 hours
+    await prisma.emailVerificationToken.create({
+      data: {
+        userId: user.id,
+        token: verificationToken,
+        expiresAt: verifyExpiresAt,
+      },
+    });
+
+    const verifyUrl = buildVerificationLink(verificationToken);
+    try {
+      await sendVerificationEmail(user.email, verifyUrl, user.displayName);
+    } catch (error) {
+      console.error("Failed to send verification email:", error);
+    }
 
     // issue tokens immediately on register (common UX)
     const accessToken = signAccessToken(user.id);
@@ -246,6 +269,46 @@ export class AuthService {
     }
 
     return { ok: true };
+  }
+
+  /**
+   * POST /auth/verify-email
+   */
+  async verifyEmail(token: string) {
+    if (!token) throw new AppError("Verification token is required", 400);
+
+    const record = await prisma.emailVerificationToken.findUnique({
+      where: { token },
+      include: { user: true },
+    });
+    if (!record) throw new AppError("Invalid or expired verification link", 400);
+    if (record.expiresAt.getTime() < Date.now()) {
+      await prisma.emailVerificationToken.delete({ where: { token } }).catch(() => undefined);
+      throw new AppError("Verification link expired", 400);
+    }
+
+    const user = record.user;
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerified: true },
+    });
+    await prisma.emailVerificationToken.delete({ where: { token } });
+
+    const accessToken = signAccessToken(user.id);
+    const refreshRecord = await prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        token: crypto.randomUUID(),
+        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
+      },
+    });
+    const refreshToken = signRefreshToken(user.id, refreshRecord.id);
+
+    return {
+      user: sanitizeUser(user),
+      accessToken,
+      refreshToken,
+    };
   }
 }
 

@@ -9,10 +9,12 @@ import {
   updateMemoContactSchema,
   idParamSchema,
   paginationSchema,
+  callTokenSchema,
 } from '../middleware/validation.js';
 import { ApiResponse, asyncHandler } from '../utils/helpers.js';
 import { memoUpload, uploadMemoMedia } from '../controllers/memoMedia.controller.js';
 import { memoContactsController } from '../controllers/memoContacts.controller.js';
+import { matrixAuthController } from '../controllers/matrixAuth.controller.js';
 
 const router = Router();
 
@@ -26,6 +28,14 @@ router.post(
   authenticate,
   memoUpload.array('files', 6),
   asyncHandler(uploadMemoMedia)
+);
+
+// Matrix call token (for custom call UI)
+router.post(
+  '/call-token',
+  authenticate,
+  validate(callTokenSchema),
+  (req: Request, res: Response, next) => matrixAuthController.getCallToken(req, res, next)
 );
 
 // Memo contacts (non-Vote)

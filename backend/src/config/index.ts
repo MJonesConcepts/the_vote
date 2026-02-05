@@ -34,6 +34,9 @@ export const config = {
 
   // Redis
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
+  redisEnabled:
+    (process.env.REDIS_DISABLED || '').toLowerCase() !== 'true' &&
+    (process.env.REDIS_URL || '').toLowerCase() !== 'disabled',
 
   // JWT
   jwt: {
@@ -99,6 +102,15 @@ export const config = {
     displayName: process.env.SUPERUSER_DISPLAY_NAME || 'Superuser',
     standardAvatar: process.env.SUPERUSER_STANDARD_AVATAR || '',
     sponsoredAvatar: process.env.SUPERUSER_SPONSORED_AVATAR || '',
+  },
+
+  // Matrix (Element Call / Synapse)
+  matrix: {
+    baseUrl: process.env.MATRIX_BASE_URL || 'https://matrix.thevote.mariosonline.site',
+    userSecret: process.env.MATRIX_USER_SECRET || '',
+    deviceName: process.env.MATRIX_DEVICE_NAME || 'The Vote Memos',
+    rtcUrl: process.env.MATRIX_RTC_URL || 'https://mrtc.thevote.mariosonline.site',
+    rtcAuthUrl: process.env.MATRIX_RTC_AUTH_URL || '',
   },
 };
 

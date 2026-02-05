@@ -574,6 +574,18 @@ export default function CreatePage() {
     contentType === 'adpost' ||
     contentType === 'public_service' ||
     (contentType === 'proposition' && isSuperuser);
+  const contentPlaceholder =
+    contentType === 'post'
+      ? 'Share your thoughts...'
+      : contentType === 'public_service'
+        ? 'Share the public service update...'
+        : contentType === 'adpost'
+          ? 'Write your ad copy...'
+          : contentType === 'notification'
+            ? 'Write the notification message...'
+            : contentType === 'memo'
+              ? 'Write the memo...'
+              : 'Explain what the community should vote on...';
 
   const typeOptions = isSuperuser
       ? [
@@ -720,35 +732,11 @@ export default function CreatePage() {
                     setRichContentText(payload.text || '');
                   }}
                   onImageUpload={handleRichImageUpload}
-                  placeholder={
-                    contentType === 'post'
-                      ? 'Share your thoughts...'
-                      : contentType === 'public_service'
-                        ? 'Share the public service update...'
-                        : contentType === 'adpost'
-                          ? 'Write your ad copy...'
-                          : contentType === 'notification'
-                            ? 'Write the notification message...'
-                            : contentType === 'memo'
-                              ? 'Write the memo...'
-                              : 'Explain what the community should vote on...'
-                  }
+                  placeholder={contentPlaceholder}
                 />
               ) : (
                 <textarea
-                  placeholder={
-                    contentType === 'post'
-                      ? 'Share your thoughts...'
-                      : contentType === 'public_service'
-                        ? 'Share the public service update...'
-                        : contentType === 'adpost'
-                          ? 'Write your ad copy...'
-                          : contentType === 'notification'
-                            ? 'Write the notification message...'
-                            : contentType === 'memo'
-                              ? 'Write the memo...'
-                              : 'Explain what the community should vote on...'
-                  }
+                  placeholder={contentPlaceholder}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   className="w-full min-h-[150px] bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none"

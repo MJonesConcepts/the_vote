@@ -71,6 +71,16 @@ export const authController = {
     }
   },
 
+  async verifyEmail(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { token } = req.body;
+      const result = await authService.verifyEmail(token);
+      res.json(ApiResponse.success(result, "Email verified"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async me(req: Request, res: Response, next: NextFunction) {
     try {
       const user = await userService.getById(req.user!.userId);

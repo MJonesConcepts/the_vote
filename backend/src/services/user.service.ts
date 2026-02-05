@@ -112,6 +112,19 @@ export class UserService {
     return this.getById(user.id, currentUserId);
   }
 
+  // Get user by Matrix user ID
+  async getByMatrixUserId(matrixUserId: string, currentUserId?: string): Promise<UserProfile> {
+    const user = await prisma.user.findFirst({
+      where: { matrixUserId },
+    });
+
+    if (!user) {
+      throw new AppError("User not found", 404);
+    }
+
+    return this.getById(user.id, currentUserId);
+  }
+
   // Update profile
   async updateProfile(
     userId: string,

@@ -206,7 +206,7 @@ export default function AdPostCard({ ad }: Props) {
           {hasImageGroup ? (
             <ImageGroup images={imageItems} />
           ) : embed ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <iframe
                 src={embedSrc ?? ''}
                 className="w-full h-[350px]"
@@ -216,7 +216,7 @@ export default function AdPostCard({ ad }: Props) {
               />
             </div>
           ) : isVideo ? (
-            <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
+            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video
                 src={mediaSrc}
                 controls
