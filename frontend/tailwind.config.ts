@@ -70,8 +70,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-        mono: ['Courier New', 'Lucida Console', 'Monaco', 'monospace'],
+        sans: ['var(--font-roboto)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif'],
+        mono: ['var(--font-roboto-mono)', 'Courier New', 'Lucida Console', 'Monaco', 'monospace'],
       },
       borderRadius: {
         lg: 'var(--radius)',

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "tauri:build:signed": "APPIMAGE_EXTRACT_AND_RUN=1 PATH=$HOME/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin TAURI_SIGNING_PRIVATE_KEY_PATH=./src-tauri/keys/thevote_pw.key TAURI_SIGNING_PRIVATE_KEY_PASSWORD=Jan272005 npx tauri build"
   },
   "dependencies": {
     "@livekit/components-react": "1.1.1",

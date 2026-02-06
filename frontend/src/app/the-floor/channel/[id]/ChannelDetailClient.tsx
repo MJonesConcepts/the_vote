@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { Bell, UserPlus, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -13,8 +13,7 @@ import { useAuthStore } from '@/store/auth';
 export default function ChannelDetailClient() {
   const params = useParams();
   const channelId = String((params as any)?.id || '');
-  const searchParams = useSearchParams();
-  const wasCreated = searchParams?.get('created') === '1';
+  const [wasCreated, setWasCreated] = useState(false);
   const { isAuthenticated } = useAuthStore();
 
   const [channel, setChannel] = useState<Channel | null>(null);
@@ -33,6 +32,12 @@ export default function ChannelDetailClient() {
     if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     return `${m}:${String(r).padStart(2, '0')}`;
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    setWasCreated(params.get('created') === '1');
+  }, []);
 
   useEffect(() => {
     if (!channelId) return;

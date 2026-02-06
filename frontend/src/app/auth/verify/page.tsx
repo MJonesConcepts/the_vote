@@ -2,24 +2,29 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Card, Button } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
 
 export default function VerifyEmailPage() {
   const router = useRouter();
-  const params = useSearchParams();
-  const token = params.get("token");
-  const emailParam = params.get("email") ?? "";
-  const sent = params.get("sent") === "1";
+  const [token, setToken] = useState<string | null>(null);
+  const [emailParam, setEmailParam] = useState<string>("");
+  const [sent, setSent] = useState(false);
 
   const verifyEmail = useAuthStore((s) => s.verifyEmail);
 
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
-    token ? "loading" : "idle"
-  );
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState<string>("");
   const [email, setEmail] = useState<string>(emailParam);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    setToken(params.get("token"));
+    setEmailParam(params.get("email") ?? "");
+    setSent(params.get("sent") === "1");
+  }, []);
 
   useEffect(() => {
     if (!token) return;

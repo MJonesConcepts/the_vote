@@ -1,0 +1,14 @@
+/home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/deps/serde-4e61d0abb5523e26.d: /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/build/serde-9efbb96b1957166b/out/private.rs
+
+/home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/deps/libserde-4e61d0abb5523e26.rlib: /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/build/serde-9efbb96b1957166b/out/private.rs
+
+/home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/deps/libserde-4e61d0abb5523e26.rmeta: /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/build/serde-9efbb96b1957166b/out/private.rs
+
+/home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs:
+/home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs:
+/home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs:
+/home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs:
+/home/mario_jones/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs:
+/home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/build/serde-9efbb96b1957166b/out/private.rs:
+
+# env-dep:OUT_DIR=/home/mario_jones/projects/the_vote/frontend/src-tauri/target/release/build/serde-9efbb96b1957166b/out

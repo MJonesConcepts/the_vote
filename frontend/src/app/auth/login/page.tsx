@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff, ChevronRight } from "lucide-react";
 import { Card, Button, Input } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
@@ -10,7 +10,6 @@ import { ApiError } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
-  const params = useSearchParams();
 
   // assuming your zustand store exposes `login`
   const login = useAuthStore((s) => s.login);
@@ -29,9 +28,11 @@ export default function LoginPage() {
   }, [isAuthenticated, router]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
     const email = params.get("email");
     if (email) setEmailOrUsername(email);
-  }, [params]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

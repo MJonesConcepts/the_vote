@@ -1,18 +1,39 @@
 import type { Metadata } from 'next';
-import { Roboto, Roboto_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { QueryProvider } from './providers';
 import './globals.css';
 import ToastHost from '@/components/ui/ToastHost';
 
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '700'],
+const roboto = localFont({
+  src: [
+    {
+      path: '../../public/fonts/Roboto-VariableFont_wdth,wght.ttf',
+      weight: '100 900',
+      style: 'normal',
+    },
+    {
+      path: '../../public/fonts/Roboto-Italic-VariableFont_wdth,wght.ttf',
+      weight: '100 900',
+      style: 'italic',
+    },
+  ],
   variable: '--font-roboto',
   display: 'swap',
 });
 
-const robotoMono = Roboto_Mono({
-  subsets: ['latin'],
+const robotoMono = localFont({
+  src: [
+    {
+      path: '../../public/fonts/RobotoMono-VariableFont_wght.ttf',
+      weight: '100 700',
+      style: 'normal',
+    },
+    {
+      path: '../../public/fonts/RobotoMono-Italic-VariableFont_wght.ttf',
+      weight: '100 700',
+      style: 'italic',
+    },
+  ],
   variable: '--font-roboto-mono',
   display: 'swap',
 });
@@ -36,7 +57,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-background text-foreground">
+      <body className={`${roboto.variable} ${robotoMono.variable} bg-background text-foreground`}>
         {/* Wrap everything with QueryProvider */}
         <QueryProvider>
           {children}
