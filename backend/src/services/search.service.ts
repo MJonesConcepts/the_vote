@@ -1,6 +1,6 @@
 import prisma from "../config/database.js";
 import { SearchResults, FeedItem } from "../types/index.js";
-import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext } from "../utils/helpers.js";
+import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext, anonymousUser } from "../utils/helpers.js";
 
 export class SearchService {
   // Global search
@@ -291,20 +291,7 @@ export class SearchService {
       type: "post",
       id: post.id,
       author: post.isAnonymous
-        ? {
-            id: "anonymous",
-            email: "",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-            coverImage: null,
-            bio: null,
-            location: null,
-            website: null,
-            isVerified: false,
-            isPrivate: false,
-            createdAt: post.createdAt,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(post.author, post.postType === "SPONSORED" ? "sponsored" : "standard"),
       content: post.content,
       postType: post.postType,
@@ -342,20 +329,7 @@ export class SearchService {
       type: "primer",
       id: primer.id,
       author: primer.isAnonymous
-        ? {
-            id: "anonymous",
-            email: "",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-            coverImage: null,
-            bio: null,
-            location: null,
-            website: null,
-            isVerified: false,
-            isPrivate: false,
-            createdAt: primer.createdAt,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(primer.author, "standard"),
       title: primer.title,
       content: primer.content,
@@ -393,20 +367,7 @@ export class SearchService {
       type: "draft",
       id: draft.id,
       author: draft.isAnonymous
-        ? {
-            id: "anonymous",
-            email: "",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-            coverImage: null,
-            bio: null,
-            location: null,
-            website: null,
-            isVerified: false,
-            isPrivate: false,
-            createdAt: draft.createdAt,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(draft.author, "standard"),
       title: draft.title,
       content: draft.content,
@@ -449,20 +410,7 @@ export class SearchService {
       type: "proposition",
       id: proposition.id,
       author: proposition.isAnonymous
-        ? {
-            id: "anonymous",
-            email: "",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-            coverImage: null,
-            bio: null,
-            location: null,
-            website: null,
-            isVerified: false,
-            isPrivate: false,
-            createdAt: proposition.createdAt,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(proposition.author, "standard"),
       title: proposition.title,
       content: proposition.content,

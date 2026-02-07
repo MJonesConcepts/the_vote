@@ -8,6 +8,7 @@ import {
   extractHashtags,
   extractMentions,
   sanitizeUserWithContext,
+  anonymousUser,
 } from "../utils/helpers.js";
 
 export class DraftService {
@@ -369,12 +370,7 @@ export class DraftService {
       type: "draft",
       id: draft.id,
       author: draft.isAnonymous
-        ? {
-            id: "anonymous",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(draft.author, "standard"),
       title: draft.title,
       content: draft.content,

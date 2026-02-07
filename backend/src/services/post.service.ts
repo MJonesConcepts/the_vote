@@ -9,6 +9,7 @@ import {
   extractMentions,
   isSuperuser,
   sanitizeUserWithContext,
+  anonymousUser,
 } from "../utils/helpers.js";
 
 export class PostService {
@@ -553,20 +554,7 @@ export class PostService {
 
     const author =
       post.isAnonymous
-        ? {
-            id: "anonymous",
-            email: "",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-            coverImage: null,
-            bio: null,
-            location: null,
-            website: null,
-            isVerified: false,
-            isPrivate: false,
-            createdAt: post.createdAt,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(
             post.author,
             post.postType === "SPONSORED" ? "sponsored" : "standard"

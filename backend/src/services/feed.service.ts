@@ -1,6 +1,6 @@
 import prisma from "../config/database.js";
 import { FeedItem } from "../types/index.js";
-import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext } from "../utils/helpers.js";
+import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext, anonymousUser } from "../utils/helpers.js";
 
 type FeedType = "post" | "primer" | "draft" | "proposition" | "adpost";
 
@@ -471,6 +471,227 @@ export class FeedService {
   }
 
   // --------------------------------------------
+  // Category feed (PUBLIC only)
+  // --------------------------------------------
+  async getCategoryFeed(category: string, userId?: string, page?: number, limit?: number) {
+    const cleanCategory =
+      typeof category === "string" && category.trim() && category !== "All"
+        ? category.trim()
+        : "";
+
+    if (!cleanCategory) {
+      return this.getExploreFeed(userId, page, limit);
+    }
+
+    const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
+
+    const [primersTotal, draftsTotal, propositionsTotal] = await Promise.all([
+      prisma.primer.count({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          category: cleanCategory as any,
+        },
+      }),
+      prisma.draft.count({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          category: cleanCategory as any,
+        },
+      }),
+      prisma.proposition.count({
+        where: { visibility: "PUBLIC" as any, category: cleanCategory as any } as any,
+      }),
+    ]);
+
+    const total = primersTotal + draftsTotal + propositionsTotal;
+    const fetchTake = skip + take;
+
+    const [primers, drafts, propositions] = await Promise.all([
+      prisma.primer.findMany({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          category: cleanCategory as any,
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+      prisma.draft.findMany({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          category: cleanCategory as any,
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+      prisma.proposition.findMany({
+        where: { visibility: "PUBLIC" as any, category: cleanCategory as any } as any,
+        include: {
+          author: true,
+          options: { orderBy: { order: "asc" } },
+          _count: { select: { votes: true, yays: true, nays: true, comments: true, shares: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+    ]);
+
+    const combined = [
+      ...primers.map((p) => ({ ...p, _type: "primer" as const })),
+      ...drafts.map((p) => ({ ...p, _type: "draft" as const })),
+      ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
+    ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    const pageSlice = combined.slice(skip, skip + take);
+    const maps = userId ? await this.getUserInteractionMaps(userId, pageSlice) : null;
+    const feedItems = await Promise.all(pageSlice.map((item) => this.formatFeedItem(item, userId, maps)));
+
+    return {
+      data: feedItems,
+      pagination: createPaginationMeta(total, currentPage, currentLimit),
+    };
+  }
+
+  // --------------------------------------------
+  // Hashtag feed (PUBLIC only)
+  // --------------------------------------------
+  async getHashtagFeed(tag: string, userId?: string, page?: number, limit?: number) {
+    const cleanTag = String(tag || "").replace(/^#/, "").trim().toLowerCase();
+    if (!cleanTag) {
+      return {
+        data: [],
+        pagination: createPaginationMeta(0, 1, limit ? Number(limit) : 20),
+      };
+    }
+
+    const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
+
+    const [postsTotal, primersTotal, draftsTotal, propositionsTotal] = await Promise.all([
+      prisma.post.count({
+        where: {
+          visibility: "PUBLIC" as any,
+          isArchived: false,
+          postHashtags: { some: { hashtag: { tag: cleanTag } } },
+        },
+      }),
+      prisma.primer.count({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          primerHashtags: { some: { hashtag: { tag: cleanTag } } },
+        },
+      }),
+      prisma.draft.count({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          draftHashtags: { some: { hashtag: { tag: cleanTag } } },
+        },
+      }),
+      prisma.proposition.count({
+        where: {
+          visibility: "PUBLIC" as any,
+          propositionHashtags: { some: { hashtag: { tag: cleanTag } } },
+        } as any,
+      }),
+    ]);
+
+    const total = postsTotal + primersTotal + draftsTotal + propositionsTotal;
+    const fetchTake = skip + take;
+
+    const [posts, primers, drafts, propositions] = await Promise.all([
+      prisma.post.findMany({
+        where: {
+          visibility: "PUBLIC" as any,
+          isArchived: false,
+          postHashtags: { some: { hashtag: { tag: cleanTag } } },
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+      prisma.primer.findMany({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          primerHashtags: { some: { hashtag: { tag: cleanTag } } },
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+      prisma.draft.findMany({
+        where: {
+          visibility: "PUBLIC" as any,
+          status: "ACTIVE" as any,
+          isArchived: false,
+          draftHashtags: { some: { hashtag: { tag: cleanTag } } },
+        },
+        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+      prisma.proposition.findMany({
+        where: {
+          visibility: "PUBLIC" as any,
+          propositionHashtags: { some: { hashtag: { tag: cleanTag } } },
+        } as any,
+        include: {
+          author: true,
+          options: { orderBy: { order: "asc" } },
+          _count: { select: { votes: true, yays: true, nays: true, comments: true, shares: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: fetchTake,
+      }),
+    ]);
+
+    const combined = [
+      ...posts.map((p) => ({ ...p, _type: "post" as const })),
+      ...primers.map((p) => ({ ...p, _type: "primer" as const })),
+      ...drafts.map((p) => ({ ...p, _type: "draft" as const })),
+      ...propositions.map((p) => ({ ...p, _type: "proposition" as const })),
+    ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+    const pageSlice = combined.slice(skip, skip + take);
+    const maps = userId ? await this.getUserInteractionMaps(userId, pageSlice) : null;
+    const feedItems = await Promise.all(pageSlice.map((item) => this.formatFeedItem(item, userId, maps)));
+
+    return {
+      data: feedItems,
+      pagination: createPaginationMeta(total, currentPage, currentLimit),
+    };
+  }
+
+  // --------------------------------------------
+  // Trending hashtags
+  // --------------------------------------------
+  async getTrendingHashtags(limit: number = 10) {
+    const take = Number.isFinite(Number(limit)) ? Math.max(1, Number(limit)) : 10;
+    const hashtags = await prisma.hashtag.findMany({
+      orderBy: { usageCount: "desc" },
+      take,
+    });
+    return hashtags.map((h) => ({
+      id: h.id,
+      tag: h.tag,
+      usageCount: h.usageCount,
+    }));
+  }
+
+  // --------------------------------------------
   // ✅ NEW: Explore feed (INFINITE)
   // --------------------------------------------
   async getExploreInfinite(userId?: string, cursor?: string, limit: number = 10) {
@@ -574,20 +795,7 @@ export class FeedService {
     const authorContext =
       type === "post" && item.postType === "SPONSORED" ? "sponsored" : "standard";
     const author = item.isAnonymous
-      ? {
-          id: "anonymous",
-          email: "",
-          username: "anonymous",
-          displayName: "Anonymous",
-          avatar: null,
-          coverImage: null,
-          bio: null,
-          location: null,
-          website: null,
-          isVerified: false,
-          isPrivate: false,
-          createdAt: item.createdAt,
-        }
+      ? anonymousUser("Anonymous")
       : sanitizeUserWithContext(item.author, authorContext);
 
     const id = String(item.id);
@@ -650,7 +858,6 @@ export class FeedService {
         viewCount: item.viewCount,
         clickCount: item.clickCount,
         linkUrl: item.linkUrl,
-        status: item.status,
         approvedAt: item.approvedAt,
         yayCount: item?._count?.yays ?? 0,
         nayCount: item?._count?.nays ?? 0,

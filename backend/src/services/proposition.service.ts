@@ -10,6 +10,7 @@ import {
   extractHashtags,
   extractMentions,
   sanitizeUserWithContext,
+  anonymousUser,
 } from "../utils/helpers.js";
 import { socketService } from "./socket.service.js";
 
@@ -507,20 +508,7 @@ export class PropositionService {
       id: proposition.id,
       propositionCode: proposition.propositionCode,
       author: proposition.isAnonymous
-        ? {
-            id: "anonymous",
-            email: "",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-            coverImage: null,
-            bio: null,
-            location: null,
-            website: null,
-            isVerified: false,
-            isPrivate: false,
-            createdAt: proposition.createdAt,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(proposition.author, "standard"),
       title: proposition.title,
       content: proposition.content,

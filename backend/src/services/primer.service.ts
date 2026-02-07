@@ -9,6 +9,7 @@ import {
   extractHashtags,
   extractMentions,
   sanitizeUserWithContext,
+  anonymousUser,
 } from "../utils/helpers.js";
 import { socketService } from "./socket.service.js";
 
@@ -376,20 +377,7 @@ export class PrimerService {
       type: "primer",
       id: primer.id,
       author: primer.isAnonymous
-        ? {
-            id: "anonymous",
-            email: "",
-            username: "anonymous",
-            displayName: "Anonymous",
-            avatar: null,
-            coverImage: null,
-            bio: null,
-            location: null,
-            website: null,
-            isVerified: false,
-            isPrivate: false,
-            createdAt: primer.createdAt,
-          }
+        ? anonymousUser("Anonymous")
         : sanitizeUserWithContext(primer.author, "standard"),
       title: primer.title,
       content: primer.content,

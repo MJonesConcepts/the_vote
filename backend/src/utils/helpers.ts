@@ -40,6 +40,23 @@ export const sanitizeUser = (user: User | null | undefined): SafeUser => {
   };
 };
 
+export const anonymousUser = (displayName: string = 'Anonymous'): SafeUser => ({
+  id: 'anonymous',
+  email: '',
+  username: 'anonymous',
+  displayName,
+  avatar: null,
+  coverImage: null,
+  bio: null,
+  location: null,
+  timeZone: null,
+  website: null,
+  isVerified: false,
+  isPrivate: false,
+  role: 'USER',
+  createdAt: new Date(0),
+});
+
 export const isSuperuser = (user?: { role?: string | null } | null): boolean =>
   user?.role === 'SUPERUSER';
 

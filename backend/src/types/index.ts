@@ -151,6 +151,7 @@ export interface UserProfile extends SafeUser {
   primersCount: number;
   draftsCount: number;
   propositionsCount: number;
+  votesCount?: number;
   isFollowing?: boolean;
   isAssociate?: boolean;
   isBlocked?: boolean;
@@ -189,6 +190,7 @@ export interface FeedItem {
   totalVotes?: number;
   hasVoted?: boolean;
   userVoteOptionId?: string;
+  result?: boolean;
 }
 
 export interface VoteOptionResponse {

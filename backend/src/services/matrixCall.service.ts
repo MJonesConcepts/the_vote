@@ -162,8 +162,15 @@ const validateMatrixAccessToken = async (accessToken: string) => {
   return { ok: Boolean((data as any)?.user_id), status: res.status, data };
 };
 
-const requestOpenIdToken = async (accessToken: string, userId: string) => {
-  const attempt = async (version: "v3" | "r0") => {
+const requestOpenIdToken = async (
+  accessToken: string,
+  userId: string
+): Promise<OpenIdTokenResponse> => {
+  type OpenIdAttempt =
+    | { ok: true; token: OpenIdTokenResponse }
+    | { ok: false; error: string; status: number };
+
+  const attempt = async (version: "v3" | "r0"): Promise<OpenIdAttempt> => {
     const res = await fetch(
       `${matrixBaseUrl}/_matrix/client/${version}/user/${encodeURIComponent(
         userId
@@ -192,7 +199,7 @@ const requestOpenIdToken = async (accessToken: string, userId: string) => {
   for (const version of ["v3", "r0"] as const) {
     const result = await attempt(version);
     if (result.ok) return result.token;
-    errors.push(result.error);
+    errors.push(result.error || "unknown error");
   }
 
   throw new AppError(
@@ -242,7 +249,7 @@ const createLivekitJwt = (roomId: string, userId: string) => {
 };
 
 const requestLivekitToken = async (
-  authTokens: { label: string; token: string | OpenIdTokenResponse }[],
+  authTokens: { label: string; token: string | OpenIdTokenResponse | null | undefined }[],
   roomId: string,
   userId: string,
   deviceId?: string
@@ -255,17 +262,17 @@ const requestLivekitToken = async (
   const attempt = async (
     baseUrl: string,
     path: string,
-    authToken: { label: string; token: string }
+    authToken: { label: string; token: string | OpenIdTokenResponse | null | undefined }
   ) => {
     const base = `${baseUrl}${path}`;
     const openIdTokenObject =
-      authToken.label === "openid_token" && typeof authToken.token === "object"
-        ? authToken.token
+      authToken.label === "openid_token" && authToken.token && typeof authToken.token === "object"
+        ? (authToken.token as OpenIdTokenResponse)
         : null;
     const bearer =
       typeof authToken.token === "string"
         ? authToken.token
-        : authToken.token?.access_token || "";
+        : openIdTokenObject?.access_token || "";
     const body =
       authToken.label === "openid_token"
         ? {
@@ -317,7 +324,7 @@ const requestLivekitToken = async (
         for (const authToken of authTokens) {
           const result = await attempt(baseUrl, path, authToken);
           if (result.ok) return result.data;
-          errors.push(result.error);
+          errors.push(result.error || "unknown error");
         }
       }
     }
@@ -399,7 +406,7 @@ export const getLivekitSessionForConversation = async (
 
   const authTokens =
     matrixRtcAuthMode === "openid" || openIdToken
-      ? [{ label: "openid_token", token: openIdToken as OpenIdTokenResponse }]
+      ? [{ label: "openid_token", token: openIdToken }]
       : [];
   if (authTokens.length === 0) {
     throw new AppError("OpenID token unavailable for Matrix RTC auth", 400);
@@ -410,6 +417,9 @@ export const getLivekitSessionForConversation = async (
     currentMatrix.userId,
     currentMatrix.deviceId
   );
+  if (!livekit) {
+    throw new AppError("LiveKit auth failed (no response)", 400);
+  }
   const token = livekit.jwt || livekit.token;
   if (!token) {
     throw new AppError("LiveKit token missing from response", 400);
