@@ -190,7 +190,7 @@ export class MessagingService {
       throw new AppError('Conversation not found', 404);
     }
 
-    const memoType = data.memoType === 'CALL' ? 'TEXT' : (data.memoType || 'TEXT');
+    const memoType = data.memoType && data.memoType !== "CALL" ? data.memoType : undefined;
 
     const memo = await prisma.memo.create({
       data: {
@@ -199,7 +199,7 @@ export class MessagingService {
         content: data.content,
         mediaUrls: data.mediaUrls || [],
         mediaTypes: data.mediaTypes || [],
-        memoType,
+        memoType: memoType || 'TEXT',
         replyToId: data.replyToId,
         deliveredTo: [senderId],
       },
@@ -414,7 +414,7 @@ export class MessagingService {
       throw new AppError('Not a member of this group', 403);
     }
 
-    const memoType = data.memoType === 'CALL' ? 'TEXT' : (data.memoType || 'TEXT');
+    const memoType = data.memoType && data.memoType !== "CALL" ? data.memoType : undefined;
 
     const memo = await prisma.memo.create({
       data: {
@@ -423,7 +423,7 @@ export class MessagingService {
         content: data.content,
         mediaUrls: data.mediaUrls || [],
         mediaTypes: data.mediaTypes || [],
-        memoType,
+        memoType: memoType || 'TEXT',
         replyToId: data.replyToId,
         deliveredTo: [senderId],
       },

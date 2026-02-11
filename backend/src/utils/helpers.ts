@@ -20,6 +20,24 @@ const fallbackUser = (): SafeUser => ({
   createdAt: new Date(0),
 });
 
+export const makeAnonymousUser = (overrides: Partial<SafeUser> = {}): SafeUser => ({
+  id: 'anonymous',
+  email: '',
+  username: 'anonymous',
+  displayName: 'Anonymous',
+  avatar: null,
+  coverImage: null,
+  bio: null,
+  location: null,
+  timeZone: null,
+  website: null,
+  isVerified: false,
+  isPrivate: false,
+  role: 'USER',
+  createdAt: new Date(0),
+  ...overrides,
+});
+
 export const sanitizeUser = (user: User | null | undefined): SafeUser => {
   if (!user) return fallbackUser();
   return {
@@ -39,23 +57,6 @@ export const sanitizeUser = (user: User | null | undefined): SafeUser => {
     createdAt: user.createdAt,
   };
 };
-
-export const anonymousUser = (displayName: string = 'Anonymous'): SafeUser => ({
-  id: 'anonymous',
-  email: '',
-  username: 'anonymous',
-  displayName,
-  avatar: null,
-  coverImage: null,
-  bio: null,
-  location: null,
-  timeZone: null,
-  website: null,
-  isVerified: false,
-  isPrivate: false,
-  role: 'USER',
-  createdAt: new Date(0),
-});
 
 export const isSuperuser = (user?: { role?: string | null } | null): boolean =>
   user?.role === 'SUPERUSER';

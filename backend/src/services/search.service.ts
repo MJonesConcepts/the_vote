@@ -1,6 +1,12 @@
 import prisma from "../config/database.js";
 import { SearchResults, FeedItem } from "../types/index.js";
-import { sanitizeUser, parsePagination, createPaginationMeta, sanitizeUserWithContext, anonymousUser } from "../utils/helpers.js";
+import {
+  sanitizeUser,
+  parsePagination,
+  createPaginationMeta,
+  sanitizeUserWithContext,
+  makeAnonymousUser,
+} from "../utils/helpers.js";
 
 export class SearchService {
   // Global search
@@ -291,7 +297,7 @@ export class SearchService {
       type: "post",
       id: post.id,
       author: post.isAnonymous
-        ? anonymousUser("Anonymous")
+        ? makeAnonymousUser({ createdAt: post.createdAt })
         : sanitizeUserWithContext(post.author, post.postType === "SPONSORED" ? "sponsored" : "standard"),
       content: post.content,
       postType: post.postType,
@@ -329,7 +335,7 @@ export class SearchService {
       type: "primer",
       id: primer.id,
       author: primer.isAnonymous
-        ? anonymousUser("Anonymous")
+        ? makeAnonymousUser({ createdAt: primer.createdAt })
         : sanitizeUserWithContext(primer.author, "standard"),
       title: primer.title,
       content: primer.content,
@@ -367,7 +373,7 @@ export class SearchService {
       type: "draft",
       id: draft.id,
       author: draft.isAnonymous
-        ? anonymousUser("Anonymous")
+        ? makeAnonymousUser({ createdAt: draft.createdAt })
         : sanitizeUserWithContext(draft.author, "standard"),
       title: draft.title,
       content: draft.content,
@@ -410,7 +416,7 @@ export class SearchService {
       type: "proposition",
       id: proposition.id,
       author: proposition.isAnonymous
-        ? anonymousUser("Anonymous")
+        ? makeAnonymousUser({ createdAt: proposition.createdAt })
         : sanitizeUserWithContext(proposition.author, "standard"),
       title: proposition.title,
       content: proposition.content,

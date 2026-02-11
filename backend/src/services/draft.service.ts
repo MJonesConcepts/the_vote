@@ -8,7 +8,7 @@ import {
   extractHashtags,
   extractMentions,
   sanitizeUserWithContext,
-  anonymousUser,
+  makeAnonymousUser,
 } from "../utils/helpers.js";
 
 export class DraftService {
@@ -132,6 +132,51 @@ export class DraftService {
     };
 
     if (category) whereClause.category = category;
+
+    const [drafts, total] = await Promise.all([
+      prisma.draft.findMany({
+        where: whereClause,
+        include: {
+          author: true,
+          _count: {
+            select: {
+              yays: true,
+              nays: true,
+              comments: true,
+              shares: true,
+            },
+          },
+        },
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.draft.count({ where: whereClause }),
+    ]);
+
+    return {
+      data: await Promise.all(drafts.map((d) => this.formatDraft(d, currentUserId))),
+      pagination: createPaginationMeta(total, currentPage, currentLimit),
+    };
+  }
+
+  async getByUser(
+    userId: string,
+    currentUserId?: string,
+    page?: number,
+    limit?: number
+  ) {
+    const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
+
+    const isOwner = currentUserId === userId;
+    const whereClause: any = {
+      authorId: userId,
+      ...(isOwner
+        ? {}
+        : {
+            visibility: "PUBLIC",
+          }),
+    };
 
     const [drafts, total] = await Promise.all([
       prisma.draft.findMany({
@@ -370,7 +415,7 @@ export class DraftService {
       type: "draft",
       id: draft.id,
       author: draft.isAnonymous
-        ? anonymousUser("Anonymous")
+        ? makeAnonymousUser({ createdAt: draft.createdAt })
         : sanitizeUserWithContext(draft.author, "standard"),
       title: draft.title,
       content: draft.content,

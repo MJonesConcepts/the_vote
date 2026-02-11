@@ -112,11 +112,7 @@ app.get('/', (req, res) => {
 app.get('/health', async (req, res) => {
   try {
     // Check database connection
-    if (typeof (prisma as any).$runCommandRaw === 'function') {
-      await (prisma as any).$runCommandRaw({ ping: 1 });
-    } else {
-      await prisma.user.findFirst({ select: { id: true } });
-    }
+    await (prisma as any).$queryRaw`SELECT 1`;
     
     res.json({
       status: 'healthy',

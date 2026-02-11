@@ -9,7 +9,7 @@ import {
   extractHashtags,
   extractMentions,
   sanitizeUserWithContext,
-  anonymousUser,
+  makeAnonymousUser,
 } from "../utils/helpers.js";
 import { socketService } from "./socket.service.js";
 
@@ -144,6 +144,51 @@ export class PrimerService {
     };
 
     if (category) whereClause.category = category;
+
+    const [primers, total] = await Promise.all([
+      prisma.primer.findMany({
+        where: whereClause,
+        include: {
+          author: true,
+          _count: {
+            select: {
+              yays: true,
+              nays: true,
+              comments: true,
+              shares: true,
+            },
+          },
+        },
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.primer.count({ where: whereClause }),
+    ]);
+
+    return {
+      data: await Promise.all(primers.map((p) => this.formatPrimer(p, currentUserId))),
+      pagination: createPaginationMeta(total, currentPage, currentLimit),
+    };
+  }
+
+  async getByUser(
+    userId: string,
+    currentUserId?: string,
+    page?: number,
+    limit?: number
+  ) {
+    const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
+
+    const isOwner = currentUserId === userId;
+    const whereClause: any = {
+      authorId: userId,
+      ...(isOwner
+        ? {}
+        : {
+            visibility: "PUBLIC",
+          }),
+    };
 
     const [primers, total] = await Promise.all([
       prisma.primer.findMany({
@@ -377,7 +422,7 @@ export class PrimerService {
       type: "primer",
       id: primer.id,
       author: primer.isAnonymous
-        ? anonymousUser("Anonymous")
+        ? makeAnonymousUser({ createdAt: primer.createdAt })
         : sanitizeUserWithContext(primer.author, "standard"),
       title: primer.title,
       content: primer.content,

@@ -19,6 +19,8 @@ export class UserService {
       throw new AppError("User not found", 404);
     }
 
+    const isOwner = currentUserId === userId;
+
     // Counts (do NOT use filtered _count - Prisma doesn't support where inside _count.select)
     const [
       followersCount,
@@ -32,10 +34,30 @@ export class UserService {
     ] = await Promise.all([
       prisma.follow.count({ where: { followingId: userId } }),
       prisma.follow.count({ where: { followerId: userId } }),
-      prisma.post.count({ where: { authorId: userId } }),
-      prisma.primer.count({ where: { authorId: userId } }),
-      prisma.draft.count({ where: { authorId: userId } }),
-      prisma.proposition.count({ where: { authorId: userId } }),
+      prisma.post.count({
+        where: isOwner
+          ? { authorId: userId }
+          : { authorId: userId, visibility: "PUBLIC", isArchived: false },
+      }),
+      prisma.primer.count({
+        where: isOwner
+          ? { authorId: userId }
+          : {
+              authorId: userId,
+              visibility: "PUBLIC",
+            },
+      }),
+      prisma.draft.count({
+        where: isOwner
+          ? { authorId: userId }
+          : {
+              authorId: userId,
+              visibility: "PUBLIC",
+            },
+      }),
+      prisma.proposition.count({
+        where: isOwner ? { authorId: userId } : { authorId: userId, visibility: "PUBLIC" },
+      }),
       prisma.vote.count({ where: { userId } }),
       prisma.associate.count({
         where: {
@@ -45,30 +67,31 @@ export class UserService {
       }),
     ]);
 
-    let isFollowing = false;
-    let isAssociate = false;
-    let isBlocked = false;
+      let isFollowing = false;
+      let isAssociate = false;
+      let isAssociatePending = false;
+      let isBlocked = false;
 
     if (currentUserId && currentUserId !== userId) {
-      const [followRecord, associateRecord, blockRecord] = await Promise.all([
-        prisma.follow.findUnique({
-          where: {
-            followerId_followingId: {
-              followerId: currentUserId,
-              followingId: userId,
+        const [followRecord, associateRecord, blockRecord] = await Promise.all([
+          prisma.follow.findUnique({
+            where: {
+              followerId_followingId: {
+                followerId: currentUserId,
+                followingId: userId,
+              },
             },
-          },
-        }),
-        prisma.associate.findFirst({
-          where: {
-            status: "ACCEPTED",
-            OR: [
-              { initiatorId: currentUserId, receiverId: userId },
-              { initiatorId: userId, receiverId: currentUserId },
-            ],
-          },
-        }),
-        prisma.block.findFirst({
+          }),
+          prisma.associate.findFirst({
+            where: {
+              status: { in: ["ACCEPTED", "PENDING"] },
+              OR: [
+                { initiatorId: currentUserId, receiverId: userId },
+                { initiatorId: userId, receiverId: currentUserId },
+              ],
+            },
+          }),
+          prisma.block.findFirst({
           where: {
             OR: [
               { blockerId: currentUserId, blockedId: userId },
@@ -79,25 +102,29 @@ export class UserService {
       ]);
 
       isFollowing = !!followRecord;
-      isAssociate = !!associateRecord;
-      isBlocked = !!blockRecord;
-    }
+        isAssociate = associateRecord?.status === "ACCEPTED";
+        isAssociatePending =
+          associateRecord?.status === "PENDING" &&
+          associateRecord?.initiatorId === currentUserId;
+        isBlocked = !!blockRecord;
+      }
 
-    return {
-      ...sanitizeUser(user),
-      followersCount,
-      followingCount,
-      associatesCount,
-      postsCount,
-      primersCount,
-      draftsCount,
-      propositionsCount,
-      votesCount,
-      isFollowing,
-      isAssociate,
-      isBlocked,
-    };
-  }
+      return {
+        ...sanitizeUser(user),
+        followersCount,
+        followingCount,
+        associatesCount,
+        postsCount,
+        primersCount,
+        draftsCount,
+        propositionsCount,
+        votesCount,
+        isFollowing,
+        isAssociate,
+        isAssociatePending,
+        isBlocked,
+      };
+    }
 
   // Get user by username
   async getByUsername(username: string, currentUserId?: string): Promise<UserProfile> {
@@ -299,17 +326,17 @@ export class UserService {
     });
   }
 
-  async removeAssociate(userId: string, associateId: string): Promise<void> {
-    await prisma.associate.deleteMany({
-      where: {
-        status: "ACCEPTED",
-        OR: [
-          { initiatorId: userId, receiverId: associateId },
-          { initiatorId: associateId, receiverId: userId },
-        ],
-      },
-    });
-  }
+    async removeAssociate(userId: string, associateId: string): Promise<void> {
+      await prisma.associate.deleteMany({
+        where: {
+          status: { in: ["ACCEPTED", "PENDING"] },
+          OR: [
+            { initiatorId: userId, receiverId: associateId },
+            { initiatorId: associateId, receiverId: userId },
+          ],
+        },
+      });
+    }
 
   async getAssociates(userId: string, page?: number, limit?: number) {
     const { skip, take, page: currentPage, limit: currentLimit } =

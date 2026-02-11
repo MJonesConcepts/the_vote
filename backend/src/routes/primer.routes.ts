@@ -44,6 +44,25 @@ router.get(
 );
 
 /**
+ * USER PRIMERS
+ * GET /api/v1/primers/user/:id?page=&limit=
+ */
+router.get(
+  "/user/:id",
+  optionalAuth,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { page, limit } = req.query;
+    const result = await primerService.getByUser(
+      req.params.id,
+      req.user?.userId,
+      page ? Number(page) : undefined,
+      limit ? Number(limit) : undefined
+    );
+    res.json(ApiResponse.paginated(result.data, result.pagination));
+  })
+);
+
+/**
  * COMMENTS
  * POST /api/v1/primers/:id/comments
  * GET  /api/v1/primers/:id/comments

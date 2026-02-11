@@ -21,6 +21,14 @@ type OpenIdTokenResponse = {
   error?: string;
 };
 
+type OpenIdTokenAttemptResult =
+  | { ok: true; token: OpenIdTokenResponse }
+  | { ok: false; error: string; status: number };
+
+type LivekitAuthToken =
+  | { label: "openid_token"; token: OpenIdTokenResponse }
+  | { label: "access_token"; token: string };
+
 const matrixBaseUrl =
   (config as any).matrix?.baseUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_BASE_URL ||
@@ -166,11 +174,7 @@ const requestOpenIdToken = async (
   accessToken: string,
   userId: string
 ): Promise<OpenIdTokenResponse> => {
-  type OpenIdAttempt =
-    | { ok: true; token: OpenIdTokenResponse }
-    | { ok: false; error: string; status: number };
-
-  const attempt = async (version: "v3" | "r0"): Promise<OpenIdAttempt> => {
+  const attempt = async (version: "v3" | "r0"): Promise<OpenIdTokenAttemptResult> => {
     const res = await fetch(
       `${matrixBaseUrl}/_matrix/client/${version}/user/${encodeURIComponent(
         userId
@@ -199,7 +203,7 @@ const requestOpenIdToken = async (
   for (const version of ["v3", "r0"] as const) {
     const result = await attempt(version);
     if (result.ok) return result.token;
-    errors.push(result.error || "unknown error");
+    errors.push(result.error);
   }
 
   throw new AppError(
@@ -249,11 +253,11 @@ const createLivekitJwt = (roomId: string, userId: string) => {
 };
 
 const requestLivekitToken = async (
-  authTokens: { label: string; token: string | OpenIdTokenResponse | null | undefined }[],
+  authTokens: LivekitAuthToken[],
   roomId: string,
   userId: string,
   deviceId?: string
-) => {
+): Promise<LivekitTokenResponse> => {
   const baseBodyV1 = {
     room: roomId,
     device_id: deviceId || userId,
@@ -262,17 +266,15 @@ const requestLivekitToken = async (
   const attempt = async (
     baseUrl: string,
     path: string,
-    authToken: { label: string; token: string | OpenIdTokenResponse | null | undefined }
-  ) => {
+    authToken: LivekitAuthToken
+  ): Promise<{ ok: true; data: LivekitTokenResponse } | { ok: false; error: string }> => {
     const base = `${baseUrl}${path}`;
     const openIdTokenObject =
-      authToken.label === "openid_token" && authToken.token && typeof authToken.token === "object"
-        ? (authToken.token as OpenIdTokenResponse)
-        : null;
+      authToken.label === "openid_token" ? authToken.token : null;
     const bearer =
-      typeof authToken.token === "string"
+      authToken.label === "access_token"
         ? authToken.token
-        : openIdTokenObject?.access_token || "";
+        : authToken.token?.access_token || "";
     const body =
       authToken.label === "openid_token"
         ? {
@@ -318,13 +320,13 @@ const requestLivekitToken = async (
   const trimmedRtcAuthUrl = matrixRtcAuthUrl.replace(/\/$/, "");
   const rtcBases = [trimmedRtcAuthUrl];
   const paths = ["/sfu/get"];
-    const errors: string[] = [];
+  const errors: string[] = [];
     for (const baseUrl of rtcBases) {
       for (const path of paths) {
         for (const authToken of authTokens) {
           const result = await attempt(baseUrl, path, authToken);
           if (result.ok) return result.data;
-          errors.push(result.error || "unknown error");
+          errors.push(result.error);
         }
       }
     }
@@ -404,9 +406,9 @@ export const getLivekitSessionForConversation = async (
     };
   }
 
-  const authTokens =
+  const authTokens: LivekitAuthToken[] =
     matrixRtcAuthMode === "openid" || openIdToken
-      ? [{ label: "openid_token", token: openIdToken }]
+      ? [{ label: "openid_token", token: openIdToken as OpenIdTokenResponse }]
       : [];
   if (authTokens.length === 0) {
     throw new AppError("OpenID token unavailable for Matrix RTC auth", 400);
@@ -417,9 +419,6 @@ export const getLivekitSessionForConversation = async (
     currentMatrix.userId,
     currentMatrix.deviceId
   );
-  if (!livekit) {
-    throw new AppError("LiveKit auth failed (no response)", 400);
-  }
   const token = livekit.jwt || livekit.token;
   if (!token) {
     throw new AppError("LiveKit token missing from response", 400);

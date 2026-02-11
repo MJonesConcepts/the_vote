@@ -77,6 +77,25 @@ router.get(
   })
 );
 
+/**
+ * USER PROPOSITIONS
+ * GET /api/v1/propositions/user/:id?page=&limit=
+ */
+router.get(
+  '/user/:id',
+  optionalAuth,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { page, limit } = req.query;
+    const result = await propositionService.getByUser(
+      req.params.id,
+      req.user?.userId,
+      page ? Number(page) : undefined,
+      limit ? Number(limit) : undefined
+    );
+    res.json(ApiResponse.paginated(result.data, result.pagination));
+  })
+);
+
 // Get proposition by ID
 // Get proposition by ID
 router.get(

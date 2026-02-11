@@ -10,7 +10,7 @@ import {
   extractHashtags,
   extractMentions,
   sanitizeUserWithContext,
-  anonymousUser,
+  makeAnonymousUser,
 } from "../utils/helpers.js";
 import { socketService } from "./socket.service.js";
 
@@ -245,6 +245,49 @@ export class PropositionService {
   async getResults(currentUserId?: string, page?: number, limit?: number) {
     // ✅ match closeVoting() which sets status to "CLOSED"
     return this.getFeed(currentUserId, page, limit, undefined, "CLOSED");
+  }
+
+  async getByUser(
+    userId: string,
+    currentUserId?: string,
+    page?: number,
+    limit?: number
+  ) {
+    const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
+
+    const isOwner = currentUserId === userId;
+    const whereClause: any = {
+      authorId: userId,
+      ...(isOwner ? {} : { visibility: "PUBLIC" }),
+    };
+
+    const [propositions, total] = await Promise.all([
+      prisma.proposition.findMany({
+        where: whereClause,
+        include: {
+          author: true,
+          options: { orderBy: { order: "asc" } },
+          _count: {
+            select: {
+              votes: true,
+              yays: true,
+              nays: true,
+              comments: true,
+              shares: true,
+            },
+          },
+        },
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.proposition.count({ where: whereClause }),
+    ]);
+
+    return {
+      data: await Promise.all(propositions.map((p) => this.formatProposition(p, currentUserId))),
+      pagination: createPaginationMeta(total, currentPage, currentLimit),
+    };
   }
 
   /**
@@ -503,13 +546,13 @@ export class PropositionService {
       percentage: o.percentage,
     }));
 
-    return {
-      type: "proposition",
-      id: proposition.id,
-      propositionCode: proposition.propositionCode,
-      author: proposition.isAnonymous
-        ? anonymousUser("Anonymous")
-        : sanitizeUserWithContext(proposition.author, "standard"),
+      return {
+        type: "proposition",
+        id: proposition.id,
+        propositionCode: proposition.propositionCode,
+        author: proposition.isAnonymous
+          ? makeAnonymousUser({ createdAt: proposition.createdAt })
+          : sanitizeUserWithContext(proposition.author, "standard"),
       title: proposition.title,
       content: proposition.content,
       mediaUrls: proposition.mediaUrls,
