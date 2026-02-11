@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, Button, Avatar } from '@/components/ui';
@@ -12,22 +12,70 @@ export default function NotificationDetailClient() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
 
-  const id = params.id as string;
-
-  if (!id) {
-    router.push('/notifications');
-    return null;
-  }
+  const id = (params.id as string | undefined) ?? '';
 
   const [item, setItem] = useState<Notification | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isActing, setIsActing] = useState(false);
   const [error, setError] = useState('');
 
-  const resolveSenderName = (sender?: Notification['sender']) =>
-    sender?.role === 'SUPERUSER' ? "Clerk's Office" : sender?.displayName || 'User';
+  const resolveSenderName = useCallback(
+    (sender?: Notification['sender']) =>
+      sender?.role === 'SUPERUSER' ? "Clerk's Office" : sender?.displayName || 'User',
+    []
+  );
+
+  const targetLinks = useMemo(() => {
+    if (!item) return [];
+    const links: Array<{ href: string; label: string }> = [];
+    const data = item.data ?? {};
+    const seen = new Set<string>();
+
+    const pushLink = (href: string, label: string) => {
+      if (seen.has(href)) return;
+      seen.add(href);
+      links.push({ href, label });
+    };
+
+    if (data.postId) {
+      pushLink(`/posts/${encodeURIComponent(String(data.postId))}`, 'View post');
+    }
+    if (data.primerId) {
+      pushLink(`/primers/${encodeURIComponent(String(data.primerId))}`, 'View primer');
+    }
+    if (data.draftId) {
+      pushLink(`/drafts/${encodeURIComponent(String(data.draftId))}`, 'View draft');
+    }
+    if (data.propositionId) {
+      pushLink(
+        `/propositions/${encodeURIComponent(String(data.propositionId))}`,
+        'View proposition'
+      );
+    }
+    if (data.videoId) {
+      pushLink(`/the-floor/watch/${encodeURIComponent(String(data.videoId))}`, 'Watch video');
+    }
+    if (data.groupId) {
+      pushLink('/memos', 'Open memos');
+    }
+    if (data.conversationId) {
+      pushLink('/memos', 'Open memos');
+    }
+    if (item.sender?.username) {
+      pushLink(
+        `/profile/${encodeURIComponent(item.sender.username)}`,
+        `View ${resolveSenderName(item.sender)}`
+      );
+    }
+
+    return links;
+  }, [item, resolveSenderName]);
 
   useEffect(() => {
+    if (!id) {
+      router.push('/notifications');
+      return;
+    }
     if (!isAuthenticated) {
       router.push('/auth/login');
       return;
@@ -43,8 +91,8 @@ export default function NotificationDetailClient() {
 
         // Mark read when opened (safe even if already read)
         await notifications.markAsRead(id).catch(() => {});
-      } catch (e: any) {
-        setError(e?.message || 'Failed to load notification');
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : 'Failed to load notification');
       } finally {
         setIsLoading(false);
       }
@@ -65,8 +113,8 @@ export default function NotificationDetailClient() {
       setError('');
       await users.acceptAssociate(String(requestId));
       router.push('/notifications');
-    } catch (e: any) {
-      setError(e?.message || 'Failed to accept request');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to accept request');
     } finally {
       setIsActing(false);
     }
@@ -82,12 +130,16 @@ export default function NotificationDetailClient() {
       setError('');
       await users.rejectAssociate(String(requestId));
       router.push('/notifications');
-    } catch (e: any) {
-      setError(e?.message || 'Failed to reject request');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to reject request');
     } finally {
       setIsActing(false);
     }
   };
+
+  if (!id) {
+    return null;
+  }
 
   if (isLoading) {
     return (
@@ -141,6 +193,16 @@ export default function NotificationDetailClient() {
               <p className="text-muted-foreground mt-1">{item.body || ''}</p>
             </div>
           </div>
+
+          {targetLinks.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {targetLinks.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <Button variant="secondary">{link.label}</Button>
+                </Link>
+              ))}
+            </div>
+          )}
 
           {item.type === 'ASSOCIATE_REQUEST' && (
             <div className="flex gap-3">

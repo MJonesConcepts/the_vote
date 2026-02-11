@@ -1,5 +1,10 @@
-import { redirect } from 'next/navigation';
+import AppLayout from '@/components/layout/AppLayout';
+import FeedPage from './feed/page';
 
 export default function HomePage() {
-  redirect('/feed');
+  return (
+    <AppLayout showRightSidebar>
+      <FeedPage />
+    </AppLayout>
+  );
 }

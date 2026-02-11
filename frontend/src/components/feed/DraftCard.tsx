@@ -118,6 +118,10 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
   };
 
   const displayContent = stripUrlsFromContent(localDraft.content ?? '');
+  const draftStatus = (localDraft as any)?.status as string | undefined;
+  const isArchived = Boolean((localDraft as any)?.isArchived);
+  const showArchived = isArchived || draftStatus === 'ARCHIVED';
+  const showConverted = draftStatus === 'CONVERTED';
 
   const handleYay = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -436,6 +440,12 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
             <Lightbulb className="w-3 h-3" />
             Draft
           </span>
+          {showConverted && (
+            <span className="badge bg-muted text-muted-foreground">Converted</span>
+          )}
+          {showArchived && !showConverted && (
+            <span className="badge bg-muted text-muted-foreground">Archived</span>
+          )}
         </div>
       </div>
 

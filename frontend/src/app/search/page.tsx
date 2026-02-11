@@ -60,13 +60,7 @@ export default function SearchPage() {
   }, []);
 
   // Search when query changes
-  useEffect(() => {
-    if (initialQuery) {
-      performSearch(initialQuery);
-    }
-  }, [initialQuery]);
-
-  const performSearch = async (searchQuery: string) => {
+  const performSearch = useCallback(async (searchQuery: string) => {
     if (!searchQuery.trim()) {
       setResults({ users: [], posts: [], primers: [], propositions: [], hashtags: [] });
       return;
@@ -79,15 +73,23 @@ export default function SearchPage() {
       setResults(response.data);
 
       // Save to recent searches
-      const newRecent = [searchQuery, ...recentSearches.filter((s) => s !== searchQuery)].slice(0, 5);
-      setRecentSearches(newRecent);
-      localStorage.setItem('recentSearches', JSON.stringify(newRecent));
+      setRecentSearches((prev) => {
+        const next = [searchQuery, ...prev.filter((s) => s !== searchQuery)].slice(0, 5);
+        localStorage.setItem('recentSearches', JSON.stringify(next));
+        return next;
+      });
     } catch (error) {
       console.error('Search failed:', error);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [activeType]);
+
+  useEffect(() => {
+    if (initialQuery) {
+      performSearch(initialQuery);
+    }
+  }, [initialQuery, performSearch]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -312,7 +314,9 @@ export default function SearchPage() {
         {showEmpty && (
           <Card className="text-center py-12">
             <SearchIcon className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground mb-2">No results found for "{query}"</p>
+            <p className="text-muted-foreground mb-2">
+              No results found for &quot;{query}&quot;
+            </p>
             <p className="text-muted-foreground text-sm">Try different keywords or check your spelling</p>
           </Card>
         )}

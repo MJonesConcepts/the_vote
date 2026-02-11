@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LeftSidebar } from "./LeftSidebar";
 import { RightSidebar } from "./RightSidebar";
 import { useAuthStore } from "@/store/auth";
 import { users, type UserProfile } from "@/lib/api";
+import { Button } from "@/components/ui";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -16,13 +18,23 @@ interface AppLayoutProps {
 
 let didInitAuth = false;
 
+type ProfileCounts = UserProfile & {
+  primersCount?: number;
+  primerCount?: number;
+  draftsCount?: number;
+  draftCount?: number;
+};
+
 export default function AppLayout({ children, showRightSidebar = true }: AppLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const isMemosPage = pathname.startsWith("/memos");
   
-  const { user, isLoading, checkAuth } = useAuthStore();
+  const { user, isLoading, checkAuth, isAuthenticated } = useAuthStore();
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [showGuestPrompt, setShowGuestPrompt] = useState(false);
+  const [guestDismissed, setGuestDismissed] = useState(false);
 
   // Check auth on mount
   useEffect(() => {
@@ -71,15 +83,42 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     else if (pathname.startsWith("/posts")) setActiveNav("home");
   }, [pathname]);
 
+  useEffect(() => {
+    if (isAuthenticated || guestDismissed) {
+      setShowGuestPrompt(false);
+      return;
+    }
+    if (pathname.startsWith("/auth")) return;
+    const timer = setTimeout(() => setShowGuestPrompt(true), 35000);
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, guestDismissed, pathname]);
+
+  const handleGuestLogin = () => {
+    setShowGuestPrompt(false);
+    router.push("/auth/login");
+  };
+
+  const handleGuestSignup = () => {
+    setShowGuestPrompt(false);
+    router.push("/auth/register");
+  };
+
+  const handleGuestContinue = () => {
+    setShowGuestPrompt(false);
+    setGuestDismissed(true);
+  };
+
   // ✅ tolerate backend field naming differences
+  const profileCounts = profile as ProfileCounts | null;
   const primersCount =
-    (profile as any)?.primersCount ??
-    (profile as any)?.primerCount ??
+    profileCounts?.primersCount ??
+    profileCounts?.primerCount ??
     0;
   const draftsCount =
-    (profile as any)?.draftsCount ??
-    (profile as any)?.draftCount ??
+    profileCounts?.draftsCount ??
+    profileCounts?.draftCount ??
     0;
+  const totalDraftsCount = draftsCount + primersCount;
 
   const currentUser = {
     id: user?.id || "guest",
@@ -90,7 +129,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     following: profile?.followingCount ?? 0,
     posts: profile?.postsCount ?? 0,
     primers: primersCount,
-    drafts: draftsCount,
+    drafts: totalDraftsCount,
     propositions: profile?.propositionsCount ?? 0,
     votes: profile?.votesCount ?? 0,
   };
@@ -99,7 +138,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <img src="./icons/tv_logo.png"  className="w-25   animate-pulse" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/tv_logo.png" alt="The Vote" className="w-25 animate-pulse" />
           <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
@@ -108,6 +148,25 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
+      <Dialog open={showGuestPrompt} onOpenChange={(open) => setShowGuestPrompt(open)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Join The Vote</DialogTitle>
+            <DialogDescription>
+              Create an account to follow, comment, vote, and connect. Or keep browsing as a guest.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button onClick={handleGuestLogin}>Sign in</Button>
+            <Button variant="secondary" onClick={handleGuestSignup}>
+              Sign up
+            </Button>
+            <Button variant="ghost" onClick={handleGuestContinue}>
+              Continue browsing as guest
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <main className="flex-1 flex justify-center px-4 py-2 min-h-0">
         <div className="flex gap-1.5 h-full w-full max-w-[1400px]">
           <LeftSidebar user={currentUser} activeNav={activeNav} onNavChange={setActiveNav} />

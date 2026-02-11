@@ -25,7 +25,7 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": true,
-    "targets": ["msi", "dmg", "appimage"],
+    "targets": ["nsis"],
     "icon": [
       "icons/icon.png",
       "icons/icon-32x32.png"
@@ -35,7 +35,7 @@
     "updater": {
       "active": true,
       "endpoints": ["https://thevote.mariosonline.site/updates/latest.json"],
-      "pubkey": "/home/mario_jones/projects/the_vote/frontend/src-tauri/keys/thevote_pw.key.pub"
+      "pubkey": "keys/thevote_pw.key.pub"
     },
     "store": {
       "auto_save": true

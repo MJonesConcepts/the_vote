@@ -1,14 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+/* eslint-disable @next/next/no-img-element */
+
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import { Lightbulb, Plus, Filter } from 'lucide-react';
 
-import { DraftCard } from '@/components/feed';
+import { DraftCard, PrimerCard } from '@/components/feed';
 import { Card, Button } from '@/components/ui';
-import { drafts, type Draft } from '@/lib/api';
+import { drafts, primers, type Draft, type Primer } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+
+type DraftsItem = { kind: 'draft' | 'primer'; data: Draft | Primer };
 
 const categories = [
   'ALL',
@@ -28,30 +32,44 @@ const categories = [
 export default function DraftsPage() {
   const { isAuthenticated, user } = useAuthStore();
   const [selectedCategory, setSelectedCategory] = useState('ALL');
-  const [items, setItems] = useState<Draft[]>([]);
+  const [items, setItems] = useState<DraftsItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [time, setTime] = useState('');
 
-  const loadDrafts = async (pageNum: number = 1, append: boolean = false) => {
+  const loadDrafts = useCallback(async (pageNum: number = 1, append: boolean = false) => {
     try {
       setIsLoading(true);
       const category = selectedCategory === 'ALL' ? undefined : selectedCategory;
-      const response = await drafts.getFeed(pageNum, 20, category);
+      const [draftRes, primerRes] = await Promise.all([
+        drafts.getFeed(pageNum, 20, category),
+        primers.getFeed(pageNum, 20, category),
+      ]);
+
+      const merged: DraftsItem[] = [
+        ...(draftRes.data ?? []).map((d) => ({ kind: 'draft' as const, data: d })),
+        ...(primerRes.data ?? []).map((p) => ({ kind: 'primer' as const, data: p })),
+      ].sort((a, b) => {
+        const aTime = new Date(a.data.createdAt).getTime();
+        const bTime = new Date(b.data.createdAt).getTime();
+        return bTime - aTime;
+      });
 
       if (append) {
-        setItems((prev) => [...prev, ...response.data]);
+        setItems((prev) => [...prev, ...merged]);
       } else {
-        setItems(response.data);
+        setItems(merged);
       }
-      setHasMore(response.pagination.hasNext ?? response.pagination.hasMore ?? false);
+      const draftsMore = draftRes.pagination.hasNext ?? draftRes.pagination.hasMore ?? false;
+      const primersMore = primerRes.pagination.hasNext ?? primerRes.pagination.hasMore ?? false;
+      setHasMore(draftsMore || primersMore);
     } catch (error) {
       console.error('Failed to load drafts:', error);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [selectedCategory]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -74,7 +92,7 @@ export default function DraftsPage() {
   useEffect(() => {
     setPage(1);
     loadDrafts(1);
-  }, [selectedCategory]);
+  }, [selectedCategory, loadDrafts]);
 
   const loadMore = () => {
     const nextPage = page + 1;
@@ -95,7 +113,7 @@ export default function DraftsPage() {
 
           <div className="flex flex-row items-center justify-between gap-5">
             <div>
-              <img src="/nav/primers_a.png" className="w-9 text-primary" />
+              <img src="/nav/primers_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-accent">Drafts</h1>
@@ -157,7 +175,7 @@ export default function DraftsPage() {
         ) : items.length === 0 ? (
           <Card className="text-center py-12">
             <Lightbulb className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground mb-2">No drafts in this category yet</p>
+            <p className="text-muted-foreground mb-2">No drafts or primers in this category yet</p>
             <p className="text-muted-foreground text-sm mb-4">
               Be the first to share your idea!
             </p>
@@ -171,11 +189,15 @@ export default function DraftsPage() {
           <div className="space-y-6">
             {items.map((item, index) => (
               <div
-                key={item.id}
+                key={item.data.id}
                 className="animate-fade-in"
                 style={{ animationDelay: `${index * 0.05}s` }}
               >
-                <DraftCard draft={item} />
+                {item.kind === 'draft' ? (
+                  <DraftCard draft={item.data} />
+                ) : (
+                  <PrimerCard primer={item.data} />
+                )}
               </div>
             ))}
 

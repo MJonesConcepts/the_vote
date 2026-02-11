@@ -1,12 +1,19 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element */
+
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, LogIn, LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { useAppTheme } from '@/lib/appTheme';
+import { users, type User } from '@/lib/api';
 
 interface LeftSidebarProps {
   user: {
@@ -69,6 +76,14 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
   const { logout, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
+  const [followModalOpen, setFollowModalOpen] = useState(false);
+  const [followTab, setFollowTab] = useState<'followers' | 'following'>('followers');
+  const [followers, setFollowers] = useState<User[]>([]);
+  const [following, setFollowing] = useState<User[]>([]);
+  const [followLoading, setFollowLoading] = useState(false);
+  const [followError, setFollowError] = useState('');
+  const [loadedFollowers, setLoadedFollowers] = useState(false);
+  const [loadedFollowing, setLoadedFollowing] = useState(false);
 
   // ✅ FIX: normalize counts (supports both old + new API shapes)
   const followingCount = user.following ?? user.followingCount ?? 0;
@@ -94,6 +109,81 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
     e.preventDefault();
     router.push('/auth/login');
   };
+
+  const openFollowModal = (tab: 'followers' | 'following') => {
+    if (!isAuthenticated) {
+      router.push('/auth/login');
+      return;
+    }
+    setFollowTab(tab);
+    setFollowModalOpen(true);
+  };
+
+  const loadFollowers = useCallback(async () => {
+    if (!user?.id || user.id === 'guest') return;
+    setFollowLoading(true);
+    setFollowError('');
+    try {
+      const res = await users.getFollowers(user.id, 1, 100);
+      setFollowers(res.data || []);
+      setLoadedFollowers(true);
+    } catch (e: unknown) {
+      setFollowError(e instanceof Error ? e.message : 'Failed to load followers');
+    } finally {
+      setFollowLoading(false);
+    }
+  }, [user?.id]);
+
+  const loadFollowing = useCallback(async () => {
+    if (!user?.id || user.id === 'guest') return;
+    setFollowLoading(true);
+    setFollowError('');
+    try {
+      const res = await users.getFollowing(user.id, 1, 100);
+      setFollowing(res.data || []);
+      setLoadedFollowing(true);
+    } catch (e: unknown) {
+      setFollowError(e instanceof Error ? e.message : 'Failed to load following');
+    } finally {
+      setFollowLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!followModalOpen || !isAuthenticated) return;
+    if (followTab === 'followers') {
+      if (!loadedFollowers) loadFollowers();
+    } else if (!loadedFollowing) {
+      loadFollowing();
+    }
+  }, [
+    followModalOpen,
+    followTab,
+    isAuthenticated,
+    loadedFollowers,
+    loadedFollowing,
+    loadFollowers,
+    loadFollowing,
+  ]);
+
+  const renderUserRow = (u: User) => (
+    <Link
+      key={u.id}
+      href={`/profile/${encodeURIComponent(u.username)}`}
+      className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/60 transition-colors"
+      onClick={() => setFollowModalOpen(false)}
+    >
+      <img
+        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_orange.png'}
+        alt={u.displayName}
+        className="w-10 h-10 rounded-full object-cover"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground truncate">{u.displayName}</p>
+        <p className="text-xs text-foreground/60 truncate">@{u.username}</p>
+      </div>
+    </Link>
+  );
 
   const CreateButton = (
     <button
@@ -134,14 +224,22 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
         </div>
 
         <div className="grid grid-rows-2 gap-2 text-center pt-3">
-          <div className="grid grid-cols-2 gap-3">
-            <p className="text-md font-bold text-primary text-left">Following:</p>
-            <p className="text-md font-bold text-primary/60">{followingCount}</p>
-          </div>
-          <div className="grid grid-cols-2 gap-1">
-            <p className="text-md font-bold text-accent text-left">Followers:</p>
-            <p className="text-md font-bold text-accent/60">{followersCount}</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => openFollowModal('following')}
+            className="grid grid-cols-2 gap-3 items-center text-left w-full rounded-lg px-2 py-1 hover:bg-muted/60 transition-colors"
+          >
+            <p className="text-md font-bold text-primary">Following:</p>
+            <p className="text-md font-bold text-primary/60 text-right">{followingCount}</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => openFollowModal('followers')}
+            className="grid grid-cols-2 gap-3 items-center text-left w-full rounded-lg px-2 py-1 hover:bg-muted/60 transition-colors"
+          >
+            <p className="text-md font-bold text-accent">Followers:</p>
+            <p className="text-md font-bold text-accent/60 text-right">{followersCount}</p>
+          </button>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center pt-3 border-t border-border">
@@ -159,6 +257,63 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
           </div>
         </div>
       </Card>
+
+      <Dialog open={followModalOpen} onOpenChange={setFollowModalOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Connections</DialogTitle>
+          </DialogHeader>
+
+          <Tabs value={followTab} onValueChange={(v) => setFollowTab(v as 'followers' | 'following')}>
+            <TabsList className="grid grid-cols-2 w-full">
+              <TabsTrigger value="followers">Followers</TabsTrigger>
+              <TabsTrigger value="following">Following</TabsTrigger>
+            </TabsList>
+
+            <div className="pt-3">
+              {followError && (
+                <div className="mb-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+                  {followError}
+                </div>
+              )}
+
+              {followLoading && (
+                <div className="text-sm text-muted-foreground">Loading...</div>
+              )}
+            </div>
+
+            <TabsContent value="followers" className="mt-0">
+              {!followLoading && followers.length === 0 ? (
+                <div className="text-sm text-muted-foreground py-6 text-center">
+                  No followers yet.
+                </div>
+              ) : (
+                <div className="max-h-[50vh] overflow-y-auto space-y-1">
+                  {followers.map(renderUserRow)}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="following" className="mt-0">
+              {!followLoading && following.length === 0 ? (
+                <div className="text-sm text-muted-foreground py-6 text-center">
+                  Not following anyone yet.
+                </div>
+              ) : (
+                <div className="max-h-[50vh] overflow-y-auto space-y-1">
+                  {following.map(renderUserRow)}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+
+          <div className="pt-3">
+            <Button variant="secondary" className="w-full" onClick={() => setFollowModalOpen(false)}>
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Navigation */}
       <div className="relative -top-40 p-3">

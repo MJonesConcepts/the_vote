@@ -1,8 +1,37 @@
 /* frontend/src/lib/api.ts */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
+const DEFAULT_PROD_API_URL = "https://api.thevote.mariosonline.site/api/v1";
+const DEFAULT_LOCAL_API_URL = "http://localhost:3001/api/v1";
+const PROD_HOSTS = new Set(["thevote.mariosonline.site", "www.thevote.mariosonline.site"]);
+
+function resolveApiUrl(): string {
+  // Client runtime guard: never allow localhost API on production site hosts.
+  if (typeof window !== "undefined") {
+    const { hostname } = window.location;
+    if (PROD_HOSTS.has(hostname)) return DEFAULT_PROD_API_URL;
+  }
+
+  const fromEnv = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (fromEnv) return fromEnv;
+
+  // SSR/build-time fallback when NEXT_PUBLIC_API_URL is missing.
+  if (typeof window === "undefined") return DEFAULT_PROD_API_URL;
+
+  const { hostname } = window.location;
+  const isLocalHost =
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "::1";
+
+  if (isLocalHost) return DEFAULT_LOCAL_API_URL;
+
+  // Generic fallback for non-local custom hosts.
+  return `${window.location.protocol}//${window.location.host}/api/v1`;
+}
+
+export const API_URL = resolveApiUrl();
+
 
 /* =====================================================
    Core Types
@@ -215,7 +244,25 @@ export interface UserProfile extends User {
   votesCount?: number;
   associatesCount?: number;
   isFollowing?: boolean;
+  isAssociatePending?: boolean;
   isBlocked?: boolean;
+}
+
+export interface ReportRequest {
+  contentType?: 'user' | 'post' | 'primer' | 'proposition' | 'comment' | 'memo';
+  contentId?: string;
+  reportedUserId?: string;
+  reason:
+    | 'SPAM'
+    | 'HARASSMENT'
+    | 'HATE_SPEECH'
+    | 'VIOLENCE'
+    | 'NUDITY'
+    | 'FALSE_INFORMATION'
+    | 'IMPERSONATION'
+    | 'COPYRIGHT'
+    | 'OTHER';
+  description?: string;
 }
 
 export interface Channel {
@@ -583,6 +630,16 @@ export const users = {
       `/users/username/${encodeURIComponent(username)}`
     ),
 
+  getFollowers: (id: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<User>>(
+      `/users/${encodeURIComponent(id)}/followers?page=${page}&limit=${limit}`
+    ),
+
+  getFollowing: (id: string, page = 1, limit = 50) =>
+    fetchAPI<PaginatedResponse<User>>(
+      `/users/${encodeURIComponent(id)}/following?page=${page}&limit=${limit}`
+    ),
+
   getByMatrixUserId: (matrixUserId: string) =>
     fetchAPI<ApiResponse<UserProfile>>(
       `/users/matrix/${encodeURIComponent(matrixUserId)}`
@@ -688,6 +745,14 @@ export const users = {
   unblock: (id: string) =>
     fetchAPI<ApiResponse<null>>(`/users/${encodeURIComponent(id)}/block`, {
       method: "DELETE",
+    }),
+};
+
+export const reports = {
+  create: (payload: ReportRequest) =>
+    fetchAPI<ApiResponse<any>>('/reports', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
 };
 
@@ -1133,6 +1198,11 @@ export const primers = {
       }`
     ),
 
+  getByUser: (userId: string, page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Primer>>(
+      `/primers/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
+    ),
+
   // NOTE: leaving these as-is since you didn't ask to refactor them,
   // but they currently point to /posts (likely wrong). Fix later if needed.
   update: (id: string, payload: Partial<CreatePostPayload> & { content?: string; visibility?: string }) =>
@@ -1215,6 +1285,11 @@ export const drafts = {
       `/drafts?page=${page}&limit=${limit}${
         category ? `&category=${encodeURIComponent(category)}` : ""
       }`
+    ),
+
+  getByUser: (userId: string, page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Draft>>(
+      `/drafts/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
 
   yay: (id: string) =>
@@ -1522,6 +1597,11 @@ export const propositions = {
       `/propositions?page=${page}&limit=${limit}${
         category ? `&category=${encodeURIComponent(category)}` : ""
       }${status ? `&status=${encodeURIComponent(status)}` : ""}`
+    ),
+
+  getByUser: (userId: string, page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Proposition>>(
+      `/propositions/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
 
      getActive: (page = 1, limit = 20) =>

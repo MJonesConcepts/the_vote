@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { Card } from '@/components/ui';
@@ -97,7 +99,7 @@ export function RightSidebar() {
       }
       return stripUrls(raw);
     };
-    return associateItems.map((item: any) => {
+    return associateItems.map((item) => {
       const data = item.data ?? item;
       const author = data.author || item.author || {};
       const createdAt = data.createdAt || item.createdAt;
@@ -131,7 +133,7 @@ export function RightSidebar() {
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/messaging_a.png" className="text-lg" />
+            <img src="/nav/messaging_a.png" alt="" className="text-lg" />
           </div>
           <h3 className="font-semibold text-foreground">Memos</h3>
         </div>
@@ -178,9 +180,9 @@ export function RightSidebar() {
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/associates_a.png" className="text-lg" />
+            <img src="/nav/associates_a.png" alt="" className="text-lg" />
           </div>
-          <h3 className="font-semibold text-foreground">Associates' Posts</h3>
+          <h3 className="font-semibold text-foreground">Associates&apos; Posts</h3>
         </div>
         <div className="space-y-3">
           {isLoadingAssociates ? (

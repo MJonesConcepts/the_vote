@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -493,7 +495,7 @@ export default function FeedPage() {
             </div>
           )}
           {isAuthenticated && !hasMore && feedItems.length > 0 && (
-            <p className="text-sm text-muted-foreground">You've reached the end</p>
+            <p className="text-sm text-muted-foreground">You&apos;ve reached the end</p>
           )}
         </div>
       </div>

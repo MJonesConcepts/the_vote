@@ -55,7 +55,7 @@ export default function AuthLayout({
                 <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
                   <span className="text-primary font-bold">1</span>
                 </div>
-                <p className="text-foreground">Share your ideas as Primers</p>
+                <p className="text-foreground">Share your ideas as Drafts</p>
               </div>
               <div className="flex items-center gap-4">
                 <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">

@@ -118,6 +118,10 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   };
 
   const displayContent = stripUrlsFromContent(localPrimer.content ?? '');
+  const primerStatus = (localPrimer as any)?.status as string | undefined;
+  const isArchived = Boolean((localPrimer as any)?.isArchived);
+  const showArchived = isArchived || primerStatus === 'ARCHIVED';
+  const showConverted = primerStatus === 'CONVERTED';
 
   const handleYay = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -436,6 +440,12 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
             <Lightbulb className="w-3 h-3" />
             Primer
           </span>
+          {showConverted && (
+            <span className="badge bg-muted text-muted-foreground">Converted</span>
+          )}
+          {showArchived && !showConverted && (
+            <span className="badge bg-muted text-muted-foreground">Archived</span>
+          )}
         </div>
       </div>
 

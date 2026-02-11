@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -92,7 +94,11 @@ export default function BallotBoxPage() {
       setIsLoading(true);
 
       try {
-        const response = await propositions.getActive(pageNum, 10);
+        const fetchFn =
+          activeTab === 'results'
+            ? propositions.getResults
+            : propositions.getActive;
+        const response = await fetchFn(pageNum, 10);
         let newItems = response.data || [];
 
         if (category && category !== 'ALL') {
@@ -124,7 +130,7 @@ export default function BallotBoxPage() {
         loadingRef.current = false;
       }
     },
-    []
+    [activeTab]
   );
 
   // Initial load and category change
@@ -135,7 +141,7 @@ export default function BallotBoxPage() {
     setHasMore(true);
     setIsInitialLoad(true);
     loadPropositions(1, false, selectedCategory);
-  }, [selectedCategory, loadPropositions]);
+  }, [selectedCategory, activeTab, loadPropositions]);
 
   // Time update (Pacific Time)
   useEffect(() => {
@@ -260,7 +266,7 @@ export default function BallotBoxPage() {
 
           <div className="flex flex-row items-center justify-between gap-2">
             <div>
-              <img src="/nav/vote_a.png" className="w-9 text-primary" />
+              <img src="/nav/vote_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-accent mx-0">
@@ -401,7 +407,7 @@ export default function BallotBoxPage() {
       {/* Info banner */}
       <Card className="p-0 mb-2 flex-shrink-0 bg-gradient-to-r from-primary/10 to-accent/10 border-primary/20">
         <div className="flex items-center gap-3">
-          <img src='./nav/vote_a.png' className="w-6 h-6 text-primary" />
+          <img src="/nav/vote_a.png" alt="" className="w-6 h-6 text-primary" />
           <div>
             <p className="font-medium text-foreground">
               Your voice matters!
@@ -511,7 +517,7 @@ export default function BallotBoxPage() {
               )}
               {!hasMore && items.length > 0 && (
                 <p className="text-sm text-muted-foreground">
-                  You've seen all active propositions
+                  You&apos;ve seen all active propositions
                 </p>
               )}
             </div>
