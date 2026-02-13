@@ -5,6 +5,12 @@ import './globals.css';
 import ToastHost from '@/components/ui/ToastHost';
 import GlobalCallListener from '@/components/calls/GlobalCallListener';
 
+// This app is highly user-specific (auth, sockets, notifications). If Next marks
+// segments as fully static, upstream caches/CDNs can serve stale HTML/RSC for a
+// long time, making deployments appear to "not apply".
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 const roboto = localFont({
   src: [
     {
