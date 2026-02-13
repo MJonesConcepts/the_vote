@@ -15,6 +15,11 @@ import { ensureSuperuser, ensureSuperuserFollowsAll } from './utils/superuser.js
 
 // Create Express app
 const app = express();
+
+// Required when running behind a reverse proxy (nginx/Cloudflare/etc).
+// express-rate-limit will otherwise throw when it sees X-Forwarded-For.
+// "1" is correct for a single trusted hop in front of Node.
+app.set('trust proxy', 1);
 const sslKeyPath = process.env.SSL_KEY_PATH?.toString().trim();
 const sslCertPath = process.env.SSL_CERT_PATH?.toString().trim();
 const useHttps = Boolean(sslKeyPath && sslCertPath);
