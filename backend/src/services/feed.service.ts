@@ -23,6 +23,87 @@ function safeNum(v: any) {
   return Number.isFinite(n) ? n : 0;
 }
 
+function toIdString(v: any): string | null {
+  if (!v) return null;
+  if (typeof v === "string") return v;
+  if (typeof v === "object") {
+    if (typeof v.$oid === "string") return v.$oid;
+    if (typeof v.toHexString === "function") return v.toHexString();
+    if (typeof v.toString === "function") {
+      const s = v.toString();
+      if (s && s !== "[object Object]") return s;
+    }
+  }
+  return null;
+}
+
+function toDateValue(v: any): Date | null {
+  if (!v) return null;
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
+  if (typeof v === "string" || typeof v === "number") {
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  if (typeof v === "object") {
+    if (v.$date) {
+      const d = new Date(v.$date);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+  }
+  return null;
+}
+
+function toNumberValue(v: any): number | null {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string") {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  if (typeof v === "object") {
+    if (typeof v.$numberInt === "string") {
+      const n = Number(v.$numberInt);
+      return Number.isFinite(n) ? n : null;
+    }
+    if (typeof v.$numberLong === "string") {
+      const n = Number(v.$numberLong);
+      return Number.isFinite(n) ? n : null;
+    }
+  }
+  return null;
+}
+
+function normalizeRawFeedDoc(doc: any) {
+  const id = toIdString(doc?.id) ?? toIdString(doc?._id);
+  const authorId = toIdString(doc?.authorId);
+  const createdAt = toDateValue(doc?.createdAt);
+  const updatedAt = toDateValue(doc?.updatedAt);
+  const approvedAt = toDateValue(doc?.approvedAt);
+  const votingEndsAt = toDateValue(doc?.votingEndsAt);
+  const yayCount = toNumberValue(doc?.yayCount);
+  const nayCount = toNumberValue(doc?.nayCount);
+  const commentCount = toNumberValue(doc?.commentCount);
+  const shareCount = toNumberValue(doc?.shareCount);
+  const viewCount = toNumberValue(doc?.viewCount);
+  const totalVotes = toNumberValue(doc?.totalVotes);
+
+  return {
+    ...doc,
+    id: id ?? "",
+    authorId: authorId ?? "",
+    createdAt: createdAt ?? new Date(0),
+    updatedAt: updatedAt ?? null,
+    approvedAt: approvedAt ?? null,
+    votingEndsAt: votingEndsAt ?? null,
+    yayCount: yayCount ?? 0,
+    nayCount: nayCount ?? 0,
+    commentCount: commentCount ?? 0,
+    shareCount: shareCount ?? 0,
+    viewCount: viewCount ?? 0,
+    totalVotes: totalVotes ?? 0,
+  };
+}
+
 // Deterministic RNG from seed (LCG)
 function makeRng(seed: number) {
   let s = seed >>> 0;
@@ -38,10 +119,10 @@ function scoreItem(item: any, nowMs: number, rand: () => number) {
 
   const recencyScore = Math.exp(-ageHours / 72);
 
-  const yay = safeNum(item?._count?.yays);
-  const nay = safeNum(item?._count?.nays);
-  const comments = safeNum(item?._count?.comments);
-  const shares = safeNum(item?._count?.shares);
+  const yay = safeNum(item?._count?.yays ?? item?.yayCount);
+  const nay = safeNum(item?._count?.nays ?? item?.nayCount);
+  const comments = safeNum(item?._count?.comments ?? item?.commentCount);
+  const shares = safeNum(item?._count?.shares ?? item?.shareCount);
   const views = safeNum(item?.viewCount);
 
   const rawEng =
@@ -104,6 +185,154 @@ function decodeCursor(cursor?: string) {
 }
 
 export class FeedService {
+  private async findRecentRaw(
+    collection: "Post" | "Primer" | "Draft" | "Proposition" | "AdPost",
+    filter: Record<string, unknown>,
+    limit: number,
+    hint: string
+  ) {
+    const result = (await (prisma as any).$runCommandRaw({
+      find: collection,
+      filter,
+      sort: { createdAt: -1 },
+      limit,
+      hint,
+    })) as any;
+
+    const docs = (result?.cursor?.firstBatch ?? []) as any[];
+    return docs.map((doc) => normalizeRawFeedDoc(doc));
+  }
+
+  // Batch-load heavy relations only for the final slice to avoid Prisma Mongo include overhead.
+  private async hydrateFeedSlice(items: any[]) {
+    if (!items.length) return items;
+
+    const authorIds = Array.from(
+      new Set(
+        items
+          .map((i) => i?.authorId)
+          .filter((id) => typeof id === "string" && id.length > 0)
+      )
+    );
+
+    const propositionIds = items
+      .filter((i) => i?._type === "proposition")
+      .map((i) => i?.id)
+      .filter((id) => typeof id === "string" && id.length > 0);
+
+    const postIds = items
+      .filter((i) => i?._type === "post")
+      .map((i) => i?.id)
+      .filter((id) => typeof id === "string" && id.length > 0);
+
+    const primerIds = items
+      .filter((i) => i?._type === "primer")
+      .map((i) => i?.id)
+      .filter((id) => typeof id === "string" && id.length > 0);
+
+    const draftIds = items
+      .filter((i) => i?._type === "draft")
+      .map((i) => i?.id)
+      .filter((id) => typeof id === "string" && id.length > 0);
+
+    const [authors, options, postCounts, primerCounts, draftCounts, propositionCounts] = await Promise.all([
+      authorIds.length
+        ? prisma.user.findMany({
+            where: { id: { in: authorIds } },
+            select: {
+              id: true,
+              email: true,
+              username: true,
+              displayName: true,
+              avatar: true,
+              coverImage: true,
+              bio: true,
+              location: true,
+              timeZone: true,
+              website: true,
+              isVerified: true,
+              isPrivate: true,
+              role: true,
+              createdAt: true,
+            },
+          })
+        : Promise.resolve([]),
+      propositionIds.length
+        ? prisma.voteOption.findMany({
+            where: { propositionId: { in: propositionIds } },
+            orderBy: { order: "asc" },
+          })
+        : Promise.resolve([]),
+      postIds.length
+        ? prisma.post.findMany({
+            where: { id: { in: postIds } },
+            select: {
+              id: true,
+              _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+            },
+          })
+        : Promise.resolve([]),
+      primerIds.length
+        ? prisma.primer.findMany({
+            where: { id: { in: primerIds } },
+            select: {
+              id: true,
+              _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+            },
+          })
+        : Promise.resolve([]),
+      draftIds.length
+        ? prisma.draft.findMany({
+            where: { id: { in: draftIds } },
+            select: {
+              id: true,
+              _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+            },
+          })
+        : Promise.resolve([]),
+      propositionIds.length
+        ? prisma.proposition.findMany({
+            where: { id: { in: propositionIds } },
+            select: {
+              id: true,
+              _count: { select: { votes: true, yays: true, nays: true, comments: true, shares: true } },
+            },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const authorById = new Map(authors.map((a) => [a.id, a]));
+    const optionsByPropId = new Map<string, any[]>();
+    const countByKey = new Map<string, any>();
+
+    for (const row of postCounts as any[]) countByKey.set(`post:${String(row.id)}`, row._count);
+    for (const row of primerCounts as any[]) countByKey.set(`primer:${String(row.id)}`, row._count);
+    for (const row of draftCounts as any[]) countByKey.set(`draft:${String(row.id)}`, row._count);
+    for (const row of propositionCounts as any[]) countByKey.set(`proposition:${String(row.id)}`, row._count);
+
+    for (const opt of options as any[]) {
+      const key = String(opt.propositionId);
+      const arr = optionsByPropId.get(key) ?? [];
+      arr.push(opt);
+      optionsByPropId.set(key, arr);
+    }
+
+    return items.map((item) => {
+      const countKey = `${String(item?._type)}:${String(item?.id)}`;
+      const hydrated = {
+        ...item,
+        author: authorById.get(String(item.authorId)) ?? null,
+        _count: countByKey.get(countKey) ?? item?._count ?? undefined,
+      } as any;
+
+      if (item?._type === "proposition") {
+        hydrated.options = optionsByPropId.get(String(item.id)) ?? [];
+      }
+
+      return hydrated;
+    });
+  }
+
   // --------------------------------------------
   // ✅ NEW: bulk interaction maps (correct for your schema)
   // --------------------------------------------
@@ -407,53 +636,29 @@ export class FeedService {
   // --------------------------------------------
   async getExploreFeed(userId?: string, page?: number, limit?: number) {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
-
-    const [postsTotal, primersTotal, draftsTotal, propositionsTotal, adpostsTotal] = await Promise.all([
-      prisma.post.count({ where: { visibility: "PUBLIC" as any, isArchived: false } }),
-      prisma.primer.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
-      prisma.draft.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
-      prisma.proposition.count({ where: { visibility: "PUBLIC" as any } as any }),
-      prisma.adPost.count({ where: { visibility: "PUBLIC" as any, status: "APPROVED" as any } }),
-    ]);
-
-    const total = postsTotal + primersTotal + draftsTotal + propositionsTotal + adpostsTotal;
     const fetchTake = skip + take;
 
     const [posts, primers, drafts, propositions, adposts] = await Promise.all([
-      prisma.post.findMany({
-        where: { visibility: "PUBLIC" as any, isArchived: false },
-        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
-        orderBy: { createdAt: "desc" },
-        take: fetchTake,
-      }),
-      prisma.primer.findMany({
-        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
-        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
-        orderBy: { createdAt: "desc" },
-        take: fetchTake,
-      }),
-      prisma.draft.findMany({
-        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
-        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
-        orderBy: { createdAt: "desc" },
-        take: fetchTake,
-      }),
-      prisma.proposition.findMany({
-        where: { visibility: "PUBLIC" as any } as any,
-        include: {
-          author: true,
-          options: { orderBy: { order: "asc" } },
-          _count: { select: { votes: true, yays: true, nays: true, comments: true, shares: true } },
-        },
-        orderBy: { createdAt: "desc" },
-        take: fetchTake,
-      }),
-      prisma.adPost.findMany({
-        where: { visibility: "PUBLIC" as any, status: "APPROVED" as any },
-        include: { author: true },
-        orderBy: { createdAt: "desc" },
-        take: fetchTake,
-      }),
+      this.findRecentRaw("Post", { visibility: "PUBLIC", isArchived: false }, fetchTake, "idx_feed_post"),
+      this.findRecentRaw(
+        "Primer",
+        { visibility: "PUBLIC", status: "ACTIVE", isArchived: false },
+        fetchTake,
+        "idx_feed_primer"
+      ),
+      this.findRecentRaw(
+        "Draft",
+        { visibility: "PUBLIC", status: "ACTIVE", isArchived: false },
+        fetchTake,
+        "idx_feed_draft"
+      ),
+      this.findRecentRaw("Proposition", { visibility: "PUBLIC" }, fetchTake, "idx_feed_prop"),
+      this.findRecentRaw(
+        "AdPost",
+        { visibility: "PUBLIC", status: "APPROVED" },
+        fetchTake,
+        "idx_feed_adpost"
+      ),
     ]);
 
     const combined = [
@@ -465,11 +670,13 @@ export class FeedService {
     ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
     const pageSlice = combined.slice(skip, skip + take);
+    const hydratedSlice = await this.hydrateFeedSlice(pageSlice);
 
-    const maps = userId ? await this.getUserInteractionMaps(userId, pageSlice) : null;
+    const maps = userId ? await this.getUserInteractionMaps(userId, hydratedSlice) : null;
 
-    const feedItems = await Promise.all(pageSlice.map((item) => this.formatFeedItem(item, userId, maps)));
+    const feedItems = await Promise.all(hydratedSlice.map((item) => this.formatFeedItem(item, userId, maps)));
 
+    const total = combined.length;
     return {
       data: feedItems,
       pagination: createPaginationMeta(total, currentPage, currentLimit),
@@ -490,43 +697,24 @@ export class FeedService {
     const cycle = Math.max(0, Number(decoded?.cycle ?? 0));
     const rand = makeRng(seed + cycle * 99991);
 
-    const WINDOW = 250;
+    const WINDOW = 20;
 
     const [posts, primers, drafts, propositions, adposts] = await Promise.all([
-      prisma.post.findMany({
-        where: { visibility: "PUBLIC" as any, isArchived: false },
-        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
-        orderBy: { createdAt: "desc" },
-        take: WINDOW,
-      }),
-      prisma.primer.findMany({
-        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
-        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
-        orderBy: { createdAt: "desc" },
-        take: WINDOW,
-      }),
-      prisma.draft.findMany({
-        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
-        include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
-        orderBy: { createdAt: "desc" },
-        take: WINDOW,
-      }),
-      prisma.proposition.findMany({
-        where: { visibility: "PUBLIC" as any } as any,
-        include: {
-          author: true,
-          options: { orderBy: { order: "asc" } },
-          _count: { select: { votes: true, yays: true, nays: true, comments: true, shares: true } },
-        },
-        orderBy: { createdAt: "desc" },
-        take: WINDOW,
-      }),
-      prisma.adPost.findMany({
-        where: { visibility: "PUBLIC" as any, status: "APPROVED" as any },
-        include: { author: true },
-        orderBy: { createdAt: "desc" },
-        take: WINDOW,
-      }),
+      this.findRecentRaw("Post", { visibility: "PUBLIC", isArchived: false }, WINDOW, "idx_feed_post"),
+      this.findRecentRaw(
+        "Primer",
+        { visibility: "PUBLIC", status: "ACTIVE", isArchived: false },
+        WINDOW,
+        "idx_feed_primer"
+      ),
+      this.findRecentRaw(
+        "Draft",
+        { visibility: "PUBLIC", status: "ACTIVE", isArchived: false },
+        WINDOW,
+        "idx_feed_draft"
+      ),
+      this.findRecentRaw("Proposition", { visibility: "PUBLIC" }, WINDOW, "idx_feed_prop"),
+      this.findRecentRaw("AdPost", { visibility: "PUBLIC", status: "APPROVED" }, WINDOW, "idx_feed_adpost"),
     ]);
 
     const combined = [
@@ -562,9 +750,10 @@ export class FeedService {
       nextPage = 0;
     }
 
-    const maps = userId ? await this.getUserInteractionMaps(userId, slice) : null;
+    const hydratedSlice = await this.hydrateFeedSlice(slice);
+    const maps = userId ? await this.getUserInteractionMaps(userId, hydratedSlice) : null;
 
-    const feedItems = await Promise.all(slice.map((item) => this.formatFeedItem(item, userId, maps)));
+    const feedItems = await Promise.all(hydratedSlice.map((item) => this.formatFeedItem(item, userId, maps)));
 
     const nextCursor = encodeCursor({ page: nextPage, seed, cycle: nextCycle });
 
@@ -817,10 +1006,11 @@ export class FeedService {
         linkUrl: item.linkUrl,
         status: item.status,
         approvedAt: item.approvedAt,
-        yayCount: item?._count?.yays ?? 0,
-        nayCount: item?._count?.nays ?? 0,
-        commentCount: item?._count?.comments ?? 0,
-        shareCount: item?._count?.shares ?? 0,
+        yayCount: item?._count?.yays ?? item?.yayCount ?? 0,
+        nayCount: item?._count?.nays ?? item?.nayCount ?? 0,
+        commentCount: item?._count?.comments ?? item?.commentCount ?? 0,
+        shareCount: item?._count?.shares ?? item?.shareCount ?? 0,
+        totalVotes: item?._count?.votes ?? item?.totalVotes ?? 0,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
 

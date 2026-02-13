@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
-import { Lightbulb, Plus, Filter } from 'lucide-react';
+import { Lightbulb, Plus, Filter, RefreshCw } from 'lucide-react';
 
 import { PrimerCard } from '@/components/feed';
 import { Card, Button } from '@/components/ui';
@@ -33,6 +33,7 @@ export default function PrimersPage() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [time, setTime] = useState('');
+  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
   const loadPrimers = async (pageNum: number = 1, append: boolean = false) => {
     try {
       setIsLoading(true);
@@ -78,15 +79,60 @@ export default function PrimersPage() {
     loadPrimers(1);
   }, [selectedCategory]);
 
+  useEffect(() => {
+    const onMobileScroll = (event: Event) => {
+      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
+      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
+    };
+    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+  }, []);
+
   const loadMore = () => {
     const nextPage = page + 1;
     setPage(nextPage);
     loadPrimers(nextPage, true);
   };
 
+  const handleRefresh = () => {
+    setPage(1);
+    loadPrimers(1, false);
+  };
+
   return (
   <div className="flex flex-col h-full min-h-0  ">
-    <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0 ">
+    <div
+      className={`overflow-hidden transition-all duration-300 ease-out ${
+        hideMobileTopStack
+          ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none md:max-h-[240px] md:opacity-100 md:translate-y-0 md:pointer-events-auto'
+          : 'max-h-[240px] opacity-100 translate-y-0'
+      }`}
+    >
+    <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
+        <div className="min-w-0">
+          <span className="font-medium text-xs text-primary">Location:</span>
+          <p className="font-medium text-foreground text-xs truncate">
+            {user?.location || 'Unknown location'} ({time})
+          </p>
+        </div>
+        <div className="flex items-center justify-center">
+          <img src="/nav/primers_a.png" alt="" className="w-8 text-primary translate-x-full" />
+        </div>
+        <div className="justify-self-end">
+          <button
+            onClick={handleRefresh}
+            disabled={isLoading}
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+            title="Refresh"
+          >
+            <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0 ">
       <div className="flex items-center justify-between gap-20">
         <div className="text-center md:text-left">
           <span className="font-medium text-sm text-primary">Location:</span>
@@ -97,7 +143,7 @@ export default function PrimersPage() {
 
         <div className="flex flex-row items-center justify-between gap-5">
           <div>
-            <img src="/nav/primers_a.png" className="w-9 text-primary" />
+            <img src="/nav/primers_a.png" alt="" className="w-9 text-primary" />
           </div>
           <div>
             <h1 className="text-2xl font-display font-bold text-accent">Primers</h1>
@@ -137,6 +183,7 @@ export default function PrimersPage() {
           {category.charAt(0) + category.slice(1).toLowerCase()}
         </button>
       ))}
+    </div>
     </div>
 
     {/* Primers list */}

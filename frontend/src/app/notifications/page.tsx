@@ -60,6 +60,7 @@ export default function NotificationsPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [time, setTime] = useState('');
+  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
 
   const resolveSenderName = (sender?: Notification['sender']) =>
     sender?.role === 'SUPERUSER' ? "Clerk's Office" : sender?.displayName || 'User';
@@ -128,6 +129,15 @@ export default function NotificationsPage() {
     return () => clearInterval(interval);
   }, [user?.timeZone]);
 
+  useEffect(() => {
+    const onMobileScroll = (event: Event) => {
+      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
+      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
+    };
+    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+  }, []);
+
   const handleDelete = async (id: string) => {
     try {
       await notifications.delete(id);
@@ -166,8 +176,40 @@ export default function NotificationsPage() {
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Header (fixed) */}
-      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
+      <div
+        className={`overflow-hidden transition-all duration-300 ease-out ${
+          hideMobileTopStack
+            ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none md:max-h-[220px] md:opacity-100 md:translate-y-0 md:pointer-events-auto'
+            : 'max-h-[220px] opacity-100 translate-y-0'
+        }`}
+      >
+      {/* Header (fixed) - Mobile */}
+      <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
+          <div className="min-w-0">
+            <span className="font-medium text-xs text-primary">Location:</span>
+            <p className="font-medium text-foreground text-xs truncate">
+              {user?.location || 'Unknown location'} ({time})
+            </p>
+          </div>
+          <div className="flex items-center justify-center">
+            <img src="/nav/notifications_a.png" alt="" className="w-8 text-primary translate-x-full" />
+          </div>
+          <div className="justify-self-end">
+            <button
+              onClick={loadNotifications}
+              disabled={isLoading}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Header (fixed) - Desktop */}
+      <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
         <div className="flex items-center justify-btween gap-20">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
@@ -178,7 +220,7 @@ export default function NotificationsPage() {
 
           <div className="flex flex-row items-center justify-btween gap-5 ">
             <div>
-              <img src="/nav/notifications_a.png" className="w-9 text-primary" />
+              <img src="/nav/notifications_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-primary">Notifications</h1>
@@ -225,6 +267,7 @@ export default function NotificationsPage() {
             </span>
           )}
         </button>
+      </div>
       </div>
 
       {/* Scrollable content ONLY */}

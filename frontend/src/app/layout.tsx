@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { QueryProvider } from './providers';
 import './globals.css';
 import ToastHost from '@/components/ui/ToastHost';
+import GlobalCallListener from '@/components/calls/GlobalCallListener';
 
 const roboto = localFont({
   src: [
@@ -60,6 +61,7 @@ export default function RootLayout({
       <body className={`${roboto.variable} ${robotoMono.variable} bg-background text-foreground`}>
         {/* Wrap everything with QueryProvider */}
         <QueryProvider>
+          <GlobalCallListener />
           {children}
           <ToastHost />
         </QueryProvider>

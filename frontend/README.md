@@ -15,7 +15,7 @@ A modern Next.js frontend for The Vote social voting platform.
 npm install
 
 # Set up environment
-cp .env.local.example .env.local
+cp .env.example .env.local
 # Edit .env.local with your backend URL
 
 # Start development server

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
 import {
   PenSquare,
@@ -59,9 +59,20 @@ const categories = [
 
 export default function CreatePage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { isAuthenticated, user } = useAuthStore();
   const isSuperuser = user?.role === 'SUPERUSER';
+  const [typeParam, setTypeParam] = useState<string | null>(null);
+  const [mediaLinkParam, setMediaLinkParam] = useState<string | null>(null);
+  const [editParam, setEditParam] = useState<string | null>(null);
+
+  // Read URL params on the client to avoid static export failures.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    setTypeParam(sp.get('type'));
+    setMediaLinkParam(sp.get('mediaLink'));
+    setEditParam(sp.get('edit'));
+  }, []);
 
   const normalizeType = (value: string | null, allowSuperuser: boolean): ContentType => {
     const raw = (value || '').toLowerCase();
@@ -86,7 +97,7 @@ export default function CreatePage() {
     return 'post';
   };
 
-  const initialType = normalizeType(searchParams.get('type'), isSuperuser);
+  const initialType = normalizeType(typeParam, isSuperuser);
 
   const [contentType, setContentType] = useState<ContentType>(initialType);
   const [title, setTitle] = useState('');
@@ -124,7 +135,7 @@ export default function CreatePage() {
   const hasPrefilledLink = useRef(false);
   useEffect(() => {
     if (hasPrefilledLink.current) return;
-    const raw = searchParams.get('mediaLink');
+    const raw = mediaLinkParam;
     if (!raw) return;
     try {
       const url = new URL(raw);
@@ -134,10 +145,10 @@ export default function CreatePage() {
     } catch {
       // ignore invalid url
     }
-  }, [searchParams]);
+  }, [mediaLinkParam]);
 
   useEffect(() => {
-    const adId = searchParams.get('edit');
+    const adId = editParam;
     if (!adId || contentType !== 'adpost') return;
     setEditingAdId(adId);
     adposts.getById(adId).then((res) => {
@@ -156,7 +167,7 @@ export default function CreatePage() {
     }).catch(() => {
       setError('Failed to load ad for editing');
     });
-  }, [searchParams, contentType]);
+  }, [editParam, contentType]);
 
   const handleAddTag = () => {
     const tag = tagInput.trim().toLowerCase().replace(/^#/, '');

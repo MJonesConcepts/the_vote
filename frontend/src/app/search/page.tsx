@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import {
@@ -26,10 +26,8 @@ type SearchType = 'all' | 'users' | 'posts' | 'primers' | 'propositions' | 'hash
 
 export default function SearchPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
 
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState('');
   const [activeType, setActiveType] = useState<SearchType>('all');
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<{
@@ -85,11 +83,14 @@ export default function SearchPage() {
     }
   }, [activeType]);
 
+  // Read initial query from URL on the client to avoid static export failures.
   useEffect(() => {
-    if (initialQuery) {
-      performSearch(initialQuery);
-    }
-  }, [initialQuery, performSearch]);
+    if (typeof window === 'undefined') return;
+    const q = new URLSearchParams(window.location.search).get('q') || '';
+    if (!q) return;
+    setQuery(q);
+    performSearch(q);
+  }, [performSearch]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

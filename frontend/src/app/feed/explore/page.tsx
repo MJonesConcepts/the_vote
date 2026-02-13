@@ -104,6 +104,7 @@ type CarouselItem = {
   const [carouselPosition, setCarouselPosition] = useState(0);
   const [carouselItems, setCarouselItems] = useState<CarouselItem[]>([]);
   const [isCarouselLoading, setIsCarouselLoading] = useState(false);
+  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
 
   // cursor-based infinite feed
   const cursorRef = useRef<string | undefined>(undefined);
@@ -217,6 +218,15 @@ type CarouselItem = {
       .catch(() => {});
   }, [loadMore]);
 
+  useEffect(() => {
+    const onMobileScroll = (event: Event) => {
+      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
+      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
+    };
+    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+  }, []);
+
   // observer
   useEffect(() => {
     if (!rootEl || !targetEl) return;
@@ -264,8 +274,40 @@ type CarouselItem = {
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Header */}
-      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
+      <div
+        className={`overflow-hidden transition-all duration-300 ease-out ${
+          hideMobileTopStack
+            ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none md:max-h-[520px] md:opacity-100 md:translate-y-0 md:pointer-events-auto'
+            : 'max-h-[520px] opacity-100 translate-y-0'
+        }`}
+      >
+      {/* Header - Mobile */}
+      <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
+          <div className="min-w-0">
+            <span className="font-medium text-xs text-primary">Location:</span>
+            <p className="font-medium text-foreground text-xs truncate">
+              {user?.location || 'Unknown location'} ({time})
+            </p>
+          </div>
+          <div className="flex items-center justify-center">
+            <img src="/nav/trend_a.png" alt="" className="w-8 text-primary translate-x-full" />
+          </div>
+          <div className="justify-self-end">
+            <button
+              onClick={handleRefresh}
+              disabled={isLoading}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Header - Desktop */}
+      <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
         <div className="flex items-center justify-btween gap-40">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
@@ -275,7 +317,7 @@ type CarouselItem = {
           </div>
           <div className="flex flex-row items-center justify-btween gap-5 ">
             <div>
-              <img src='/nav/trend_a.png' className="w-9 text-primary" />
+              <img src='/nav/trend_a.png' alt="" className="w-9 text-primary" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-primary">Explore</h1>
@@ -384,6 +426,7 @@ type CarouselItem = {
           </div>
         </div>
       </div>
+      </div>
 
       {/* Feed with Infinite Scroll */}
       <div
@@ -417,15 +460,25 @@ type CarouselItem = {
             </Card>
           ) : (
             <>
-              {items.map((item) => {
-                if (!item?.id) return null;
+              {items.map((item, index) => {
+                const resolvedId = String(
+                  (item as any)?.id ??
+                    (item as any)?.data?.id ??
+                    (item as any)?._id ??
+                    `${(item as any)?.type ?? 'feed'}-${index}`
+                );
+                const normalizedItem = {
+                  ...(item as any),
+                  id: resolvedId,
+                  data: { ...((item as any)?.data ?? {}), id: resolvedId },
+                } as FeedItemType;
 
                 return (
                   <FeedItem
-                    key={`${item.type}-${item.id}`}
-                    item={item}
+                    key={`${item.type}-${resolvedId}`}
+                    item={normalizedItem}
                     onPostUpdate={handlePostUpdate}
-                    onPostRemove={() => handlePostRemove(item.id)}
+                    onPostRemove={() => handlePostRemove(resolvedId)}
                   />
                 );
               })}

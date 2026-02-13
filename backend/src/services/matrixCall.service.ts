@@ -296,6 +296,9 @@ const requestLivekitToken = async (
     const headers: Record<string, string> = {
       "User-Agent": "Mozilla/5.0 (Linux; x64)",
     };
+    if (bearer) {
+      headers.Authorization = `Bearer ${bearer}`;
+    }
     const { status, text } = await postJson(url, body, headers);
     const data = (() => {
       try {
@@ -406,10 +409,14 @@ export const getLivekitSessionForConversation = async (
     };
   }
 
-  const authTokens: LivekitAuthToken[] =
-    matrixRtcAuthMode === "openid" || openIdToken
-      ? [{ label: "openid_token", token: openIdToken as OpenIdTokenResponse }]
-      : [];
+  const authTokens: LivekitAuthToken[] = [];
+  if (openIdToken?.access_token) {
+    authTokens.push({ label: "openid_token", token: openIdToken });
+  }
+  if (matrixRtcAuthMode !== "openid") {
+    // Auto mode fallback: use Matrix access token when OpenID token is unavailable.
+    authTokens.push({ label: "access_token", token: currentMatrix.accessToken });
+  }
   if (authTokens.length === 0) {
     throw new AppError("OpenID token unavailable for Matrix RTC auth", 400);
   }

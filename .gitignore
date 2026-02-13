@@ -1,1 +1,8 @@
 node_modules
+.devcert/
+.env
+.env.*
+!.env.example
+frontend/.next/
+frontend/out/
+backend/dist/

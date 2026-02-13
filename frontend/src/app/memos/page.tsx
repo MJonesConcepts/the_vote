@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState, useRef } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { clsx } from 'clsx';
 import { io, type Socket } from 'socket.io-client';
 import {
@@ -180,7 +179,7 @@ const CallStage = ({
             className="h-full w-full object-cover"
           />
         </div>
-        <div className="flex gap-3 overflow-x-auto">
+        <div className="flex gap-3 overflow-x-auto scrollbar-hide">
           {trackRefs.map((trackRef) => (
             <button
               key={trackRef.publication?.trackSid ?? `${trackRef.participant.identity}-${trackRef.source}`}
@@ -229,11 +228,19 @@ const CallStage = ({
 };
 
 export default function MemosPage() {
-  const searchParams = useSearchParams();
   const { user: currentUser, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
-  const userParam = searchParams.get('user') || '';
+  const [userParam, setUserParam] = useState('');
+  const [callParam, setCallParam] = useState('');
+
+  // Read URL params on the client to avoid static export failures.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    setUserParam(sp.get('user') || '');
+    setCallParam(sp.get('call') || '');
+  }, []);
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(() => {
@@ -285,6 +292,9 @@ export default function MemosPage() {
   const activeCallConversationIdRef = useRef<string | null>(null);
   const [callRoomInstance, setCallRoomInstance] = useState<Room | null>(null);
   const [callConnectEnabled, setCallConnectEnabled] = useState(true);
+  const [showMediaPermissionPrompt, setShowMediaPermissionPrompt] = useState(false);
+  const [isRequestingMediaPermission, setIsRequestingMediaPermission] = useState(false);
+  const [mediaPermissionError, setMediaPermissionError] = useState<string | null>(null);
   const [callRuntimeError, setCallRuntimeError] = useState<string | null>(null);
   const [isMicMuted, setIsMicMuted] = useState(false);
   const [isCameraOff, setIsCameraOff] = useState(false);
@@ -319,6 +329,11 @@ export default function MemosPage() {
   const [postDraft, setPostDraft] = useState('');
   const [postError, setPostError] = useState('');
   const [isPosting, setIsPosting] = useState(false);
+  const isProbablyMobile = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod/i.test(ua) || window.innerWidth < 768;
+  }, []);
   const resolveDisplayName = (u?: User | null) =>
     u?.role === 'SUPERUSER' ? "Clerk's Office" : u?.displayName || 'User';
   const resolveUserIdFromIdentity = (identity?: string | null) => {
@@ -584,6 +599,33 @@ export default function MemosPage() {
   const ringOutgoingAudioRef = useRef<HTMLAudioElement | null>(null);
   const ringPrimedRef = useRef<boolean>(false);
   const outgoingRingRef = useRef<string | null>(null);
+  const pendingIncomingCallRef = useRef<{
+    conversationId: string;
+    fromUserId: string;
+    mode: 'voice' | 'video';
+    createdAt: string;
+  } | null>(null);
+
+  // If AppLayout accepted a call, it stores the payload in sessionStorage so we can open the call UI here.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = sessionStorage.getItem('thevote_pending_call');
+      if (!raw) return;
+      const parsed = JSON.parse(raw || '{}');
+      const conversationId = String(parsed?.conversationId || '').trim();
+      const fromUserId = String(parsed?.fromUserId || '').trim();
+      const mode = parsed?.mode === 'voice' ? 'voice' : 'video';
+      const createdAt = String(parsed?.createdAt || new Date().toISOString());
+      if (!conversationId || !fromUserId) return;
+      pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
+      // Best-effort: show banner immediately; actual open happens once conversations list includes it.
+      setIncomingCall({ conversationId, fromUserId, mode, createdAt });
+    } catch {
+      // ignore
+    }
+  }, [isAuthenticated]);
 
   // Load conversations
   useEffect(() => {
@@ -628,6 +670,41 @@ export default function MemosPage() {
 
     loadConversations();
   }, [isAuthenticated, userParam]);
+
+  // Auto-open a call that was accepted from outside the memos UI.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (!callParam) return;
+    const pending = pendingIncomingCallRef.current;
+    if (!pending) return;
+    if (conversations.length === 0) return;
+
+    const conversation =
+      conversations.find((c) => c.id === pending.conversationId) ||
+      conversations.find((c) => c.otherUser?.id === pending.fromUserId) ||
+      null;
+    if (!conversation) return;
+
+    // Consume.
+    pendingIncomingCallRef.current = null;
+    try {
+      sessionStorage.removeItem('thevote_pending_call');
+    } catch {
+      // ignore
+    }
+
+    // Ensure the other side stops ringing.
+    const socket = socketRef.current;
+    if (socket) {
+      socket.emit('call:accept', {
+        toUserId: pending.fromUserId,
+        conversationId: pending.conversationId,
+      });
+    }
+
+    // Open call UI (permissions + LiveKit connect still require user interaction on mobile).
+    void openCall(conversation, pending.mode, { notify: false, log: false });
+  }, [isAuthenticated, callParam, conversations]);
 
   // Restore last conversation when list is available
   useEffect(() => {
@@ -1247,14 +1324,51 @@ export default function MemosPage() {
     options: { notify?: boolean; log?: boolean } = {}
   ) => {
     const { notify = true, log = true } = options;
+    if (!isAuthenticated || !getToken()) {
+      setCallAuthError('Your session expired. Please sign in again.');
+      return;
+    }
+    const isObjectId = (value: string) => /^[a-fA-F0-9]{24}$/.test(value);
 
-    if (selectedConversationId !== conversation.id) {
+    const otherUserId = String(conversation?.otherUser?.id || '').trim();
+    if (!isObjectId(otherUserId)) {
+      setCallAuthError('Invalid conversation for call setup.');
+      return;
+    }
+    const candidateConversationId = String(conversation?.id || '').trim();
+    let conversationId = candidateConversationId;
+    if (!isObjectId(conversationId)) {
+      try {
+        const ensured = await memoApi.startConversation(otherUserId);
+        const ensuredId = String(ensured?.data?.conversationId || '').trim();
+        if (isObjectId(ensuredId)) {
+          conversationId = ensuredId;
+        }
+      } catch {
+        // If ensure fails, continue with the current id when it's valid.
+      }
+    }
+    if (!isObjectId(conversationId)) {
+      setCallAuthError('Unable to prepare conversation for call setup.');
+      return;
+    }
+    if (conversationId !== candidateConversationId) {
+      setConversations((prev) =>
+        prev.map((c) => (c.id === candidateConversationId ? { ...c, id: conversationId } : c))
+      );
+    }
+
+    if (isCallAuthLoading && activeCallConversationId === conversationId) {
+      return;
+    }
+
+    if (selectedConversationId !== conversationId) {
       setCallSession(null);
       setCallAuthError(null);
       setCallRuntimeError(null);
     }
 
-    setSelectedConversationId(conversation.id);
+    setSelectedConversationId(conversationId);
     setShowMobileChat(true);
 
     if (!callRoomRef.current) {
@@ -1269,54 +1383,104 @@ export default function MemosPage() {
     setIsMicMuted(false);
     setIsCameraOff(mode === 'voice');
     setIsScreenSharing(false);
-    setActiveCallConversationId(conversation.id);
+    setActiveCallConversationId(conversationId);
     setCallAuthError(null);
     setCallRuntimeError(null);
-    setCallConnectEnabled(true);
+    // Mobile browsers (notably iOS Safari) often require a user gesture to show the
+    // mic/camera permission prompt. We connect only after the user taps "Enable".
+    setCallConnectEnabled(false);
+    setMediaPermissionError(null);
+    setShowMediaPermissionPrompt(true);
 
     if (notify) {
       const socket = socketRef.current;
       if (socket) {
         socket.emit('call:invite', {
           toUserId: conversation.otherUser.id,
-          conversationId: conversation.id,
+          conversationId,
           mode,
         });
       }
     }
     if (notify) {
-      outgoingRingRef.current = conversation.id;
+      outgoingRingRef.current = conversationId;
       await startRingPulse('outgoing');
     }
 
     if (log) {
-      logCallMemo(conversation.id, 'Started a call');
+      logCallMemo(conversationId, 'Started a call');
     }
 
     if (!callSession) {
       setIsCallAuthLoading(true);
-      memoApi
-        .getCallToken(conversation.id)
-        .then((res) => {
-          const normalized = normalizeCallSession(res.data);
-          if (!normalized) {
-            setCallAuthError('Invalid call token response.');
+      try {
+        const tokenResponse = await memoApi.getCallToken(conversationId);
+
+        // Recover once if conversation id is stale on backend.
+        if (!tokenResponse?.data?.token || !tokenResponse?.data?.url || !tokenResponse?.data?.roomId) {
+          throw new ApiError(400, 'Invalid call token response.');
+        }
+
+        const normalized = normalizeCallSession(tokenResponse.data);
+        if (!normalized) {
+          throw new ApiError(400, 'Invalid call token response.');
+        }
+        setCallSession(normalized);
+      } catch (error) {
+        if (error instanceof ApiError && [400, 404].includes(error.status)) {
+          try {
+            const ensured = await memoApi.startConversation(otherUserId);
+            const ensuredId = String(ensured?.data?.conversationId || '').trim();
+            if (isObjectId(ensuredId) && ensuredId !== conversationId) {
+              conversationId = ensuredId;
+              setConversations((prev) =>
+                prev.map((c) => (c.id === candidateConversationId ? { ...c, id: ensuredId } : c))
+              );
+              setSelectedConversationId(ensuredId);
+              setActiveCallConversationId(ensuredId);
+              const retry = await memoApi.getCallToken(ensuredId);
+              const normalized = normalizeCallSession(retry.data);
+              if (!normalized) throw new ApiError(400, 'Invalid call token response.');
+              setCallSession(normalized);
+              setCallAuthError(null);
+              return;
+            }
+          } catch (retryError) {
+            if (retryError instanceof ApiError) {
+              console.error('call-token retry failed', {
+                status: retryError.status,
+                message: retryError.message,
+                body: retryError.body,
+              });
+              const message =
+                (retryError.body && (retryError.body.message || retryError.body.error)) ||
+                retryError.message ||
+                'Unable to start call authentication.';
+              setCallAuthError(String(message));
+            } else {
+              setCallAuthError('Unable to start call authentication.');
+            }
             return;
           }
-          setCallSession(normalized);
-        })
-        .catch((error) => {
-          if (error instanceof ApiError) {
-            const message =
-              (error.body && (error.body.message || error.body.error)) ||
-              error.message ||
-              'Unable to start call authentication.';
-            setCallAuthError(String(message));
-          } else {
-            setCallAuthError('Unable to start call authentication.');
-          }
-        })
-        .finally(() => setIsCallAuthLoading(false));
+        }
+
+        if (error instanceof ApiError) {
+          console.error('call-token failed', {
+            status: error.status,
+            message: error.message,
+            body: error.body,
+          });
+          const message =
+            (error.body && (error.body.message || error.body.error)) ||
+            error.message ||
+            'Unable to start call authentication.';
+          setCallAuthError(String(message));
+        } else {
+          setCallAuthError('Unable to start call authentication.');
+        }
+      } finally {
+        setIsCallAuthLoading(false);
+      }
     }
   };
 
@@ -1352,6 +1516,7 @@ export default function MemosPage() {
     }
     logCallMemo(incomingCall.conversationId, 'Call rejected');
     setIncomingCall(null);
+    window.dispatchEvent(new CustomEvent('thevote:call:ended', { detail: incomingCall }));
   };
 
   const handleOpenCallPicker = (mode: 'voice' | 'video') => {
@@ -1389,8 +1554,19 @@ export default function MemosPage() {
     const room = callRoomRef.current;
     if (!room) return;
     const nextMuted = !isMicMuted;
-    await room.localParticipant.setMicrophoneEnabled(!nextMuted);
-    setIsMicMuted(nextMuted);
+    try {
+      await room.localParticipant.setMicrophoneEnabled(!nextMuted);
+      setIsMicMuted(nextMuted);
+    } catch (error) {
+      const name = (error as Error | undefined)?.name || '';
+      if (name === 'NotAllowedError') {
+        setMediaPermissionError('Microphone permission was denied.');
+        setShowMediaPermissionPrompt(true);
+        setCallConnectEnabled(false);
+        return;
+      }
+      throw error;
+    }
   };
 
   const enableCamera = async (enabled: boolean) => {
@@ -1425,7 +1601,52 @@ export default function MemosPage() {
           // fall through to disable
         }
       }
+      if (enabled && name === 'NotAllowedError') {
+        setMediaPermissionError('Camera permission was denied.');
+        setShowMediaPermissionPrompt(true);
+        setCallConnectEnabled(false);
+        setIsCameraOff(true);
+        return;
+      }
       setIsCameraOff(true);
+    }
+  };
+
+  const requestMediaPermissions = async (mode: 'voice' | 'video') => {
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setMediaPermissionError('Camera/microphone permissions require HTTPS (or localhost).');
+      return false;
+    }
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      setMediaPermissionError('This browser does not support camera/microphone permissions.');
+      return false;
+    }
+
+    setIsRequestingMediaPermission(true);
+    setMediaPermissionError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: mode === 'video',
+      });
+      stream.getTracks().forEach((t) => t.stop());
+      return true;
+    } catch (error) {
+      const name = (error as Error | undefined)?.name || '';
+      if (name === 'NotAllowedError') {
+        setMediaPermissionError(
+          'Permission denied. Enable mic/camera in your browser settings and try again.'
+        );
+        return false;
+      }
+      if (name === 'NotFoundError') {
+        setMediaPermissionError('No microphone/camera found on this device.');
+        return false;
+      }
+      setMediaPermissionError('Unable to request camera/microphone permissions.');
+      return false;
+    } finally {
+      setIsRequestingMediaPermission(false);
     }
   };
 
@@ -1481,6 +1702,7 @@ export default function MemosPage() {
     setIsCallFullscreen(false);
     setCallSession(null);
     setActiveCallConversationId(null);
+    window.dispatchEvent(new CustomEvent('thevote:call:ended', { detail: { conversationId: activeCallConversationId } }));
   };
 
   const resetContactForm = () => {
@@ -1767,7 +1989,7 @@ export default function MemosPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="h-full overflow-y-auto">
+      <div className="h-full overflow-y-auto scrollbar-hide">
         <Card className="text-center py-12">
           <MessageCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <p className="text-muted-foreground mb-4">Sign in to view your memos</p>
@@ -1950,6 +2172,55 @@ export default function MemosPage() {
                   </div>
                 </div>
                 <div className="relative flex-1 bg-black">
+                  {showMediaPermissionPrompt && (
+                    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 px-6">
+                      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-emerald-950/95 p-5 text-emerald-50 shadow-2xl">
+                        <div className="text-xs uppercase tracking-[0.3em] text-emerald-300/80">
+                          Permissions Required
+                        </div>
+                        <div className="mt-2 text-sm text-emerald-100">
+                          Tap below to allow {callMode === 'video' ? 'camera and microphone' : 'microphone'} access.
+                        </div>
+                        {mediaPermissionError && (
+                          <div className="mt-3 rounded-xl border border-rose-400/30 bg-rose-950/40 px-3 py-2 text-xs text-rose-100">
+                            {mediaPermissionError}
+                          </div>
+                        )}
+                        <div className="mt-4 flex gap-2">
+                          <button
+                            type="button"
+                            disabled={isRequestingMediaPermission}
+                            onClick={async () => {
+                              const ok = await requestMediaPermissions(callMode);
+                              if (!ok) return;
+                              setShowMediaPermissionPrompt(false);
+                              setCallConnectEnabled(true);
+                            }}
+                            className={clsx(
+                              'flex-1 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition',
+                              isRequestingMediaPermission
+                                ? 'bg-emerald-900/60 text-emerald-200/70'
+                                : 'bg-emerald-400/90 text-emerald-950 hover:bg-emerald-300'
+                            )}
+                          >
+                            {isRequestingMediaPermission ? 'Requesting…' : 'Enable'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowMediaPermissionPrompt(false);
+                            }}
+                            className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-100 hover:bg-black/40"
+                          >
+                            Not Now
+                          </button>
+                        </div>
+                        <div className="mt-3 text-[11px] text-emerald-200/70">
+                          If you don’t see a prompt, you may need HTTPS on mobile or to enable permissions in browser settings.
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   {callSession ? (
                     <LiveKitRoom
                       token={callSession.token}
@@ -1957,6 +2228,16 @@ export default function MemosPage() {
                       connect={callConnectEnabled}
                       room={callRoomInstance ?? undefined}
                       options={{
+                        adaptiveStream: true,
+                        dynacast: true,
+                        audioCaptureDefaults: {
+                          echoCancellation: true,
+                          noiseSuppression: true,
+                          autoGainControl: true,
+                        },
+                        videoCaptureDefaults: isProbablyMobile
+                          ? { resolution: { width: 640, height: 360 } }
+                          : { resolution: { width: 1280, height: 720 } },
                         reconnectPolicy: {
                           nextRetryDelayInMs: (context) => {
                             if (context.retryCount >= 3) return null;
@@ -2129,7 +2410,7 @@ export default function MemosPage() {
                 </div>
 
                 {/* Memos */}
-                <div className="relative flex-1 overflow-y-auto p-4 space-y-4">
+                <div className="relative flex-1 overflow-y-auto scrollbar-hide p-4 space-y-4">
                   <div
                     className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
                     style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
@@ -2461,7 +2742,7 @@ export default function MemosPage() {
                   </div>
                 </div>
 
-                <div className="relative flex-1 overflow-y-auto p-4 space-y-4">
+                <div className="relative flex-1 overflow-y-auto scrollbar-hide p-4 space-y-4">
                   <div
                     className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
                     style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
@@ -2950,7 +3231,7 @@ export default function MemosPage() {
           </div>
 
           {/* Contacts */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-4">
+          <div className="flex-1 overflow-y-auto scrollbar-hide p-3 space-y-4">
             {activePanel === 'messages' && (
               <>
                 {showAssociates && (
@@ -2968,9 +3249,11 @@ export default function MemosPage() {
                           key={associate.id}
                           onClick={() => handleSelectAssociate(associate)}
                           className={clsx(
-                            'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
+                            'w-full my-0.5 flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
                             selectedConversation?.id === conversation?.id
-                              ? 'bg-emerald-900/60'
+                              ? isDark
+                                ? 'bg-emerald-900/60'
+                                : 'bg-emerald-100/90 border-emerald-800/70'
                               : 'hover:bg-muted/30 dark:hover:bg-white/5'
                           )}
                         >
@@ -3026,7 +3309,7 @@ export default function MemosPage() {
                       filteredOtherContacts.map((contact) => (
                         <div
                           key={contact.id}
-                          className="w-full flex items-center gap-3 p-3 rounded-xl border bg-card border-transparent dark:bg-transparent dark:border-white/70"
+                          className="w-full my-0.5 flex items-center gap-3 p-3 rounded-xl border bg-card border-transparent dark:bg-transparent dark:border-white/70"
                         >
                           <div className="w-10 h-10 rounded-full bg-emerald-900/60 flex items-center justify-center text-xs font-semibold text-emerald-50">
                             {contact.name
@@ -3079,9 +3362,11 @@ export default function MemosPage() {
                         setShowMobileChat(true);
                       }}
                       className={clsx(
-                        'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
+                        'w-full my-0.5 flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
                         selectedConversation?.id === conversation.id
-                          ? 'bg-emerald-900/60'
+                          ? isDark
+                            ? 'bg-emerald-900/60'
+                            : 'bg-emerald-100/90 border-emerald-800/70'
                           : 'hover:bg-muted/30 dark:hover:bg-white/5'
                       )}
                     >
@@ -3136,9 +3421,11 @@ export default function MemosPage() {
                         setShowMobileChat(true);
                       }}
                       className={clsx(
-                        'w-full flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
+                        'w-full my-0.5 flex items-center gap-3 p-3 rounded-xl transition-all border bg-card border-transparent dark:bg-transparent dark:border-white/70',
                         selectedGroupId === group.id
-                          ? 'bg-emerald-900/60'
+                          ? isDark
+                            ? 'bg-emerald-900/60'
+                            : 'bg-emerald-100/90 border-emerald-800/70'
                           : 'hover:bg-muted/30 dark:hover:bg-white/5'
                       )}
                     >
@@ -3303,7 +3590,7 @@ export default function MemosPage() {
                 Choose who you want to call.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-2 max-h-[320px] overflow-y-auto">
+            <div className="space-y-2 max-h-[320px] overflow-y-auto scrollbar-hide">
               {sortedAssociates.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No associates available.</p>
               ) : (

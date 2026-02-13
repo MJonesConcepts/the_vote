@@ -5,6 +5,20 @@ const DEFAULT_PROD_API_URL = "https://api.thevote.mariosonline.site/api/v1";
 const DEFAULT_LOCAL_API_URL = "http://localhost:3001/api/v1";
 const PROD_HOSTS = new Set(["thevote.mariosonline.site", "www.thevote.mariosonline.site"]);
 
+function isPrivateHost(hostname: string): boolean {
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {
+    return true;
+  }
+  if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+  const match = hostname.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (match) {
+    const second = Number(match[1]);
+    return second >= 16 && second <= 31;
+  }
+  return false;
+}
+
 function resolveApiUrl(): string {
   // Client runtime guard: never allow localhost API on production site hosts.
   if (typeof window !== "undefined") {
@@ -18,13 +32,11 @@ function resolveApiUrl(): string {
   // SSR/build-time fallback when NEXT_PUBLIC_API_URL is missing.
   if (typeof window === "undefined") return DEFAULT_PROD_API_URL;
 
-  const { hostname } = window.location;
-  const isLocalHost =
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "::1";
-
-  if (isLocalHost) return DEFAULT_LOCAL_API_URL;
+  const { hostname, protocol } = window.location;
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {
+    return DEFAULT_LOCAL_API_URL;
+  }
+  if (isPrivateHost(hostname)) return `${protocol}//${hostname}:3001/api/v1`;
 
   // Generic fallback for non-local custom hosts.
   return `${window.location.protocol}//${window.location.host}/api/v1`;
@@ -775,17 +787,64 @@ export const memos = {
     });
   },
 
-  getCallToken: (conversationId: string) =>
-    fetchAPI<
-      ApiResponse<{
-        url: string;
-        token: string;
-        roomId: string;
-      }>
-    >(`/memos/call-token`, {
-      method: "POST",
-      body: JSON.stringify({ conversationId }),
-    }),
+  getCallToken: (() => {
+    const inFlight = new Map<
+      string,
+      Promise<
+        ApiResponse<{
+          url: string;
+          token: string;
+          roomId: string;
+        }>
+      >
+    >();
+    const rateLimitedUntil = new Map<string, number>();
+    let globalRateLimitedUntil = 0;
+    const isObjectId = (id: string) => /^[a-fA-F0-9]{24}$/.test(id);
+
+    return async (conversationId: string) => {
+      const id = String(conversationId || "").trim();
+      if (!isObjectId(id)) {
+        throw new ApiError(400, "Invalid conversation for call setup");
+      }
+
+      const blockedUntil = rateLimitedUntil.get(id) || 0;
+      if (Date.now() < blockedUntil) {
+        throw new ApiError(429, "Call setup is rate limited. Please wait a few seconds.");
+      }
+      if (Date.now() < globalRateLimitedUntil) {
+        throw new ApiError(429, "Call setup is rate limited. Please wait a few seconds.");
+      }
+
+      const existing = inFlight.get(id);
+      if (existing) return existing;
+
+      const request = fetchAPI<
+        ApiResponse<{
+          url: string;
+          token: string;
+          roomId: string;
+        }>
+      >(`/memos/call-token`, {
+        method: "POST",
+        body: JSON.stringify({ conversationId: id }),
+      })
+        .catch((error) => {
+          if (error instanceof ApiError && error.status === 429) {
+            const until = Date.now() + 30_000;
+            rateLimitedUntil.set(id, until);
+            globalRateLimitedUntil = until;
+          }
+          throw error;
+        })
+        .finally(() => {
+          inFlight.delete(id);
+        });
+
+      inFlight.set(id, request);
+      return request;
+    };
+  })(),
 
   startConversation: (userId: string) =>
     fetchAPI<ApiResponse<{ conversationId: string }>>(

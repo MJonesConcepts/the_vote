@@ -21,6 +21,7 @@ export default function AssociatesPage() {
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'current' | 'suggested'>('current');
   const [time, setTime] = useState('');
+  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
 
   const getUserId = (u: any) => String(u?.id ?? u?._id ?? '');
   const getUsername = (u: any) => String(u?.username ?? u?.id ?? u?._id ?? '');
@@ -110,6 +111,15 @@ export default function AssociatesPage() {
     return () => clearInterval(interval);
   }, [user?.timeZone]);
 
+  useEffect(() => {
+    const onMobileScroll = (event: Event) => {
+      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
+      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
+    };
+    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+  }, []);
+
   const handleAssociate = async (targetId: string) => {
     if (!isAuthenticated) {
       showToast('Please login to associate');
@@ -147,7 +157,42 @@ export default function AssociatesPage() {
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
+      <div
+        className={`flex-shrink-0 overflow-hidden transition-all duration-300 ease-out ${
+          hideMobileTopStack
+            ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none md:max-h-[320px] md:opacity-100 md:translate-y-0 md:pointer-events-auto'
+            : 'max-h-[320px] opacity-100 translate-y-0'
+        }`}
+      >
+      <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-1 px-3 flex-shrink-0">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
+          <div className="min-w-0">
+            <span className="font-medium text-xs text-primary">Location:</span>
+            <p className="font-medium text-foreground text-xs truncate">
+              {user?.location || 'Unknown location'} ({time})
+            </p>
+          </div>
+          <div className="flex items-center justify-center">
+            <img src="/nav/associates_a.png" alt="" className="w-8 text-primary translate-x-full" />
+          </div>
+          <div className="justify-self-end">
+            <button
+              onClick={handleRefresh}
+              disabled={isLoadingAssociates || isLoadingSuggested}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+              title="Refresh"
+            >
+              <RefreshCw
+                className={`w-5 h-5 ${
+                  isLoadingAssociates || isLoadingSuggested ? 'animate-spin' : ''
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
         <div className="flex items-center justify-btween gap-40">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
@@ -158,7 +203,7 @@ export default function AssociatesPage() {
 
           <div className="flex flex-row items-center justify-btween gap-5">
             <div>
-              <img src="/nav/associates_a.png" className="w-9 text-primary" />
+              <img src="/nav/associates_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-primary">Associates</h1>
@@ -184,9 +229,10 @@ export default function AssociatesPage() {
           />
         </button>
       </div>
+      </div>
 
-      <div className="space-y-6 overflow-y-auto scrollbar-hide">
-        <div>
+      <div className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto scrollbar-hide">
+        <div className="hidden md:block">
           <p className="text-muted-foreground">
             Keep up with your current associates and discover new people.
           </p>

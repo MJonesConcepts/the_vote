@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
 import {
   Settings,
@@ -52,7 +52,6 @@ type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
 
 export default function SettingsPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user, updateUser, logout, isAuthenticated } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
@@ -107,12 +106,14 @@ export default function SettingsPage() {
     }
   }, [isAuthenticated, router]);
 
+  // Read initial tab from URL on the client to avoid static export failures.
   useEffect(() => {
-    const tab = searchParams.get('tab');
+    if (typeof window === 'undefined') return;
+    const tab = new URLSearchParams(window.location.search).get('tab');
     if (tab && ['profile', 'account', 'notifications', 'privacy', 'ads'].includes(tab)) {
       setActiveTab(tab as SettingsTab);
     }
-  }, [searchParams]);
+  }, []);
 
   useEffect(() => {
     if (activeTab !== 'ads') return;

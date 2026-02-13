@@ -19,17 +19,6 @@ let checkAuthInFlight: Promise<void> | null = null;
 let checkAuthBlockedUntil = 0; // ms timestamp
 const USER_STORAGE_KEY = "authUser";
 
-const loadStoredUser = (): User | null => {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(USER_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as User;
-  } catch {
-    return null;
-  }
-};
-
 const storeUser = (user: User | null) => {
   if (typeof window === "undefined") return;
   if (!user) {
@@ -40,9 +29,9 @@ const storeUser = (user: User | null) => {
 };
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: loadStoredUser(),
+  user: null,
   isLoading: true,
-  isAuthenticated: Boolean(getToken()),
+  isAuthenticated: false,
 
   login: async (emailOrUsername: string, password: string) => {
     set({ isLoading: true });

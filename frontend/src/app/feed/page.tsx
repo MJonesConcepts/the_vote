@@ -45,6 +45,8 @@ export default function FeedPage() {
   const [isPosting, setIsPosting] = useState(false);
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
   
 
   const handleCreatePost = async () => {
@@ -100,6 +102,7 @@ export default function FeedPage() {
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const isAuthenticatedRef = useRef(isAuthenticated);
+  const lastScrollTopRef = useRef(0);
 
   // Keep auth ref in sync
   useEffect(() => {
@@ -174,7 +177,15 @@ export default function FeedPage() {
     try {
       if (isAuthenticatedRef.current) {
         const response = await feed.getHome(pageNum, 20);
-        const newItems = response.data || [];
+        let newItems = response.data || [];
+        let usedExploreFallback = false;
+
+        // If home feed is empty, fall back to explore so authenticated users still see content.
+        if (pageNum === 1 && newItems.length === 0) {
+          const exploreRes = await feed.getExploreInfinite(undefined, 10);
+          newItems = (exploreRes.data?.data ?? []) as FeedItemType[];
+          usedExploreFallback = true;
+        }
 
         if (append) {
           setFeedItems((prev) => [...prev, ...newItems]);
@@ -183,7 +194,7 @@ export default function FeedPage() {
         }
 
         const hasNext = response.pagination?.hasNext ?? response.pagination?.hasMore ?? false;
-        const moreAvailable = hasNext && newItems.length > 0;
+        const moreAvailable = usedExploreFallback ? true : hasNext && newItems.length > 0;
         setHasMore(moreAvailable);
         hasMoreRef.current = moreAvailable;
       } else {
@@ -270,6 +281,52 @@ export default function FeedPage() {
     return () => observer.disconnect();
   }, [loadFeed, rootEl, targetEl]);
 
+  useEffect(() => {
+    const updateViewport = () => setIsMobileViewport(window.innerWidth < 1024);
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
+  useEffect(() => {
+    if (!rootEl || !isMobileViewport) {
+      setHideMobileTopStack(false);
+      window.dispatchEvent(
+        new CustomEvent('feed-mobile-scroll', { detail: { hideHeader: false } })
+      );
+      return;
+    }
+
+    const handleScroll = () => {
+      const currentTop = rootEl.scrollTop;
+      const previousTop = lastScrollTopRef.current;
+      const delta = currentTop - previousTop;
+
+      if (Math.abs(delta) < 6) return;
+
+      const shouldHideTop =
+        currentTop > 8 && delta > 0;
+
+      setHideMobileTopStack(shouldHideTop);
+      window.dispatchEvent(
+        new CustomEvent('feed-mobile-scroll', {
+          detail: { hideHeader: shouldHideTop },
+        })
+      );
+
+      lastScrollTopRef.current = currentTop;
+    };
+
+    lastScrollTopRef.current = rootEl.scrollTop;
+    rootEl.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      rootEl.removeEventListener('scroll', handleScroll);
+      window.dispatchEvent(
+        new CustomEvent('feed-mobile-scroll', { detail: { hideHeader: false } })
+      );
+    };
+  }, [rootEl, isMobileViewport]);
+
   // Carousel controls
   const handleCarouselNext = () => {
     if (carouselPosition < Math.max(0, carouselItems.length - 3)) {
@@ -302,134 +359,169 @@ export default function FeedPage() {
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Header Strip - Location, One Word, Theme */}
-      <div className="max-w-3xl w-full mx-auto flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-4 flex-shrink-0">
-        <div className="flex items-center justify-btween gap-40">
-          <div className="text-center md:text-left">
-            <span className="font-medium text-sm text-primary">Location:</span>
-            <p className="font-medium text-foreground text-sm">
-              {user?.location || 'Unknown location'} ({time})
-            </p>
-          </div>
-          <div className="text-center md:text-left hidden sm:block">
-            <span className="font-medium text-sm text-primary">Conecpt of the Day:</span>
-            <p className="font-medium text-foreground text-sm">Revolution</p>
-          </div>
-          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
-        </div>
-        <button
-          onClick={handleRefresh}
-          disabled={isLoading}
-          className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-        >
-          <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
-        </button>
-      </div>
-
-      {/* Carousel */}
-      <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
-        <div className="relative">
-          <div className="overflow-hidden rounded-lg relative">
-            {isCarouselLoading && carouselItems.length === 0 ? (
-              <div className="h-[150px] flex items-center justify-center text-muted-foreground text-sm">
-                Loading propositions...
-              </div>
-            ) : null}
-            <div
-              className="flex gap-4 transition-transform duration-300 ease-out"
-              style={{
-                transform: `translateX(calc(-${carouselPosition} * (245px + 16px)))`,
-              }}
-            >
-              {carouselItems.map((proposition) => (
-                <Link
-                  key={proposition.id}
-                  href={`/propositions/${encodeURIComponent(proposition.id)}`}
-                  className="flex-shrink-0 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative block"
-                  style={{ width: '245px', height: '150px' }}
-                >
-                  <img
-                    src={proposition.image}
-                    alt={proposition.title}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1494172961521-33799ddd43a5?w=400&h=300&fit=crop';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
-                  <div className="absolute inset-0 flex flex-col justify-between p-3">
-                    <div className="space-y-1">
-                      <h3 className="font-bold text-xl text-primary drop-shadow-lg">
-                        {`Prop: #${proposition.code}`}
-                      </h3>
-                      <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
-                        {proposition.title}
-                      </h4>
-                    </div>
-                    <p className="text-sm font-semibold text-accent drop-shadow-lg">
-                      {proposition.votes.toLocaleString()} votes
-                    </p>
-                  </div>
-                </Link>
-              ))}
+      <div
+        className={`overflow-hidden transition-all duration-300 ease-out ${
+          isMobileViewport
+            ? hideMobileTopStack
+              ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none'
+              : 'max-h-[680px] opacity-100 translate-y-0'
+            : 'max-h-[680px] opacity-100 translate-y-0'
+        }`}
+      >
+        {/* Header Strip - Mobile */}
+        <div className="max-w-3xl w-full mx-auto md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
+            <div className="min-w-0">
+              <span className="font-medium text-xs text-primary">Location:</span>
+              <p className="font-medium text-foreground text-xs truncate">
+                {user?.location || 'Unknown location'} ({time})
+              </p>
             </div>
-
-            {/* Carousel Navigation */}
-            <button
-              onClick={handleCarouselPrev}
-              disabled={carouselPosition === 0 || carouselItems.length <= 3}
-              className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-            >
-              <ChevronLeft className="w-5 h-5 text-white" />
-            </button>
-            <button
-              onClick={handleCarouselNext}
-              disabled={carouselPosition >= Math.max(0, carouselItems.length - 3)}
-              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-            >
-              <ChevronRight className="w-5 h-5 text-white" />
-            </button>
+            <div className="flex items-center justify-center">
+              <img src="/nav/home_a.png" alt="" className="w-8 translate-x-full" />
+            </div>
+            <div className="justify-self-end">
+              <button
+                onClick={handleRefresh}
+                disabled={isLoading}
+                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                title="Refresh"
+              >
+                <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Exercise Your Voice Input */}
-      <div className="max-w-3xl w-full mx-auto flex gap-2 mb-3 flex-shrink-0">
-        <div className="w-14  border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
-          {user?.displayName?.charAt(0) || 'G'}
-        </div>
-        <div className="flex flex-1 flex-col gap-2">
-          <form
-            className="flex"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleCreatePost();
-            }}
+        {/* Header Strip - Desktop */}
+        <div className="max-w-3xl w-full mx-auto hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-4 flex-shrink-0">
+          <div className="flex items-center justify-btween gap-40">
+            <div className="text-center md:text-left">
+              <span className="font-medium text-sm text-primary">Location:</span>
+              <p className="font-medium text-foreground text-sm">
+                {user?.location || 'Unknown location'} ({time})
+              </p>
+            </div>
+            <div className="text-center md:text-left hidden sm:block">
+              <span className="font-medium text-sm text-primary">Conecpt of the Day:</span>
+              <p className="font-medium text-foreground text-sm">Revolution</p>
+            </div>
+            <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+          </div>
+          <button
+            onClick={handleRefresh}
+            disabled={isLoading}
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
           >
-            <textarea
-              placeholder="Exercise Your Voice..."
-              value={postDraft}
-              onChange={(e) => setPostDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleCreatePost();
-                }
-              }}
-              className="min-h-[40px] max-h-40 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
-            />
-            <button
-              type="submit"
-              disabled={!postDraft.trim() || isPosting}
-              className="flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
-            >
-              {isPosting ? 'Posting...' : 'Post'}
-            </button>
-          </form>
+            <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
 
-          {postError && (
-            <div className="text-xs text-destructive">{postError}</div>
-          )}
+        {/* Carousel */}
+        <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
+          <div className="relative">
+            <div className="overflow-hidden rounded-lg relative">
+              {isCarouselLoading && carouselItems.length === 0 ? (
+                <div className="h-[150px] flex items-center justify-center text-muted-foreground text-sm">
+                  Loading propositions...
+                </div>
+              ) : null}
+              <div
+                className="flex gap-4 transition-transform duration-300 ease-out"
+                style={{
+                  transform: `translateX(calc(-${carouselPosition} * (245px + 16px)))`,
+                }}
+              >
+                {carouselItems.map((proposition) => (
+                  <Link
+                    key={proposition.id}
+                    href={`/propositions/${encodeURIComponent(proposition.id)}`}
+                    className="flex-shrink-0 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative block"
+                    style={{ width: '245px', height: '150px' }}
+                  >
+                    <img
+                      src={proposition.image}
+                      alt={proposition.title}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1494172961521-33799ddd43a5?w=400&h=300&fit=crop';
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
+                    <div className="absolute inset-0 flex flex-col justify-between p-3">
+                      <div className="space-y-1">
+                        <h3 className="font-bold text-xl text-primary drop-shadow-lg">
+                          {`Prop: #${proposition.code}`}
+                        </h3>
+                        <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
+                          {proposition.title}
+                        </h4>
+                      </div>
+                      <p className="text-sm font-semibold text-accent drop-shadow-lg">
+                        {proposition.votes.toLocaleString()} votes
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              {/* Carousel Navigation */}
+              <button
+                onClick={handleCarouselPrev}
+                disabled={carouselPosition === 0 || carouselItems.length <= 3}
+                className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              >
+                <ChevronLeft className="w-5 h-5 text-white" />
+              </button>
+              <button
+                onClick={handleCarouselNext}
+                disabled={carouselPosition >= Math.max(0, carouselItems.length - 3)}
+                className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+              >
+                <ChevronRight className="w-5 h-5 text-white" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Exercise Your Voice Input */}
+        <div className="max-w-3xl w-full mx-auto flex gap-2 mb-3 flex-shrink-0">
+          <div className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
+            {user?.displayName?.charAt(0) || 'G'}
+          </div>
+          <div className="flex flex-1 flex-col gap-2">
+            <form
+              className="flex min-h-[42px] md:min-h-[40px]"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleCreatePost();
+              }}
+            >
+              <textarea
+                placeholder="Exercise Your Voice..."
+                value={postDraft}
+                onChange={(e) => setPostDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleCreatePost();
+                  }
+                }}
+                className="h-[42px] md:h-auto min-h-[42px] md:min-h-[40px] max-h-40 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-1 md:py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+              />
+              <button
+                type="submit"
+                disabled={!postDraft.trim() || isPosting}
+                className="h-[42px] md:h-auto flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+              >
+                {isPosting ? 'Posting...' : 'Post'}
+              </button>
+            </form>
+
+            {postError && (
+              <div className="text-xs text-destructive">{postError}</div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -471,12 +563,21 @@ export default function FeedPage() {
           <div className="max-w-3xl w-full mx-auto space-y-3">
             {feedItems.map((item, index) => {
             const data = getItemData(item);
-            if (!data || !data.id) return null;
+            if (!data) return null;
+
+            const resolvedId = String(
+              data.id ?? (item as any).id ?? data._id ?? `${item.type}-${index}`
+            );
+            const normalizedItem = {
+              ...(item as any),
+              id: resolvedId,
+              data: { ...data, id: resolvedId },
+            } as FeedItemType;
 
             return (
               <FeedItem
-                key={`${item.type}-${data.id}`}
-                item={item}
+                key={`${item.type}-${resolvedId}`}
+                item={normalizedItem}
               />
             );
             })}

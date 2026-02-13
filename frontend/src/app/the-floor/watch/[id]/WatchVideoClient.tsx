@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -26,6 +26,8 @@ export default function WatchVideoClient() {
   const videoId = String((params as any)?.id || '');
   const { isAuthenticated, user } = useAuthStore();
   const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const wasPlayingRef = useRef(false);
 
   const [video, setVideo] = useState<Video | null>(null);
   const [related, setRelated] = useState<Video[]>([]);
@@ -95,6 +97,42 @@ export default function WatchVideoClient() {
     };
     loadComments();
   }, [videoId]);
+
+  // Pause video playback on incoming calls, resume after call ends.
+  useEffect(() => {
+    const onIncoming = () => {
+      const el = videoRef.current;
+      if (!el) return;
+      wasPlayingRef.current = !el.paused && !el.ended;
+      if (wasPlayingRef.current) {
+        try {
+          el.pause();
+        } catch {
+          // ignore
+        }
+      }
+    };
+    const onEnded = () => {
+      const el = videoRef.current;
+      if (!el) return;
+      if (!wasPlayingRef.current) return;
+      wasPlayingRef.current = false;
+      const tryPlay = async () => {
+        try {
+          await el.play();
+        } catch {
+          // Autoplay may be blocked; user can tap play.
+        }
+      };
+      void tryPlay();
+    };
+    window.addEventListener('thevote:call:incoming', onIncoming as EventListener);
+    window.addEventListener('thevote:call:ended', onEnded as EventListener);
+    return () => {
+      window.removeEventListener('thevote:call:incoming', onIncoming as EventListener);
+      window.removeEventListener('thevote:call:ended', onEnded as EventListener);
+    };
+  }, []);
 
   useEffect(() => {
     if (!video) return;
@@ -437,6 +475,7 @@ export default function WatchVideoClient() {
               <div className="aspect-video w-full animate-pulse bg-muted" />
             ) : video?.mediaUrl ? (
               <video
+                ref={videoRef}
                 className="aspect-video w-full bg-black"
                 controls
                 poster={video.thumbnailUrl || undefined}

@@ -26,6 +26,7 @@ if (process.env.NODE_ENV === 'production') {
 export const config = {
   // Server
   nodeEnv: process.env.NODE_ENV || 'development',
+  host: process.env.HOST || '0.0.0.0',
   port: parseInt(process.env.PORT || '3001', 10),
   apiVersion: process.env.API_VERSION || 'v1',
 

@@ -25,9 +25,23 @@ const matrixBaseUrl =
   process.env.MATRIX_BASE_URL ||
   "https://matrix.thevote.mariosonline.site";
 
+const decodeRegistrationSecret = (value?: string) => {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  // Support plain secret OR base64-encoded secret.
+  try {
+    const decoded = Buffer.from(raw, "base64").toString("utf8").trim();
+    if (/^[a-f0-9]{64}$/i.test(decoded)) return decoded;
+  } catch {
+    // fall through and use raw value
+  }
+  return raw;
+};
+
 const matrixUserSecret =
   (config as any).matrix?.userSecret?.toString() ||
   process.env.MATRIX_USER_SECRET ||
+  decodeRegistrationSecret(process.env.MATRIX_REGISTRATION_SECRET) ||
   config.jwt.secret.toString();
 
 const matrixDeviceName =
@@ -57,6 +71,50 @@ const parseMatrixJson = async (res: Response) => {
   } catch {
     return { error: text };
   }
+};
+
+const matrixSharedSecret =
+  decodeRegistrationSecret(process.env.MATRIX_REGISTRATION_SECRET) ||
+  "";
+
+const registerMatrixUserViaSharedSecret = async (
+  username: string,
+  password: string
+): Promise<MatrixRegisterResponse> => {
+  const base = `${matrixBaseUrl}/_synapse/admin/v1/register`;
+
+  // Step 1: get nonce
+  const nonceRes = await fetch(base, { method: "GET" });
+  const nonceData = (await parseMatrixJson(nonceRes)) as { nonce?: string } & MatrixError;
+  if (!nonceRes.ok || !nonceData?.nonce) {
+    throw new AppError(nonceData?.error || "Matrix shared-secret nonce failed", 400);
+  }
+
+  // Step 2: POST with HMAC
+  // Synapse expects: nonce + \\0 + username + \\0 + password + \\0 + ("admin" | "notadmin")
+  // Ref: Synapse shared-secret registration API.
+  const admin = "notadmin";
+  const mac = crypto
+    .createHmac("sha1", matrixSharedSecret)
+    .update(`${nonceData.nonce}\0${username}\0${password}\0${admin}`)
+    .digest("hex");
+
+  const regRes = await fetch(base, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      nonce: nonceData.nonce,
+      username,
+      password,
+      admin: false,
+      mac,
+    }),
+  });
+  const regData = (await parseMatrixJson(regRes)) as MatrixRegisterResponse & MatrixError;
+  if (!regRes.ok || !regData?.access_token || !regData?.user_id) {
+    throw new AppError(regData?.error || "Matrix shared-secret registration failed", 400);
+  }
+  return regData;
 };
 
 const registerMatrixUser = async (
@@ -91,6 +149,16 @@ const registerMatrixUser = async (
     if (second.data.errcode === "M_USER_IN_USE") {
       throw new AppError("Matrix user exists", 409);
     }
+    if (/registration has been disabled/i.test(String(second.data.error || ""))) {
+      // Local/dev: allow creating users via Synapse shared-secret registration.
+      if ((config as any).nodeEnv === "development" && matrixSharedSecret) {
+        return await registerMatrixUserViaSharedSecret(username, password);
+      }
+      throw new AppError(
+        "Matrix registration is disabled on the homeserver. Configure MATRIX_USER_SECRET to match the value used in production so existing Matrix users can log in.",
+        500
+      );
+    }
     throw new AppError(second.data.error || "Matrix registration failed", 400);
   }
 
@@ -98,6 +166,15 @@ const registerMatrixUser = async (
     throw new AppError("Matrix user exists", 409);
   }
 
+  if (/registration has been disabled/i.test(String(first.data.error || ""))) {
+    if ((config as any).nodeEnv === "development" && matrixSharedSecret) {
+      return await registerMatrixUserViaSharedSecret(username, password);
+    }
+    throw new AppError(
+      "Matrix registration is disabled on the homeserver. Configure MATRIX_USER_SECRET to match the value used in production so existing Matrix users can log in.",
+      500
+    );
+  }
   throw new AppError(first.data.error || "Matrix registration failed", 400);
 };
 
@@ -121,18 +198,36 @@ const loginMatrixUser = async (
     return { res, data };
   };
 
-  let backoffMs = 500;
-  for (let i = 0; i < 3; i++) {
+  let backoffMs = 1000;
+  for (let i = 0; i < 5; i++) {
     const { res, data } = await attempt();
     if (res.ok) return data;
     if (res.status === 429) {
-      await new Promise((resolve) => setTimeout(resolve, backoffMs));
-      backoffMs *= 2;
+      const serverRetryMs = Number((data as any)?.retry_after_ms);
+      const waitMs =
+        Number.isFinite(serverRetryMs) && serverRetryMs > 0
+          ? serverRetryMs
+          : backoffMs;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      backoffMs = Math.min(Math.max(backoffMs * 2, waitMs), 30_000);
       continue;
     }
     throw new AppError(data.error || "Matrix login failed", 401);
   }
   throw new AppError("Matrix login rate limited", 429);
+};
+
+const validateExistingMatrixToken = async (accessToken: string) => {
+  const url = `${matrixBaseUrl}/_matrix/client/v3/account/whoami`;
+  const res = await fetch(url, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+  const data = await parseMatrixJson(res);
+  if (!res.ok) return { ok: false, data };
+  return { ok: Boolean((data as any)?.user_id), data };
 };
 
 export const getMatrixAccessForUser = async (
@@ -153,27 +248,28 @@ export const getMatrixAccessForUser = async (
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new AppError("User not found", 404);
 
-  if (
-    !options.forceRefresh &&
-    user.matrixAccessToken &&
-    user.matrixUserId &&
-    user.matrixTokenUpdatedAt &&
-    Date.now() - new Date(user.matrixTokenUpdatedAt).getTime() < tokenMaxAgeMs
-  ) {
-    const cachedUser = {
-      accessToken: user.matrixAccessToken,
-      userId: user.matrixUserId,
-      deviceId: user.matrixDeviceId || undefined,
-      expiresAt: Date.now() + 10 * 60 * 1000,
-    };
-    accessCache.set(userId, cachedUser);
-    return {
-      accessToken: cachedUser.accessToken,
-      userId: cachedUser.userId,
-      deviceId: cachedUser.deviceId,
-      homeserver: matrixBaseUrl,
-      username: makeMatrixUsername(userId),
-    };
+  if (!options.forceRefresh && user.matrixAccessToken && user.matrixUserId) {
+    try {
+      const check = await validateExistingMatrixToken(user.matrixAccessToken);
+      if (check.ok) {
+        const cachedUser = {
+          accessToken: user.matrixAccessToken,
+          userId: user.matrixUserId,
+          deviceId: user.matrixDeviceId || undefined,
+          expiresAt: Date.now() + 10 * 60 * 1000,
+        };
+        accessCache.set(userId, cachedUser);
+        return {
+          accessToken: cachedUser.accessToken,
+          userId: cachedUser.userId,
+          deviceId: cachedUser.deviceId,
+          homeserver: matrixBaseUrl,
+          username: makeMatrixUsername(userId),
+        };
+      }
+    } catch {
+      // Fall through to credential-based login/register.
+    }
   }
 
   const matrixUsername = makeMatrixUsername(user.id);

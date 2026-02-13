@@ -40,6 +40,7 @@ interface LeftSidebarProps {
   };
   activeNav: string;
   onNavChange: (v: string) => void;
+  unreadNotifications?: number;
 }
 
 const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
@@ -71,7 +72,12 @@ const navItems = [
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];
 
-export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) {
+export function LeftSidebar({
+  user,
+  activeNav,
+  onNavChange,
+  unreadNotifications = 0,
+}: LeftSidebarProps) {
   const router = useRouter();
   const { logout, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
@@ -344,6 +350,11 @@ export function LeftSidebar({ user, activeNav, onNavChange }: LeftSidebarProps) 
                 <span className="font-medium text-foreground group-hover:text-primary">
                   {item.label}
                 </span>
+                {item.id === 'notifications' && unreadNotifications > 0 ? (
+                  <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                    {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                  </span>
+                ) : null}
               </Link>
             );
           })}

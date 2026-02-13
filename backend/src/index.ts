@@ -2,7 +2,9 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { createServer } from 'http';
+import { createServer as createHttpServer } from 'http';
+import { createServer as createHttpsServer } from 'https';
+import fs from 'fs';
 import config from './config/index.js';
 import prisma from './config/database.js';
 import routes from './routes/index.js';
@@ -13,7 +15,19 @@ import { ensureSuperuser, ensureSuperuserFollowsAll } from './utils/superuser.js
 
 // Create Express app
 const app = express();
-const server = createServer(app);
+const sslKeyPath = process.env.SSL_KEY_PATH?.toString().trim();
+const sslCertPath = process.env.SSL_CERT_PATH?.toString().trim();
+const useHttps = Boolean(sslKeyPath && sslCertPath);
+
+const server = useHttps
+  ? createHttpsServer(
+      {
+        key: fs.readFileSync(sslKeyPath!, 'utf8'),
+        cert: fs.readFileSync(sslCertPath!, 'utf8'),
+      },
+      app
+    )
+  : createHttpServer(app);
 
 // Initialize Socket.IO
 socketService.initialize(server);
@@ -174,7 +188,7 @@ const startServer = async () => {
     }
 
     // Start HTTP server
-    server.listen(config.port, () => {
+    server.listen(config.port, config.host, () => {
       const BLUE = '\x1b[34m';
       const CYAN = '\x1b[36m';
       const GREEN = '\x1b[32m';
@@ -202,6 +216,7 @@ ${line('')}
 ║${titleColored}║
 ${line('')}
 ${line(`     Environment: ${config.nodeEnv}`)}
+${line(`     Host: ${config.host}`)}
 ${line(`     Port: ${String(config.port)}`)}
 ${line(`     API Version: ${config.apiVersion}`)}
 ${line('')}
