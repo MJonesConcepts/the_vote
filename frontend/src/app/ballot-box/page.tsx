@@ -58,6 +58,10 @@ type CarouselItem = {
   image: string;
 };
 
+// Build/ISR safety: this page is interactive and reads client auth state.
+// Force runtime rendering to avoid build-time "collect page data" failures.
+export const dynamic = 'force-dynamic';
+
 export default function BallotBoxPage() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();

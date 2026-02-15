@@ -407,31 +407,38 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
   return (
     <div className="fixed inset-0 flex flex-col bg-[#0c1412] text-slate-100">
       {/* Header */}
-      <header className="h-14 border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur flex items-center px-4 gap-4">
-        <button
-          className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden"
-          onClick={() => setMobileNavOpen((v) => !v)}
-          aria-label="Toggle navigation"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-        <button
-          className="hidden lg:inline-flex p-2 rounded-lg hover:bg-emerald-900/40"
-          onClick={() => setIsNavCollapsed((v) => !v)}
-          aria-label={isNavCollapsed ? 'Expand navigation' : 'Collapse navigation'}
-        >
-          {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
-        </button>
-        <div className="flex items-center gap-2">
-          <Link href="/feed" aria-label="Back to home feed">
-            <img src="/icons/tv_logo.png" className="realtive mt-1 h-16" alt="The Vote" />
-          </Link>
-          <Link href="/the-floor" className="text-lg font-display font-bold text-emerald-50">
-            The Floor
-          </Link>
-        </div>
+      <header className="border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur">
+        <div className="h-14 flex items-center justify-between px-4 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              aria-label="Toggle navigation"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <button
+              className="hidden lg:inline-flex p-2 rounded-lg hover:bg-emerald-900/40"
+              onClick={() => setIsNavCollapsed((v) => !v)}
+              aria-label={isNavCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+            >
+              {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
+            </button>
 
-        <div className="flex-1 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <Link href="/feed" aria-label="Back to home feed" className="h-12 w-12 flex items-center justify-center shrink-0">
+                <img src="/icons/tv_logo.png" className="h-12 w-12 object-contain" alt="The Vote" />
+              </Link>
+              <Link
+                href="/the-floor"
+                className="h-12 flex items-center text-lg sm:text-base font-display font-bold leading-none text-emerald-50 truncate"
+              >
+                The Floor
+              </Link>
+            </div>
+          </div>
+
+          <div className="hidden lg:flex flex-1 items-center justify-center px-3">
           <div className="max-w-xl w-full flex items-center gap-2">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-200/70" />
@@ -448,7 +455,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
           {isPlaylistsPage ? (
             <Link href="/the-floor/playlists/create" className="hidden sm:flex">
               <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
@@ -464,10 +471,33 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
               </Button>
             </Link>
           )}
-          <button className="p-2 rounded-full hover:bg-emerald-900/50">
+          <button className="h-12 w-12 rounded-full hover:bg-emerald-900/50 flex items-center justify-center">
             <Bell className="w-5 h-5" />
           </button>
-          <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" />
+          <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" className="h-12 w-12" />
+          </div>
+        </div>
+
+        {/* Mobile: search row under header */}
+        <div className="lg:hidden px-4 pb-3">
+          <div className="flex items-center gap-2">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-200/70" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search videos"
+                className="w-full pl-9 pr-3 py-2 rounded-full bg-[#0f1a17] border border-emerald-900/70 text-sm text-emerald-50 placeholder:text-emerald-200/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              />
+            </div>
+            <button
+              type="button"
+              className="h-10 w-10 rounded-full bg-emerald-900/40 hover:bg-emerald-900/60 flex items-center justify-center shrink-0"
+              aria-label="Voice search"
+            >
+              <Mic className="w-5 h-5 text-emerald-100/80" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -611,12 +641,12 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
         <main className="flex-1 min-w-0 overflow-y-auto">
           <div className="px-6 py-5 space-y-5">
             {!isPlaylistsPage && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 -mx-6 px-6">
                 {filters.map((filter) => (
                   <button
                     key={filter}
                     onClick={() => setActiveFilter(filter)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors shrink-0 ${
                       activeFilter === filter
                         ? 'bg-emerald-500 text-emerald-950'
                         : 'bg-emerald-900/40 text-emerald-50 hover:bg-emerald-900/60'

@@ -20,7 +20,7 @@ import { Card, Button, Avatar } from '@/components/ui';
 import PostCard from '@/components/feed/PostCard';
 import { PrimerCard } from '@/components/feed/PrimerCard';
 import { PropositionCard } from '@/components/feed/PropositionCard';
-import { search, feed, type User as UserType, type Post, type Primer, type Proposition, type TrendingHashtag } from '@/lib/api';
+import { search, type User as UserType, type Post, type Primer, type Proposition, type TrendingHashtag } from '@/lib/api';
 
 type SearchType = 'all' | 'users' | 'posts' | 'primers' | 'propositions' | 'hashtags';
 
@@ -43,13 +43,10 @@ export default function SearchPage() {
     propositions: [],
     hashtags: [],
   });
-  const [trending, setTrending] = useState<TrendingHashtag[]>([]);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   // Load trending and recent searches on mount
   useEffect(() => {
-    feed.getTrendingHashtags(10).then((res) => setTrending(res.data)).catch(() => {});
-
     // Load recent searches from localStorage
     const saved = localStorage.getItem('recentSearches');
     if (saved) {
@@ -372,32 +369,6 @@ export default function SearchPage() {
               </Card>
             )}
 
-            {/* Trending */}
-            {trending.length > 0 && (
-              <Card>
-                <h2 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-primary" />
-                  Trending Topics
-                </h2>
-                <div className="space-y-2">
-                  {trending.map((tag, index) => (
-                    <Link
-                      key={tag.id}
-                      href={`/feed/hashtag/${tag.tag}`}
-                      className="flex items-center gap-4 p-2 -mx-2 rounded-lg hover:bg-muted transition-all"
-                    >
-                      <span className="w-6 text-center text-muted-foreground font-medium">
-                        {index + 1}
-                      </span>
-                      <div className="flex-1">
-                        <p className="font-medium text-foreground">#{tag.tag}</p>
-                        <p className="text-sm text-muted-foreground">{tag.usageCount} posts</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </Card>
-            )}
           </div>
         )}
       </div>

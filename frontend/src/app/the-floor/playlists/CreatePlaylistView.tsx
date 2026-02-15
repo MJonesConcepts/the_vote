@@ -139,9 +139,9 @@ export default function CreatePlaylistView() {
         </button>
         <div className="flex items-center gap-2">
           <Link href="/feed" aria-label="Back to home feed">
-            <img src="/icons/tv_logo.png" className="realtive mt-1 h-16" alt="The Vote" />
+            <img src="/icons/tv_logo.png" className="h-12 w-12 object-contain shrink-0" alt="The Vote" />
           </Link>
-          <Link href="/the-floor" className="text-lg font-display font-bold text-emerald-50">
+          <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-emerald-50">
             The Floor
           </Link>
         </div>
@@ -171,9 +171,9 @@ export default function CreatePlaylistView() {
             <Bell className="w-5 h-5" />
           </button>
           {headerAvatar ? (
-            <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" />
+            <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" className="h-12 w-12" />
           ) : (
-            <div className="w-8 h-8 rounded-full bg-emerald-900/50 border border-emerald-800/60" />
+            <div className="w-12 h-12 rounded-full bg-emerald-900/50 border border-emerald-800/60" />
           )}
         </div>
       </header>

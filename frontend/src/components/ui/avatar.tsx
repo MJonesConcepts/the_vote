@@ -2,6 +2,7 @@
 
 import clsx from 'clsx';
 import { ENABLE_PRESENCE } from '@/lib/flags';
+import { API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { useAssociatesStore } from '@/store/associates';
 import { usePresenceStore } from '@/store/presence';
@@ -21,7 +22,10 @@ function normalizeAvatarSrc(src?: string | null): string | null {
     return s;
   }
   if (s.startsWith('/')) return s;
-  return `/${s}`;
+  // Most API payloads store avatars as a backend-relative path (e.g. "uploads/...").
+  // Prefix with the API origin (not /api/v1) so we don't accidentally request it from the frontend origin.
+  const apiOrigin = API_URL.replace(/\/api\/v1\/?$/, '');
+  return `${apiOrigin}/${s.replace(/^\/+/, '')}`;
 }
 
 export function Avatar({ src, name, size = 'md', className, userId }: AvatarProps) {

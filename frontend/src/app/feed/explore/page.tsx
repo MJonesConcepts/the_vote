@@ -1,13 +1,13 @@
 'use client';
 
-import {ChevronLeft, ChevronRight, Compass, RefreshCw, TrendingUp } from 'lucide-react';
+import {ChevronLeft, ChevronRight, Compass, RefreshCw } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { FeedItem } from '@/components/feed';
-import { feed, propositions,type FeedItem as FeedItemType, type TrendingHashtag } from '@/lib/api';
+import { feed, propositions,type FeedItem as FeedItemType } from '@/lib/api';
 
 // Featured propositions for carousel
 const featuredPropositions = [
@@ -95,10 +95,9 @@ type CarouselItem = {
 
  const { isAuthenticated, user } = useAuthStore();
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
-  const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
+ const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
   const [time, setTime] = useState('');
   const [items, setItems] = useState<FeedItemType[]>([]);
-  const [trending, setTrending] = useState<TrendingHashtag[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [carouselPosition, setCarouselPosition] = useState(0);
@@ -211,11 +210,6 @@ type CarouselItem = {
     setItems([]);
     setIsInitialLoad(true);
     void loadMore(true);
-
-    feed
-      .getTrendingHashtags(8)
-      .then((res) => setTrending(res.data || []))
-      .catch(() => {});
   }, [loadMore]);
 
   useEffect(() => {
@@ -334,31 +328,6 @@ type CarouselItem = {
           <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
         </button>
       </div>
-
-      {/* Trending hashtags */}
-      {trending.length > 0 && (
-        <Card className="p-4 mb-4 flex-shrink-0">
-          <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="w-5 h-5 text-primary" />
-            <h2 className="font-semibold text-foreground">Trending Now</h2>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {trending.map((t) => (
-              <Link
-                key={(t as any).id ?? t.tag}
-                href={`/feed/hashtag/${t.tag}`}
-                className="px-3 py-1.5 bg-muted rounded-lg text-sm text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
-              >
-                #{t.tag}
-                <span className="ml-1 text-xs opacity-60">
-                  {(t as any).usageCount ?? (t as any).count ?? 0}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </Card>
-      )}
 
        {/* Carousel */}
       <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
