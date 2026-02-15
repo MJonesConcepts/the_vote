@@ -210,7 +210,7 @@ export default function SearchPage() {
                   {results.users.slice(0, activeType === 'all' ? 3 : undefined).map((user) => (
                     <Link key={user.id} href={`/profile/${user.username}`}>
                       <Card hover className="flex items-center gap-4">
-                        <Avatar src={user.avatar} name={user.displayName} size="lg" />
+                        <Avatar userId={user.id} src={user.avatar} name={user.displayName} size="lg" />
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-foreground truncate">
                             {user.displayName}

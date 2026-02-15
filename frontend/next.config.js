@@ -7,6 +7,27 @@ const nextConfig = {
   // Ensure we're building a server app (PM2/Node) and not attempting a static export.
   output: 'standalone',
   trailingSlash: true,
+  async rewrites() {
+    // Dev-only proxy so mobile LAN HTTPS (`https://10.x.x.x:3000`) can talk to the
+    // backend that is typically plain HTTP on :3001 without mixed-content/TLS issues.
+    if (isProd) return [];
+    return [
+      {
+        source: '/api/v1/:path*',
+        destination: 'http://127.0.0.1:3001/api/v1/:path*',
+      },
+      {
+        // Ensure the Engine.IO base path keeps a trailing slash.
+        source: '/socket.io',
+        destination: 'http://127.0.0.1:3001/socket.io/',
+      },
+      {
+        // Socket.IO (polling endpoints) for memos/calls/presence
+        source: '/socket.io/:path*',
+        destination: 'http://127.0.0.1:3001/socket.io/:path*',
+      },
+    ];
+  },
   async headers() {
     // Prevent upstream/proxy/CDN caching from pinning clients to an old UI build.
     // Keep `_next/static` long-cacheable; force everything else to no-store.

@@ -448,7 +448,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             href={authorUsername ? `/profile/${authorUsername}` : '#'}
             className="flex items-center gap-3"
           >
-            <Avatar src={authorAvatar} name={authorDisplayName} size="md" />
+            <Avatar userId={localPost.author?.id ?? null} src={authorAvatar} name={authorDisplayName} size="md" />
             <div>
               <div className="font-semibold text-foreground">
                 {authorDisplayName}
@@ -504,6 +504,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
           ) : (
           <div className="flex items-center gap-2 mb-2">
             <Avatar
+              userId={(repostItem as any).author?.id ?? (repostItem as any).author?._id ?? null}
               src={(repostItem as any).author?.avatar ?? null}
               name={(repostItem as any).author?.displayName || 'User'}
               size="sm"

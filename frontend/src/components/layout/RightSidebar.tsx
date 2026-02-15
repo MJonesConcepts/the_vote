@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { Card } from '@/components/ui';
+import { Card, Avatar } from '@/components/ui';
 import Link from 'next/link';
 import { feed, notifications, type Notification, type FeedItem } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -102,6 +102,7 @@ export function RightSidebar() {
     return associateItems.map((item) => {
       const data = item.data ?? item;
       const author = data.author || item.author || {};
+      const authorId = String(author.id || author._id || '');
       const createdAt = data.createdAt || item.createdAt;
       const rawContent = typeof data.content === 'string' ? data.content : '';
       const cleanContent = stripUrlsFromContent(rawContent);
@@ -110,6 +111,7 @@ export function RightSidebar() {
         type: String(item.type || data.type || '').toLowerCase(),
         authorName: author.displayName || author.username || 'Unknown',
         authorAvatar: author.avatar || '',
+        authorId,
         time: createdAt
           ? formatDistanceToNow(new Date(createdAt), { addSuffix: true })
           : '',
@@ -154,16 +156,7 @@ export function RightSidebar() {
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0">
-                    <img
-                      src={notif.avatar_img}
-                      alt={notif.from}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(notif.from)}&background=random`;
-                      }}
-                    />
-                  </div>
+                  <Avatar userId={notif.userId} src={notif.avatar_img} name={notif.from} size="sm" className="w-7 h-7" />
                   <p className="font-medium text-foreground flex-1 truncate">{notif.from}</p>
                   {notif.time ? (
                     <p className="text-muted-foreground text-xs">{notif.time}</p>
@@ -197,16 +190,7 @@ export function RightSidebar() {
                 className="block p-3 rounded-lg text-sm transition-colors bg-muted hover:bg-muted/80"
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0">
-                    <img
-                      src={post.authorAvatar}
-                      alt={post.authorName}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName)}&background=random`;
-                      }}
-                    />
-                  </div>
+                  <Avatar userId={post.authorId} src={post.authorAvatar} name={post.authorName} size="sm" className="w-7 h-7" />
                   <p className="font-medium text-foreground flex-1 truncate">{post.authorName}</p>
                   {post.time ? <p className="text-muted-foreground text-xs">{post.time}</p> : null}
                 </div>

@@ -94,6 +94,7 @@ const normalizeCallSession = (data: any): CallSession | null => {
 type ParticipantInfo = {
   name: string;
   avatar?: string | null;
+  userId?: string | null;
   isLocal: boolean;
 };
 
@@ -142,6 +143,7 @@ const CallStage = ({
                 className="bg-emerald-900/40 border border-emerald-700/50 rounded-2xl p-6 text-center"
               >
                 <Avatar
+                  userId={info.userId ?? null}
                   src={info.avatar ?? undefined}
                   name={info.name}
                   size="lg"
@@ -231,6 +233,18 @@ export default function MemosPage() {
   const { user: currentUser, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
+  const patternBgStyle = useMemo(() => {
+    const wash = isDark
+      ? 'linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85))'
+      : 'linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85))';
+    return {
+      backgroundImage: `${wash}, url('/patterns/color_pattern.png')`,
+      backgroundRepeat: 'repeat',
+      backgroundSize: '180px',
+      // Ensure the pattern scrolls with the content inside this scroll container.
+      backgroundAttachment: 'local',
+    } as const;
+  }, [isDark]);
   const [userParam, setUserParam] = useState('');
   const [callParam, setCallParam] = useState('');
 
@@ -1944,6 +1958,7 @@ export default function MemosPage() {
       return {
         name: 'ME',
         avatar: currentUser?.avatar ?? null,
+        userId: currentUser?.id ?? null,
         isLocal: true,
       };
     }
@@ -1956,12 +1971,14 @@ export default function MemosPage() {
       return {
         name: resolveDisplayName(user),
         avatar: user.avatar ?? null,
+        userId: user.id ?? null,
         isLocal: false,
       };
     }
     return {
       name: 'Connected',
       avatar: null,
+      userId: userId ?? null,
       isLocal: false,
     };
   };
@@ -2112,65 +2129,68 @@ export default function MemosPage() {
                     : 'absolute inset-0 z-30 m-4 rounded-2xl overflow-hidden'
                 )}
               >
-                <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-800/60">
-                  <div>
-                    <div className="text-xs uppercase tracking-[0.3em] text-emerald-300/80">
-                      The Vote Memos
-                    </div>
-                    <div className="text-sm text-emerald-100">
-                      {callMode === 'video' ? 'Video Call' : 'Voice Call'} ·{' '}
-                      {resolveDisplayName(selectedConversation.otherUser)}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center rounded-full border border-emerald-600/50 overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => switchCallMode('voice')}
-                        className={clsx(
-                          'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
-                          callMode === 'voice'
-                            ? 'bg-emerald-500/70 text-emerald-950'
-                            : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
-                        )}
-                      >
-                        Voice
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => switchCallMode('video')}
-                        className={clsx(
-                          'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
-                          callMode === 'video'
-                            ? 'bg-emerald-500/70 text-emerald-950'
-                            : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
-                        )}
-                      >
-                        Video
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsCallFullscreen((prev) => !prev)}
-                      className="flex items-center gap-2 px-3 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-emerald-700/60 hover:bg-emerald-600/70"
-                    >
-                      {isCallFullscreen ? (
-                        <Minimize2 className="h-4 w-4" />
-                      ) : (
-                        <Maximize2 className="h-4 w-4" />
-                      )}
-                      {isCallFullscreen ? 'Exit' : 'Full'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => closeCall()}
-                      className="flex items-center gap-2 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-rose-600/80 hover:bg-rose-500/90"
-                    >
-                      <PhoneOff className="h-4 w-4" />
-                      End Call
-                    </button>
-                  </div>
-                </div>
+	                <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-800/60">
+	                  <div>
+	                    <div className="text-xs uppercase tracking-[0.3em] text-emerald-300/80">
+	                      The Vote Memos
+	                    </div>
+	                    <div className="text-sm text-emerald-100">
+	                      {callMode === 'video' ? 'Video Call' : 'Voice Call'} ·{' '}
+	                      {resolveDisplayName(selectedConversation.otherUser)}
+	                    </div>
+	                  </div>
+	                  <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-2">
+	                    <div className="flex items-center justify-end gap-2">
+	                      <div className="flex items-center rounded-full border border-emerald-600/50 overflow-hidden">
+	                        <button
+	                          type="button"
+	                          onClick={() => switchCallMode('voice')}
+	                          className={clsx(
+	                            'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
+	                            callMode === 'voice'
+	                              ? 'bg-emerald-500/70 text-emerald-950'
+	                              : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
+	                          )}
+	                        >
+	                          Voice
+	                        </button>
+	                        <button
+	                          type="button"
+	                          onClick={() => switchCallMode('video')}
+	                          className={clsx(
+	                            'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
+	                            callMode === 'video'
+	                              ? 'bg-emerald-500/70 text-emerald-950'
+	                              : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
+	                          )}
+	                        >
+	                          Video
+	                        </button>
+	                      </div>
+	                      <button
+	                        type="button"
+	                        onClick={() => setIsCallFullscreen((prev) => !prev)}
+	                        className="flex items-center gap-2 px-3 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-emerald-700/60 hover:bg-emerald-600/70"
+	                      >
+	                        {isCallFullscreen ? (
+	                          <Minimize2 className="h-4 w-4" />
+	                        ) : (
+	                          <Maximize2 className="h-4 w-4" />
+	                        )}
+	                        {isCallFullscreen ? 'Exit' : 'Full'}
+	                      </button>
+	                    </div>
+
+	                    <button
+	                      type="button"
+	                      onClick={() => closeCall()}
+	                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-rose-600/80 hover:bg-rose-500/90"
+	                    >
+	                      <PhoneOff className="h-4 w-4" />
+	                      End Call
+	                    </button>
+	                  </div>
+	                </div>
                 <div className="relative flex-1 bg-black">
                   {showMediaPermissionPrompt && (
                     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 px-6">
@@ -2356,6 +2376,7 @@ export default function MemosPage() {
                       <ArrowLeft className="w-5 h-5" />
                     </button>
                     <Avatar
+                      userId={selectedConversation.otherUser.id ?? null}
                       src={selectedConversation.otherUser.avatar}
                       name={resolveDisplayName(selectedConversation.otherUser)}
                       size="md"
@@ -2409,19 +2430,19 @@ export default function MemosPage() {
                   </div>
                 </div>
 
-                {/* Memos */}
-                <div className="relative flex-1 overflow-y-auto scrollbar-hide p-4 space-y-4">
-                  <div
-                    className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
-                    style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
-                  />
-                  {isMemosLoading ? (
-                    <div className="flex items-center justify-center h-full">
-                      <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
+	                {/* Memos */}
+	                <div
+	                  className="relative flex-1 overflow-y-auto scrollbar-hide p-4 space-y-4"
+	                  style={patternBgStyle}
+	                >
+	                  {isMemosLoading ? (
+	                    <div className="flex items-center justify-center h-full">
+	                      <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
                     </div>
                   ) : memos.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
                       <Avatar
+                        userId={selectedConversation.otherUser.id ?? null}
                         src={selectedConversation.otherUser.avatar}
                       name={resolveDisplayName(selectedConversation.otherUser)}
                         size="xl"
@@ -2615,10 +2636,10 @@ export default function MemosPage() {
                         </div>
                       ))}
                     </div>
-                  )}
-                  <div className="flex items-center gap-2">
-                      <input
-                        ref={imageInputRef}
+	                  )}
+	                  <div className="flex items-center gap-2">
+	                      <input
+	                        ref={imageInputRef}
                         type="file"
                         accept="image/*"
                         multiple
@@ -2652,65 +2673,73 @@ export default function MemosPage() {
                       type="file"
                       multiple
                       accept="application/*,text/*,image/*,video/*,audio/*"
-                      className="hidden"
-                      onChange={handleDocumentSelect}
-                    />
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => imageInputRef.current?.click()}
-                    >
-                      <ImageIcon className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => videoInputRef.current?.click()}
-                    >
-                      <Video className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => audioInputRef.current?.click()}
-                    >
-                      <Mic className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => cameraInputRef.current?.click()}
-                    >
-                      <Camera className="w-5 h-5" />
-                    </button>
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={newMemo}
-                      onChange={(e) => {
-                        setNewMemo(e.target.value);
-                        emitTyping();
-                      }}
-                      placeholder="Type a memo..."
-                      className="input-field flex-1 py-2"
-                    />
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                    >
-                      <Smile className="w-5 h-5" />
-                    </button>
-                    <Button
-                      type="submit"
-                      disabled={(!newMemo.trim() && attachments.length === 0) || isSending}
-                      size="sm"
-                    >
-                      <Send className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </form>
-              </>
-            )}
+	                      className="hidden"
+	                      onChange={handleDocumentSelect}
+	                    />
+	                    <div className="flex flex-col gap-2 w-full sm:flex-row sm:items-center sm:gap-2">
+	                      {/* On mobile: input+send on its own row above the action icons */}
+	                      <div className="flex items-center gap-2 order-1 sm:order-2 sm:flex-1">
+	                        <input
+	                          ref={inputRef}
+	                          type="text"
+	                          value={newMemo}
+	                          onChange={(e) => {
+	                            setNewMemo(e.target.value);
+	                            emitTyping();
+	                          }}
+	                          placeholder="Type a memo..."
+	                          className="input-field flex-1 py-2"
+	                        />
+	                        <Button
+	                          type="submit"
+	                          disabled={(!newMemo.trim() && attachments.length === 0) || isSending}
+	                          size="sm"
+	                        >
+	                          <Send className="w-4 h-4" />
+	                        </Button>
+	                      </div>
+
+	                      <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide order-2 sm:order-1">
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => imageInputRef.current?.click()}
+	                        >
+	                          <ImageIcon className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => videoInputRef.current?.click()}
+	                        >
+	                          <Video className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => audioInputRef.current?.click()}
+	                        >
+	                          <Mic className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => cameraInputRef.current?.click()}
+	                        >
+	                          <Camera className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                        >
+	                          <Smile className="w-5 h-5" />
+	                        </button>
+	                      </div>
+	                    </div>
+	                  </div>
+	                </form>
+	              </>
+	            )}
 
             {isGroupPanel && selectedGroup && (
               <>
@@ -2742,14 +2771,13 @@ export default function MemosPage() {
                   </div>
                 </div>
 
-                <div className="relative flex-1 overflow-y-auto scrollbar-hide p-4 space-y-4">
-                  <div
-                    className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
-                    style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
-                  />
-                  {isGroupMemosLoading ? (
-                    <div className="flex items-center justify-center h-full">
-                      <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
+	                <div
+	                  className="relative flex-1 overflow-y-auto scrollbar-hide p-4 space-y-4"
+	                  style={patternBgStyle}
+	                >
+	                  {isGroupMemosLoading ? (
+	                    <div className="flex items-center justify-center h-full">
+	                      <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
                     </div>
                   ) : groupMemos.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
@@ -2774,6 +2802,7 @@ export default function MemosPage() {
                           >
                             {showAvatar ? (
                               <Avatar
+                                userId={memo.sender.id ?? null}
                                 src={memo.sender.avatar}
                                 name={resolveDisplayName(memo.sender)}
                                 size="sm"
@@ -2873,7 +2902,7 @@ export default function MemosPage() {
                 </div>
 
                 {/* Memo Input */}
-                <form onSubmit={handleSendMemo} className="p-4 border-t border-border">
+	                <form onSubmit={handleSendMemo} className="p-4 border-t border-border">
                   {attachments.length > 0 && (
                     <div className="mb-3 flex flex-wrap gap-2">
                       {attachments.map((item) => (
@@ -2893,10 +2922,10 @@ export default function MemosPage() {
                       ))}
                     </div>
                   )}
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={imageInputRef}
-                      type="file"
+	                  <div className="flex items-center gap-2">
+	                    <input
+	                      ref={imageInputRef}
+	                      type="file"
                       accept="image/*"
                       multiple
                       className="hidden"
@@ -2929,69 +2958,74 @@ export default function MemosPage() {
                       type="file"
                       multiple
                       accept="application/*,text/*,image/*,video/*,audio/*"
-                      className="hidden"
-                      onChange={handleDocumentSelect}
-                    />
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => imageInputRef.current?.click()}
-                    >
-                      <ImageIcon className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => videoInputRef.current?.click()}
-                    >
-                      <Video className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => audioInputRef.current?.click()}
-                    >
-                      <Mic className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
-                      onClick={() => cameraInputRef.current?.click()}
-                    >
-                      <Camera className="w-5 h-5" />
-                    </button>
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={newMemo}
-                      onChange={(e) => setNewMemo(e.target.value)}
-                      placeholder="Type a memo..."
-                      className="input-field flex-1 py-2"
-                    />
-                    <button type="button" className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg">
-                      <Smile className="w-5 h-5" />
-                    </button>
-                    <Button
-                      type="submit"
-                      disabled={(!newMemo.trim() && attachments.length === 0) || isSending}
-                      size="sm"
-                    >
-                      <Send className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </form>
-              </>
-            )}
-
-            {isCallPanel && (
-              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
-                <div
-                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
-                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
-                />
-                <div className="max-w-xl w-full space-y-4">
-                  <h2 className="text-2xl font-semibold text-foreground">Call Center</h2>
-                  <p className="text-muted-foreground">
+	                      className="hidden"
+	                      onChange={handleDocumentSelect}
+	                    />
+	                    <div className="flex flex-col gap-2 w-full sm:flex-row sm:items-center sm:gap-2">
+	                      <div className="flex items-center gap-2 order-1 sm:order-2 sm:flex-1">
+	                        <input
+	                          ref={inputRef}
+	                          type="text"
+	                          value={newMemo}
+	                          onChange={(e) => setNewMemo(e.target.value)}
+	                          placeholder="Type a memo..."
+	                          className="input-field flex-1 py-2"
+	                        />
+	                        <Button
+	                          type="submit"
+	                          disabled={(!newMemo.trim() && attachments.length === 0) || isSending}
+	                          size="sm"
+	                        >
+	                          <Send className="w-4 h-4" />
+	                        </Button>
+	                      </div>
+	                      <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide order-2 sm:order-1">
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => imageInputRef.current?.click()}
+	                        >
+	                          <ImageIcon className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => videoInputRef.current?.click()}
+	                        >
+	                          <Video className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => audioInputRef.current?.click()}
+	                        >
+	                          <Mic className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                          onClick={() => cameraInputRef.current?.click()}
+	                        >
+	                          <Camera className="w-5 h-5" />
+	                        </button>
+	                        <button
+	                          type="button"
+	                          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
+	                        >
+	                          <Smile className="w-5 h-5" />
+	                        </button>
+	                      </div>
+	                    </div>
+	                  </div>
+	                </form>
+	              </>
+		            )}
+	
+	            {isCallPanel && (
+	              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8" style={patternBgStyle}>
+	                <div className="max-w-xl w-full space-y-4">
+	                  <h2 className="text-2xl font-semibold text-foreground">Call Center</h2>
+	                  <p className="text-muted-foreground">
                     Start a new call with an associate or dial a Matrix ID directly.
                   </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -3030,17 +3064,13 @@ export default function MemosPage() {
                   </div>
                 </div>
               </div>
-            )}
-
-            {isStatusPanel && (
-              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
-                <div
-                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
-                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
-                />
-                <div className="w-full max-w-2xl text-left space-y-4">
-                  <h2 className="text-2xl font-semibold text-foreground">Create a Post</h2>
-                  <Card className="p-4 space-y-3">
+	            )}
+	
+	            {isStatusPanel && (
+	              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8" style={patternBgStyle}>
+	                <div className="w-full max-w-2xl text-left space-y-4">
+	                  <h2 className="text-2xl font-semibold text-foreground">Create a Post</h2>
+	                  <Card className="p-4 space-y-3">
                     <textarea
                       value={postDraft}
                       onChange={(e) => setPostDraft(e.target.value)}
@@ -3060,17 +3090,13 @@ export default function MemosPage() {
                   </Card>
                 </div>
               </div>
-            )}
-
-            {isMessagePanel && !selectedConversation && (
-              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
-                <div
-                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
-                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
-                />
-                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
-                  <img
-                    src="/nav/messaging_i.png"
+	            )}
+	
+	            {isMessagePanel && !selectedConversation && (
+	              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8" style={patternBgStyle}>
+	                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+	                  <img
+	                    src="/nav/messaging_i.png"
                     alt="Memos"
                     className="w-10 h-10 block dark:hidden"
                   />
@@ -3146,17 +3172,13 @@ export default function MemosPage() {
                   )}
                 </div>
               </div>
-            )}
-
-            {isGroupPanel && !selectedGroup && (
-              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8">
-                <div
-                  className="absolute inset-0 opacity-[0.15] bg-repeat pointer-events-none"
-                  style={{ backgroundImage: "url('/patterns/color_pattern.png')", backgroundSize: '180px' }}
-                />
-                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
-                  <img
-                    src="/nav/associates_i.png"
+	            )}
+	
+	            {isGroupPanel && !selectedGroup && (
+	              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8" style={patternBgStyle}>
+	                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+	                  <img
+	                    src="/nav/associates_i.png"
                     alt="Groups"
                     className={clsx('w-10 h-10', isDark && 'invert')}
                   />
@@ -3256,12 +3278,13 @@ export default function MemosPage() {
                                 : 'bg-emerald-100/90 border-emerald-800/70'
                               : 'hover:bg-muted/30 dark:hover:bg-white/5'
                           )}
-                        >
-                          <Avatar
-                            src={associate.avatar}
-                            name={resolveDisplayName(associate)}
-                            size="md"
-                          />
+	                        >
+	                          <Avatar
+	                            userId={associate.id ?? null}
+	                            src={associate.avatar}
+	                            name={resolveDisplayName(associate)}
+	                            size="md"
+	                          />
                           <div className="flex-1 text-left min-w-0">
                             <div className="flex items-center justify-between mb-1">
                               <span className="font-medium text-foreground truncate">
@@ -3369,12 +3392,13 @@ export default function MemosPage() {
                             : 'bg-emerald-100/90 border-emerald-800/70'
                           : 'hover:bg-muted/30 dark:hover:bg-white/5'
                       )}
-                    >
-                      <Avatar
-                        src={conversation.otherUser.avatar}
-                        name={resolveDisplayName(conversation.otherUser)}
-                        size="md"
-                      />
+	                    >
+	                      <Avatar
+	                        userId={conversation.otherUser.id ?? null}
+	                        src={conversation.otherUser.avatar}
+	                        name={resolveDisplayName(conversation.otherUser)}
+	                        size="md"
+	                      />
                       <div className="flex-1 text-left min-w-0">
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-medium text-foreground truncate">
@@ -3600,12 +3624,13 @@ export default function MemosPage() {
                     type="button"
                     onClick={() => handleStartCallForAssociate(associate)}
                     className="w-full flex items-center gap-3 rounded-xl border border-border p-3 hover:bg-muted"
-                  >
-                    <Avatar
-                      src={associate.avatar}
-                      name={resolveDisplayName(associate)}
-                      size="sm"
-                    />
+	                  >
+	                    <Avatar
+	                      userId={associate.id ?? null}
+	                      src={associate.avatar}
+	                      name={resolveDisplayName(associate)}
+	                      size="sm"
+	                    />
                     <span className="text-sm font-medium text-foreground">
                       {resolveDisplayName(associate)}
                     </span>

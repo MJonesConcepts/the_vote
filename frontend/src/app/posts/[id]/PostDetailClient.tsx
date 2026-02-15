@@ -524,7 +524,7 @@ export default function PostDetailClient() {
             </div>
           ) : authorUsername ? (
             <Link href={`/profile/${encodeURIComponent(authorUsername)}`} className="flex items-center gap-3">
-              <Avatar src={authorAvatar} name={authorName} size="lg" />
+              <Avatar userId={author?.id ?? null} src={authorAvatar} name={authorName} size="lg" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-foreground hover:underline">{authorName}</span>
@@ -544,7 +544,7 @@ export default function PostDetailClient() {
             </Link>
           ) : (
             <div className="flex items-center gap-3">
-              <Avatar src={authorAvatar} name={authorName} size="lg" />
+              <Avatar userId={author?.id ?? null} src={authorAvatar} name={authorName} size="lg" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-foreground">{authorName}</span>
@@ -869,10 +869,10 @@ export default function PostDetailClient() {
                 <div className="flex items-start gap-3">
                   {cUsername ? (
                     <Link href={`/profile/${encodeURIComponent(cUsername)}`}>
-                      <Avatar src={cUser?.avatar} name={cName} size="md" />
+                      <Avatar userId={cUser?.id ?? null} src={cUser?.avatar} name={cName} size="md" />
                     </Link>
                   ) : (
-                    <Avatar src={cUser?.avatar} name={cName} size="md" />
+                    <Avatar userId={cUser?.id ?? null} src={cUser?.avatar} name={cName} size="md" />
                   )}
 
                   <div className="flex-1 min-w-0">

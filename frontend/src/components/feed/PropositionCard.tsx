@@ -286,6 +286,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         {authorHref ? (
           <Link href={authorHref} className="flex items-center gap-3">
             <Avatar
+              userId={localProp.author?.id ?? null}
               src={localProp.author?.avatar}
               name={localProp.author?.displayName || 'User'}
               size="md"

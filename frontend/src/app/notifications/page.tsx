@@ -311,6 +311,7 @@ export default function NotificationsPage() {
                     <div className="relative">
                       {notification.sender ? (
                         <Avatar
+                          userId={notification.sender.id ?? null}
                           src={notification.sender.avatar}
                           name={resolveSenderName(notification.sender)}
                           size="md"

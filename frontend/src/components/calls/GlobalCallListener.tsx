@@ -39,7 +39,12 @@ export default function GlobalCallListener() {
     if (!token) return;
 
     const socketUrl = API_URL.replace(/\/api\/v1\/?$/, "");
-    const socket = io(socketUrl, { auth: { token } });
+    let socket: Socket;
+    try {
+      socket = io(socketUrl, { path: '/socket.io', auth: { token } });
+    } catch {
+      return;
+    }
     socketRef.current = socket;
 
     const stopRing = () => {
@@ -224,4 +229,3 @@ export default function GlobalCallListener() {
     </>
   );
 }
-

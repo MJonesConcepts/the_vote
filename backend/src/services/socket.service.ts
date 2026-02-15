@@ -31,6 +31,8 @@ class SocketService {
   initialize(server: HTTPServer): void {
     const allowedOrigins = this.getAllowedOrigins();
     this.io = new SocketServer(server, {
+      // Next dev rewrites can drop the trailing slash; using "/socket.io" avoids 404s.
+      path: '/socket.io',
       cors: {
         origin: (origin, callback) => {
           if (!origin) return callback(null, true);

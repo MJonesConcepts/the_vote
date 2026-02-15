@@ -34,9 +34,15 @@ function resolveApiUrl(): string {
 
   const { hostname, protocol } = window.location;
   if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {
-    return DEFAULT_LOCAL_API_URL;
+    // In local dev we often run the frontend on https://...:3000 (dev-https.mjs),
+    // but the backend is plain http://...:3001. Use same-origin and let Next
+    // rewrites proxy /api/v1/* to the backend.
+    return `${window.location.origin}/api/v1`;
   }
-  if (isPrivateHost(hostname)) return `${protocol}//${hostname}:3001/api/v1`;
+  if (isPrivateHost(hostname)) {
+    // Same reasoning as above: keep everything on the https origin and proxy.
+    return `${window.location.origin}/api/v1`;
+  }
 
   // Generic fallback for non-local custom hosts.
   return `${window.location.protocol}//${window.location.host}/api/v1`;

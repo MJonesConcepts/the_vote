@@ -276,7 +276,7 @@ export default function AssociatesPage() {
                 <Card key={getUserId(associate)} className="p-4">
                   <Link href={`/profile/${encodeURIComponent(getUsername(associate))}`}>
                     <div className="flex items-center gap-3">
-                      <Avatar src={associate.avatar} name={associate.displayName} />
+                      <Avatar userId={getUserId(associate)} src={associate.avatar} name={associate.displayName} />
                       <div className="flex-1">
                         <p className="font-medium text-foreground">{associate.displayName}</p>
                         <p className="text-sm text-muted-foreground">@{associate.username}</p>
@@ -305,7 +305,7 @@ export default function AssociatesPage() {
                 return (
                   <Card key={suggestionId} className="p-4">
                     <div className="flex items-center gap-3">
-                      <Avatar src={suggestion.avatar} name={suggestion.displayName} />
+                      <Avatar userId={suggestionId} src={suggestion.avatar} name={suggestion.displayName} />
                       <div className="flex-1">
                         <Link href={`/profile/${encodeURIComponent(getUsername(suggestion))}`}>
                           <p className="font-medium text-foreground">{suggestion.displayName}</p>

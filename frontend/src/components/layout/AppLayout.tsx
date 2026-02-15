@@ -10,7 +10,9 @@ import { notifications, users, type UserProfile } from "@/lib/api";
 import { Button } from "@/components/ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
-import { MoreHorizontal, Search, Plus, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useAppTheme } from "@/lib/appTheme";
+import { LogIn, LogOut, Moon, MoreHorizontal, Plus, PlusCircle, Search, Sun, X } from "lucide-react";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -34,7 +36,9 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const isHomeFeedPage = pathname === "/" || pathname === "/feed";
   const usesFeedLikeScrollBehavior = !isMemosPage && !isTheFloorPage;
   
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, logout } = useAuthStore();
+  const { theme, toggle } = useAppTheme();
+  const isDark = theme === "dark";
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
@@ -221,6 +225,63 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     votes: profile?.votesCount ?? 0,
   };
 
+  const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
+    home: { inactive: "/nav/home_i.png", active: "/nav/home_a.png", darkInactive: "/nav/home_iw.png" },
+    propositions: { inactive: "/nav/props_i.png", active: "/nav/props_a.png", darkInactive: "/nav/props_iw.png" },
+    primers: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+    drafts: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+    explore: { inactive: "/nav/trend_i.png", active: "/nav/trend_a.png", darkInactive: "/nav/trend_iw.png" },
+    the_floor: { inactive: "/nav/video_i.png", active: "/nav/video_a.png", darkInactive: "/nav/video_iw.png" },
+    ballot_box: { inactive: "/nav/vote_i.png", active: "/nav/vote_a.png", darkInactive: "/nav/vote_iw.png" },
+    associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkInactive: "/nav/associates_iw.png" },
+    settings: { inactive: "/nav/settings_i.png", active: "/nav/settings_a.png", darkInactive: "/nav/settings_iw.png" },
+    memos: { inactive: "/nav/messaging_i.png", active: "/nav/messaging_a.png", darkInactive: "/nav/messaging_iw.png" },
+    search: { inactive: "/nav/search_i.png", active: "/nav/search_a.png", darkInactive: "/nav/search_iw.png" },
+    notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkInactive: "/nav/notifications_iw.png" },
+    create: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+  };
+
+  const navItems = [
+    { id: "home", label: "Home", href: "/feed" },
+    { id: "explore", label: "Explore", href: "/feed/explore" },
+    { id: "ballot_box", label: "Ballot Box", href: "/ballot-box" },
+    { id: "the_floor", label: "The Floor", href: "/the-floor" },
+    { id: "search", label: "Search", href: "/search" },
+    { id: "drafts", label: "Drafts", href: "/drafts" },
+    { id: "propositions", label: "Propositions", href: "/propositions" },
+    { id: "memos", label: "Memos", href: "/memos" },
+    { id: "notifications", label: "Notifications", href: "/notifications" },
+    { id: "associates", label: "Associates", href: "/associates" },
+    { id: "settings", label: "Settings", href: "/settings" },
+  ];
+
+  const navIconSrc = (id: string, isActive: boolean): string | null => {
+    const iconSet = navIcons[id];
+    if (!iconSet) return null;
+    if (isActive) return isDark ? iconSet.darkActive ?? iconSet.active : iconSet.active;
+    return isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
+  };
+
+  const handleMobileAuthButton = async () => {
+    setMobileNavOpen(false);
+    if (!isAuthenticated) {
+      router.push("/auth/login");
+      return;
+    }
+    try {
+      await Promise.resolve(logout());
+    } finally {
+      router.push("/auth/login");
+    }
+  };
+
+  const handleMobileCreate = (e: React.MouseEvent) => {
+    if (isAuthenticated) return;
+    e.preventDefault();
+    setMobileNavOpen(false);
+    router.push("/auth/login");
+  };
+
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       <header
@@ -253,7 +314,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
               aria-label="Ballot Box"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeNav === "ballot_box" ? "/nav/vote_a.png" : "/nav/vote_i.png"} alt="Ballot Box" className="w-5 h-5" />
+              <img src={navIconSrc("ballot_box", activeNav === "ballot_box") ?? "/nav/vote_i.png"} alt="Ballot Box" className="w-5 h-5" />
             </Link>
             <Link
               href="/memos"
@@ -261,7 +322,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
               aria-label="Memos"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/nav/messaging_a.png" alt="Memos" className="w-5 h-5" />
+              <img src={navIconSrc("memos", activeNav === "memos") ?? "/nav/messaging_i.png"} alt="Memos" className="w-5 h-5" />
             </Link>
             <Link
               href="/search"
@@ -282,23 +343,23 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
         <div className="h-12 px-3 border-t border-border/70 flex items-center justify-between">
           <Link href="/feed" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={activeNav === "home" ? "/nav/home_a.png" : "/nav/home_i.png"} alt="Home" className="w-5 h-5" />
+            <img src={navIconSrc("home", activeNav === "home") ?? "/nav/home_i.png"} alt="Home" className="w-5 h-5" />
           </Link>
           <Link href="/the-floor" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="The Floor">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={activeNav === "the_floor" ? "/nav/video_a.png" : "/nav/video_i.png"} alt="The Floor" className="w-5 h-5" />
+            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/video_i.png"} alt="The Floor" className="w-5 h-5" />
           </Link>
           <Link href="/feed/explore" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Explore">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={activeNav === "explore" ? "/nav/trend_a.png" : "/nav/trend_i.png"} alt="Explore" className="w-5 h-5" />
+            <img src={navIconSrc("explore", activeNav === "explore") ?? "/nav/trend_i.png"} alt="Explore" className="w-5 h-5" />
           </Link>
           <Link href="/associates" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Associates">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={activeNav === "associates" ? "/nav/associates_a.png" : "/nav/associates_i.png"} alt="Associates" className="w-5 h-5" />
+            <img src={navIconSrc("associates", activeNav === "associates") ?? "/nav/associates_i.png"} alt="Associates" className="w-5 h-5" />
           </Link>
             <Link href="/notifications" className="relative h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Notifications">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeNav === "notifications" ? "/nav/notifications_a.png" : "/nav/notifications_i.png"} alt="Notifications" className="w-5 h-5" />
+              <img src={navIconSrc("notifications", activeNav === "notifications") ?? "/nav/notifications_i.png"} alt="Notifications" className="w-5 h-5" />
               {unreadNotifications > 0 ? (
                 <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
                   {unreadNotifications > 99 ? "99+" : unreadNotifications}
@@ -325,36 +386,106 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
                 <img src="/icons/icon_tv_logo_32x32.png" alt="The Vote logo" className="w-6 h-6 shrink-0" />
                 <span>The Vote</span>
               </p>
-              <button
-                type="button"
-                onClick={() => setMobileNavOpen(false)}
-                aria-label="Close navigation menu"
-                className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="space-y-1">
-              {[
-                { href: "/feed", label: "Home" },
-                { href: "/feed/explore", label: "Explore" },
-                { href: "/the-floor", label: "The Floor" },
-                { href: "/ballot-box", label: "Ballot Box" },
-                { href: "/memos", label: "Memos" },
-                { href: "/notifications", label: "Notifications" },
-                { href: "/associates", label: "Associates" },
-                { href: "/search", label: "Search" },
-                { href: "/create", label: "Create" },
-                { href: "/settings", label: "Settings" },
-              ].map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="block rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/70 transition-colors"
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggle()}
+                  aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+                  className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
                 >
-                  {item.label}
+                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide -mx-2 px-2">
+              <nav className="flex flex-col gap-2">
+                {navItems.map((item) => {
+                  const iconSet = navIcons[item.id];
+                  let iconSrc: string | null = null;
+                  if (iconSet) {
+                    if (activeNav === item.id) {
+                      iconSrc = isDark ? iconSet.darkActive ?? iconSet.active : iconSet.active;
+                    } else {
+                      iconSrc = isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
+                    }
+                  }
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => {
+                        setMobileNavOpen(false);
+                        setActiveNav(item.id);
+                      }}
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors group"
+                    >
+                      <Checkbox
+                        checked={activeNav === item.id}
+                        className="relative -top-1 w-7 h-7 border-0 custom-checkbox checkbox-no-bg"
+                      />
+                      {iconSrc ? <img src={iconSrc} alt="" className="w-5 h-5" /> : null}
+                      <span className="font-medium text-foreground group-hover:text-primary">
+                        {item.label}
+                      </span>
+                      {item.id === "notifications" && unreadNotifications > 0 ? (
+                        <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                          {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="pt-4">
+                <Link href="/create" onClick={() => setMobileNavOpen(false)}>
+                  <button
+                    onClick={handleMobileCreate}
+                    className={[
+                      "w-full flex items-center justify-center gap-2 font-medium py-3 px-4 rounded-xl transition-all",
+                      isAuthenticated
+                        ? "bg-primary hover:bg-primary/90 text-primary-foreground hover:shadow-glow"
+                        : "bg-muted text-muted-foreground cursor-pointer hover:bg-muted/80",
+                    ].join(" ")}
+                    title={isAuthenticated ? "Create" : "Login to create"}
+                  >
+                    <PlusCircle className="w-5 h-5" />
+                    <span>Create</span>
+                  </button>
                 </Link>
-              ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-border">
+              <button
+                onClick={handleMobileAuthButton}
+                className={[
+                  "flex items-center gap-3 px-4 py-3 rounded-xl w-full transition-all",
+                  isAuthenticated
+                    ? "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90",
+                ].join(" ")}
+              >
+                {isAuthenticated ? (
+                  <>
+                    <LogOut className="w-5 h-5" />
+                    <span>Logout</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-5 h-5" />
+                    <span>Login / Register</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

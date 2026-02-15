@@ -16,6 +16,7 @@ import videoRoutes from './video.routes.js';
 import playlistRoutes from './playlist.routes.js';
 import adPostRoutes from './adpost.routes.js';
 import reportRoutes from './report.routes.js';
+import presenceRoutes from './presence.routes.js';
 
 const router = Router();
 
@@ -46,5 +47,6 @@ router.use('/videos', videoRoutes);
 router.use('/playlists', playlistRoutes);
 router.use('/adposts', adPostRoutes);
 router.use('/reports', reportRoutes);
+router.use('/presence', presenceRoutes);
 
 export default router;

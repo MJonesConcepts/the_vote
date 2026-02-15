@@ -407,6 +407,7 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
         {authorHref ? (
           <Link href={authorHref} className="flex items-center gap-3">
             <Avatar
+              userId={localDraft.author?.id ?? null}
               src={localDraft.author?.avatar}
               name={localDraft.author?.displayName || 'User'}
               size="md"

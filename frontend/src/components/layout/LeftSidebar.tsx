@@ -5,15 +5,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Button } from '@/components/ui';
+import { Button, Avatar } from '@/components/ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlusCircle, LogIn, LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
+import { ENABLE_PRESENCE } from '@/lib/flags';
 import { useAppTheme } from '@/lib/appTheme';
 import { users, type User } from '@/lib/api';
+
+const SelfStatusDot = dynamic(() => import('@/components/presence/SelfStatusDot'), { ssr: false });
 
 interface LeftSidebarProps {
   user: {
@@ -216,13 +220,10 @@ export function LeftSidebar({
       {/* User Profile Card */}
       <Card className="relative -top-40 p-4 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center">
-            <img
-              alt={user.name}
-              className="rounded-full w-12 h-12 object-cover"
-              src={user.avatar?.trim() ? user.avatar : '/users/anonymous_orange.png'}
-            />
-          </div>
+          <span className="relative inline-block">
+            <Avatar userId={user.id} src={user.avatar} name={user.name} size="lg" />
+            {ENABLE_PRESENCE && isAuthenticated ? <SelfStatusDot /> : null}
+          </span>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-foreground truncate">{user.name}</p>
             <p className="text-xs text-foreground/60 truncate">{user.username}</p>

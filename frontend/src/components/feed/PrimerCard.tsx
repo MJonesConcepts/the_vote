@@ -407,6 +407,7 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
         {authorHref ? (
           <Link href={authorHref} className="flex items-center gap-3">
             <Avatar
+              userId={localPrimer.author?.id ?? null}
               src={localPrimer.author?.avatar}
               name={localPrimer.author?.displayName || 'User'}
               size="md"

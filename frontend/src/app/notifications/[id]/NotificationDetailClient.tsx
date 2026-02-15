@@ -180,6 +180,7 @@ export default function NotificationDetailClient() {
           <div className="flex items-start gap-3">
             {item.sender ? (
               <Avatar
+                userId={item.sender.id ?? null}
                 src={item.sender.avatar}
                 name={resolveSenderName(item.sender)}
                 size="md"

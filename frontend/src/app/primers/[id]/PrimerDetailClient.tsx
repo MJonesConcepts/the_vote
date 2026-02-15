@@ -226,7 +226,7 @@ export default function PrimerDetailClient() {
       <Card className="p-6 space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Avatar src={authorAvatar} name={authorName} />
+            <Avatar userId={author?.id ?? null} src={authorAvatar} name={authorName} />
             <div>
               <div className="font-semibold text-foreground">{authorName}</div>
               <div className="text-sm text-muted-foreground">{authorUsername}</div>
@@ -369,7 +369,7 @@ export default function PrimerDetailClient() {
 
             return (
               <div key={comment.id} className="flex items-start gap-3">
-                <Avatar src={commentAvatar} name={commentName} />
+                <Avatar userId={(commentAuthor as any)?.id ?? null} src={commentAvatar} name={commentName} />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <div className="font-semibold text-foreground">{commentName}</div>
