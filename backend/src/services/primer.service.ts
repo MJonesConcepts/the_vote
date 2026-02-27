@@ -220,7 +220,7 @@ export class PrimerService {
   /**
    * Yay (like) a primer
    * - Mutual exclusive with nay
-   * - When yays >= 10 -> convert to proposition (1:1)
+   * - When yays >= configured threshold -> convert to proposition (1:1)
    */
   async yay(primerId: string, userId: string): Promise<{
     yayed: boolean;
@@ -246,7 +246,7 @@ export class PrimerService {
 
     const yayCount = await prisma.yay.count({ where: { primerId } });
 
-    if (yayCount >= 10) {
+    if (yayCount >= config.voting.primerYayThreshold) {
       const proposition = await this.convertPrimerToProposition(primerId);
       return {
         yayed: true,
@@ -257,6 +257,19 @@ export class PrimerService {
     }
 
     return { yayed: true, yayCount };
+  }
+
+  async convertToProposition(primerId: string): Promise<{ converted: true; propositionId: string }> {
+    const yayCount = await prisma.yay.count({ where: { primerId } });
+    if (yayCount < config.voting.primerYayThreshold) {
+      throw new AppError(
+        `Primer needs at least ${config.voting.primerYayThreshold} yays before conversion`,
+        400
+      );
+    }
+
+    const proposition = await this.convertPrimerToProposition(primerId);
+    return { converted: true, propositionId: proposition.id };
   }
 
   async removeYay(primerId: string, userId: string): Promise<{ yayCount: number }> {

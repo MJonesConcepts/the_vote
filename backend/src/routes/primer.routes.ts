@@ -148,6 +148,20 @@ router.delete(
 );
 
 /**
+ * CONVERT TO PROPOSITION
+ * POST /api/v1/primers/:id/convert
+ */
+router.post(
+  "/:id/convert",
+  authenticate,
+  blockSuperuserInteractions,
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await primerService.convertToProposition(req.params.id);
+    res.json(ApiResponse.success(result, "Primer converted to proposition"));
+  })
+);
+
+/**
  * GET BY ID (put last so it never swallows other routes)
  * GET /api/v1/primers/:id
  */

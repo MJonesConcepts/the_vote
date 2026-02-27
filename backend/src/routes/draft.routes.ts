@@ -146,6 +146,20 @@ router.delete(
 );
 
 /**
+ * CONVERT TO PROPOSITION
+ * POST /api/v1/drafts/:id/convert
+ */
+router.post(
+  "/:id/convert",
+  authenticate,
+  blockSuperuserInteractions,
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await draftService.convertToProposition(req.params.id);
+    res.json(ApiResponse.success(result, "Draft converted to proposition"));
+  })
+);
+
+/**
  * GET BY ID (last)
  * GET /api/v1/drafts/:id
  */

@@ -226,7 +226,7 @@ export class DraftService {
 
     const yayCount = await prisma.yay.count({ where: { draftId } });
 
-    if (yayCount >= 10) {
+    if (yayCount >= config.voting.primerYayThreshold) {
       const proposition = await this.convertDraftToProposition(draftId);
       return {
         yayed: true,
@@ -237,6 +237,19 @@ export class DraftService {
     }
 
     return { yayed: true, yayCount };
+  }
+
+  async convertToProposition(draftId: string): Promise<{ converted: true; propositionId: string }> {
+    const yayCount = await prisma.yay.count({ where: { draftId } });
+    if (yayCount < config.voting.primerYayThreshold) {
+      throw new AppError(
+        `Draft needs at least ${config.voting.primerYayThreshold} yays before conversion`,
+        400
+      );
+    }
+
+    const proposition = await this.convertDraftToProposition(draftId);
+    return { converted: true, propositionId: proposition.id };
   }
 
   async removeYay(draftId: string, userId: string): Promise<{ yayCount: number }> {
