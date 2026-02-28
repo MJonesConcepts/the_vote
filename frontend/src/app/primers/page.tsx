@@ -7,6 +7,7 @@ import { Lightbulb, Plus, Filter, RefreshCw } from 'lucide-react';
 
 import { PrimerCard } from '@/components/feed';
 import { Card, Button } from '@/components/ui';
+import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { primers, type Primer } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
@@ -150,10 +151,7 @@ export default function PrimersPage() {
           </div>
         </div>
 
-        <div className="text-center md:text-left hidden md:block">
-          <span className="font-medium text-sm text-primary">Theme:</span>
-          <p className="font-medium text-foreground text-sm">Light</p>
-        </div>
+        <ThemeToggleInline className="text-center md:text-left hidden md:block" />
       </div>
 
       {isAuthenticated && (

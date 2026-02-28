@@ -4,7 +4,7 @@ import { useAppTheme } from '@/lib/appTheme';
 
 export default function ThemeToggleInline({ className }: { className?: string }) {
   const { theme, toggle } = useAppTheme();
-  const label = theme === 'dark' ? 'Dark' : 'Light';
+  const label = theme === 'dark' ? 'Light' : 'Dark';
 
   return (
     <div className={className}>

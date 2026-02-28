@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Users, UserPlus, RefreshCw } from 'lucide-react';
 
 import { Card, Button, Avatar } from '@/components/ui';
+import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { users, type User } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { showToast } from '@/lib/toast';
@@ -210,10 +211,7 @@ export default function AssociatesPage() {
             </div>
           </div>
 
-          <div className="text-center md:text-left hidden md:block">
-            <span className="font-medium text-sm text-primary">Theme:</span>
-            <p className="font-medium text-foreground text-sm">Light</p>
-          </div>
+          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
 
         <button

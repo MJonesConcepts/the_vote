@@ -21,9 +21,10 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Avatar } from '@/components/ui';
-import { propositions, type Proposition, type VoteOption, type Comment, API_URL } from '@/lib/api';
+import { propositions, type Proposition, type VoteOption, type Comment } from '@/lib/api';
 import ShareDialog from '@/components/share/ShareDialog';
 import { useAuthStore } from '@/store/auth';
+import RichTextRenderer from '@/components/richtext/RichTextRenderer';
 
 export default function PropositionDetailClient() {
   const params = useParams();
@@ -137,7 +138,7 @@ export default function PropositionDetailClient() {
   };
 
   const author = proposition?.author;
-  const authorAvatar = author?.avatar ? `${API_URL}/${author.avatar}` : undefined;
+  const authorAvatar = author?.avatar ?? undefined;
   const authorName = author?.displayName || author?.username || 'Anonymous';
   const authorUsername = author?.username ? `@${author.username}` : '';
   const createdAt = proposition?.createdAt ? new Date(proposition.createdAt) : null;
@@ -179,7 +180,11 @@ export default function PropositionDetailClient() {
 
         <div className="space-y-3">
           <h1 className="text-2xl font-display font-bold text-foreground">{proposition?.title}</h1>
-          <p className="text-muted-foreground">{proposition?.content}</p>
+          <RichTextRenderer
+            content={proposition?.content}
+            className="text-muted-foreground richtext-body detail-richtext"
+            liftColorsInDark
+          />
         </div>
 
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -280,9 +285,7 @@ export default function PropositionDetailClient() {
             const commentAuthor = comment.author;
             const commentName =
               commentAuthor?.displayName || commentAuthor?.username || 'Anonymous';
-            const commentAvatar = commentAuthor?.avatar
-              ? `${API_URL}/${commentAuthor.avatar}`
-              : undefined;
+            const commentAvatar = commentAuthor?.avatar ?? undefined;
             const commentDate = comment.createdAt ? new Date(comment.createdAt) : null;
 
             return (

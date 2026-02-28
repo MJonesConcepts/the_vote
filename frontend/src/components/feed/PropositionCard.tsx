@@ -11,6 +11,7 @@ import { Avatar, Card } from '@/components/ui';
 import { propositions, type Proposition, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
+import RichTextRenderer from '@/components/richtext/RichTextRenderer';
 
 type VoteOption = NonNullable<Proposition['options']>[number];
 
@@ -81,7 +82,23 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     return input.replace(urlRegex, '').replace(/\s{2,}/g, ' ').trim();
   };
 
-  const displayContent = stripUrls(localProp.content ?? '');
+  const stripUrlsFromContent = (content?: string | null) => {
+    if (!content) return '';
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed?.type === 'richtext') {
+        const html =
+          typeof parsed.html === 'string' ? parsed.html.replace(/https?:\/\/\S+/gi, '') : '';
+        const text = typeof parsed.text === 'string' ? stripUrls(parsed.text) : '';
+        return JSON.stringify({ ...parsed, html, text });
+      }
+    } catch {
+      // ignore
+    }
+    return stripUrls(content);
+  };
+
+  const displayContent = stripUrlsFromContent(localProp.content ?? '');
 
   const { timeLeftLabel } = useMemo(() => {
     const raw = (localProp as any)?.votingEndsAt;
@@ -331,9 +348,11 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           {localProp.title}
         </h3>
         {!compact && (
-          <p className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-2">
-            {displayContent}
-          </p>
+          <RichTextRenderer
+            content={displayContent}
+            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-2 richtext-body feed-richtext"
+            liftColorsInDark
+          />
         )}
       </Link>
 
