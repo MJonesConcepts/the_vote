@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import { AppError, sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 import { sendVerificationEmail } from "./email.service.js";
+import { getMatrixAccessForUser } from "./matrixAuth.service.js";
 
 type RegisterInput = {
   email: string;
@@ -123,6 +124,14 @@ export class AuthService {
       await ensureSuperuserConnectionsForUser(user.id);
     } catch (error) {
       console.error("Failed to link superuser follows:", error);
+    }
+
+    // Provision Matrix identity for newly registered users.
+    // Keep signup resilient if Matrix is temporarily unavailable.
+    try {
+      await getMatrixAccessForUser(user.id);
+    } catch (error) {
+      console.error("Failed to provision Matrix user on register:", error);
     }
 
     return {

@@ -35,6 +35,15 @@ export const validate = (schema: ZodSchema) => {
 // MongoDB ObjectId validation (24 hex characters)
 const objectId = z.string().regex(/^[a-fA-F0-9]{24}$/, 'Invalid ID format');
 
+// Media URLs must be real URLs (http/https) and must not be inline data: URLs.
+// data: URLs can be huge (base64 payloads) and will break feeds/UIs.
+const mediaUrl = z
+  .string()
+  .url('Invalid media URL')
+  .refine((u) => !u.trim().toLowerCase().startsWith('data:'), {
+    message: 'Inline data: URLs are not allowed',
+  });
+
 // Auth schemas
 export const registerSchema = z.object({
   body: z.object({
@@ -99,7 +108,7 @@ export const verifyEmailSchema = z.object({
 export const createPostSchema = z.object({
   body: z.object({
     content: z.string().min(1, 'Content is required').max(50000, 'Content too long'),
-    mediaUrls: z.array(z.string().url()).optional(),
+    mediaUrls: z.array(mediaUrl).optional(),
     mediaTypes: z.array(z.string()).optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
     isAnonymous: z.boolean().optional(),
@@ -112,7 +121,7 @@ export const createPrimerSchema = z.object({
   body: z.object({
     title: z.string().min(5, 'Title must be at least 5 characters').max(200, 'Title too long'),
     content: z.string().min(20, 'Content must be at least 20 characters').max(200000, 'Content too long'),
-    mediaUrls: z.array(z.string().url()).optional(),
+    mediaUrls: z.array(mediaUrl).optional(),
     mediaTypes: z.array(z.string()).optional(),
     category: z.enum([
       'POLITICS', 'TECHNOLOGY', 'SCIENCE', 'HEALTH', 'EDUCATION',
@@ -136,7 +145,7 @@ export const createPropositionSchema = z.object({
   body: z.object({
     title: z.string().min(5, 'Title must be at least 5 characters').max(200, 'Title too long'),
     content: z.string().min(20, 'Content must be at least 20 characters').max(200000, 'Content too long'),
-    mediaUrls: z.array(z.string().url()).optional(),
+    mediaUrls: z.array(mediaUrl).optional(),
     mediaTypes: z.array(z.string()).optional(),
     category: z.enum([
       'POLITICS', 'TECHNOLOGY', 'SCIENCE', 'HEALTH', 'EDUCATION',
@@ -167,7 +176,7 @@ export const voteSchema = z.object({
 export const createCommentSchema = z.object({
   body: z.object({
     content: z.string().min(1, 'Content is required').max(2000, 'Comment too long'),
-    mediaUrls: z.array(z.string().url()).optional(),
+    mediaUrls: z.array(mediaUrl).optional(),
     parentId: objectId.optional(),
     isAnonymous: z.boolean().optional(),
   }),
@@ -177,7 +186,7 @@ export const createCommentSchema = z.object({
 export const sendMemoSchema = z.object({
   body: z.object({
     content: z.string().max(5000).optional(),
-    mediaUrls: z.array(z.string().url()).optional(),
+    mediaUrls: z.array(mediaUrl).optional(),
     mediaTypes: z.array(z.string()).optional(),
     memoType: z.enum(['TEXT', 'IMAGE', 'VIDEO', 'AUDIO', 'FILE', 'POLL', 'LOCATION', 'CONTACT', 'STICKER', 'CALL']).optional(),
     replyToId: objectId.optional(),
@@ -191,7 +200,7 @@ export const createGroupSchema = z.object({
   body: z.object({
     name: z.string().min(1, 'Name is required').max(100, 'Name too long'),
     description: z.string().max(500).optional(),
-    avatar: z.string().url().optional(),
+    avatar: mediaUrl.optional(),
     isPublic: z.boolean().optional(),
     memberIds: z.array(objectId).optional(),
   }),
@@ -260,7 +269,7 @@ export const createChannelSchema = z.object({
   body: z.object({
     name: z.string().min(2, 'Channel name is required').max(80, 'Channel name too long'),
     description: z.string().max(1000).optional(),
-    avatar: z.string().url().optional(),
+    avatar: mediaUrl.optional(),
   }),
 });
 
@@ -333,7 +342,7 @@ export const createAdPostSchema = z.object({
   body: z.object({
     title: z.string().max(200, 'Title too long').optional(),
     content: z.string().min(1, 'Content is required').max(200000, 'Content too long'),
-    mediaUrls: z.array(z.string().url()).optional(),
+    mediaUrls: z.array(mediaUrl).optional(),
     mediaTypes: z.array(z.string()).optional(),
     linkUrl: z.string().url().optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),
@@ -363,7 +372,7 @@ export const updateAdPostSchema = z.object({
   body: z.object({
     title: z.string().max(200, 'Title too long').optional(),
     content: z.string().min(1, 'Content is required').max(200000, 'Content too long').optional(),
-    mediaUrls: z.array(z.string().url()).optional(),
+    mediaUrls: z.array(mediaUrl).optional(),
     mediaTypes: z.array(z.string()).optional(),
     linkUrl: z.string().url().optional(),
     visibility: z.enum(['PUBLIC', 'ASSOCIATES_ONLY', 'FOLLOWERS_ONLY', 'PRIVATE']).optional(),

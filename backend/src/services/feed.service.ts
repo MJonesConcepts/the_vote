@@ -14,6 +14,26 @@ type FeedType = "post" | "primer" | "draft" | "proposition" | "adpost";
  * Helpers (recent > popular > random) for explore/infinite
  * ------------------------------------------------------ */
 
+function sanitizeMedia(urls: any, types: any): { mediaUrls: string[]; mediaTypes: string[] } {
+  const rawUrls = Array.isArray(urls) ? urls : [];
+  const rawTypes = Array.isArray(types) ? types : [];
+
+  const outUrls: string[] = [];
+  const outTypes: string[] = [];
+
+  for (let i = 0; i < rawUrls.length; i++) {
+    const u = String(rawUrls[i] ?? "").trim();
+    if (!u) continue;
+    // Never send inline data: URLs to clients; they can be massive and break UIs/caching.
+    if (u.toLowerCase().startsWith("data:")) continue;
+
+    outUrls.push(u);
+    outTypes.push(String(rawTypes[i] ?? "").trim());
+  }
+
+  return { mediaUrls: outUrls, mediaTypes: outTypes };
+}
+
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }
@@ -937,6 +957,7 @@ export class FeedService {
   // --------------------------------------------
   private async formatFeedItem(item: any, userId?: string, maps?: any): Promise<FeedItem> {
     const type = item._type as FeedType;
+    const media = sanitizeMedia(item.mediaUrls, item.mediaTypes);
 
     const authorContext =
       type === "post" && item.postType === "SPONSORED" ? "sponsored" : "standard";
@@ -997,8 +1018,8 @@ export class FeedService {
         title: item.title,
         propositionCode: item.propositionCode,
         postType: item.postType,
-        mediaUrls: item.mediaUrls,
-        mediaTypes: item.mediaTypes,
+        mediaUrls: media.mediaUrls,
+        mediaTypes: media.mediaTypes,
         visibility: item.visibility,
         isAnonymous: item.isAnonymous,
         viewCount: item.viewCount,

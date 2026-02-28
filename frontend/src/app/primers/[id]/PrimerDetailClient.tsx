@@ -19,7 +19,7 @@ import {
 
 import { Card, Button, Avatar } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
-import { primers, type Primer, type Comment, API_URL } from '@/lib/api';
+import { primers, type Primer, type Comment } from '@/lib/api';
 import ShareDialog from '@/components/share/ShareDialog';
 import RichTextRenderer from '@/components/richtext/RichTextRenderer';
 import { useAuthStore } from '@/store/auth';
@@ -105,6 +105,10 @@ export default function PrimerDetailClient() {
       }
 
       const response = await primers.yay(primerIdSafe);
+      const serverYayed = response?.data?.yayed;
+      const rawServerYayCount = response?.data?.yayCount;
+      const hasServerYayCount = typeof rawServerYayCount === 'number' && Number.isFinite(rawServerYayCount);
+      const serverYayCount = hasServerYayCount ? rawServerYayCount : 0;
       const converted = Boolean(response?.data?.converted);
       const propId = response?.data?.propositionId;
 
@@ -120,9 +124,9 @@ export default function PrimerDetailClient() {
         const prevNays = safeNum(p.nayCount);
         return {
           ...p,
-          hasYayed: true,
+          hasYayed: typeof serverYayed === 'boolean' ? serverYayed : true,
           hasNayed: false,
-          yayCount: prevYays + 1,
+          yayCount: hasServerYayCount ? serverYayCount : prevYays + 1,
           nayCount: wasNayed ? Math.max(prevNays - 1, 0) : prevNays,
         };
       });
@@ -199,7 +203,7 @@ export default function PrimerDetailClient() {
   };
 
   const author = primer?.author;
-  const authorAvatar = author?.avatar ? `${API_URL}/${author.avatar}` : undefined;
+  const authorAvatar = author?.avatar ?? undefined;
   const authorName = author?.displayName || author?.username || 'Anonymous';
   const authorUsername = author?.username ? `@${author.username}` : '';
   const createdAt = safeDate(primer?.createdAt);
@@ -243,7 +247,7 @@ export default function PrimerDetailClient() {
         <div className="space-y-4">
           <h1 className="text-2xl font-display font-bold text-foreground">{primer?.title}</h1>
           {primer?.content ? (
-            <RichTextRenderer content={primer.content} />
+            <RichTextRenderer content={primer.content} className="richtext-body detail-richtext" liftColorsInDark />
           ) : (
             <p className="text-muted-foreground">No content</p>
           )}
@@ -362,9 +366,7 @@ export default function PrimerDetailClient() {
             const commentAuthor = comment.author;
             const commentName =
               commentAuthor?.displayName || commentAuthor?.username || 'Anonymous';
-            const commentAvatar = commentAuthor?.avatar
-              ? `${API_URL}/${commentAuthor.avatar}`
-              : undefined;
+            const commentAvatar = commentAuthor?.avatar ?? undefined;
             const commentDate = safeDate(comment.createdAt);
 
             return (

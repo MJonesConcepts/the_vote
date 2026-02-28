@@ -1,7 +1,7 @@
 /* frontend/src/lib/api.ts */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const DEFAULT_PROD_API_URL = "https://api.thevote.mariosonline.site/api/v1";
+const DEFAULT_PROD_API_URL = "https://thevote.mariosonline.site/api/v1";
 const DEFAULT_LOCAL_API_URL = "http://localhost:3001/api/v1";
 const PROD_HOSTS = new Set(["thevote.mariosonline.site", "www.thevote.mariosonline.site"]);
 
@@ -23,7 +23,7 @@ function resolveApiUrl(): string {
   // Client runtime guard: never allow localhost API on production site hosts.
   if (typeof window !== "undefined") {
     const { hostname } = window.location;
-    if (PROD_HOSTS.has(hostname)) return DEFAULT_PROD_API_URL;
+    if (PROD_HOSTS.has(hostname)) return `${window.location.origin}/api/v1`;
   }
 
   const fromEnv = process.env.NEXT_PUBLIC_API_URL?.trim();
@@ -1287,7 +1287,7 @@ export const primers = {
     }),
 
   yay: (id: string) =>
-    fetchAPI<ApiResponse<{ yayCount: number; converted: boolean; propositionId?: string }>>(
+    fetchAPI<ApiResponse<{ yayed?: boolean; yayCount: number; converted: boolean; propositionId?: string }>>(
       `/primers/${encodeURIComponent(id)}/yay`,
       { method: "POST" }
     ),
@@ -1358,7 +1358,7 @@ export const drafts = {
     ),
 
   yay: (id: string) =>
-    fetchAPI<ApiResponse<{ yayCount: number; converted: boolean; propositionId?: string }>>(
+    fetchAPI<ApiResponse<{ yayed?: boolean; yayCount: number; converted: boolean; propositionId?: string }>>(
       `/drafts/${encodeURIComponent(id)}/yay`,
       { method: "POST" }
     ),

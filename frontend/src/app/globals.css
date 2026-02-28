@@ -186,6 +186,52 @@
 }
 
 @layer components {
+  /* Ensure legacy explicit black rich-text colors remain readable in dark mode. */
+  .dark .richtext-body [style*='color:#000' i],
+  .dark .richtext-body [style*='color: #000' i],
+  .dark .richtext-body [style*='color:#000000' i],
+  .dark .richtext-body [style*='color: #000000' i],
+  .dark .richtext-body [style*='color:black' i],
+  .dark .richtext-body [style*='color: black' i],
+  .dark .richtext-body [style*='color:rgb(0,0,0)' i],
+  .dark .richtext-body [style*='color: rgb(0,0,0)' i],
+  .dark .richtext-body [style*='color:rgb(0, 0, 0)' i],
+  .dark .richtext-body [style*='color: rgb(0, 0, 0)' i],
+  .dark .richtext-body font[color='#000' i],
+  .dark .richtext-body font[color='#000000' i],
+  .dark .richtext-body font[color='black' i],
+  .app-dark .richtext-body [style*='color:#000' i],
+  .app-dark .richtext-body [style*='color: #000' i],
+  .app-dark .richtext-body [style*='color:#000000' i],
+  .app-dark .richtext-body [style*='color: #000000' i],
+  .app-dark .richtext-body [style*='color:black' i],
+  .app-dark .richtext-body [style*='color: black' i],
+  .app-dark .richtext-body [style*='color:rgb(0,0,0)' i],
+  .app-dark .richtext-body [style*='color: rgb(0,0,0)' i],
+  .app-dark .richtext-body [style*='color:rgb(0, 0, 0)' i],
+  .app-dark .richtext-body [style*='color: rgb(0, 0, 0)' i],
+  .app-dark .richtext-body font[color='#000' i],
+  .app-dark .richtext-body font[color='#000000' i],
+  .app-dark .richtext-body font[color='black' i] {
+    color: #fff !important;
+  }
+
+  /* Defensive fallback: force readable inline-colored rich text on detail pages in dark themes. */
+  .dark .detail-richtext [style*='color' i],
+  .dark .detail-richtext font[color],
+.app-dark .detail-richtext [style*='color' i],
+.app-dark .detail-richtext font[color] {
+  color: #f3f7ff !important;
+}
+
+/* Feed cards: keep inline-colored rich text readable in dark themes. */
+.dark .feed-richtext [style*='color' i],
+.dark .feed-richtext font[color],
+.app-dark .feed-richtext [style*='color' i],
+.app-dark .feed-richtext font[color] {
+  color: #f3f7ff !important;
+}
+
   /* Glass morphism card */
   .glass-card {
     @apply bg-card/80 backdrop-blur-xl border border-border rounded-2xl shadow-sm;

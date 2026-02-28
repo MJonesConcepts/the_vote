@@ -159,6 +159,10 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
         await drafts.removeYay(localDraft.id);
       } else {
         const res = await drafts.yay(localDraft.id);
+        const serverYayed = res?.data?.yayed;
+        const rawServerYayCount = res?.data?.yayCount;
+        const hasServerYayCount = typeof rawServerYayCount === 'number' && Number.isFinite(rawServerYayCount);
+        const serverYayCount = hasServerYayCount ? rawServerYayCount : undefined;
 
         const converted = !!res?.data?.converted;
         const propositionId = res?.data?.propositionId;
@@ -168,6 +172,18 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
           window.setTimeout(() => {
             if (mountedRef.current) router.push(`/propositions/${propositionId}`);
           }, 1200);
+        }
+
+        if (typeof serverYayed === 'boolean' || typeof serverYayCount === 'number') {
+          setLocalDraft((p) => {
+            const next = {
+              ...p,
+              hasYayed: typeof serverYayed === 'boolean' ? serverYayed : p.hasYayed,
+              yayCount: typeof serverYayCount === 'number' ? serverYayCount : p.yayCount,
+            };
+            nextSnapshot = next;
+            return next;
+          });
         }
       }
 
@@ -456,7 +472,8 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
         </h3>
           <RichTextRenderer
             content={displayContent}
-            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-3 richtext-body"
+            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-3 richtext-body feed-richtext"
+            liftColorsInDark
           />
       </Link>
 

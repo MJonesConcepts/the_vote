@@ -151,7 +151,7 @@ const registerMatrixUser = async (
     }
     if (/registration has been disabled/i.test(String(second.data.error || ""))) {
       // Local/dev: allow creating users via Synapse shared-secret registration.
-      if ((config as any).nodeEnv === "development" && matrixSharedSecret) {
+      if (matrixSharedSecret) {
         return await registerMatrixUserViaSharedSecret(username, password);
       }
       throw new AppError(
@@ -167,7 +167,7 @@ const registerMatrixUser = async (
   }
 
   if (/registration has been disabled/i.test(String(first.data.error || ""))) {
-    if ((config as any).nodeEnv === "development" && matrixSharedSecret) {
+    if (matrixSharedSecret) {
       return await registerMatrixUserViaSharedSecret(username, password);
     }
     throw new AppError(
