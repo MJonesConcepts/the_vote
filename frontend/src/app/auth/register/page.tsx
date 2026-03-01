@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { clsx } from 'clsx';
 import { Mail, Lock, User, AtSign, Eye, EyeOff, Camera } from 'lucide-react';
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { useAuthStore } from '@/store/auth';
@@ -35,6 +36,16 @@ const TIME_ZONES = [
   { value: 'Pacific/Auckland', label: 'Auckland' },
 ];
 
+type RegisterField =
+  | 'avatar'
+  | 'email'
+  | 'username'
+  | 'displayName'
+  | 'location'
+  | 'timeZone'
+  | 'password'
+  | 'confirmPassword';
+
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuthStore();
@@ -52,6 +63,7 @@ export default function RegisterPage() {
   const [avatarPreview, setAvatarPreview] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -68,6 +80,8 @@ export default function RegisterPage() {
       ...prev,
       [e.target.name]: e.target.value,
     }));
+    const field = e.target.name as RegisterField;
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,48 +90,57 @@ export default function RegisterPage() {
 
     // Validate file size (5MB max)
     if (file.size > 5 * 1024 * 1024) {
-      setError('Image must be smaller than 5MB');
+      setFieldErrors((prev) => ({ ...prev, avatar: 'Image must be smaller than 5MB.' }));
+      setError('Please fix the highlighted field.');
       return;
     }
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      setError('Please upload an image file');
+      setFieldErrors((prev) => ({ ...prev, avatar: 'Please upload an image file.' }));
+      setError('Please fix the highlighted field.');
       return;
     }
 
     setAvatarFile(file);
     setAvatarPreview(URL.createObjectURL(file));
     setError('');
+    setFieldErrors((prev) => ({ ...prev, avatar: undefined }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
 
     // Validation
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setFieldErrors({ confirmPassword: 'Passwords do not match.' });
+      setError('Please fix the highlighted field.');
       return;
     }
 
     if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters');
+      setFieldErrors({ password: 'Password must be at least 8 characters.' });
+      setError('Please fix the highlighted field.');
       return;
     }
 
     if (formData.username.length < 3) {
-      setError('Username must be at least 3 characters');
+      setFieldErrors({ username: 'Username must be at least 3 characters.' });
+      setError('Please fix the highlighted field.');
       return;
     }
 
     if (!formData.location.trim()) {
-      setError('Location is required');
+      setFieldErrors({ location: 'Location is required.' });
+      setError('Please fix the highlighted field.');
       return;
     }
 
     if (!formData.timeZone.trim()) {
-      setError('Time zone is required');
+      setFieldErrors({ timeZone: 'Time zone is required.' });
+      setError('Please fix the highlighted field.');
       return;
     }
 
@@ -144,10 +167,33 @@ export default function RegisterPage() {
       }
     }
 
-router.push('/feed');
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem('thevote_notification_prompt_force', '1');
+        } catch {
+          // ignore storage failures
+        }
+      }
+      router.push('/feed');
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
+        if (Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
+          const nextErrors: Partial<Record<RegisterField, string>> = {};
+          for (const issue of err.body.errors) {
+            const rawField = String(issue?.field || '').replace(/^body\./, '');
+            const message = String(issue?.message || 'Invalid value');
+            if (rawField === 'email') nextErrors.email = message;
+            else if (rawField === 'username') nextErrors.username = message;
+            else if (rawField === 'displayName') nextErrors.displayName = message;
+            else if (rawField === 'location') nextErrors.location = message;
+            else if (rawField === 'timeZone') nextErrors.timeZone = message;
+            else if (rawField === 'password') nextErrors.password = message;
+          }
+          setFieldErrors(nextErrors);
+          setError('Please review the highlighted fields.');
+        } else {
+          setError(err.message);
+        }
       } else {
         setError('An unexpected error occurred');
       }
@@ -171,7 +217,18 @@ router.push('/feed');
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm">
-                {error}
+                <p>{error}</p>
+                {Object.entries(fieldErrors).filter(([, msg]) => Boolean(msg)).length > 0 && (
+                  <ul className="mt-2 list-disc pl-5 space-y-1">
+                    {Object.entries(fieldErrors)
+                      .filter(([, msg]) => Boolean(msg))
+                      .map(([field, msg]) => (
+                        <li key={field}>
+                          <strong>{field}:</strong> {msg}
+                        </li>
+                      ))}
+                  </ul>
+                )}
               </div>
             )}
 
@@ -206,6 +263,7 @@ router.push('/feed');
                 <p className="text-xs text-muted-foreground mt-1">
                   Max 5MB • JPG, PNG, GIF
                 </p>
+                {fieldErrors.avatar && <p className="mt-2 text-sm text-destructive">{fieldErrors.avatar}</p>}
               </div>
             </div>
 
@@ -217,6 +275,7 @@ router.push('/feed');
               value={formData.email}
               onChange={handleChange}
               icon={<Mail className="w-5 h-5" />}
+              error={fieldErrors.email}
               required
             />
 
@@ -229,6 +288,7 @@ router.push('/feed');
                 value={formData.username}
                 onChange={handleChange}
                 icon={<AtSign className="w-5 h-5" />}
+                error={fieldErrors.username}
                 required
               />
 
@@ -240,6 +300,7 @@ router.push('/feed');
                 value={formData.displayName}
                 onChange={handleChange}
                 icon={<User className="w-5 h-5" />}
+                error={fieldErrors.displayName}
                 required
               />
             </div>
@@ -252,6 +313,7 @@ router.push('/feed');
               value={formData.location}
               onChange={handleChange}
               icon={<User className="w-5 h-5" />}
+              error={fieldErrors.location}
               required
             />
 
@@ -260,10 +322,16 @@ router.push('/feed');
               <select
                 name="timeZone"
                 value={formData.timeZone}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, timeZone: e.target.value }))
-                }
-                className="w-full rounded-xl border border-border bg-input px-4 py-3 text-foreground"
+                onChange={(e) => {
+                  setFormData((prev) => ({ ...prev, timeZone: e.target.value }));
+                  setFieldErrors((prev) => ({ ...prev, timeZone: undefined }));
+                }}
+                className={clsx(
+                  'w-full rounded-xl border bg-input px-4 py-3 text-foreground',
+                  fieldErrors.timeZone
+                    ? 'border-destructive focus:border-destructive focus:ring-destructive/50'
+                    : 'border-border'
+                )}
                 required
               >
                 <option value="" disabled>
@@ -275,6 +343,7 @@ router.push('/feed');
                   </option>
                 ))}
               </select>
+              {fieldErrors.timeZone && <p className="mt-2 text-sm text-destructive">{fieldErrors.timeZone}</p>}
             </div>
 
             <div className="relative">
@@ -286,6 +355,7 @@ router.push('/feed');
                 value={formData.password}
                 onChange={handleChange}
                 icon={<Lock className="w-5 h-5" />}
+                error={fieldErrors.password}
                 required
               />
               <button
@@ -305,6 +375,7 @@ router.push('/feed');
               value={formData.confirmPassword}
               onChange={handleChange}
               icon={<Lock className="w-5 h-5" />}
+              error={fieldErrors.confirmPassword}
               required
             />
 

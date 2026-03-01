@@ -212,6 +212,14 @@ export const callTokenSchema = z.object({
   }),
 });
 
+export const callInviteSchema = z.object({
+  body: z.object({
+    conversationId: objectId,
+    toUserId: objectId,
+    mode: z.enum(['voice', 'video']),
+  }),
+});
+
 // Memo contact schemas
 export const createMemoContactSchema = z.object({
   body: z

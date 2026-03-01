@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { FeedItem } from '@/components/feed';
+import GuestAuthTabsCard from '@/components/auth/GuestAuthTabsCard';
 import { useAuthStore } from '@/store/auth';
 import { feed, posts, propositions, type FeedItem as FeedItemType } from '@/lib/api';
 
@@ -243,6 +244,16 @@ export default function FeedPage() {
 
   // Initial load
   useEffect(() => {
+    if (!isAuthenticated) {
+      pageRef.current = 1;
+      cursorRef.current = undefined;
+      hasMoreRef.current = false;
+      setFeedItems([]);
+      setHasMore(false);
+      setIsInitialLoad(false);
+      return;
+    }
+
     pageRef.current = 1;
     cursorRef.current = undefined;
     hasMoreRef.current = true;
@@ -527,7 +538,11 @@ export default function FeedPage() {
 
       {/* Feed with Infinite Scroll - This is the scrollable area */}
       <div ref={setRootEl} className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3">
-        {isInitialLoad ? (
+        {!isAuthenticated ? (
+          <div className="max-w-3xl w-full mx-auto">
+            <GuestAuthTabsCard />
+          </div>
+        ) : isInitialLoad ? (
           // Loading skeletons
           <div className="max-w-3xl w-full mx-auto space-y-4">
             {[1, 2, 3].map((i) => (
@@ -585,20 +600,22 @@ export default function FeedPage() {
         )}
 
         {/* Infinite scroll trigger (always rendered) */}
-        <div
-          ref={setTargetEl}
-          className="h-20 flex items-center justify-center"
-        >
-          {isLoading && (
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm">Loading more...</span>
-            </div>
-          )}
-          {isAuthenticated && !hasMore && feedItems.length > 0 && (
-            <p className="text-sm text-muted-foreground">You&apos;ve reached the end</p>
-          )}
-        </div>
+        {isAuthenticated && (
+          <div
+            ref={setTargetEl}
+            className="h-20 flex items-center justify-center"
+          >
+            {isLoading && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                <span className="text-sm">Loading more...</span>
+              </div>
+            )}
+            {!hasMore && feedItems.length > 0 && (
+              <p className="text-sm text-muted-foreground">You&apos;ve reached the end</p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

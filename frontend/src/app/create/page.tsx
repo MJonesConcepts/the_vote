@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Input } from '@/components/ui';
-import { posts, primers, drafts, propositions, adposts, memos, notifications, users, API_URL, type MemoType } from '@/lib/api';
+import { posts, primers, drafts, propositions, adposts, memos, notifications, users, API_URL, ApiError, type MemoType } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import RichTextEditor from '@/components/richtext/RichTextEditor';
 
@@ -41,6 +41,15 @@ interface MediaFile {
   file: File;
   preview: string;
 }
+
+type FieldErrorKey =
+  | 'title'
+  | 'content'
+  | 'category'
+  | 'options'
+  | 'notificationTargets'
+  | 'memoRecipient'
+  | 'mediaLinkInput';
 
 const categories = [
   'POLITICS',
@@ -120,6 +129,7 @@ export default function CreatePage() {
   const [memoRecipient, setMemoRecipient] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldErrorKey, string>>>({});
   const [editingAdId, setEditingAdId] = useState<string | null>(null);
 
   // Redirect if not authenticated
@@ -197,6 +207,7 @@ export default function CreatePage() {
       next[index] = value;
       return next;
     });
+    setFieldErrors((prev) => ({ ...prev, options: undefined }));
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -246,6 +257,7 @@ export default function CreatePage() {
     const raw = mediaLinkInput.trim();
     if (!raw) return;
     setError('');
+    setFieldErrors((prev) => ({ ...prev, mediaLinkInput: undefined }));
     const maxTotal = 4;
     if (mediaFiles.length + mediaLinks.length >= maxTotal) {
       setError('You can add up to 4 media items total.');
@@ -262,7 +274,11 @@ export default function CreatePage() {
       setMediaLinks((prev) => [...prev, normalized]);
       setMediaLinkInput('');
     } catch {
-      setError('Please enter a valid URL.');
+      setError('Please fix the highlighted field.');
+      setFieldErrors((prev) => ({
+        ...prev,
+        mediaLinkInput: 'Please enter a valid URL.',
+      }));
     }
   };
 
@@ -352,6 +368,7 @@ export default function CreatePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
 
     const trimmedContent = useRichEditor ? richContentText.trim() : content.trim();
     const submitContent = useRichEditor
@@ -361,36 +378,56 @@ export default function CreatePage() {
     contentType === 'post' || contentType === 'public_service' || contentType === 'adpost';
 
     if (contentType === 'notification' && !trimmedContent) {
-      return setError('Notification body is required');
+      setFieldErrors({ content: 'Notification body is required.' });
+      return setError('Please fix the highlighted field.');
     }
 
     if (contentType === 'memo' && !trimmedContent && mediaFiles.length === 0) {
-      return setError('Memo content or media is required');
+      setFieldErrors({ content: 'Memo content or media is required.' });
+      return setError('Please fix the highlighted field.');
     }
 
     if (contentType !== 'notification' && contentType !== 'memo' && !trimmedContent) {
-      return setError('Content is required');
+      setFieldErrors({ content: 'Content is required.' });
+      return setError('Please fix the highlighted field.');
     }
 
     if ((contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') && !title.trim()) {
-      return setError('Title is required');
+      setFieldErrors({ title: 'Title is required.' });
+      return setError('Please fix the highlighted field.');
+    }
+
+    if ((contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') && title.trim().length < 5) {
+      setFieldErrors({ title: 'Title must be at least 5 characters.' });
+      return setError('Please fix the highlighted field.');
+    }
+
+    if ((contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') && trimmedContent.length < 20) {
+      setFieldErrors({ content: 'Content must be at least 20 characters.' });
+      return setError('Please fix the highlighted field.');
     }
 
     if ((contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') && !category) {
-      return setError('Category is required');
+      setFieldErrors({ category: 'Category is required.' });
+      return setError('Please fix the highlighted field.');
     }
 
     if (contentType === 'notification' && notificationScope !== 'all' && !notificationTargets.trim()) {
-      return setError('Please provide at least one recipient.');
+      setFieldErrors({ notificationTargets: 'Please provide at least one recipient.' });
+      return setError('Please fix the highlighted field.');
     }
 
     if (contentType === 'memo' && !memoRecipient.trim()) {
-      return setError('Recipient user ID or username is required.');
+      setFieldErrors({ memoRecipient: 'Recipient user ID or username is required.' });
+      return setError('Please fix the highlighted field.');
     }
 
     if (contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') {
       const validOptions = voteOptions.filter((o) => o.trim());
-      if (validOptions.length < 2) return setError('At least 2 vote options are required');
+      if (validOptions.length < 2) {
+        setFieldErrors({ options: 'At least 2 vote options are required.' });
+        return setError('Please fix the highlighted field.');
+      }
     }
 
     setIsSubmitting(true);
@@ -418,7 +455,8 @@ export default function CreatePage() {
             .map((t) => t.trim())
             .filter(Boolean);
           if (targets.length === 0) {
-            setError('Please provide at least one recipient.');
+            setFieldErrors({ notificationTargets: 'Please provide at least one recipient.' });
+            setError('Please fix the highlighted field.');
             setIsSubmitting(false);
             return;
           }
@@ -461,7 +499,11 @@ export default function CreatePage() {
             effectiveLinks = [...mediaLinks, normalized];
           }
         } catch {
-          setError('Please enter a valid URL.');
+          setError('Please fix the highlighted field.');
+          setFieldErrors((prev) => ({
+            ...prev,
+            mediaLinkInput: 'Please enter a valid URL.',
+          }));
           setIsSubmitting(false);
           return;
         }
@@ -545,7 +587,28 @@ export default function CreatePage() {
         return;
       }
     } catch (err: any) {
-      setError(err?.message || 'Failed to create');
+      if (err instanceof ApiError && Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
+        const nextErrors: Partial<Record<FieldErrorKey, string>> = {};
+        for (const issue of err.body.errors) {
+          const rawField = String(issue?.field || '').replace(/^body\./, '');
+          const message = String(issue?.message || 'Invalid value');
+          if (rawField === 'title') nextErrors.title = message;
+          else if (rawField === 'content') nextErrors.content = message;
+          else if (rawField === 'category') nextErrors.category = message;
+          else if (rawField === 'options') nextErrors.options = message;
+          else if (rawField.startsWith('options.')) nextErrors.options = message;
+          else if (rawField === 'receiverId' || rawField === 'receiverIds') nextErrors.notificationTargets = message;
+          else if (rawField === 'memoRecipient') nextErrors.memoRecipient = message;
+          else if (rawField === 'mediaUrls' || rawField.startsWith('mediaUrls.')) nextErrors.mediaLinkInput = message;
+        }
+        setFieldErrors(nextErrors);
+        setError('Please review the highlighted fields.');
+      } else {
+        if (contentType === 'memo' && String(err?.message || '').toLowerCase().includes('recipient')) {
+          setFieldErrors({ memoRecipient: String(err?.message || 'Invalid recipient') });
+        }
+        setError(err?.message || 'Failed to create');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -698,7 +761,18 @@ export default function CreatePage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
               <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
-                {error}
+                <p>{error}</p>
+                {Object.entries(fieldErrors).filter(([, msg]) => Boolean(msg)).length > 0 && (
+                  <ul className="mt-2 list-disc pl-5 space-y-1">
+                    {Object.entries(fieldErrors)
+                      .filter(([, msg]) => Boolean(msg))
+                      .map(([field, msg]) => (
+                        <li key={field}>
+                          <strong>{field}:</strong> {msg}
+                        </li>
+                      ))}
+                  </ul>
+                )}
               </div>
             )}
 
@@ -711,7 +785,11 @@ export default function CreatePage() {
                     : 'Give your content a title...'
                 }
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, title: undefined }));
+                }}
+                error={fieldErrors.title}
                 required={contentType !== 'notification' && contentType !== 'adpost'}
               />
             )}
@@ -741,6 +819,7 @@ export default function CreatePage() {
                   onChange={(payload) => {
                     setRichContent(JSON.stringify(payload));
                     setRichContentText(payload.text || '');
+                    setFieldErrors((prev) => ({ ...prev, content: undefined }));
                   }}
                   onImageUpload={handleRichImageUpload}
                   placeholder={contentPlaceholder}
@@ -749,11 +828,20 @@ export default function CreatePage() {
                 <textarea
                   placeholder={contentPlaceholder}
                   value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  className="w-full min-h-[150px] bg-input border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all resize-none"
+                  onChange={(e) => {
+                    setContent(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, content: undefined }));
+                  }}
+                  className={clsx(
+                    'w-full min-h-[150px] bg-input border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-none',
+                    fieldErrors.content
+                      ? 'border-destructive focus:border-destructive focus:ring-destructive/50'
+                      : 'border-border focus:border-primary'
+                  )}
                   required
                 />
               )}
+              {fieldErrors.content && <p className="mt-2 text-sm text-destructive">{fieldErrors.content}</p>}
             </div>
 
             {contentType === 'notification' && (
@@ -785,7 +873,11 @@ export default function CreatePage() {
                         : 'Paste user IDs separated by commas...'
                     }
                     value={notificationTargets}
-                    onChange={(e) => setNotificationTargets(e.target.value)}
+                    onChange={(e) => {
+                      setNotificationTargets(e.target.value);
+                      setFieldErrors((prev) => ({ ...prev, notificationTargets: undefined }));
+                    }}
+                    error={fieldErrors.notificationTargets}
                     required
                   />
                 )}
@@ -797,7 +889,11 @@ export default function CreatePage() {
                 label="Recipient (user ID or username)"
                 placeholder="Enter @username or user ID..."
                 value={memoRecipient}
-                onChange={(e) => setMemoRecipient(e.target.value)}
+                onChange={(e) => {
+                  setMemoRecipient(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, memoRecipient: undefined }));
+                }}
+                error={fieldErrors.memoRecipient}
                 required
               />
             )}
@@ -888,7 +984,10 @@ export default function CreatePage() {
                         type="url"
                         placeholder="https://www.youtube.com/watch?v=..."
                         value={mediaLinkInput}
-                        onChange={(e) => setMediaLinkInput(e.target.value)}
+                        onChange={(e) => {
+                          setMediaLinkInput(e.target.value);
+                          setFieldErrors((prev) => ({ ...prev, mediaLinkInput: undefined }));
+                        }}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                             e.preventDefault();
@@ -925,6 +1024,9 @@ export default function CreatePage() {
                     <p className="text-xs text-muted-foreground mt-1">
                       Up to 4 total media items (files + links)
                     </p>
+                    {fieldErrors.mediaLinkInput && (
+                      <p className="mt-2 text-sm text-destructive">{fieldErrors.mediaLinkInput}</p>
+                    )}
                   </div>
                 )}
               </div>
@@ -936,8 +1038,16 @@ export default function CreatePage() {
                 <div className="relative">
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full bg-input border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all appearance-none cursor-pointer"
+                    onChange={(e) => {
+                      setCategory(e.target.value);
+                      setFieldErrors((prev) => ({ ...prev, category: undefined }));
+                    }}
+                    className={clsx(
+                      'w-full bg-input border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all appearance-none cursor-pointer',
+                      fieldErrors.category
+                        ? 'border-destructive focus:border-destructive focus:ring-destructive/50'
+                        : 'border-border focus:border-primary'
+                    )}
                     required
                   >
                     <option value="">Select a category</option>
@@ -949,6 +1059,7 @@ export default function CreatePage() {
                   </select>
                   <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
                 </div>
+                {fieldErrors.category && <p className="mt-2 text-sm text-destructive">{fieldErrors.category}</p>}
               </div>
             )}
 
@@ -992,6 +1103,7 @@ export default function CreatePage() {
                     </button>
                   )}
                 </div>
+                {fieldErrors.options && <p className="mt-2 text-sm text-destructive">{fieldErrors.options}</p>}
               </div>
             )}
 

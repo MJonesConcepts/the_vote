@@ -82,6 +82,8 @@ type CallSession = {
   roomId: string;
 };
 
+const CALL_MEDIA_PROMPT_SEEN_KEY = 'thevote_call_media_prompt_seen';
+
 const normalizeCallSession = (data: any): CallSession | null => {
   if (!data) return null;
   const token = data.token || data.jwt;
@@ -345,6 +347,13 @@ export default function MemosPage() {
     mode: 'voice' | 'video';
     createdAt: string;
   } | null>(null);
+  const [suppressIncomingCallCard, setSuppressIncomingCallCard] = useState(false);
+  const incomingCallRef = useRef<{
+    conversationId: string;
+    fromUserId: string;
+    mode: 'voice' | 'video';
+    createdAt: string;
+  } | null>(null);
   const [incomingCaller, setIncomingCaller] = useState<User | null>(null);
   const [isCallPickerOpen, setIsCallPickerOpen] = useState(false);
   const [pendingCallMode, setPendingCallMode] = useState<'voice' | 'video'>('video');
@@ -472,6 +481,24 @@ export default function MemosPage() {
     if (ringAudioContextRef.current) {
       ringAudioContextRef.current.close().catch(() => undefined);
       ringAudioContextRef.current = null;
+    }
+  };
+
+  const hasSeenCallMediaPrompt = () => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(CALL_MEDIA_PROMPT_SEEN_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  };
+
+  const markCallMediaPromptSeen = () => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(CALL_MEDIA_PROMPT_SEEN_KEY, 'true');
+    } catch {
+      // ignore storage failures
     }
   };
 
@@ -645,8 +672,8 @@ export default function MemosPage() {
       const createdAt = String(parsed?.createdAt || new Date().toISOString());
       if (!conversationId || !fromUserId) return;
       pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
-      // Best-effort: show banner immediately; actual open happens once conversations list includes it.
-      setIncomingCall({ conversationId, fromUserId, mode, createdAt });
+      // Already accepted in the global listener; do not show duplicate accept/reject card in memos.
+      setSuppressIncomingCallCard(true);
     } catch {
       // ignore
     }
@@ -717,18 +744,12 @@ export default function MemosPage() {
     } catch {
       // ignore
     }
+    setIncomingCall(null);
 
-    // Ensure the other side stops ringing.
-    const socket = socketRef.current;
-    if (socket) {
-      socket.emit('call:accept', {
-        toUserId: pending.fromUserId,
-        conversationId: pending.conversationId,
-      });
-    }
-
-    // Open call UI (permissions + LiveKit connect still require user interaction on mobile).
-    void openCall(conversation, pending.mode, { notify: false, log: false });
+    // Open call UI directly (already accepted in global listener).
+    void openCall(conversation, pending.mode, { notify: false, log: false }).finally(() => {
+      setSuppressIncomingCallCard(false);
+    });
   }, [isAuthenticated, callParam, conversations]);
 
   // Restore last conversation when list is available
@@ -846,6 +867,10 @@ export default function MemosPage() {
   }, [incomingCall, conversations, associates, callSoundEnabled]);
 
   useEffect(() => {
+    incomingCallRef.current = incomingCall;
+  }, [incomingCall]);
+
+  useEffect(() => {
     const unlock = () => {
       if (!ringAudioContextRef.current) return;
       if (ringAudioContextRef.current.state === 'suspended') {
@@ -874,29 +899,24 @@ export default function MemosPage() {
     if (!token) return;
 
     const socketUrl = API_URL.replace(/\/api\/v1\/?$/, '');
-    const socketPaths: Array<'/socket.io' | '/api/socket.io' | '/api/v1/socket.io'> = [
-      '/socket.io',
-      '/api/socket.io',
-      '/api/v1/socket.io',
-    ];
-    let pathIndex = 0;
+    const socketPath = '/socket.io';
     let transportFallbackApplied = false;
+    const resolveSocketToken = () => getToken() || token;
 
-    const connectSocket = (path: '/socket.io' | '/api/socket.io' | '/api/v1/socket.io') => {
+    const connectSocket = () => {
       const next = io(socketUrl, {
-        path,
-        auth: { token },
+        path: socketPath,
+        auth: { token: resolveSocketToken() },
         transports: ['websocket', 'polling'],
         reconnection: true,
         timeout: 15000,
         reconnectionDelay: 1000,
       });
-      pathIndex = socketPaths.indexOf(path);
       socketRef.current = next;
       return next;
     };
 
-    let socket = connectSocket(socketPaths[pathIndex]);
+    let socket = connectSocket();
 
     const rejoinActiveRooms = (target: Socket) => {
       const activeConversationId = selectedConversationIdRef.current;
@@ -910,19 +930,20 @@ export default function MemosPage() {
     };
 
     const registerHandlers = (target: Socket) => {
+      target.io.on('reconnect_attempt', () => {
+        target.auth = { token: resolveSocketToken() };
+      });
+
       target.on('connect', () => {
         rejoinActiveRooms(target);
       });
 
       target.on('connect_error', (error) => {
+        target.auth = { token: resolveSocketToken() };
         const msg = String(error?.message || '').toLowerCase();
         const isTimeout = msg.includes('timeout');
-        const shouldTryNextPath =
-          msg.includes('xhr poll error') ||
-          msg.includes('websocket error');
 
         // First fallback: keep the current path, switch transport order, and increase timeout.
-        // This avoids prematurely jumping away from a valid /socket.io route.
         if (!transportFallbackApplied && isTimeout) {
           transportFallbackApplied = true;
           target.io.opts.transports = ['polling', 'websocket'];
@@ -933,18 +954,6 @@ export default function MemosPage() {
             // ignore
           }
           target.connect();
-          return;
-        }
-
-        if (shouldTryNextPath && pathIndex < socketPaths.length - 1) {
-          const nextPath = socketPaths[pathIndex + 1];
-          try {
-            target.disconnect();
-          } catch {
-            // ignore
-          }
-          socket = connectSocket(nextPath);
-          registerHandlers(socket);
           return;
         }
 
@@ -1044,6 +1053,15 @@ export default function MemosPage() {
       (data: { conversationId: string; fromUserId: string; mode: 'voice' | 'video'; createdAt: string }) => {
         if (!data?.conversationId || !data?.fromUserId) return;
         if (data.fromUserId === currentUser?.id) return;
+        const pending = pendingIncomingCallRef.current;
+        if (
+          suppressIncomingCallCard &&
+          pending &&
+          pending.conversationId === data.conversationId &&
+          pending.fromUserId === data.fromUserId
+        ) {
+          return;
+        }
         setIncomingCall({
           conversationId: data.conversationId,
           fromUserId: data.fromUserId,
@@ -1080,6 +1098,19 @@ export default function MemosPage() {
       target.on('call:end', (data: { conversationId: string; fromUserId: string }) => {
       if (!data?.conversationId) return;
       if (data.fromUserId === currentUser?.id) return;
+      const pendingIncoming = incomingCallRef.current;
+      if (
+        pendingIncoming &&
+        pendingIncoming.conversationId === data.conversationId &&
+        pendingIncoming.fromUserId === data.fromUserId
+      ) {
+        stopRingPulse();
+        setIncomingCall(null);
+        setIncomingCaller(null);
+        setCallBannerMessage('Caller ended the call before you answered.');
+        window.setTimeout(() => setCallBannerMessage(null), 6000);
+        return;
+      }
       if (data.conversationId !== activeCallConversationIdRef.current) return;
       if (outgoingRingRef.current === data.conversationId) {
         stopRingPulse();
@@ -1097,7 +1128,7 @@ export default function MemosPage() {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [isAuthenticated, currentUser?.id]);
+  }, [isAuthenticated, currentUser?.id, suppressIncomingCallCard]);
 
   // Join/leave conversation rooms
   useEffect(() => {
@@ -1126,6 +1157,11 @@ export default function MemosPage() {
     const socket = socketRef.current;
     if (!socket) return null;
     if (socket.connected) return socket;
+
+    const latestToken = getToken();
+    if (latestToken) {
+      socket.auth = { token: latestToken };
+    }
 
     if (!socket.active) {
       socket.connect();
@@ -1162,7 +1198,7 @@ export default function MemosPage() {
     async (event: string, payload: Record<string, unknown>) => {
       const socket = await ensureSocketConnected();
       if (!socket) {
-        console.error(`Socket emit failed (${event}): not connected`);
+        console.warn(`Socket emit failed (${event}): not connected`);
         return false;
       }
       socket.emit(event, payload);
@@ -1570,18 +1606,30 @@ export default function MemosPage() {
     setActiveCallConversationId(conversationId);
     setCallAuthError(null);
     setCallRuntimeError(null);
-    // Mobile browsers (notably iOS Safari) often require a user gesture to show the
-    // mic/camera permission prompt. We connect only after the user taps "Enable".
-    setCallConnectEnabled(false);
+    const shouldShowMediaPrompt = !hasSeenCallMediaPrompt();
+    setCallConnectEnabled(!shouldShowMediaPrompt);
     setMediaPermissionError(null);
-    setShowMediaPermissionPrompt(true);
+    setShowMediaPermissionPrompt(shouldShowMediaPrompt);
 
     if (notify) {
-      await emitSocketEvent('call:invite', {
+      const sentViaSocket = await emitSocketEvent('call:invite', {
         toUserId: conversation.otherUser.id,
         conversationId,
         mode,
       });
+      if (!sentViaSocket) {
+        try {
+          await memoApi.sendCallInvite({
+            conversationId,
+            toUserId: conversation.otherUser.id,
+            mode,
+          });
+        } catch (error) {
+          console.error('call-invite fallback failed', error);
+          setCallAuthError('Could not deliver call invite right now. Please try again.');
+          return;
+        }
+      }
     }
     if (notify) {
       outgoingRingRef.current = conversationId;
@@ -2393,6 +2441,7 @@ export default function MemosPage() {
                             onClick={async () => {
                               const ok = await requestMediaPermissions(callMode);
                               if (!ok) return;
+                              markCallMediaPromptSeen();
                               setShowMediaPermissionPrompt(false);
                               setCallConnectEnabled(true);
                             }}
@@ -2408,6 +2457,7 @@ export default function MemosPage() {
                           <button
                             type="button"
                             onClick={() => {
+                              markCallMediaPromptSeen();
                               setShowMediaPermissionPrompt(false);
                               setCallBannerMessage('Call not connected yet. Tap "Enable Media" to join.');
                               window.setTimeout(() => setCallBannerMessage(null), 5000);
@@ -3706,7 +3756,7 @@ export default function MemosPage() {
             )}
           </div>
         </div>
-        {incomingCall && (
+        {incomingCall && !suppressIncomingCallCard && (
           <div className="fixed bottom-6 right-6 z-[60] w-[320px] rounded-2xl border border-emerald-500/40 bg-emerald-950/95 p-4 shadow-2xl">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-emerald-500/20 flex items-center justify-center animate-pulse">

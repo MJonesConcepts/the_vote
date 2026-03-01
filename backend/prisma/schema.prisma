@@ -1031,6 +1031,7 @@ enum MemoType {
   LOCATION
   CONTACT
   STICKER
+  CALL
 }
 
 model Story {

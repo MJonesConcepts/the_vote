@@ -6,38 +6,42 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { Card, Avatar } from '@/components/ui';
 import Link from 'next/link';
-import { feed, notifications, type Notification, type FeedItem } from '@/lib/api';
+import { feed, memos as memoApi, type Conversation, type FeedItem } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 export function RightSidebar() {
   const { isAuthenticated } = useAuthStore();
-  const [memoNotifications, setMemoNotifications] = useState<Notification[]>([]);
+  const [memoConversations, setMemoConversations] = useState<Conversation[]>([]);
   const [isLoadingMemos, setIsLoadingMemos] = useState(false);
+  const [memosError, setMemosError] = useState('');
   const [associateItems, setAssociateItems] = useState<FeedItem[]>([]);
   const [isLoadingAssociates, setIsLoadingAssociates] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
-      setMemoNotifications([]);
+      setMemoConversations([]);
+      setMemosError('');
       return;
     }
 
     const load = async () => {
       try {
         setIsLoadingMemos(true);
-        const res = await notifications.getFeed(1, 20);
-        const all = Array.isArray(res.data) ? res.data : [];
-        const memosOnly = all.filter((n) => String(n.type).toUpperCase() === 'MEMO');
-        setMemoNotifications(memosOnly.slice(0, 3));
+        setMemosError('');
+        const res = await memoApi.getConversations(1, 20);
+        const rows = Array.isArray(res.data) ? res.data : [];
+        setMemoConversations(rows.slice(0, 3));
       } catch (error) {
         console.error('Failed to load memos:', error);
-        setMemoNotifications([]);
+        setMemosError('Unable to load memos right now.');
       } finally {
         setIsLoadingMemos(false);
       }
     };
 
     load();
+    const interval = window.setInterval(load, 15000);
+    return () => window.clearInterval(interval);
   }, [isAuthenticated]);
 
   useEffect(() => {
@@ -64,24 +68,35 @@ export function RightSidebar() {
   }, [isAuthenticated]);
 
   const memoCards = useMemo(() => {
-    return memoNotifications.map((notif) => {
-      const sender = notif.sender || {};
-      const from = sender.displayName || sender.username || 'Unknown';
-      const text = notif.body || 'Sent a memo';
-      const time = notif.createdAt
-        ? formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })
+    return memoConversations.map((conversation) => {
+      const otherUser = conversation.otherUser || {};
+      const from = otherUser.displayName || otherUser.username || 'Unknown';
+      const memo = conversation.lastMemo;
+      const fallbackByType: Record<string, string> = {
+        IMAGE: 'Sent an image',
+        VIDEO: 'Sent a video',
+        AUDIO: 'Sent audio',
+        FILE: 'Sent a file',
+        CALL: 'Started a call',
+      };
+      const text =
+        (memo?.content || '').trim() ||
+        fallbackByType[String(memo?.memoType || '').toUpperCase()] ||
+        'Started a memo thread';
+      const time = conversation.lastMemoAt
+        ? formatDistanceToNow(new Date(conversation.lastMemoAt), { addSuffix: true })
         : '';
       return {
-        id: notif.id,
+        id: conversation.id,
         from,
-        avatar_img: sender.avatar || '',
+        avatar_img: otherUser.avatar || '',
         text,
         time,
-        unread: !notif.isRead,
-        userId: sender.id,
+        unread: Number(conversation.unreadCount || 0) > 0,
+        userId: otherUser.id,
       };
     });
-  }, [memoNotifications]);
+  }, [memoConversations]);
 
   const associateCards = useMemo(() => {
     const stripUrls = (text: string) => text.replace(/https?:\/\/\S+/gi, '').trim();
@@ -142,6 +157,8 @@ export function RightSidebar() {
         <div className="space-y-3">
           {isLoadingMemos ? (
             <div className="text-xs text-muted-foreground">Loading memos...</div>
+          ) : memosError ? (
+            <div className="text-xs text-destructive">{memosError}</div>
           ) : memoCards.length === 0 ? (
             <div className="text-xs text-muted-foreground">No memos yet</div>
           ) : (

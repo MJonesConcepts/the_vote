@@ -3,10 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { clsx } from "clsx";
 import { Mail, Lock, Eye, EyeOff, ChevronRight } from "lucide-react";
 import { Card, Button, Input } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
 import { ApiError } from "@/lib/api";
+
+type LoginField = "emailOrUsername" | "password";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,6 +22,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -37,6 +41,20 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setFieldErrors({});
+
+    if (!emailOrUsername.trim()) {
+      setFieldErrors({ emailOrUsername: "Email or username is required." });
+      setError("Please fix the highlighted field.");
+      return;
+    }
+
+    if (!password) {
+      setFieldErrors({ password: "Password is required." });
+      setError("Please fix the highlighted field.");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -46,7 +64,23 @@ export default function LoginPage() {
       router.push("/feed");
      } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
+        if (Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
+          const nextErrors: Partial<Record<LoginField, string>> = {};
+          for (const issue of err.body.errors) {
+            const rawField = String(issue?.field || "").replace(/^body\./, "");
+            const message = String(issue?.message || "Invalid value");
+            if (rawField === "emailOrUsername" || rawField === "email" || rawField === "username") {
+              nextErrors.emailOrUsername = message;
+            } else if (rawField === "password") {
+              nextErrors.password = message;
+            }
+          }
+          setFieldErrors(nextErrors);
+          setError("Please review the highlighted fields.");
+        } else {
+          // Login failures (e.g., invalid credentials) are not field-specific from backend.
+          setError(err.message);
+        }
       } else {
         setError('An unexpected error occurred');
       }
@@ -66,7 +100,18 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {error && (
           <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
-            {error}
+            <p>{error}</p>
+            {Object.entries(fieldErrors).filter(([, msg]) => Boolean(msg)).length > 0 && (
+              <ul className="mt-2 list-disc pl-5 space-y-1">
+                {Object.entries(fieldErrors)
+                  .filter(([, msg]) => Boolean(msg))
+                  .map(([field, msg]) => (
+                    <li key={field}>
+                      <strong>{field}:</strong> {msg}
+                    </li>
+                  ))}
+              </ul>
+            )}
           </div>
         )}
 
@@ -75,8 +120,12 @@ export default function LoginPage() {
           type="text"
           placeholder="you@example.com or username"
           value={emailOrUsername}
-          onChange={(e) => setEmailOrUsername(e.target.value)}
+          onChange={(e) => {
+            setEmailOrUsername(e.target.value);
+            setFieldErrors((prev) => ({ ...prev, emailOrUsername: undefined }));
+          }}
           icon={<Mail className="w-5 h-5" />}
+          error={fieldErrors.emailOrUsername}
           required
         />
 
@@ -86,14 +135,21 @@ export default function LoginPage() {
             type={showPassword ? "text" : "password"}
             placeholder="••••••••"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            }}
             icon={<Lock className="w-5 h-5" />}
+            error={fieldErrors.password}
             required
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-4 top-[38px] text-muted-foreground hover:text-foreground"
+            className={clsx(
+              "absolute right-4 top-[38px] hover:text-foreground",
+              fieldErrors.password ? "text-destructive" : "text-muted-foreground"
+            )}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}

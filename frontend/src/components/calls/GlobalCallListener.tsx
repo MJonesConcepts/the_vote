@@ -23,6 +23,7 @@ export default function GlobalCallListener() {
 
   const socketRef = useRef<Socket | null>(null);
   const ringAudioRef = useRef<HTMLAudioElement | null>(null);
+  const transportFallbackAppliedRef = useRef(false);
 
   const [incomingCall, setIncomingCall] = useState<IncomingCall | null>(null);
   const [incomingCallerName, setIncomingCallerName] = useState<string>("");
@@ -39,9 +40,22 @@ export default function GlobalCallListener() {
     if (!token) return;
 
     const socketUrl = API_URL.replace(/\/api\/v1\/?$/, "");
+    transportFallbackAppliedRef.current = false;
     let socket: Socket;
+    const socketPath = "/socket.io";
+    const resolveSocketToken = () => getToken() || token;
+
+    const connectSocket = () => {
+      return io(socketUrl, {
+        path: socketPath,
+        auth: { token: resolveSocketToken() },
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        timeout: 15000,
+      });
+    };
     try {
-      socket = io(socketUrl, { path: '/socket.io', auth: { token } });
+      socket = connectSocket();
     } catch {
       return;
     }
@@ -71,41 +85,94 @@ export default function GlobalCallListener() {
       }
     };
 
-    socket.on("call:invite", (data: IncomingCall) => {
-      if (!data?.conversationId || !data?.fromUserId) return;
-      if (data.fromUserId === user?.id) return;
-
-      // Memos page already has call UI + ring logic; avoid double-handling there.
-      if (pathname.startsWith("/memos")) return;
-
-      setIncomingCall({
-        conversationId: data.conversationId,
-        fromUserId: data.fromUserId,
-        mode: data.mode,
-        createdAt: data.createdAt,
+    const bindHandlers = (target: Socket) => {
+      target.io.on("reconnect_attempt", () => {
+        target.auth = { token: resolveSocketToken() };
       });
 
-      window.dispatchEvent(new CustomEvent("thevote:call:incoming", { detail: data }));
+      target.on("connect_error", (error) => {
+        target.auth = { token: resolveSocketToken() };
+        const msg = String(error?.message || "").toLowerCase();
+        const isTimeout = msg.includes("timeout");
 
-      try {
-        navigator.vibrate?.([150, 80, 150, 80, 220]);
-      } catch {
-        // ignore
-      }
-
-      void startRing();
-    });
-
-    socket.on("call:end", (data: { conversationId: string; fromUserId: string }) => {
-      if (!data?.conversationId) return;
-      setIncomingCall((current) => {
-        if (!current) return current;
-        if (current.conversationId !== data.conversationId) return current;
-        stopRing();
-        window.dispatchEvent(new CustomEvent("thevote:call:ended", { detail: data }));
-        return null;
+        // Retry current path with polling-first before switching paths.
+        if (!transportFallbackAppliedRef.current && isTimeout) {
+          transportFallbackAppliedRef.current = true;
+          target.io.opts.transports = ['polling', 'websocket'];
+          target.io.opts.timeout = 30000;
+          try {
+            target.disconnect();
+          } catch {
+            // ignore
+          }
+          target.connect();
+          return;
+        }
       });
-    });
+
+      target.on("call:invite", (data: IncomingCall) => {
+        if (!data?.conversationId || !data?.fromUserId) return;
+        if (data.fromUserId === user?.id) return;
+
+        // Memos page already has call UI + ring logic; avoid double-handling there.
+        if (pathname.startsWith("/memos")) return;
+
+        setIncomingCall({
+          conversationId: data.conversationId,
+          fromUserId: data.fromUserId,
+          mode: data.mode,
+          createdAt: data.createdAt,
+        });
+
+        window.dispatchEvent(new CustomEvent("thevote:call:incoming", { detail: data }));
+
+        if (
+          typeof window !== "undefined" &&
+          "Notification" in window &&
+          Notification.permission === "granted" &&
+          document.visibilityState !== "visible"
+        ) {
+          const title = data.mode === "video" ? "Incoming video call" : "Incoming voice call";
+          const body = incomingCallerName
+            ? `${incomingCallerName} is calling you.`
+            : "You have an incoming call.";
+          try {
+            const notice = new Notification(title, {
+              body,
+              tag: `call-${data.conversationId}`,
+            });
+            notice.onclick = () => {
+              window.focus();
+              router.push(`/memos?user=${encodeURIComponent(data.fromUserId)}&call=1`);
+              notice.close();
+            };
+          } catch {
+            // ignore notification failures
+          }
+        }
+
+        try {
+          navigator.vibrate?.([150, 80, 150, 80, 220]);
+        } catch {
+          // ignore
+        }
+
+        void startRing();
+      });
+
+      target.on("call:end", (data: { conversationId: string; fromUserId: string }) => {
+        if (!data?.conversationId) return;
+        setIncomingCall((current) => {
+          if (!current) return current;
+          if (current.conversationId !== data.conversationId) return current;
+          stopRing();
+          window.dispatchEvent(new CustomEvent("thevote:call:ended", { detail: data }));
+          return null;
+        });
+      });
+    };
+
+    bindHandlers(socket);
 
     return () => {
       stopRing();

@@ -240,6 +240,44 @@ export class MessagingService {
     return formattedMemo;
   }
 
+  // Relay call invite via backend when caller socket is unavailable.
+  async relayCallInvite(
+    conversationId: string,
+    fromUserId: string,
+    toUserId: string,
+    mode: 'voice' | 'video'
+  ): Promise<{ deliveredRealtime: boolean }> {
+    const conversation = await prisma.conversation.findFirst({
+      where: {
+        id: conversationId,
+        OR: [{ initiatorId: fromUserId }, { receiverId: fromUserId }],
+      },
+      select: {
+        initiatorId: true,
+        receiverId: true,
+      },
+    });
+
+    if (!conversation) {
+      throw new AppError('Conversation not found', 404);
+    }
+
+    const expectedPeerId =
+      conversation.initiatorId === fromUserId ? conversation.receiverId : conversation.initiatorId;
+    if (expectedPeerId !== toUserId) {
+      throw new AppError('Invalid call invite target user', 400);
+    }
+
+    socketService.emitToUser(toUserId, 'call:invite', {
+      conversationId,
+      fromUserId,
+      mode,
+      createdAt: new Date().toISOString(),
+    });
+
+    return { deliveredRealtime: socketService.isUserOnline(toUserId) };
+  }
+
   // ============================================
   // GROUP MEMOS
   // ============================================

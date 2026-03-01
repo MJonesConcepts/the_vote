@@ -10,6 +10,7 @@ import {
   idParamSchema,
   paginationSchema,
   callTokenSchema,
+  callInviteSchema,
 } from '../middleware/validation.js';
 import { ApiResponse, asyncHandler } from '../utils/helpers.js';
 import { memoUpload, uploadMemoMedia } from '../controllers/memoMedia.controller.js';
@@ -31,11 +32,37 @@ router.post(
 );
 
 // Matrix call token (for custom call UI)
+router.get(
+  '/call-preflight',
+  authenticate,
+  (req: Request, res: Response, next) => matrixAuthController.getCallPreflight(req, res, next)
+);
+
 router.post(
   '/call-token',
   authenticate,
   validate(callTokenSchema),
   (req: Request, res: Response, next) => matrixAuthController.getCallToken(req, res, next)
+);
+
+router.post(
+  '/call-invite',
+  authenticate,
+  validate(callInviteSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { conversationId, toUserId, mode } = req.body as {
+      conversationId: string;
+      toUserId: string;
+      mode: 'voice' | 'video';
+    };
+    const result = await messagingService.relayCallInvite(
+      conversationId,
+      req.user!.userId,
+      toUserId,
+      mode
+    );
+    res.json(ApiResponse.success(result, 'Call invite relayed'));
+  })
 );
 
 // Memo contacts (non-Vote)

@@ -13,6 +13,21 @@ type LivekitTokenResponse = {
   roomId?: string;
 };
 
+export type CallPreflightStatus = {
+  mode: "direct-livekit";
+  ready: boolean;
+  message: string;
+  issues: string[];
+  warnings: string[];
+  config: {
+    callsEnabled: boolean;
+    livekitUrlConfigured: boolean;
+    livekitKeyConfigured: boolean;
+    livekitSecretConfigured: boolean;
+    usingDefaultLivekitKey: boolean;
+  };
+};
+
 type OpenIdTokenResponse = {
   access_token?: string;
   token_type?: string;
@@ -33,6 +48,13 @@ const matrixBaseUrl =
   (config as any).matrix?.baseUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_BASE_URL ||
   "https://matrix.thevote.mariosonline.site";
+const matrixBaseUrlFallback =
+  String(process.env.MATRIX_BASE_URL_FALLBACK || "").trim().replace(/\/$/, "");
+const matrixTlsInsecure =
+  String(process.env.MATRIX_TLS_INSECURE || "").trim().toLowerCase() === "true";
+if (matrixTlsInsecure) {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+}
 
 const matrixRtcUrl =
   (config as any).matrix?.rtcUrl?.toString().replace(/\/$/, "") ||
@@ -42,10 +64,14 @@ const matrixRtcAuthUrl =
   (config as any).matrix?.rtcAuthUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_RTC_AUTH_URL ||
   matrixRtcUrl;
+const matrixRtcAuthUrlFallback =
+  String(process.env.MATRIX_RTC_AUTH_URL_FALLBACK || "").trim().replace(/\/$/, "");
 const matrixOpenIdBaseUrl =
   (config as any).matrix?.openIdBaseUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_OPENID_BASE_URL ||
   matrixBaseUrl;
+const matrixOpenIdBaseUrlFallback =
+  String(process.env.MATRIX_OPENID_BASE_URL_FALLBACK || "").trim().replace(/\/$/, "");
 const matrixRtcAuthMode =
   (config as any).matrix?.rtcAuthMode?.toString() ||
   process.env.MATRIX_RTC_AUTH_MODE ||
@@ -58,7 +84,17 @@ const livekitKey =
   (config as any).matrix?.livekitKey?.toString() || process.env.LIVEKIT_KEY || "matrix-rtc";
 const livekitSecret =
   (config as any).matrix?.livekitSecret?.toString() || process.env.LIVEKIT_SECRET || "";
+const livekitUrl = String(process.env.LIVEKIT_URL || "").trim();
 const livekitTokenTtlSeconds = Number(process.env.LIVEKIT_TOKEN_TTL || 3600);
+const useDirectLivekit = matrixRtcAuthMode === "livekit";
+const allowDirectLivekitFallback =
+  String(process.env.MATRIX_ALLOW_DIRECT_LIVEKIT_FALLBACK || "true").trim().toLowerCase() !==
+  "false";
+const matrixCallsEnabled =
+  String(process.env.MATRIX_CALLS_ENABLED || "true")
+    .trim()
+    .toLowerCase() === "true";
+const hasExplicitDirectLivekitConfig = Boolean(livekitSecret && livekitUrl);
 
 const parseJson = async (res: Response) => {
   const text = await res.text();
@@ -66,6 +102,85 @@ const parseJson = async (res: Response) => {
     return { ...(JSON.parse(text) || {}), rawText: text };
   } catch {
     return { error: text, rawText: text };
+  }
+};
+
+const extractNetworkReason = (error: unknown) => {
+  const err: any = error;
+  const message = String(err?.message || "network request failed").trim();
+  const causeMessage = String(err?.cause?.message || "").trim();
+  const code = String(err?.cause?.code || err?.code || "").trim();
+  const parts = [message];
+  if (causeMessage && !message.includes(causeMessage)) parts.push(causeMessage);
+  if (code) parts.push(`code=${code}`);
+  return parts.filter(Boolean).join("; ");
+};
+
+const isTlsHandshakeFailure = (error: unknown) => {
+  const detail = extractNetworkReason(error).toLowerCase();
+  return (
+    detail.includes("err_ssl") ||
+    detail.includes("ssl routines") ||
+    detail.includes("sslv3 alert handshake failure") ||
+    detail.includes("tls")
+  );
+};
+
+const shouldFallbackToDirectLivekit = (reason: string) => {
+  if (!hasExplicitDirectLivekitConfig || !allowDirectLivekitFallback) return false;
+  const lowered = String(reason || "").toLowerCase();
+  return (
+    lowered.includes("err_ssl") ||
+    lowered.includes("ssl routines") ||
+    lowered.includes("sslv3 alert handshake failure") ||
+    lowered.includes("tls")
+  );
+};
+
+const resolveDirectLivekitUrl = () => {
+  const raw = String(livekitUrl || matrixRtcUrl).trim();
+  if (!raw) return `wss://${new URL(matrixRtcUrl).host}`;
+  try {
+    const parsed = new URL(raw.includes("://") ? raw : `https://${raw}`);
+    if (parsed.protocol === "ws:" || parsed.protocol === "wss:") {
+      return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search}`;
+    }
+    const wsProtocol = parsed.protocol === "https:" ? "wss:" : "ws:";
+    return `${wsProtocol}//${parsed.host}${parsed.pathname}${parsed.search}`;
+  } catch {
+    return `wss://${new URL(matrixRtcUrl).host}`;
+  }
+};
+
+const matrixFetch = async (
+  url: string,
+  init: RequestInit,
+  action: string,
+  baseUrl?: string,
+  fallbackBaseUrl?: string
+) => {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if (
+      baseUrl &&
+      fallbackBaseUrl &&
+      url.startsWith(baseUrl) &&
+      isTlsHandshakeFailure(error)
+    ) {
+      const fallbackUrl = `${fallbackBaseUrl}${url.slice(baseUrl.length)}`;
+      try {
+        return await fetch(fallbackUrl, init);
+      } catch (fallbackError) {
+        throw new AppError(
+          `${action} failed (${extractNetworkReason(error)}; fallback ${fallbackBaseUrl} failed: ${extractNetworkReason(
+            fallbackError
+          )})`,
+          502
+        );
+      }
+    }
+    throw new AppError(`${action} failed (${extractNetworkReason(error)})`, 502);
   }
 };
 
@@ -77,6 +192,7 @@ const postJson = async (url: string, body: unknown, headers: Record<string, stri
     hostname: parsed.hostname,
     port: parsed.port ? Number(parsed.port) : 443,
     path: parsed.pathname + parsed.search,
+    rejectUnauthorized: !matrixTlsInsecure,
     headers: {
       ...headers,
       "Content-Type": "application/json",
@@ -119,7 +235,7 @@ const createMatrixRoom = async (
   inviteMatrixUserId: string,
   conversationId: string
 ) => {
-  const res = await fetch(`${matrixBaseUrl}/_matrix/client/v3/createRoom`, {
+  const res = await matrixFetch(`${matrixBaseUrl}/_matrix/client/v3/createRoom`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -131,7 +247,7 @@ const createMatrixRoom = async (
       preset: "private_chat",
       invite: [inviteMatrixUserId],
     }),
-  });
+  }, "Matrix create room", matrixBaseUrl, matrixBaseUrlFallback);
   const data = await parseJson(res);
   if (!res.ok || !data?.room_id) {
     throw new AppError(data?.error || "Unable to create Matrix room", 400);
@@ -140,7 +256,7 @@ const createMatrixRoom = async (
 };
 
 const joinMatrixRoom = async (accessToken: string, roomId: string) => {
-  const res = await fetch(
+  const res = await matrixFetch(
     `${matrixBaseUrl}/_matrix/client/v3/join/${encodeURIComponent(roomId)}`,
     {
       method: "POST",
@@ -149,7 +265,10 @@ const joinMatrixRoom = async (accessToken: string, roomId: string) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({}),
-    }
+    },
+    "Matrix join room",
+    matrixBaseUrl,
+    matrixBaseUrlFallback
   );
   if (res.ok) return;
   const data = await parseJson(res);
@@ -159,12 +278,12 @@ const joinMatrixRoom = async (accessToken: string, roomId: string) => {
 };
 
 const validateMatrixAccessToken = async (accessToken: string) => {
-  const res = await fetch(`${matrixBaseUrl}/_matrix/client/v3/account/whoami`, {
+  const res = await matrixFetch(`${matrixBaseUrl}/_matrix/client/v3/account/whoami`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
-  });
+  }, "Matrix whoami", matrixBaseUrl, matrixBaseUrlFallback);
   const data = await parseJson(res);
   if (!res.ok) return { ok: false, status: res.status, data };
   return { ok: Boolean((data as any)?.user_id), status: res.status, data };
@@ -175,7 +294,7 @@ const requestOpenIdToken = async (
   userId: string
 ): Promise<OpenIdTokenResponse> => {
   const attempt = async (version: "v3" | "r0"): Promise<OpenIdTokenAttemptResult> => {
-    const res = await fetch(
+    const res = await matrixFetch(
       `${matrixBaseUrl}/_matrix/client/${version}/user/${encodeURIComponent(
         userId
       )}/openid/request_token`,
@@ -186,7 +305,10 @@ const requestOpenIdToken = async (
           "Content-Type": "application/json",
         },
         body: JSON.stringify({}),
-      }
+      },
+      `Matrix OpenID token (${version})`,
+      matrixBaseUrl,
+      matrixBaseUrlFallback
     );
     const data = (await parseJson(res)) as OpenIdTokenResponse & { rawText?: string };
     if (!res.ok || !data?.access_token) {
@@ -213,11 +335,14 @@ const requestOpenIdToken = async (
 };
 
 const validateOpenIdToken = async (openIdToken: string) => {
-  const res = await fetch(
+  const res = await matrixFetch(
     `${matrixOpenIdBaseUrl}/_matrix/federation/v1/openid/userinfo?access_token=${encodeURIComponent(
       openIdToken
     )}`,
-    { method: "GET" }
+    { method: "GET" },
+    "Matrix OpenID userinfo",
+    matrixOpenIdBaseUrl,
+    matrixOpenIdBaseUrlFallback
   );
   const data = await parseJson(res);
   if (!res.ok) {
@@ -299,7 +424,19 @@ const requestLivekitToken = async (
     if (bearer) {
       headers.Authorization = `Bearer ${bearer}`;
     }
-    const { status, text } = await postJson(url, body, headers);
+    let status = 0;
+    let text = '';
+    try {
+      const response = await postJson(url, body, headers);
+      status = response.status;
+      text = response.text;
+    } catch (error: any) {
+      const networkMessage = String(error?.message || 'network request failed');
+      return {
+        ok: false,
+        error: `LiveKit auth network error (${networkMessage}) [${authToken.label}]`,
+      };
+    }
     const data = (() => {
       try {
         return { ...(JSON.parse(text) || {}), rawText: text };
@@ -321,7 +458,9 @@ const requestLivekitToken = async (
   };
 
   const trimmedRtcAuthUrl = matrixRtcAuthUrl.replace(/\/$/, "");
-  const rtcBases = [trimmedRtcAuthUrl];
+  const rtcBases = [trimmedRtcAuthUrl, matrixRtcAuthUrlFallback].filter(
+    (v, i, arr) => Boolean(v) && arr.indexOf(v) === i
+  );
   const paths = ["/sfu/get"];
   const errors: string[] = [];
     for (const baseUrl of rtcBases) {
@@ -337,104 +476,106 @@ const requestLivekitToken = async (
   throw new AppError(errors.filter(Boolean).join(" | ") || "LiveKit auth failed", 400);
 };
 
+const buildDirectLivekitSession = (conversationId: string, userId: string) => {
+  const roomId = `thevote_conv_${conversationId}`;
+  const participantIdentity = `thevote_${userId}`;
+  const token = createLivekitJwt(roomId, participantIdentity);
+  return {
+    url: resolveDirectLivekitUrl(),
+    token,
+    roomId,
+  };
+};
+
+const normalizeLivekitServerUrl = (value?: string | null) => {
+  const raw = String(value || "").trim();
+  if (!raw) return `wss://${new URL(matrixRtcUrl).host}`;
+  try {
+    const parsed = new URL(raw.includes("://") ? raw : `https://${raw}`);
+    if (parsed.protocol === "ws:" || parsed.protocol === "wss:") {
+      return `${parsed.protocol}//${parsed.host}${parsed.pathname}${parsed.search}`;
+    }
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      const wsProtocol = parsed.protocol === "https:" ? "wss:" : "ws:";
+      return `${wsProtocol}//${parsed.host}${parsed.pathname}${parsed.search}`;
+    }
+    return `wss://${new URL(matrixRtcUrl).host}`;
+  } catch {
+    return `wss://${new URL(matrixRtcUrl).host}`;
+  }
+};
+
+export const getCallPreflightStatus = (): CallPreflightStatus => {
+  const issues: string[] = [];
+  const warnings: string[] = [];
+  const key = String(livekitKey || "").trim();
+  const usingDefaultLivekitKey = key.toLowerCase() === "matrix-rtc";
+  const livekitUrlConfigured = Boolean(String(livekitUrl || "").trim());
+  const livekitKeyConfigured = Boolean(key);
+  const secret = String(livekitSecret || "").trim();
+  const livekitSecretConfigured = Boolean(secret);
+  const livekitSecretStrong = secret.length >= 8;
+
+  if (!matrixCallsEnabled) {
+    issues.push("Calls are disabled (MATRIX_CALLS_ENABLED=false).");
+  }
+  if (!livekitUrlConfigured) {
+    issues.push("LIVEKIT_URL is missing.");
+  }
+  if (!livekitKeyConfigured) {
+    issues.push("LIVEKIT_KEY is missing.");
+  }
+  if (!livekitSecretConfigured) {
+    issues.push("LIVEKIT_SECRET is missing.");
+  } else if (!livekitSecretStrong) {
+    issues.push("LIVEKIT_SECRET appears invalid (too short).");
+  }
+  if (usingDefaultLivekitKey) {
+    issues.push("LIVEKIT_KEY is still the default placeholder (matrix-rtc). Use your real LiveKit API key.");
+  }
+
+  const ready =
+    matrixCallsEnabled &&
+    livekitUrlConfigured &&
+    livekitKeyConfigured &&
+    livekitSecretConfigured &&
+    livekitSecretStrong &&
+    !usingDefaultLivekitKey;
+  const message = ready
+    ? "Call preflight passed."
+    : `Call preflight failed: ${issues.join(" ")}`;
+
+  return {
+    mode: "direct-livekit",
+    ready,
+    message,
+    issues,
+    warnings,
+    config: {
+      callsEnabled: matrixCallsEnabled,
+      livekitUrlConfigured,
+      livekitKeyConfigured,
+      livekitSecretConfigured,
+      usingDefaultLivekitKey,
+    },
+  };
+};
+
 export const getLivekitSessionForConversation = async (
   userId: string,
   conversationId: string
 ) => {
-  const conversation = await ensureConversation(conversationId, userId);
-  const otherUserId =
-    conversation.initiatorId === userId ? conversation.receiverId : conversation.initiatorId;
-
-  // Ensure both Matrix users exist
-  const otherMatrix = await getMatrixAccessForUser(otherUserId);
-  let currentMatrix = await getMatrixAccessForUser(userId);
-  const currentTokenCheck = await validateMatrixAccessToken(currentMatrix.accessToken);
-  if (!currentTokenCheck.ok) {
-    currentMatrix = await getMatrixAccessForUser(userId, { forceRefresh: true });
-    const refreshedCheck = await validateMatrixAccessToken(currentMatrix.accessToken);
-    if (!refreshedCheck.ok) {
-      const details =
-        (refreshedCheck.data as any)?.error ||
-        (refreshedCheck.data as any)?.rawText ||
-        `status ${refreshedCheck.status}`;
-      throw new AppError(`Matrix access token invalid (${details})`, 401);
-    }
-  }
-
-  let roomId = conversation.matrixRoomId;
-  if (!roomId) {
-    roomId = await createMatrixRoom(currentMatrix.accessToken, otherMatrix.userId, conversationId);
-    await prisma.conversation.update({
-      where: { id: conversation.id },
-      data: { matrixRoomId: roomId },
-    });
-  }
-
-  await joinMatrixRoom(currentMatrix.accessToken, roomId);
-
-  let openIdToken: OpenIdTokenResponse | null = null;
   try {
-    openIdToken = await requestOpenIdToken(
-      currentMatrix.accessToken,
-      currentMatrix.userId
-    );
-    if (openIdToken?.access_token) {
-      await validateOpenIdToken(openIdToken.access_token);
-    }
+    await ensureConversation(conversationId, userId);
   } catch (error) {
-    if (error instanceof AppError && [401, 403].includes(error.statusCode)) {
-      currentMatrix = await getMatrixAccessForUser(userId, { forceRefresh: true });
-      await joinMatrixRoom(currentMatrix.accessToken, roomId);
-      openIdToken = await requestOpenIdToken(
-        currentMatrix.accessToken,
-        currentMatrix.userId
-      );
-      if (openIdToken?.access_token) {
-        await validateOpenIdToken(openIdToken.access_token);
-      }
-    } else if (matrixRtcAuthMode === "openid") {
-      throw error;
-    } else {
-      // In auto mode, allow fallback to Matrix access token if OpenID validation fails
-      openIdToken = null;
-    }
+    if (error instanceof AppError) throw error;
+    throw new AppError("Unable to resolve conversation for call setup", 500);
   }
 
-  if (matrixRtcAuthMode === "livekit" || livekitSecret) {
-    const token = createLivekitJwt(roomId, currentMatrix.userId);
-    return {
-      url: `wss://${new URL(matrixRtcUrl).host}`,
-      token,
-      roomId,
-    };
+  // Direct LiveKit only: avoid Matrix provisioning/network paths entirely.
+  const preflight = getCallPreflightStatus();
+  if (!preflight.ready) {
+    throw new AppError(preflight.message, 503);
   }
-
-  const authTokens: LivekitAuthToken[] = [];
-  if (openIdToken?.access_token) {
-    authTokens.push({ label: "openid_token", token: openIdToken });
-  }
-  if (matrixRtcAuthMode !== "openid") {
-    // Auto mode fallback: use Matrix access token when OpenID token is unavailable.
-    authTokens.push({ label: "access_token", token: currentMatrix.accessToken });
-  }
-  if (authTokens.length === 0) {
-    throw new AppError("OpenID token unavailable for Matrix RTC auth", 400);
-  }
-  const livekit = await requestLivekitToken(
-    authTokens,
-    roomId,
-    currentMatrix.userId,
-    currentMatrix.deviceId
-  );
-  const token = livekit.jwt || livekit.token;
-  if (!token) {
-    throw new AppError("LiveKit token missing from response", 400);
-  }
-  const url = livekit.url || livekit.roomId || `wss://${new URL(matrixRtcUrl).host}`;
-
-  return {
-    url,
-    token,
-    roomId,
-  };
+  return buildDirectLivekitSession(conversationId, userId);
 };

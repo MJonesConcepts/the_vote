@@ -24,6 +24,13 @@ const matrixBaseUrl =
   (config as any).matrix?.baseUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_BASE_URL ||
   "https://matrix.thevote.mariosonline.site";
+const matrixBaseUrlFallback =
+  String(process.env.MATRIX_BASE_URL_FALLBACK || "").trim().replace(/\/$/, "");
+const matrixTlsInsecure =
+  String(process.env.MATRIX_TLS_INSECURE || "").trim().toLowerCase() === "true";
+if (matrixTlsInsecure) {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+}
 
 const decodeRegistrationSecret = (value?: string) => {
   const raw = String(value || "").trim();
@@ -73,6 +80,52 @@ const parseMatrixJson = async (res: Response) => {
   }
 };
 
+const extractNetworkReason = (error: unknown) => {
+  const err: any = error;
+  const message = String(err?.message || "network request failed").trim();
+  const causeMessage = String(err?.cause?.message || "").trim();
+  const code = String(err?.cause?.code || err?.code || "").trim();
+  const parts = [message];
+  if (causeMessage && !message.includes(causeMessage)) parts.push(causeMessage);
+  if (code) parts.push(`code=${code}`);
+  return parts.filter(Boolean).join("; ");
+};
+
+const isTlsHandshakeFailure = (error: unknown) => {
+  const detail = extractNetworkReason(error).toLowerCase();
+  return (
+    detail.includes("err_ssl") ||
+    detail.includes("ssl routines") ||
+    detail.includes("sslv3 alert handshake failure") ||
+    detail.includes("tls")
+  );
+};
+
+const matrixFetch = async (url: string, init: RequestInit, action: string) => {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if (
+      matrixBaseUrlFallback &&
+      url.startsWith(matrixBaseUrl) &&
+      isTlsHandshakeFailure(error)
+    ) {
+      const fallbackUrl = `${matrixBaseUrlFallback}${url.slice(matrixBaseUrl.length)}`;
+      try {
+        return await fetch(fallbackUrl, init);
+      } catch (fallbackError) {
+        throw new AppError(
+          `${action} failed (${extractNetworkReason(error)}; fallback ${matrixBaseUrlFallback} failed: ${extractNetworkReason(
+            fallbackError
+          )})`,
+          502
+        );
+      }
+    }
+    throw new AppError(`${action} failed (${extractNetworkReason(error)})`, 502);
+  }
+};
+
 const matrixSharedSecret =
   decodeRegistrationSecret(process.env.MATRIX_REGISTRATION_SECRET) ||
   "";
@@ -84,7 +137,7 @@ const registerMatrixUserViaSharedSecret = async (
   const base = `${matrixBaseUrl}/_synapse/admin/v1/register`;
 
   // Step 1: get nonce
-  const nonceRes = await fetch(base, { method: "GET" });
+  const nonceRes = await matrixFetch(base, { method: "GET" }, "Matrix nonce request");
   const nonceData = (await parseMatrixJson(nonceRes)) as { nonce?: string } & MatrixError;
   if (!nonceRes.ok || !nonceData?.nonce) {
     throw new AppError(nonceData?.error || "Matrix shared-secret nonce failed", 400);
@@ -99,7 +152,7 @@ const registerMatrixUserViaSharedSecret = async (
     .update(`${nonceData.nonce}\0${username}\0${password}\0${admin}`)
     .digest("hex");
 
-  const regRes = await fetch(base, {
+  const regRes = await matrixFetch(base, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -109,7 +162,7 @@ const registerMatrixUserViaSharedSecret = async (
       admin: false,
       mac,
     }),
-  });
+  }, "Matrix shared-secret registration");
   const regData = (await parseMatrixJson(regRes)) as MatrixRegisterResponse & MatrixError;
   if (!regRes.ok || !regData?.access_token || !regData?.user_id) {
     throw new AppError(regData?.error || "Matrix shared-secret registration failed", 400);
@@ -131,11 +184,11 @@ const registerMatrixUser = async (
     };
     if (session) body.auth.session = session;
 
-    const res = await fetch(url, {
+    const res = await matrixFetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    });
+    }, "Matrix registration");
     const data = (await parseMatrixJson(res)) as MatrixRegisterResponse & MatrixError;
     return { res, data };
   };
@@ -184,7 +237,7 @@ const loginMatrixUser = async (
 ): Promise<MatrixLoginResponse> => {
   const url = `${matrixBaseUrl}/_matrix/client/v3/login`;
   const attempt = async () => {
-    const res = await fetch(url, {
+    const res = await matrixFetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -193,7 +246,7 @@ const loginMatrixUser = async (
         password,
         device_display_name: matrixDeviceName,
       }),
-    });
+    }, "Matrix login");
     const data = (await parseMatrixJson(res)) as MatrixLoginResponse & MatrixError;
     return { res, data };
   };
@@ -219,12 +272,12 @@ const loginMatrixUser = async (
 
 const validateExistingMatrixToken = async (accessToken: string) => {
   const url = `${matrixBaseUrl}/_matrix/client/v3/account/whoami`;
-  const res = await fetch(url, {
+  const res = await matrixFetch(url, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
-  });
+  }, "Matrix whoami");
   const data = await parseMatrixJson(res);
   if (!res.ok) return { ok: false, data };
   return { ok: Boolean((data as any)?.user_id), data };

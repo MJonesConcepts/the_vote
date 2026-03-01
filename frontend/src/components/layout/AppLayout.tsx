@@ -19,7 +19,10 @@ interface AppLayoutProps {
   showRightSidebar?: boolean;
 }
 
-   
+const NOTIFICATION_PROMPT_DECISION_KEY = "thevote_notification_prompt_decision";
+const NOTIFICATION_PROMPT_REMIND_AT_KEY = "thevote_notification_prompt_remind_at";
+const NOTIFICATION_PROMPT_FORCE_KEY = "thevote_notification_prompt_force";
+const REMIND_LATER_MS = 3 * 24 * 60 * 60 * 1000;
 
 type ProfileCounts = UserProfile & {
   primersCount?: number;
@@ -43,6 +46,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
   const [guestDismissed, setGuestDismissed] = useState(false);
+  const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
+  const [isNotificationPromptBusy, setIsNotificationPromptBusy] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [hideMobileHeader, setHideMobileHeader] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
@@ -97,6 +102,48 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     const timer = setTimeout(() => setShowGuestPrompt(true), 35000);
     return () => clearTimeout(timer);
   }, [isAuthenticated, guestDismissed, pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setShowNotificationPrompt(false);
+      return;
+    }
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      return;
+    }
+
+    const browserPermission = Notification.permission;
+    if (browserPermission === "granted") {
+      window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "granted");
+      setShowNotificationPrompt(false);
+      return;
+    }
+    if (browserPermission === "denied") {
+      window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "denied");
+      setShowNotificationPrompt(false);
+      return;
+    }
+
+    const forcePrompt = window.localStorage.getItem(NOTIFICATION_PROMPT_FORCE_KEY) === "1";
+    const decision = window.localStorage.getItem(NOTIFICATION_PROMPT_DECISION_KEY) || "";
+    if (decision === "denied" || decision === "granted") {
+      setShowNotificationPrompt(false);
+      return;
+    }
+
+    const remindAtRaw = window.localStorage.getItem(NOTIFICATION_PROMPT_REMIND_AT_KEY) || "";
+    const remindAt = Number(remindAtRaw || "0");
+    const now = Date.now();
+    if (!forcePrompt && Number.isFinite(remindAt) && remindAt > now) {
+      setShowNotificationPrompt(false);
+      return;
+    }
+
+    if (forcePrompt) {
+      window.localStorage.removeItem(NOTIFICATION_PROMPT_FORCE_KEY);
+    }
+    setShowNotificationPrompt(true);
+  }, [isAuthenticated, pathname]);
 
   useEffect(() => {
     setMobileNavOpen(false);
@@ -197,6 +244,60 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const handleGuestContinue = () => {
     setShowGuestPrompt(false);
     setGuestDismissed(true);
+  };
+
+  const handleNotificationGrant = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setShowNotificationPrompt(false);
+      return;
+    }
+    setIsNotificationPromptBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "granted");
+        window.localStorage.removeItem(NOTIFICATION_PROMPT_REMIND_AT_KEY);
+        setShowNotificationPrompt(false);
+        return;
+      }
+      if (permission === "denied") {
+        window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "denied");
+        window.localStorage.removeItem(NOTIFICATION_PROMPT_REMIND_AT_KEY);
+        setShowNotificationPrompt(false);
+        return;
+      }
+      window.localStorage.setItem(
+        NOTIFICATION_PROMPT_REMIND_AT_KEY,
+        String(Date.now() + REMIND_LATER_MS)
+      );
+      setShowNotificationPrompt(false);
+    } catch {
+      window.localStorage.setItem(
+        NOTIFICATION_PROMPT_REMIND_AT_KEY,
+        String(Date.now() + REMIND_LATER_MS)
+      );
+      setShowNotificationPrompt(false);
+    } finally {
+      setIsNotificationPromptBusy(false);
+    }
+  };
+
+  const handleNotificationDeny = () => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "denied");
+      window.localStorage.removeItem(NOTIFICATION_PROMPT_REMIND_AT_KEY);
+    }
+    setShowNotificationPrompt(false);
+  };
+
+  const handleNotificationRemindLater = () => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(
+        NOTIFICATION_PROMPT_REMIND_AT_KEY,
+        String(Date.now() + REMIND_LATER_MS)
+      );
+    }
+    setShowNotificationPrompt(false);
   };
 
   // ✅ tolerate backend field naming differences
@@ -505,6 +606,27 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </Button>
             <Button variant="ghost" onClick={handleGuestContinue}>
               Continue browsing as guest
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showNotificationPrompt} onOpenChange={setShowNotificationPrompt}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Enable Notifications?</DialogTitle>
+            <DialogDescription>
+              Get call and activity alerts in your browser. You can choose now or be reminded in 3 days.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button onClick={handleNotificationGrant} isLoading={isNotificationPromptBusy}>
+              Grant
+            </Button>
+            <Button variant="secondary" onClick={handleNotificationDeny} disabled={isNotificationPromptBusy}>
+              Deny
+            </Button>
+            <Button variant="ghost" onClick={handleNotificationRemindLater} disabled={isNotificationPromptBusy}>
+              Remind me later
             </Button>
           </div>
         </DialogContent>

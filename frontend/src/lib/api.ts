@@ -1,7 +1,7 @@
 /* frontend/src/lib/api.ts */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const DEFAULT_PROD_API_URL = "https://thevote.mariosonline.site/api/v1";
+const DEFAULT_PROD_API_URL = "https://api.thevote.mariosonline.site/api/v1";
 const DEFAULT_LOCAL_API_URL = "http://localhost:3001/api/v1";
 const PROD_HOSTS = new Set(["thevote.mariosonline.site", "www.thevote.mariosonline.site"]);
 
@@ -23,7 +23,7 @@ function resolveApiUrl(): string {
   // Client runtime guard: never allow localhost API on production site hosts.
   if (typeof window !== "undefined") {
     const { hostname } = window.location;
-    if (PROD_HOSTS.has(hostname)) return `${window.location.origin}/api/v1`;
+    if (PROD_HOSTS.has(hostname)) return DEFAULT_PROD_API_URL;
   }
 
   const fromEnv = process.env.NEXT_PUBLIC_API_URL?.trim();
@@ -34,6 +34,11 @@ function resolveApiUrl(): string {
 
   const { hostname, protocol } = window.location;
   if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {
+    // Local production runs (`next build && next start`) do not use the dev rewrites.
+    // In that mode, hit backend directly on :3001.
+    if (process.env.NODE_ENV === "production" && protocol === "http:") {
+      return DEFAULT_LOCAL_API_URL;
+    }
     // In local dev we often run the frontend on https://...:3000 (dev-https.mjs),
     // but the backend is plain http://...:3001. Use same-origin and let Next
     // rewrites proxy /api/v1/* to the backend.
@@ -204,13 +209,32 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
     } as HeadersInit;
   };
 
-  let res = await fetch(url, { ...options, headers: makeHeaders() });
+  let res: Response;
+  try {
+    res = await fetch(url, { ...options, headers: makeHeaders() });
+  } catch (error: any) {
+    const networkMessage = String(error?.message || "Network request failed");
+    throw new ApiError(0, networkMessage, {
+      endpoint,
+      networkError: true,
+      cause: networkMessage,
+    });
+  }
 
   // retry once if unauthorized
   if (res.status === 401) {
     const ok = await refreshAccessToken();
     if (ok) {
-      res = await fetch(url, { ...options, headers: makeHeaders() });
+      try {
+        res = await fetch(url, { ...options, headers: makeHeaders() });
+      } catch (error: any) {
+        const networkMessage = String(error?.message || "Network request failed");
+        throw new ApiError(0, networkMessage, {
+          endpoint,
+          networkError: true,
+          cause: networkMessage,
+        });
+      }
     }
   }
 
@@ -225,7 +249,14 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
       body?.msg ||
       `Request failed (${res.status})`;
 
-    throw new ApiError(res.status, message, body);
+    throw new ApiError(
+      res.status,
+      message,
+      body ?? {
+        endpoint,
+        rawText: text?.slice(0, 1000) || "",
+      }
+    );
   }
 
   // allow 204 / empty bodies
@@ -581,6 +612,21 @@ export interface MemoContact {
   updatedAt?: string;
 }
 
+export interface CallPreflight {
+  mode: "direct-livekit";
+  ready: boolean;
+  message: string;
+  issues: string[];
+  warnings: string[];
+  config: {
+    callsEnabled: boolean;
+    livekitUrlConfigured: boolean;
+    livekitKeyConfigured: boolean;
+    livekitSecretConfigured: boolean;
+    usingDefaultLivekitKey: boolean;
+  };
+}
+
 export interface MemoGroup {
   id: string;
   name: string;
@@ -851,6 +897,19 @@ export const memos = {
       return request;
     };
   })(),
+
+  getCallPreflight: () =>
+    fetchAPI<ApiResponse<CallPreflight>>(`/memos/call-preflight`),
+
+  sendCallInvite: (payload: {
+    conversationId: string;
+    toUserId: string;
+    mode: "voice" | "video";
+  }) =>
+    fetchAPI<ApiResponse<{ deliveredRealtime: boolean }>>(`/memos/call-invite`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   startConversation: (userId: string) =>
     fetchAPI<ApiResponse<{ conversationId: string }>>(

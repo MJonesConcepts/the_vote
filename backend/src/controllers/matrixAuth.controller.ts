@@ -1,8 +1,22 @@
 import { Request, Response, NextFunction } from "express";
-import { getLivekitSessionForConversation } from "../services/matrixCall.service.js";
+import {
+  getCallPreflightStatus,
+  getLivekitSessionForConversation,
+} from "../services/matrixCall.service.js";
 import { ApiResponse } from "../utils/helpers.js";
 
 export const matrixAuthController = {
+  async getCallPreflight(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.userId;
+      if (!userId) return res.status(401).json(ApiResponse.error("Unauthorized"));
+      const status = getCallPreflightStatus();
+      res.json(ApiResponse.success(status));
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async getCallToken(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.user?.userId;
