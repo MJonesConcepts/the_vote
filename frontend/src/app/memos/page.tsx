@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { clsx } from 'clsx';
 import { io, type Socket } from 'socket.io-client';
 import {
@@ -85,9 +85,18 @@ type CallSession = {
 const normalizeCallSession = (data: any): CallSession | null => {
   if (!data) return null;
   const token = data.token || data.jwt;
-  const url = data.url;
+  const rawUrl = String(data.url || '').trim();
+  let url = rawUrl;
+  if (url && !url.includes('://')) {
+    url = `wss://${url.replace(/^\/+/, '')}`;
+  }
+  if (url.startsWith('https://')) {
+    url = `wss://${url.slice('https://'.length)}`;
+  } else if (url.startsWith('http://')) {
+    url = `ws://${url.slice('http://'.length)}`;
+  }
   const roomId = data.roomId || data.room_id || data.room || '';
-  if (!token || !url) return null;
+  if (!token || !url || (!url.startsWith('ws://') && !url.startsWith('wss://'))) return null;
   return { url, token, roomId };
 };
 
@@ -269,12 +278,14 @@ export default function MemosPage() {
   const [groupMemos, setGroupMemos] = useState<Memo[]>([]);
   const [isGroupsLoading, setIsGroupsLoading] = useState(false);
   const [isGroupMemosLoading, setIsGroupMemosLoading] = useState(false);
+  const [groupMemosError, setGroupMemosError] = useState('');
   const [memos, setMemos] = useState<Memo[]>([]);
   const [repostVideos, setRepostVideos] = useState<Record<string, VideoItem>>({});
   const [newMemo, setNewMemo] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
 
   const [isMemosLoading, setIsMemosLoading] = useState(false);
+  const [memosError, setMemosError] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [associates, setAssociates] = useState<User[]>([]);
@@ -863,10 +874,84 @@ export default function MemosPage() {
     if (!token) return;
 
     const socketUrl = API_URL.replace(/\/api\/v1\/?$/, '');
-    const socket = io(socketUrl, { auth: { token } });
-    socketRef.current = socket;
+    const socketPaths: Array<'/socket.io' | '/api/socket.io' | '/api/v1/socket.io'> = [
+      '/socket.io',
+      '/api/socket.io',
+      '/api/v1/socket.io',
+    ];
+    let pathIndex = 0;
+    let transportFallbackApplied = false;
 
-    socket.on('memo:new', (memo: Memo) => {
+    const connectSocket = (path: '/socket.io' | '/api/socket.io' | '/api/v1/socket.io') => {
+      const next = io(socketUrl, {
+        path,
+        auth: { token },
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        timeout: 15000,
+        reconnectionDelay: 1000,
+      });
+      pathIndex = socketPaths.indexOf(path);
+      socketRef.current = next;
+      return next;
+    };
+
+    let socket = connectSocket(socketPaths[pathIndex]);
+
+    const rejoinActiveRooms = (target: Socket) => {
+      const activeConversationId = selectedConversationIdRef.current;
+      if (activeConversationId) {
+        target.emit('join:conversation', activeConversationId);
+      }
+      const activeGroupId = selectedGroupIdRef.current;
+      if (activeGroupId) {
+        target.emit('join:group', activeGroupId);
+      }
+    };
+
+    const registerHandlers = (target: Socket) => {
+      target.on('connect', () => {
+        rejoinActiveRooms(target);
+      });
+
+      target.on('connect_error', (error) => {
+        const msg = String(error?.message || '').toLowerCase();
+        const isTimeout = msg.includes('timeout');
+        const shouldTryNextPath =
+          msg.includes('xhr poll error') ||
+          msg.includes('websocket error');
+
+        // First fallback: keep the current path, switch transport order, and increase timeout.
+        // This avoids prematurely jumping away from a valid /socket.io route.
+        if (!transportFallbackApplied && isTimeout) {
+          transportFallbackApplied = true;
+          target.io.opts.transports = ['polling', 'websocket'];
+          target.io.opts.timeout = 30000;
+          try {
+            target.disconnect();
+          } catch {
+            // ignore
+          }
+          target.connect();
+          return;
+        }
+
+        if (shouldTryNextPath && pathIndex < socketPaths.length - 1) {
+          const nextPath = socketPaths[pathIndex + 1];
+          try {
+            target.disconnect();
+          } catch {
+            // ignore
+          }
+          socket = connectSocket(nextPath);
+          registerHandlers(socket);
+          return;
+        }
+
+        console.error('Memos socket connect_error:', error?.message || error);
+      });
+
+      target.on('memo:new', (memo: Memo) => {
       const conversationId = memo.conversationId ?? null;
       const groupId = memo.groupId ?? null;
 
@@ -923,18 +1008,18 @@ export default function MemosPage() {
         };
         return [bumped, ...prev.filter((c) => c.id !== conversationId)];
       });
-    });
+      });
 
-    socket.on('memo:read', (data: { memoId: string; readBy: string }) => {
+      target.on('memo:read', (data: { memoId: string; readBy: string }) => {
       if (data.readBy === currentUser?.id) return;
       setMemos((prev) =>
         prev.map((memo) =>
           memo.id === data.memoId ? { ...memo, isRead: true } : memo
         )
       );
-    });
+      });
 
-    socket.on('typing:start', (data: { conversationId?: string; userId: string }) => {
+      target.on('typing:start', (data: { conversationId?: string; userId: string }) => {
       if (
         data.conversationId &&
         data.conversationId === selectedConversationIdRef.current &&
@@ -942,9 +1027,9 @@ export default function MemosPage() {
       ) {
         setIsOtherTyping(true);
       }
-    });
+      });
 
-    socket.on('typing:stop', (data: { conversationId?: string; userId: string }) => {
+      target.on('typing:stop', (data: { conversationId?: string; userId: string }) => {
       if (
         data.conversationId &&
         data.conversationId === selectedConversationIdRef.current &&
@@ -952,9 +1037,9 @@ export default function MemosPage() {
       ) {
         setIsOtherTyping(false);
       }
-    });
+      });
 
-    socket.on(
+      target.on(
       'call:invite',
       (data: { conversationId: string; fromUserId: string; mode: 'voice' | 'video'; createdAt: string }) => {
         if (!data?.conversationId || !data?.fromUserId) return;
@@ -969,9 +1054,9 @@ export default function MemosPage() {
           void testCallSound(true);
         }
       }
-    );
+      );
 
-    socket.on('call:accept', (data: { conversationId: string; fromUserId: string }) => {
+      target.on('call:accept', (data: { conversationId: string; fromUserId: string }) => {
       if (!data?.conversationId) return;
       if (data.fromUserId === currentUser?.id) return;
       if (outgoingRingRef.current === data.conversationId) {
@@ -979,9 +1064,9 @@ export default function MemosPage() {
         outgoingRingRef.current = null;
       }
       showToast('Call accepted');
-    });
+      });
 
-    socket.on('call:reject', (data: { conversationId: string; fromUserId: string }) => {
+      target.on('call:reject', (data: { conversationId: string; fromUserId: string }) => {
       if (!data?.conversationId) return;
       if (data.fromUserId === currentUser?.id) return;
       if (outgoingRingRef.current === data.conversationId) {
@@ -990,9 +1075,9 @@ export default function MemosPage() {
       }
       setCallBannerMessage('Associate Unavailable, Please Try Again Later');
       window.setTimeout(() => setCallBannerMessage(null), 6000);
-    });
+      });
 
-    socket.on('call:end', (data: { conversationId: string; fromUserId: string }) => {
+      target.on('call:end', (data: { conversationId: string; fromUserId: string }) => {
       if (!data?.conversationId) return;
       if (data.fromUserId === currentUser?.id) return;
       if (data.conversationId !== activeCallConversationIdRef.current) return;
@@ -1003,7 +1088,10 @@ export default function MemosPage() {
       setCallBannerMessage('Call ended by the other user.');
       window.setTimeout(() => setCallBannerMessage(null), 6000);
       closeCall({ notifyPeer: false });
-    });
+      });
+    };
+
+    registerHandlers(socket);
 
     return () => {
       socket.disconnect();
@@ -1034,6 +1122,55 @@ export default function MemosPage() {
     };
   }, [selectedGroupId]);
 
+  const ensureSocketConnected = useCallback(async (): Promise<Socket | null> => {
+    const socket = socketRef.current;
+    if (!socket) return null;
+    if (socket.connected) return socket;
+
+    if (!socket.active) {
+      socket.connect();
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const onConnect = () => {
+        cleanup();
+        resolve();
+      };
+      const onError = (error: unknown) => {
+        cleanup();
+        reject(error);
+      };
+      const timeout = window.setTimeout(() => {
+        cleanup();
+        reject(new Error('socket connect timeout'));
+      }, 6000);
+
+      const cleanup = () => {
+        socket.off('connect', onConnect);
+        socket.off('connect_error', onError);
+        window.clearTimeout(timeout);
+      };
+
+      socket.on('connect', onConnect);
+      socket.on('connect_error', onError);
+    }).catch(() => undefined);
+
+    return socket.connected ? socket : null;
+  }, []);
+
+  const emitSocketEvent = useCallback(
+    async (event: string, payload: Record<string, unknown>) => {
+      const socket = await ensureSocketConnected();
+      if (!socket) {
+        console.error(`Socket emit failed (${event}): not connected`);
+        return false;
+      }
+      socket.emit(event, payload);
+      return true;
+    },
+    [ensureSocketConnected]
+  );
+
   // Load memos when conversation is selected
   useEffect(() => {
     const loadMemos = async () => {
@@ -1041,6 +1178,7 @@ export default function MemosPage() {
 
       try {
         setIsMemosLoading(true);
+        setMemosError('');
         const response = await memoApi.getMemos(selectedConversation.id);
         const ordered = response.data.reverse();
         setMemos(ordered); // Reverse to show oldest first
@@ -1052,6 +1190,9 @@ export default function MemosPage() {
         }
       } catch (error) {
         console.error('Failed to load memos:', error);
+        const msg = error instanceof ApiError ? error.message : 'Failed to load memos';
+        setMemosError(msg);
+        setMemos([]);
       } finally {
         setIsMemosLoading(false);
       }
@@ -1066,11 +1207,15 @@ export default function MemosPage() {
       if (!selectedGroupId) return;
       try {
         setIsGroupMemosLoading(true);
+        setGroupMemosError('');
         const response = await memoApi.getGroupMemos(selectedGroupId, 1, 200);
         const ordered = response.data.reverse();
         setGroupMemos(ordered);
       } catch (error) {
         console.error('Failed to load group memos:', error);
+        const msg = error instanceof ApiError ? error.message : 'Failed to load group memos';
+        setGroupMemosError(msg);
+        setGroupMemos([]);
       } finally {
         setIsGroupMemosLoading(false);
       }
@@ -1376,6 +1521,31 @@ export default function MemosPage() {
       return;
     }
 
+    try {
+      const preflight = await memoApi.getCallPreflight();
+      const status = preflight?.data;
+      if (!status?.ready) {
+        const details = Array.isArray(status?.issues) ? status.issues.join(' ') : '';
+        const message =
+          (status?.message && String(status.message).trim()) ||
+          details ||
+          'Call setup is not configured.';
+        setCallAuthError(message);
+        return;
+      }
+    } catch (error) {
+      if (error instanceof ApiError) {
+        const message =
+          (error.body && (error.body.message || error.body.error)) ||
+          error.message ||
+          'Unable to verify call setup.';
+        setCallAuthError(String(message));
+      } else {
+        setCallAuthError('Unable to verify call setup.');
+      }
+      return;
+    }
+
     if (selectedConversationId !== conversationId) {
       setCallSession(null);
       setCallAuthError(null);
@@ -1407,14 +1577,11 @@ export default function MemosPage() {
     setShowMediaPermissionPrompt(true);
 
     if (notify) {
-      const socket = socketRef.current;
-      if (socket) {
-        socket.emit('call:invite', {
-          toUserId: conversation.otherUser.id,
-          conversationId,
-          mode,
-        });
-      }
+      await emitSocketEvent('call:invite', {
+        toUserId: conversation.otherUser.id,
+        conversationId,
+        mode,
+      });
     }
     if (notify) {
       outgoingRingRef.current = conversationId;
@@ -1479,17 +1646,37 @@ export default function MemosPage() {
         }
 
         if (error instanceof ApiError) {
+          const extractedStatus =
+            typeof error.status === 'number'
+              ? error.status
+              : typeof (error as any)?.statusCode === 'number'
+                ? (error as any).statusCode
+                : undefined;
+          const extractedMessage =
+            String(
+              error.message ||
+              (error as any)?.error ||
+              (error.body && (error.body.message || error.body.error)) ||
+              ''
+            ).trim();
+          const ownProps = Object.fromEntries(
+            Object.getOwnPropertyNames(error).map((k) => [k, (error as any)[k]])
+          );
           console.error('call-token failed', {
-            status: error.status,
-            message: error.message,
+            status: extractedStatus,
+            message: extractedMessage,
             body: error.body,
+            errorProps: ownProps,
           });
           const message =
             (error.body && (error.body.message || error.body.error)) ||
-            error.message ||
+            extractedMessage ||
             'Unable to start call authentication.';
           setCallAuthError(String(message));
         } else {
+          const genericMessage =
+            error instanceof Error ? error.message : String(error || 'Unknown error');
+          console.error('call-token failed (non-api)', { message: genericMessage, raw: error });
           setCallAuthError('Unable to start call authentication.');
         }
       } finally {
@@ -1507,13 +1694,10 @@ export default function MemosPage() {
       setIncomingCall(null);
       return;
     }
-    const socket = socketRef.current;
-    if (socket) {
-      socket.emit('call:accept', {
-        toUserId: incomingCall.fromUserId,
-        conversationId: incomingCall.conversationId,
-      });
-    }
+    await emitSocketEvent('call:accept', {
+      toUserId: incomingCall.fromUserId,
+      conversationId: incomingCall.conversationId,
+    });
     setIncomingCall(null);
     await openCall(conversation, incomingCall.mode, { notify: false, log: false });
   };
@@ -1521,13 +1705,10 @@ export default function MemosPage() {
   const handleRejectIncomingCall = async () => {
     if (!incomingCall) return;
     stopRingPulse();
-    const socket = socketRef.current;
-    if (socket) {
-      socket.emit('call:reject', {
-        toUserId: incomingCall.fromUserId,
-        conversationId: incomingCall.conversationId,
-      });
-    }
+    await emitSocketEvent('call:reject', {
+      toUserId: incomingCall.fromUserId,
+      conversationId: incomingCall.conversationId,
+    });
     logCallMemo(incomingCall.conversationId, 'Call rejected');
     setIncomingCall(null);
     window.dispatchEvent(new CustomEvent('thevote:call:ended', { detail: incomingCall }));
@@ -1701,9 +1882,8 @@ export default function MemosPage() {
     outgoingRingRef.current = null;
     if (notifyPeer && activeCallConversationId) {
       const conversation = conversations.find((c) => c.id === activeCallConversationId);
-      const socket = socketRef.current;
-      if (conversation && socket) {
-        socket.emit('call:end', {
+      if (conversation) {
+        void emitSocketEvent('call:end', {
           toUserId: conversation.otherUser.id,
           conversationId: conversation.id,
         });
@@ -2229,6 +2409,8 @@ export default function MemosPage() {
                             type="button"
                             onClick={() => {
                               setShowMediaPermissionPrompt(false);
+                              setCallBannerMessage('Call not connected yet. Tap "Enable Media" to join.');
+                              window.setTimeout(() => setCallBannerMessage(null), 5000);
                             }}
                             className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-100 hover:bg-black/40"
                           >
@@ -2275,13 +2457,25 @@ export default function MemosPage() {
                         enableCamera(shouldEnableCamera);
                       }}
                       onDisconnected={() => {
+                        setCallBannerMessage('Call disconnected.');
+                        window.setTimeout(() => setCallBannerMessage(null), 5000);
                         callRoomRef.current = null;
                         closeCall({ notifyPeer: false });
                       }}
-                      onError={() => {
-                        setCallRuntimeError(
-                          'LiveKit connection failed. Check your server URL and credentials.'
-                        );
+                      onError={(error) => {
+                        const details = String((error as any)?.message || '').trim();
+                        const lowered = details.toLowerCase();
+                        let message = details
+                          ? `LiveKit connection failed: ${details}`
+                          : 'LiveKit connection failed. Check your server URL and credentials.';
+                        if (lowered.includes('websocket got closed during a (re)connection attempt')) {
+                          message =
+                            'Call signaling failed: websocket closed during connect. This is usually a LiveKit token/key-secret mismatch or a proxy blocking websocket upgrades.';
+                        }
+                        console.error('LiveKit onError:', error);
+                        setCallRuntimeError(message);
+                        setCallBannerMessage(message);
+                        window.setTimeout(() => setCallBannerMessage(null), 7000);
                         setCallConnectEnabled(false);
                       }}
                     >
@@ -2354,6 +2548,15 @@ export default function MemosPage() {
                     <div className="absolute top-4 right-4 bg-rose-600/90 text-white text-xs px-3 py-2 rounded-lg">
                       {callRuntimeError}
                     </div>
+                  )}
+                  {!callConnectEnabled && callSession && !showMediaPermissionPrompt && (
+                    <button
+                      type="button"
+                      onClick={() => setShowMediaPermissionPrompt(true)}
+                      className="absolute top-4 left-4 z-20 rounded-full border border-emerald-400/40 bg-emerald-900/70 px-3 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-800/70"
+                    >
+                      Enable Media
+                    </button>
                   )}
                   {isCallAuthLoading && (
                     <div className="absolute top-4 left-4 bg-emerald-900/80 text-emerald-100 text-xs px-3 py-2 rounded-lg">
@@ -2438,6 +2641,11 @@ export default function MemosPage() {
 	                  {isMemosLoading ? (
 	                    <div className="flex items-center justify-center h-full">
 	                      <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
+                    </div>
+                  ) : memosError ? (
+                    <div className="flex flex-col items-center justify-center h-full text-center">
+                      <p className="text-destructive text-sm font-medium mb-2">Unable to load memos</p>
+                      <p className="text-muted-foreground text-sm">{memosError}</p>
                     </div>
                   ) : memos.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
@@ -2778,6 +2986,11 @@ export default function MemosPage() {
 	                  {isGroupMemosLoading ? (
 	                    <div className="flex items-center justify-center h-full">
 	                      <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
+                    </div>
+                  ) : groupMemosError ? (
+                    <div className="flex flex-col items-center justify-center h-full text-center">
+                      <p className="text-destructive text-sm font-medium mb-2">Unable to load group memos</p>
+                      <p className="text-muted-foreground text-sm">{groupMemosError}</p>
                     </div>
                   ) : groupMemos.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
