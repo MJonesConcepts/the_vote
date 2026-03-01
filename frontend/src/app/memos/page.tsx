@@ -907,7 +907,7 @@ export default function MemosPage() {
       const next = io(socketUrl, {
         path: socketPath,
         auth: { token: resolveSocketToken() },
-        transports: ['websocket', 'polling'],
+        transports: ['polling', 'websocket'],
         reconnection: true,
         timeout: 15000,
         reconnectionDelay: 1000,
@@ -916,7 +916,7 @@ export default function MemosPage() {
       return next;
     };
 
-    let socket = connectSocket();
+    const socket = connectSocket();
 
     const rejoinActiveRooms = (target: Socket) => {
       const activeConversationId = selectedConversationIdRef.current;

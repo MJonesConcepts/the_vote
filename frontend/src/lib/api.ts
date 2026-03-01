@@ -1,7 +1,7 @@
 /* frontend/src/lib/api.ts */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const DEFAULT_PROD_API_URL = "https://api.thevote.mariosonline.site/api/v1";
+const DEFAULT_PROD_API_URL = "https://thevote.mariosonline.site/api/v1";
 const DEFAULT_LOCAL_API_URL = "http://localhost:3001/api/v1";
 const PROD_HOSTS = new Set(["thevote.mariosonline.site", "www.thevote.mariosonline.site"]);
 

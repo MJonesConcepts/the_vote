@@ -49,7 +49,7 @@ export default function GlobalCallListener() {
       return io(socketUrl, {
         path: socketPath,
         auth: { token: resolveSocketToken() },
-        transports: ['websocket', 'polling'],
+        transports: ['polling', 'websocket'],
         reconnection: true,
         timeout: 15000,
       });
