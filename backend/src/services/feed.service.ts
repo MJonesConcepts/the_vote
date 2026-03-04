@@ -369,11 +369,11 @@ export class FeedService {
       primerYays,
       primerNays,
       primerBookmarks,
-      propYays,
-      propNays,
       draftYays,
       draftNays,
       draftBookmarks,
+      propYays,
+      propNays,
       propBookmarks,
       votes,
     ] = await Promise.all([
