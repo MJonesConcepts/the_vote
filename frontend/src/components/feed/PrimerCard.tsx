@@ -21,6 +21,7 @@ import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'next/navigation';
 import ShareDialog from '@/components/share/ShareDialog';
 import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import PostActionsMenu from '@/components/feed/PostActionsMenu';
 
 interface PrimerCardProps {
   primer: Primer;
@@ -29,7 +30,7 @@ interface PrimerCardProps {
 
 export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
 
   const [isYaying, setIsYaying] = useState(false);
   const [isNaying, setIsNaying] = useState(false);
@@ -38,6 +39,7 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
+  const [isRemoved, setIsRemoved] = useState(false);
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
 
@@ -46,6 +48,24 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   if (primer?.id !== localPrimer?.id) setLocalPrimer(primer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [primer?.id]);
+
+  const normalizeId = (value: any): string => {
+    if (!value) return '';
+    if (typeof value === 'string') {
+      const raw = value.trim();
+      const oid = raw.match(/[a-f0-9]{24}/i)?.[0];
+      return oid || raw;
+    }
+    if (typeof value === 'number') return String(value);
+    if (typeof value === 'object') {
+      if (typeof value.$oid === 'string') return value.$oid.match(/[a-f0-9]{24}/i)?.[0] || value.$oid.trim();
+      if (typeof value.id === 'string') return value.id.match(/[a-f0-9]{24}/i)?.[0] || value.id.trim();
+      if (typeof value._id === 'string') return value._id.match(/[a-f0-9]{24}/i)?.[0] || value._id.trim();
+    }
+    return '';
+  };
+
+  const primerId = normalizeId((localPrimer as any)?._id) || normalizeId((localPrimer as any)?.id);
 
   const safeNum = (n: unknown) => (Number.isFinite(Number(n)) ? Number(n) : 0);
   const clamp0 = (n: number) => (n < 0 ? 0 : n);
@@ -128,6 +148,7 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
     e.stopPropagation();
 
     if (!isAuthenticated) return requireAuth('Please login to yay primers');
+    if (!primerId) return showToast('Primer unavailable');
     if (isYaying) return;
 
     setIsYaying(true);
@@ -156,9 +177,9 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
 
     try {
       if (wasYayed) {
-        await primers.removeYay(localPrimer.id);
+        await primers.removeYay(primerId);
       } else {
-        const res = await primers.yay(localPrimer.id);
+        const res = await primers.yay(primerId);
         const serverYayed = res?.data?.yayed;
         const rawServerYayCount = res?.data?.yayCount;
         const hasServerYayCount = typeof rawServerYayCount === 'number' && Number.isFinite(rawServerYayCount);
@@ -216,6 +237,7 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
     e.stopPropagation();
 
     if (!isAuthenticated) return requireAuth('Please login to nay primers');
+    if (!primerId) return showToast('Primer unavailable');
     if (isNaying) return;
 
     setIsNaying(true);
@@ -242,8 +264,8 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
     });
 
     try {
-      if (wasNayed) await primers.removeNay(localPrimer.id);
-      else await primers.nay(localPrimer.id);
+      if (wasNayed) await primers.removeNay(primerId);
+      else await primers.nay(primerId);
 
       if (nextSnapshot) onUpdate?.(nextSnapshot);
     } catch (error: any) {
@@ -403,6 +425,9 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   const authorHref = localPrimer.isAnonymous
     ? null
     : `/profile/${localPrimer.author?.username || 'anonymous'}`;
+  const isAuthor = !!(user?.id && localPrimer.author?.id && user.id === localPrimer.author.id);
+
+  if (isRemoved) return null;
 
   return (
     <Card className="animate-fade-in relative overflow-hidden p-4">
@@ -463,10 +488,23 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
           {showArchived && !showConverted && (
             <span className="badge bg-muted text-muted-foreground">Archived</span>
           )}
+          <PostActionsMenu
+            itemId={primerId}
+            kind="primer"
+            isAuthor={isAuthor}
+            onEdit={() => router.push(`/create?type=primer&edit=${encodeURIComponent(primerId)}`)}
+            onHide={() => setIsRemoved(true)}
+            onArchived={(updated) => {
+              setLocalPrimer(updated as Primer);
+              setIsRemoved(true);
+            }}
+            onDeleted={() => setIsRemoved(true)}
+            onShare={() => setShareOpen(true)}
+          />
         </div>
       </div>
 
-      <Link href={`/primers/${localPrimer.id}`}>
+      <Link href={`/primers/${primerId}`}>
         <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-primary transition-colors">
           {localPrimer.title}
         </h3>
@@ -581,8 +619,8 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200',
               localPrimer.hasYayed
-                ? 'bg-accent/20 text-accent'
-                : 'text-muted-foreground hover:bg-accent/10 hover:text-accent',
+                ? 'bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30'
+                : 'text-muted-foreground hover:bg-emerald-500/10 hover:text-emerald-500',
               isYaying && 'opacity-50 cursor-not-allowed'
             )}
           >
@@ -596,8 +634,8 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200',
               localPrimer.hasNayed
-                ? 'bg-muted text-foreground'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                ? 'bg-rose-500/20 text-rose-500 ring-1 ring-rose-500/30'
+                : 'text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500',
               isNaying && 'opacity-50 cursor-not-allowed'
             )}
           >
@@ -606,7 +644,7 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
           </button>
 
           <Link
-            href={`/primers/${localPrimer.id}#comments`}
+            href={`/primers/${primerId}#comments`}
             className="px-4 py-2 rounded-xl text-muted-foreground hover:bg-muted"
           >
             <MessageCircle className="w-4 h-4 inline mr-2 " />
@@ -624,7 +662,7 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
         </div>
 
         <Link
-          href={`/primers/${localPrimer.id}`}
+          href={`/primers/${primerId}`}
           className="flex items-center p-2 gap-2 text-sm text-primary hover:text-primary/80"
         >
           <span>View details</span>
@@ -636,7 +674,7 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         itemTitle={localPrimer.title || 'Primer'}
-        itemUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}/primers/${encodeURIComponent(localPrimer.id)}`}
+        itemUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}/primers/${encodeURIComponent(primerId)}`}
       />
     </Card>
   );

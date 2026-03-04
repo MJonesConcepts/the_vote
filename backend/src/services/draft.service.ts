@@ -12,6 +12,22 @@ import {
 } from "../utils/helpers.js";
 
 export class DraftService {
+  private ensureEditable(draft: any) {
+    const yayCount = Number(draft?._count?.yays ?? 0);
+    if (yayCount >= config.voting.primerYayThreshold) {
+      throw new AppError(
+        `Draft is locked after ${config.voting.primerYayThreshold} yays`,
+        400
+      );
+    }
+    if (draft?.status && draft.status !== "ACTIVE") {
+      throw new AppError("Draft can no longer be edited", 400);
+    }
+    if (draft?.isArchived) {
+      throw new AppError("Draft is archived", 400);
+    }
+  }
+
   async create(userId: string, data: CreateDraftRequest): Promise<FeedItem> {
     const hashtags = extractHashtags(data.content);
     const mentions = extractMentions(data.content);
@@ -171,6 +187,8 @@ export class DraftService {
     const isOwner = currentUserId === userId;
     const whereClause: any = {
       authorId: userId,
+      status: "ACTIVE",
+      isArchived: false,
       ...(isOwner
         ? {}
         : {
@@ -203,6 +221,88 @@ export class DraftService {
       data: await Promise.all(drafts.map((d) => this.formatDraft(d, currentUserId))),
       pagination: createPaginationMeta(total, currentPage, currentLimit),
     };
+  }
+
+  async update(
+    draftId: string,
+    userId: string,
+    data: Partial<CreateDraftRequest>
+  ): Promise<FeedItem> {
+    const draft = await prisma.draft.findUnique({
+      where: { id: draftId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!draft) throw new AppError("Draft not found", 404);
+    if (draft.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(draft);
+
+    const updated = await prisma.draft.update({
+      where: { id: draftId },
+      data: {
+        title: data.title ?? draft.title,
+        content: data.content ?? draft.content,
+        category: (data.category as any) ?? draft.category,
+        tags: data.tags ?? draft.tags,
+        mediaUrls: data.mediaUrls ?? draft.mediaUrls,
+        mediaTypes: data.mediaTypes ?? draft.mediaTypes,
+        options: Array.isArray(data.options) ? data.options : draft.options,
+        visibility: (data.visibility as any) ?? draft.visibility,
+        isAnonymous: typeof data.isAnonymous === "boolean" ? data.isAnonymous : draft.isAnonymous,
+        allowTextResponse:
+          typeof data.allowTextResponse === "boolean" ? data.allowTextResponse : draft.allowTextResponse,
+      },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatDraft(updated, userId);
+  }
+
+  async archive(draftId: string, userId: string): Promise<FeedItem> {
+    const draft = await prisma.draft.findUnique({
+      where: { id: draftId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!draft) throw new AppError("Draft not found", 404);
+    if (draft.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(draft);
+
+    const updated = await prisma.draft.update({
+      where: { id: draftId },
+      data: {
+        status: "ARCHIVED",
+        isArchived: true,
+        archivedAt: new Date(),
+      },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatDraft(updated, userId);
+  }
+
+  async delete(draftId: string, userId: string): Promise<void> {
+    const draft = await prisma.draft.findUnique({
+      where: { id: draftId },
+      include: { _count: { select: { yays: true } } },
+    });
+    if (!draft) throw new AppError("Draft not found", 404);
+    if (draft.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(draft);
+
+    await prisma.draft.delete({ where: { id: draftId } });
   }
 
   async yay(draftId: string, userId: string): Promise<{
@@ -432,8 +532,11 @@ export class DraftService {
         : sanitizeUserWithContext(draft.author, "standard"),
       title: draft.title,
       content: draft.content,
+      category: draft.category,
+      tags: Array.isArray(draft.tags) ? draft.tags : [],
       mediaUrls: draft.mediaUrls,
       mediaTypes: draft.mediaTypes,
+      options: Array.isArray(draft.options) ? draft.options : [],
       visibility: draft.visibility,
       isAnonymous: draft.isAnonymous,
       allowTextResponse: draft.allowTextResponse,

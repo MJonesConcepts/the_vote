@@ -52,7 +52,23 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [post?.id, (post as any)?._id]);
 
-  const postId = (localPost as any)?._id ?? localPost.id;
+  const normalizeId = (value: any): string => {
+    if (!value) return '';
+    if (typeof value === 'string') {
+      const raw = value.trim();
+      const oid = raw.match(/[a-f0-9]{24}/i)?.[0];
+      return oid || raw;
+    }
+    if (typeof value === 'number') return String(value);
+    if (typeof value === 'object') {
+      if (typeof value.$oid === 'string') return (value.$oid.match(/[a-f0-9]{24}/i)?.[0] || value.$oid.trim());
+      if (typeof value.id === 'string') return (value.id.match(/[a-f0-9]{24}/i)?.[0] || value.id.trim());
+      if (typeof value._id === 'string') return (value._id.match(/[a-f0-9]{24}/i)?.[0] || value._id.trim());
+    }
+    return '';
+  };
+
+  const postId = normalizeId((localPost as any)?._id) || normalizeId((localPost as any)?.id);
 
   const safeNum = (n: unknown) => (Number.isFinite(Number(n)) ? Number(n) : 0);
   const clamp0 = (n: number) => (n < 0 ? 0 : n);
@@ -465,17 +481,15 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
 
         {/* ✅ REAL menu (not dead button) */}
         <PostActionsMenu
-          postId={postId}
+          itemId={postId}
+          kind="post"
           isAuthor={isAuthor}
+          onEdit={() => router.push(`/create?type=post&edit=${encodeURIComponent(postId)}`)}
           onHide={() => onRemove?.(postId)}
           onArchived={(updated) => {
             // remove from visible feed (or if you want, keep + show badge)
             onRemove?.(postId);
-            onUpdate?.(updated);
-          }}
-          onPinned={() => {
-            // UI-only unless you add endpoint
-            // you could also move it to top via parent if you want
+            onUpdate?.(updated as Post);
           }}
           onDeleted={() => onRemove?.(postId)}
           onShare={() => setShareOpen(true)}
@@ -743,8 +757,8 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   className={clsx(
     'flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200',
     localPost.hasYayed
-      ? 'bg-accent/20 text-accent'
-      : 'text-muted-foreground hover:bg-accent/10 hover:text-accent',
+      ? 'bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30'
+      : 'text-muted-foreground hover:bg-emerald-500/10 hover:text-emerald-500',
     isYaying && 'opacity-60 cursor-not-allowed'
   )}
 >
@@ -758,8 +772,8 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   className={clsx(
     'flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200',
     localPost.hasNayed
-      ? 'bg-muted text-foreground'
-      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+      ? 'bg-rose-500/20 text-rose-500 ring-1 ring-rose-500/30'
+      : 'text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500',
     isNaying && 'opacity-60 cursor-not-allowed'
   )}
 >

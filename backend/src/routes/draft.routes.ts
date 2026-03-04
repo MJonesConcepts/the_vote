@@ -22,6 +22,33 @@ router.post(
   })
 );
 
+router.patch(
+  "/:id",
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const draft = await draftService.update(req.params.id, req.user!.userId, req.body);
+    res.json(ApiResponse.success(draft, "Draft updated"));
+  })
+);
+
+router.post(
+  "/:id/archive",
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const draft = await draftService.archive(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(draft, "Draft archived"));
+  })
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    await draftService.delete(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(null, "Draft deleted"));
+  })
+);
+
 /**
  * FEED
  * GET /api/v1/drafts?page=&limit=&category=

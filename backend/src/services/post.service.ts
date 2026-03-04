@@ -1,4 +1,5 @@
 import prisma from "../config/database.js";
+import config from "../config/index.js";
 import { CreatePostRequest, FeedItem } from "../types/index.js";
 import {
   sanitizeUser,
@@ -13,6 +14,15 @@ import {
 } from "../utils/helpers.js";
 
 export class PostService {
+  private ensureEditable(yayCount: number) {
+    if (yayCount >= config.voting.primerYayThreshold) {
+      throw new AppError(
+        `Post is locked after ${config.voting.primerYayThreshold} yays`,
+        400
+      );
+    }
+  }
+
   // Create post
   async create(userId: string, data: CreatePostRequest): Promise<FeedItem> {
     const author = await prisma.user.findUnique({
@@ -195,6 +205,7 @@ export class PostService {
 
     if (!post) throw new AppError("Post not found", 404);
     if (post.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(Number(post._count?.yays ?? 0));
 
     const updated = await prisma.post.update({
       where: { id: postId },
@@ -218,9 +229,13 @@ export class PostService {
 
   // Delete post
   async delete(postId: string, userId: string): Promise<void> {
-    const post = await prisma.post.findUnique({ where: { id: postId } });
+    const post = await prisma.post.findUnique({
+      where: { id: postId },
+      include: { _count: { select: { yays: true } } },
+    });
     if (!post) throw new AppError("Post not found", 404);
     if (post.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(Number(post._count?.yays ?? 0));
 
     await prisma.post.delete({ where: { id: postId } });
   }
@@ -240,6 +255,7 @@ export class PostService {
 
     if (!post) throw new AppError("Post not found", 404);
     if (post.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(Number(post._count?.yays ?? 0));
 
     const updated = await prisma.post.update({
       where: { id: postId },

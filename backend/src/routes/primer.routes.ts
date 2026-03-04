@@ -22,6 +22,33 @@ router.post(
   })
 );
 
+router.patch(
+  "/:id",
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const primer = await primerService.update(req.params.id, req.user!.userId, req.body);
+    res.json(ApiResponse.success(primer, "Primer updated"));
+  })
+);
+
+router.post(
+  "/:id/archive",
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const primer = await primerService.archive(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(primer, "Primer archived"));
+  })
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    await primerService.delete(req.params.id, req.user!.userId);
+    res.json(ApiResponse.success(null, "Primer deleted"));
+  })
+);
+
 /**
  * FEED
  * GET /api/v1/primers?page=&limit=&category=

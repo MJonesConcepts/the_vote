@@ -1327,21 +1327,22 @@ export const primers = {
       `/primers/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
 
-  // NOTE: leaving these as-is since you didn't ask to refactor them,
-  // but they currently point to /posts (likely wrong). Fix later if needed.
-  update: (id: string, payload: Partial<CreatePostPayload> & { content?: string; visibility?: string }) =>
-    fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}`, {
+  update: (
+    id: string,
+    payload: Partial<CreatePrimerPayload> & { content?: string; visibility?: string }
+  ) =>
+    fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
 
   archive: (id: string) =>
-    fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}/archive`, {
+    fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}/archive`, {
       method: "POST",
     }),
 
   delete: (id: string) =>
-    fetchAPI<ApiResponse<null>>(`/posts/${encodeURIComponent(id)}`, {
+    fetchAPI<ApiResponse<null>>(`/primers/${encodeURIComponent(id)}`, {
       method: "DELETE",
     }),
 
@@ -1415,6 +1416,25 @@ export const drafts = {
     fetchAPI<PaginatedResponse<Draft>>(
       `/drafts/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
+
+  update: (
+    id: string,
+    payload: Partial<CreateDraftPayload> & { content?: string; visibility?: string }
+  ) =>
+    fetchAPI<ApiResponse<Draft>>(`/drafts/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  archive: (id: string) =>
+    fetchAPI<ApiResponse<Draft>>(`/drafts/${encodeURIComponent(id)}/archive`, {
+      method: "POST",
+    }),
+
+  delete: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/drafts/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 
   yay: (id: string) =>
     fetchAPI<ApiResponse<{ yayed?: boolean; yayCount: number; converted: boolean; propositionId?: string }>>(
@@ -1490,6 +1510,11 @@ export const posts = {
     fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
+    }),
+
+  archive: (id: string) =>
+    fetchAPI<ApiResponse<Post>>(`/posts/${encodeURIComponent(id)}/archive`, {
+      method: "POST",
     }),
 
   getUserPosts: (userId: string, page = 1, limit = 20) =>

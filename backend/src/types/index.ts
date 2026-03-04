@@ -175,6 +175,8 @@ export interface FeedItem {
   viewCount?: number;
   clickCount?: number;
   allowTextResponse?: boolean;
+  category?: string;
+  tags?: string[];
   yayCount?: number;
   nayCount?: number;
   commentCount?: number;
@@ -185,7 +187,7 @@ export interface FeedItem {
   createdAt: Date;
   updatedAt: Date;
   // Proposition specific
-  options?: VoteOptionResponse[];
+  options?: VoteOptionResponse[] | string[];
   status?: string;
   votingEndsAt?: Date;
   totalVotes?: number;

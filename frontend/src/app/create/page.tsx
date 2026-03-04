@@ -73,6 +73,7 @@ export default function CreatePage() {
   const [typeParam, setTypeParam] = useState<string | null>(null);
   const [mediaLinkParam, setMediaLinkParam] = useState<string | null>(null);
   const [editParam, setEditParam] = useState<string | null>(null);
+  const [paramsReady, setParamsReady] = useState(false);
 
   // Read URL params on the client to avoid static export failures.
   useEffect(() => {
@@ -81,6 +82,7 @@ export default function CreatePage() {
     setTypeParam(sp.get('type'));
     setMediaLinkParam(sp.get('mediaLink'));
     setEditParam(sp.get('edit'));
+    setParamsReady(true);
   }, []);
 
   const normalizeType = (value: string | null, allowSuperuser: boolean): ContentType => {
@@ -131,6 +133,11 @@ export default function CreatePage() {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldErrorKey, string>>>({});
   const [editingAdId, setEditingAdId] = useState<string | null>(null);
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editingPrimerId, setEditingPrimerId] = useState<string | null>(null);
+  const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
+  const isEditingMode = Boolean(editParam);
+  const editLoadSeqRef = useRef(0);
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -158,26 +165,177 @@ export default function CreatePage() {
   }, [mediaLinkParam]);
 
   useEffect(() => {
-    const adId = editParam;
-    if (!adId || contentType !== 'adpost') return;
-    setEditingAdId(adId);
-    adposts.getById(adId).then((res) => {
-      const ad = res.data;
-      setTitle(ad.title || '');
-      setVisibility((ad.visibility as Visibility) || 'PUBLIC');
-      setLinkUrl(ad.linkUrl || '');
-      setMediaLinks(Array.isArray(ad.mediaUrls) ? ad.mediaUrls.filter((u) => u.startsWith('http')) : []);
-      setRichContent(ad.content || '');
+    if (!paramsReady) return;
+    const resolvedEditType = normalizeType(typeParam, isSuperuser);
+    const loadType = isEditingMode ? resolvedEditType : contentType;
+    const extractIdCandidates = (raw: string | null): string[] => {
+      const base = String(raw || '').trim();
+      if (!base || base === 'undefined' || base === 'null') return [];
+      const decoded = (() => {
+        try {
+          return decodeURIComponent(base);
+        } catch {
+          return base;
+        }
+      })();
+      const out = new Set<string>();
+      if (decoded) out.add(decoded);
+      const oid = decoded.match(/[a-f0-9]{24}/i)?.[0];
+      if (oid) out.add(oid);
       try {
-        const parsed = JSON.parse(ad.content || '');
-        if (parsed?.text) setRichContentText(parsed.text);
+        const parsed = JSON.parse(decoded);
+        const poid = String(parsed?.$oid || parsed?.id || parsed?._id || '').trim();
+        if (poid) out.add(poid);
       } catch {
-        setRichContentText(ad.content || '');
+        // ignore
       }
-    }).catch(() => {
-      setError('Failed to load ad for editing');
-    });
-  }, [editParam, contentType]);
+      return Array.from(out).filter(Boolean);
+    };
+
+    const candidates = extractIdCandidates(editParam);
+    if (candidates.length === 0) {
+      if (editParam) setError('Invalid edit target. Please open edit from the item menu again.');
+      return;
+    }
+    const loadSeq = ++editLoadSeqRef.current;
+    const isStale = () => loadSeq !== editLoadSeqRef.current;
+
+    setEditingAdId(null);
+    setEditingPostId(null);
+    setEditingPrimerId(null);
+    setEditingDraftId(null);
+
+    const applyContent = (raw: string) => {
+      setContent(raw || '');
+      setRichContent(raw || '');
+      try {
+        const parsed = JSON.parse(raw || '');
+        if (parsed?.text) setRichContentText(parsed.text);
+        else setRichContentText(raw || '');
+      } catch {
+        setRichContentText(raw || '');
+      }
+    };
+
+    const applyCommon = (item: any) => {
+      if (isStale()) return;
+      setTitle(String(item?.title || ''));
+      setCategory(String(item?.category || ''));
+      setTags(Array.isArray(item?.tags) ? item.tags : []);
+      setVisibility(((item?.visibility as Visibility) || 'PUBLIC'));
+      setIsAnonymous(Boolean(item?.isAnonymous));
+      setAllowTextResponse(Boolean(item?.allowTextResponse));
+      const rawOptions = Array.isArray(item?.options)
+        ? item.options
+        : Array.isArray(item?.poll?.options)
+          ? item.poll.options
+          : Array.isArray(item?.voteOptions)
+            ? item.voteOptions
+            : [];
+      const normalizedOptions = rawOptions
+        .map((opt: any) => {
+          if (typeof opt === 'string') return opt.trim();
+          if (opt && typeof opt === 'object') return String(opt.text || opt.label || opt.value || '').trim();
+          return '';
+        })
+        .filter(Boolean);
+      setVoteOptions(normalizedOptions.length >= 2 ? normalizedOptions : ['Yes', 'No', 'Unsure']);
+      const apiOrigin = API_URL.replace(/\/api\/v1$/, '');
+      const rawMediaUrls = Array.isArray(item?.mediaUrls)
+        ? item.mediaUrls
+        : Array.isArray(item?.media)
+          ? item.media
+          : Array.isArray(item?.attachments)
+            ? item.attachments
+            : [];
+      const normalizedMedia = rawMediaUrls
+        .map((u: any) => {
+          if (typeof u === 'string') return u.trim();
+          if (u && typeof u === 'object') {
+            return String(u.url || u.src || u.path || u.mediaUrl || '').trim();
+          }
+          return '';
+        })
+        .filter(Boolean)
+        .map((u: string) => (u.startsWith('http') ? u : `${apiOrigin}${u.startsWith('/') ? '' : '/'}${u}`));
+      setMediaLinks(normalizedMedia);
+      applyContent(String(item?.content || ''));
+    };
+
+    setError('');
+
+    const loadFirst = async <T,>(fn: (id: string) => Promise<T>) => {
+      let lastErr: any = null;
+      for (const c of candidates) {
+        try {
+          return await fn(c);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr;
+    };
+
+    const run = async () => {
+      if (loadType === 'adpost') {
+        setEditingAdId(candidates[0]);
+        try {
+          const res: any = await loadFirst((id) => adposts.getById(id));
+          if (isStale()) return;
+          const ad = res.data;
+          applyCommon(ad);
+          setLinkUrl(ad.linkUrl || '');
+        } catch {
+          if (!isStale()) setError('Failed to load ad for editing');
+        }
+        return;
+      }
+
+      if (loadType === 'post' || loadType === 'public_service') {
+        setEditingPostId(candidates[0]);
+        try {
+          const res: any = await loadFirst((id) => posts.getById(id));
+          if (isStale()) return;
+          applyCommon(res.data);
+        } catch (err: any) {
+          if (isStale()) return;
+          console.error('Failed to load post for editing', {
+            candidates,
+            message: err?.message,
+            status: err?.status,
+            raw: err,
+          });
+          setError(`Failed to load post for editing (${err?.message || 'unknown error'})`);
+        }
+        return;
+      }
+
+      if (loadType === 'primer') {
+        setEditingPrimerId(candidates[0]);
+        try {
+          const res: any = await loadFirst((id) => primers.getById(id));
+          if (isStale()) return;
+          applyCommon(res.data);
+        } catch {
+          if (!isStale()) setError('Failed to load primer for editing');
+        }
+        return;
+      }
+
+      if (loadType === 'draft') {
+        setEditingDraftId(candidates[0]);
+        try {
+          const res: any = await loadFirst((id) => drafts.getById(id));
+          if (isStale()) return;
+          applyCommon(res.data);
+        } catch {
+          if (!isStale()) setError('Failed to load draft for editing');
+        }
+      }
+    };
+
+    run();
+  }, [editParam, contentType, isEditingMode, isSuperuser, paramsReady, typeParam]);
 
   const handleAddTag = () => {
     const tag = tagInput.trim().toLowerCase().replace(/^#/, '');
@@ -374,8 +532,21 @@ export default function CreatePage() {
     const submitContent = useRichEditor
       ? (richContent || JSON.stringify({ type: 'richtext', html: '', text: '' }))
       : trimmedContent;
-  const isPostContent =
-    contentType === 'post' || contentType === 'public_service' || contentType === 'adpost';
+    const contentBytes = new TextEncoder().encode(submitContent).length;
+    const hasInlineDataImage =
+      useRichEditor &&
+      /<img[^>]+src=["']data:image\//i.test(
+        (() => {
+          try {
+            const parsed = JSON.parse(submitContent);
+            return String(parsed?.html || '');
+          } catch {
+            return submitContent;
+          }
+        })()
+      );
+    const isPostContent =
+      contentType === 'post' || contentType === 'public_service' || contentType === 'adpost';
 
     if (contentType === 'notification' && !trimmedContent) {
       setFieldErrors({ content: 'Notification body is required.' });
@@ -389,6 +560,22 @@ export default function CreatePage() {
 
     if (contentType !== 'notification' && contentType !== 'memo' && !trimmedContent) {
       setFieldErrors({ content: 'Content is required.' });
+      return setError('Please fix the highlighted field.');
+    }
+
+    if (hasInlineDataImage) {
+      setFieldErrors({
+        content:
+          'Inline pasted images are too large for submission. Use "Upload Image" in the editor or the media uploader below.',
+      });
+      return setError('Please fix the highlighted field.');
+    }
+
+    if (contentBytes > 900_000) {
+      setFieldErrors({
+        content:
+          'Content is too large to submit. Reduce embedded media/text size and try again.',
+      });
       return setError('Please fix the highlighted field.');
     }
 
@@ -410,6 +597,16 @@ export default function CreatePage() {
     if ((contentType === 'primer' || contentType === 'draft' || contentType === 'proposition') && !category) {
       setFieldErrors({ category: 'Category is required.' });
       return setError('Please fix the highlighted field.');
+    }
+
+    if (
+      isEditingMode &&
+      ((contentType === 'adpost' && !editingAdId) ||
+        ((contentType === 'post' || contentType === 'public_service') && !editingPostId) ||
+        (contentType === 'primer' && !editingPrimerId) ||
+        (contentType === 'draft' && !editingDraftId))
+    ) {
+      return setError('Edit target was not loaded. Please reopen edit from the item menu.');
     }
 
     if (contentType === 'notification' && notificationScope !== 'all' && !notificationTargets.trim()) {
@@ -532,17 +729,20 @@ export default function CreatePage() {
       if (isPostContent) {
         const postType =
           contentType === 'public_service'
-            ? 'PUBLIC_SERVICE'
+            ? ('PUBLIC_SERVICE' as const)
             : undefined;
 
-        const result = await posts.create({
+        const payload = {
           content: submitContent,
           mediaUrls,
           mediaTypes,
           visibility,
           isAnonymous: contentType === 'post' ? isAnonymous : false,
           postType,
-        });
+        };
+        const result = editingPostId
+          ? await posts.update(editingPostId, payload)
+          : await posts.create(payload);
 
         router.push(`/posts/${result.data.id}`);
         return;
@@ -551,7 +751,7 @@ export default function CreatePage() {
       if (contentType === 'primer' || contentType === 'draft') {
         const validOptions = voteOptions.filter((o) => o.trim());
         const service = contentType === 'draft' ? drafts : primers;
-        const result = await service.create({
+        const payload = {
           title: title.trim(),
           content: submitContent,
           category,
@@ -562,7 +762,11 @@ export default function CreatePage() {
           options: validOptions,
           isAnonymous,
           allowTextResponse,
-        });
+        };
+        const editingId = contentType === 'draft' ? editingDraftId : editingPrimerId;
+        const result = editingId
+          ? await service.update(editingId, payload as any)
+          : await service.create(payload as any);
 
         router.push(contentType === 'draft' ? `/drafts/${result.data.id}` : `/primers/${result.data.id}`);
         return;
@@ -587,7 +791,16 @@ export default function CreatePage() {
         return;
       }
     } catch (err: any) {
-      if (err instanceof ApiError && Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
+      if (err instanceof ApiError && err.status === 413) {
+        setFieldErrors((prev) => ({
+          ...prev,
+          content:
+            'Your request is too large. Remove large embedded content/media and try again.',
+        }));
+        setError(
+          'Upload is too large for the server limit (413). Use uploaded media URLs instead of embedded/base64 media.'
+        );
+      } else if (err instanceof ApiError && Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
         const nextErrors: Partial<Record<FieldErrorKey, string>> = {};
         for (const issue of err.body.errors) {
           const rawField = String(issue?.field || '').replace(/^body\./, '');
@@ -736,12 +949,17 @@ export default function CreatePage() {
                 <button
                   key={option.value}
                   type="button"
-                  onClick={() => setContentType(option.value)}
+                  onClick={() => {
+                    if (isEditingMode) return;
+                    setContentType(option.value);
+                  }}
+                  disabled={isEditingMode}
                   className={clsx(
                     'flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-all',
                     contentType === option.value
                       ? 'bg-card text-primary shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
+                      : 'text-muted-foreground hover:text-foreground',
+                    isEditingMode && 'opacity-60 cursor-not-allowed'
                   )}
                 >
                   <Icon className="w-4 h-4" />
@@ -1201,14 +1419,18 @@ export default function CreatePage() {
                 Cancel
               </Button>
               <Button type="submit" isLoading={isSubmitting} className="flex-1">
-                {contentType === 'post' && 'Post'}
-                {contentType === 'public_service' && 'Publish'}
-                {contentType === 'adpost' && 'Submit Ad'}
-                {contentType === 'primer' && 'Create Vote'}
-                {contentType === 'draft' && 'Create Draft'}
-                {contentType === 'proposition' && 'Publish Proposition'}
-                {contentType === 'notification' && 'Send Notification'}
-                {contentType === 'memo' && 'Send Memo'}
+                {isEditingMode ? 'Save Changes' : (
+                  <>
+                    {contentType === 'post' && 'Post'}
+                    {contentType === 'public_service' && 'Publish'}
+                    {contentType === 'adpost' && 'Submit Ad'}
+                    {contentType === 'primer' && 'Create Vote'}
+                    {contentType === 'draft' && 'Create Draft'}
+                    {contentType === 'proposition' && 'Publish Proposition'}
+                    {contentType === 'notification' && 'Send Notification'}
+                    {contentType === 'memo' && 'Send Memo'}
+                  </>
+                )}
               </Button>
             </div>
           </form>

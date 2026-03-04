@@ -2,28 +2,28 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { MoreHorizontal, Pencil, EyeOff, Archive, Pin, Trash2, Share2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { posts, type Post } from '@/lib/api';
+import { MoreHorizontal, Pencil, EyeOff, Archive, Trash2, Share2 } from 'lucide-react';
+import { posts, primers, drafts, type Post, type Primer, type Draft } from '@/lib/api';
 
 type Props = {
-  postId: string;
+  itemId: string;
+  kind?: 'post' | 'primer' | 'draft';
   isAuthor?: boolean;
 
-  // ✅ parent callbacks (these fix “stale state”)
   onHide?: () => void;
-  onArchived?: (updated: Post) => void;
-  onPinned?: () => void; // (UI only unless you add endpoint)
+  onEdit?: () => void;
+  onArchived?: (updated: Post | Primer | Draft) => void;
   onDeleted?: () => void;
   onShare?: () => void;
 };
 
 export default function PostActionsMenu({
-  postId,
+  itemId,
+  kind = 'post',
   isAuthor = false,
   onHide,
+  onEdit,
   onArchived,
-  onPinned,
   onDeleted,
   onShare,
 }: Props) {
@@ -55,8 +55,13 @@ export default function PostActionsMenu({
   const close = () => setOpen(false);
 
   const handleEdit = () => {
+    if (!itemId) return;
     close();
-    router.push(`/posts/${encodeURIComponent(postId)}/edit`);
+    if (onEdit) {
+      onEdit();
+      return;
+    }
+    router.push(`/create?type=${encodeURIComponent(kind)}&edit=${encodeURIComponent(itemId)}`);
   };
 
   const handleHide = () => {
@@ -65,12 +70,16 @@ export default function PostActionsMenu({
   };
 
   const handleArchive = async () => {
-    if (!isAuthor || busy) return;
+    if (!isAuthor || busy || !itemId) return;
     setBusy('archive');
     try {
-      // ✅ archive = visibility ARCHIVED (your backend uses visibility strings)
-      const res = await posts.update(postId, { visibility: 'ARCHIVED' });
-      onArchived?.(res.data);
+      const res =
+        kind === 'post'
+          ? await posts.archive(itemId)
+          : kind === 'primer'
+            ? await primers.archive(itemId)
+            : await drafts.archive(itemId);
+      onArchived?.(res.data as Post | Primer | Draft);
       close();
     } catch (e: any) {
       console.error('Archive failed:', e);
@@ -80,20 +89,17 @@ export default function PostActionsMenu({
     }
   };
 
-  const handlePin = () => {
-    // UI-only unless you add a backend endpoint
-    close();
-    onPinned?.();
-  };
-
   const handleDelete = async () => {
-    if (!isAuthor || busy) return;
-    const ok = confirm('Delete this post? This cannot be undone.');
+    if (!isAuthor || busy || !itemId) return;
+    const label = kind === 'post' ? 'post' : kind === 'primer' ? 'primer' : 'draft';
+    const ok = confirm(`Delete this ${label}? This cannot be undone.`);
     if (!ok) return;
 
     setBusy('delete');
     try {
-      await posts.delete(postId);
+      if (kind === 'post') await posts.delete(itemId);
+      else if (kind === 'primer') await primers.delete(itemId);
+      else await drafts.delete(itemId);
       onDeleted?.();
       close();
     } catch (e: any) {
@@ -152,22 +158,10 @@ export default function PostActionsMenu({
                 <Archive className="h-4 w-4" />
                 {busy === 'archive' ? 'Archiving…' : 'Archive'}
               </button>
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handlePin}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2"
-              >
-                <Pin className="h-4 w-4" />
-                Pin
-              </button>
-
               <div className="h-px bg-border" />
             </>
           )}
 
-          {/* Everyone can hide locally */}
           <button
             type="button"
             role="menuitem"
@@ -188,7 +182,6 @@ export default function PostActionsMenu({
             Share
           </button>
 
-          {/* Delete author-only */}
           {isAuthor && (
             <>
               <div className="h-px bg-border" />

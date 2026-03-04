@@ -14,6 +14,22 @@ import {
 import { socketService } from "./socket.service.js";
 
 export class PrimerService {
+  private ensureEditable(primer: any) {
+    const yayCount = Number(primer?._count?.yays ?? 0);
+    if (yayCount >= config.voting.primerYayThreshold) {
+      throw new AppError(
+        `Primer is locked after ${config.voting.primerYayThreshold} yays`,
+        400
+      );
+    }
+    if (primer?.status && primer.status !== "ACTIVE") {
+      throw new AppError("Primer can no longer be edited", 400);
+    }
+    if (primer?.isArchived) {
+      throw new AppError("Primer is archived", 400);
+    }
+  }
+
   // Create primer
   async create(userId: string, data: CreatePrimerRequest): Promise<FeedItem> {
     const hashtags = extractHashtags(data.content);
@@ -183,6 +199,8 @@ export class PrimerService {
     const isOwner = currentUserId === userId;
     const whereClause: any = {
       authorId: userId,
+      status: "ACTIVE",
+      isArchived: false,
       ...(isOwner
         ? {}
         : {
@@ -215,6 +233,88 @@ export class PrimerService {
       data: await Promise.all(primers.map((p) => this.formatPrimer(p, currentUserId))),
       pagination: createPaginationMeta(total, currentPage, currentLimit),
     };
+  }
+
+  async update(
+    primerId: string,
+    userId: string,
+    data: Partial<CreatePrimerRequest>
+  ): Promise<FeedItem> {
+    const primer = await prisma.primer.findUnique({
+      where: { id: primerId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!primer) throw new AppError("Primer not found", 404);
+    if (primer.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(primer);
+
+    const updated = await prisma.primer.update({
+      where: { id: primerId },
+      data: {
+        title: data.title ?? primer.title,
+        content: data.content ?? primer.content,
+        category: (data.category as any) ?? primer.category,
+        tags: data.tags ?? primer.tags,
+        mediaUrls: data.mediaUrls ?? primer.mediaUrls,
+        mediaTypes: data.mediaTypes ?? primer.mediaTypes,
+        options: Array.isArray(data.options) ? data.options : primer.options,
+        visibility: (data.visibility as any) ?? primer.visibility,
+        isAnonymous: typeof data.isAnonymous === "boolean" ? data.isAnonymous : primer.isAnonymous,
+        allowTextResponse:
+          typeof data.allowTextResponse === "boolean" ? data.allowTextResponse : primer.allowTextResponse,
+      },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatPrimer(updated, userId);
+  }
+
+  async archive(primerId: string, userId: string): Promise<FeedItem> {
+    const primer = await prisma.primer.findUnique({
+      where: { id: primerId },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    if (!primer) throw new AppError("Primer not found", 404);
+    if (primer.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(primer);
+
+    const updated = await prisma.primer.update({
+      where: { id: primerId },
+      data: {
+        status: "ARCHIVED",
+        isArchived: true,
+        archivedAt: new Date(),
+      },
+      include: {
+        author: true,
+        _count: { select: { yays: true, nays: true, comments: true, shares: true } },
+      },
+    });
+
+    return this.formatPrimer(updated, userId);
+  }
+
+  async delete(primerId: string, userId: string): Promise<void> {
+    const primer = await prisma.primer.findUnique({
+      where: { id: primerId },
+      include: { _count: { select: { yays: true } } },
+    });
+    if (!primer) throw new AppError("Primer not found", 404);
+    if (primer.authorId !== userId) throw new AppError("Not authorized", 403);
+    this.ensureEditable(primer);
+
+    await prisma.primer.delete({ where: { id: primerId } });
   }
 
   /**
@@ -439,8 +539,11 @@ export class PrimerService {
         : sanitizeUserWithContext(primer.author, "standard"),
       title: primer.title,
       content: primer.content,
+      category: primer.category,
+      tags: Array.isArray(primer.tags) ? primer.tags : [],
       mediaUrls: primer.mediaUrls,
       mediaTypes: primer.mediaTypes,
+      options: Array.isArray(primer.options) ? primer.options : [],
       visibility: primer.visibility,
       isAnonymous: primer.isAnonymous,
       allowTextResponse: primer.allowTextResponse,
