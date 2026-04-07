@@ -1,0 +1,404 @@
+'use client';
+
+/* eslint-disable @next/next/no-img-element */
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button, Avatar } from '@/components/ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PlusCircle, LogIn, LogOut } from 'lucide-react';
+import { useAuthStore } from '@/store/auth';
+import { ENABLE_PRESENCE } from '@/lib/flags';
+import { useAppTheme } from '@/lib/appTheme';
+import { users, type User } from '@/lib/api';
+
+const SelfStatusDot = dynamic(() => import('@/components/presence/SelfStatusDot'), { ssr: false });
+
+interface LeftSidebarProps {
+  user: {
+    id: string;
+    name: string;
+    username: string;
+    avatar: string;
+
+    // ✅ support both old + new naming
+    followers?: number;
+    following?: number;
+    posts?: number;
+    primers?: number;
+    drafts?: number;
+    propositions?: number;
+    votes?: number;
+
+    followersCount?: number;
+    followingCount?: number;
+    postsCount?: number;
+    draftsCount?: number;
+    propositionsCount?: number;
+    votesCount?: number;
+  };
+  activeNav: string;
+  onNavChange: (v: string) => void;
+  unreadNotifications?: number;
+}
+
+const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
+  home: { inactive: '/nav/home_i.png', active: '/nav/home_a.png', darkInactive: '/nav/home_iw.png' },
+  propositions: { inactive: '/nav/props_i.png', active: '/nav/props_a.png', darkInactive: '/nav/props_iw.png' },
+  primers: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
+  drafts: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
+  explore: { inactive: '/nav/trend_i.png', active: '/nav/trend_a.png', darkInactive: '/nav/trend_iw.png' },
+  the_floor: { inactive: '/nav/video_i.png', active: '/nav/video_a.png', darkInactive: '/nav/video_iw.png' },
+  ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkInactive: '/nav/vote_iw.png' },
+  associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkInactive: '/nav/associates_iw.png' },
+  settings: { inactive: '/nav/settings_i.png', active: '/nav/settings_a.png', darkInactive: '/nav/settings_iw.png' },
+  memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png', darkInactive: '/nav/messaging_iw.png' },
+  search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
+  notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
+};
+
+const navItems = [
+  { id: 'home', label: 'Home', href: '/feed' },
+  { id: 'explore', label: 'Explore', href: '/feed/explore' },
+  { id: 'ballot_box', label: 'Ballot Box', href: '/ballot-box' },
+  { id: 'the_floor', label: 'The Floor', href: '/the-floor' },
+  { id: 'search', label: 'Search', href: '/search' },
+  { id: 'drafts', label: 'Drafts', href: '/drafts' },
+  { id: 'propositions', label: 'Propositions', href: '/propositions' },
+  { id: 'memos', label: 'Memos', href: '/memos' },
+  { id: 'notifications', label: 'Notifications', href: '/notifications' },
+  { id: 'associates', label: 'Associates', href: '/associates' },
+  { id: 'settings', label: 'Settings', href: '/settings' },
+];
+
+export function LeftSidebar({
+  user,
+  activeNav,
+  onNavChange,
+  unreadNotifications = 0,
+}: LeftSidebarProps) {
+  const router = useRouter();
+  const { logout, isAuthenticated } = useAuthStore();
+  const { theme } = useAppTheme();
+  const isDark = theme === 'dark';
+  const [followModalOpen, setFollowModalOpen] = useState(false);
+  const [followTab, setFollowTab] = useState<'followers' | 'following'>('followers');
+  const [followers, setFollowers] = useState<User[]>([]);
+  const [following, setFollowing] = useState<User[]>([]);
+  const [followLoading, setFollowLoading] = useState(false);
+  const [followError, setFollowError] = useState('');
+  const [loadedFollowers, setLoadedFollowers] = useState(false);
+  const [loadedFollowing, setLoadedFollowing] = useState(false);
+
+  // ✅ FIX: normalize counts (supports both old + new API shapes)
+  const followingCount = user.following ?? user.followingCount ?? 0;
+  const followersCount = user.followers ?? user.followersCount ?? 0;
+  const postsCount = user.posts ?? user.postsCount ?? 0;
+  const draftsCount = user.drafts ?? user.draftsCount ?? 0;
+  const votesCount = user.votes ?? user.votesCount ?? 0;
+
+  const handleAuthButton = async () => {
+    if (!isAuthenticated) {
+      router.push('/auth/login');
+      return;
+    }
+    try {
+      await Promise.resolve(logout());
+    } finally {
+      router.push('/auth/login');
+    }
+  };
+
+  const handleCreateClick = (e: React.MouseEvent) => {
+    if (isAuthenticated) return;
+    e.preventDefault();
+    router.push('/auth/login');
+  };
+
+  const openFollowModal = (tab: 'followers' | 'following') => {
+    if (!isAuthenticated) {
+      router.push('/auth/login');
+      return;
+    }
+    setFollowTab(tab);
+    setFollowModalOpen(true);
+  };
+
+  const loadFollowers = useCallback(async () => {
+    if (!user?.id || user.id === 'guest') return;
+    setFollowLoading(true);
+    setFollowError('');
+    try {
+      const res = await users.getFollowers(user.id, 1, 100);
+      setFollowers(res.data || []);
+      setLoadedFollowers(true);
+    } catch (e: unknown) {
+      setFollowError(e instanceof Error ? e.message : 'Failed to load followers');
+    } finally {
+      setFollowLoading(false);
+    }
+  }, [user?.id]);
+
+  const loadFollowing = useCallback(async () => {
+    if (!user?.id || user.id === 'guest') return;
+    setFollowLoading(true);
+    setFollowError('');
+    try {
+      const res = await users.getFollowing(user.id, 1, 100);
+      setFollowing(res.data || []);
+      setLoadedFollowing(true);
+    } catch (e: unknown) {
+      setFollowError(e instanceof Error ? e.message : 'Failed to load following');
+    } finally {
+      setFollowLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!followModalOpen || !isAuthenticated) return;
+    if (followTab === 'followers') {
+      if (!loadedFollowers) loadFollowers();
+    } else if (!loadedFollowing) {
+      loadFollowing();
+    }
+  }, [
+    followModalOpen,
+    followTab,
+    isAuthenticated,
+    loadedFollowers,
+    loadedFollowing,
+    loadFollowers,
+    loadFollowing,
+  ]);
+
+  const renderUserRow = (u: User) => (
+    <Link
+      key={u.id}
+      href={`/profile/${encodeURIComponent(u.username)}`}
+      className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/60 transition-colors"
+      onClick={() => setFollowModalOpen(false)}
+    >
+      <img
+        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_orange.png'}
+        alt={u.displayName}
+        className="w-10 h-10 rounded-full object-cover"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground truncate">{u.displayName}</p>
+        <p className="text-xs text-foreground/60 truncate">@{u.username}</p>
+      </div>
+    </Link>
+  );
+
+  const CreateButton = (
+    <button
+      className={[
+        'w-full flex items-center justify-center gap-2 font-medium py-3 px-4 rounded-xl transition-all',
+        isAuthenticated
+          ? 'bg-primary hover:bg-primary/90 text-primary-foreground hover:shadow-glow'
+          : 'bg-muted text-muted-foreground cursor-pointer hover:bg-muted/80',
+      ].join(' ')}
+      title={isAuthenticated ? 'Create' : 'Login to create'}
+    >
+      <PlusCircle className="w-5 h-5" />
+      <span>Create</span>
+    </button>
+  );
+
+  return (
+    <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col">
+      {/* Logo */}
+      <Link href="/feed" className="relative -top-18 flex justify-center mt-1">
+        <img alt="The Vote" className="h-50" src="/icons/tv_logo.png" />
+      </Link>
+
+      {/* User Profile Card */}
+      <Card className="relative -top-40 p-4 mb-4">
+        <div className="flex items-center gap-3">
+          <span className="relative inline-block">
+            <Avatar userId={user.id} src={user.avatar} name={user.name} size="lg" />
+            {ENABLE_PRESENCE && isAuthenticated ? <SelfStatusDot /> : null}
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate">{user.name}</p>
+            <p className="text-xs text-foreground/60 truncate">{user.username}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-rows-2 gap-2 text-center pt-3">
+          <button
+            type="button"
+            onClick={() => openFollowModal('following')}
+            className="grid grid-cols-2 gap-3 items-center text-left w-full rounded-lg px-2 py-1 hover:bg-muted/60 transition-colors"
+          >
+            <p className="text-md font-bold text-primary">Following:</p>
+            <p className="text-md font-bold text-primary/60 text-right">{followingCount}</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => openFollowModal('followers')}
+            className="grid grid-cols-2 gap-3 items-center text-left w-full rounded-lg px-2 py-1 hover:bg-muted/60 transition-colors"
+          >
+            <p className="text-md font-bold text-accent">Followers:</p>
+            <p className="text-md font-bold text-accent/60 text-right">{followersCount}</p>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 text-center pt-3 border-t border-border">
+          <div>
+            <p className="text-lg font-bold text-primary">{postsCount}</p>
+            <p className="text-xs text-foreground/60">Posts</p>
+          </div>
+          <div>
+            <p className="text-lg font-bold text-accent">{draftsCount}</p>
+            <p className="text-xs text-foreground/60">Drafts</p>
+          </div>
+          <div>
+            <p className="text-lg font-bold text-primary">{votesCount}</p>
+            <p className="text-xs text-foreground/60">Votes</p>
+          </div>
+        </div>
+      </Card>
+
+      <Dialog open={followModalOpen} onOpenChange={setFollowModalOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Connections</DialogTitle>
+          </DialogHeader>
+
+          <Tabs value={followTab} onValueChange={(v) => setFollowTab(v as 'followers' | 'following')}>
+            <TabsList className="grid grid-cols-2 w-full">
+              <TabsTrigger value="followers">Followers</TabsTrigger>
+              <TabsTrigger value="following">Following</TabsTrigger>
+            </TabsList>
+
+            <div className="pt-3">
+              {followError && (
+                <div className="mb-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+                  {followError}
+                </div>
+              )}
+
+              {followLoading && (
+                <div className="text-sm text-muted-foreground">Loading...</div>
+              )}
+            </div>
+
+            <TabsContent value="followers" className="mt-0">
+              {!followLoading && followers.length === 0 ? (
+                <div className="text-sm text-muted-foreground py-6 text-center">
+                  No followers yet.
+                </div>
+              ) : (
+                <div className="max-h-[50vh] overflow-y-auto space-y-1">
+                  {followers.map(renderUserRow)}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="following" className="mt-0">
+              {!followLoading && following.length === 0 ? (
+                <div className="text-sm text-muted-foreground py-6 text-center">
+                  Not following anyone yet.
+                </div>
+              ) : (
+                <div className="max-h-[50vh] overflow-y-auto space-y-1">
+                  {following.map(renderUserRow)}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+
+          <div className="pt-3">
+            <Button variant="secondary" className="w-full" onClick={() => setFollowModalOpen(false)}>
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Navigation */}
+      <div className="relative -top-40 p-3">
+        <nav className="flex flex-col gap-2">
+          {navItems.map((item) => {
+            const iconSet = navIcons[item.id];
+            let iconSrc: string | null = null;
+            if (iconSet) {
+              if (activeNav === item.id) {
+                iconSrc = isDark ? iconSet.darkActive ?? iconSet.active : iconSet.active;
+              } else {
+                iconSrc = isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
+              }
+            }
+
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={() => onNavChange(item.id)}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors group"
+              >
+                <Checkbox
+                  checked={activeNav === item.id}
+                  className="relative -top-1 w-7 h-7 border-0 custom-checkbox checkbox-no-bg"
+                />
+                {iconSrc ? <img src={iconSrc} alt="" className="w-5 h-5" /> : null}
+                <span className="font-medium text-foreground group-hover:text-primary">
+                  {item.label}
+                </span>
+                {item.id === 'notifications' && unreadNotifications > 0 ? (
+                  <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                    {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Create Button (gray + redirects to login when guest) */}
+      <div className="px-4 py-2 -mt-20">
+        {isAuthenticated ? (
+          <Link href="/create">{CreateButton}</Link>
+        ) : (
+          <a href="/auth/login" onClick={handleCreateClick}>
+            {CreateButton}
+          </a>
+        )}
+      </div>
+
+      {/* Auth Button (PRIMARY when guest) */}
+      <div className="px-4 py-4 border-t border-border mt-2">
+        <button
+          onClick={handleAuthButton}
+          className={[
+            'flex items-center gap-3 px-4 py-3 rounded-xl w-full transition-all',
+            isAuthenticated
+              ? 'text-muted-foreground hover:bg-destructive/10 hover:text-destructive'
+              : 'bg-primary text-primary-foreground hover:bg-primary/90',
+          ].join(' ')}
+        >
+          {isAuthenticated ? (
+            <>
+              <LogOut className="w-5 h-5" />
+              <span>Logout</span>
+            </>
+          ) : (
+            <>
+              <LogIn className="w-5 h-5" />
+              <span>Login / Register</span>
+            </>
+          )}
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+export default LeftSidebar;

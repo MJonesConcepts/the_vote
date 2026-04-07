@@ -1,0 +1,801 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { clsx } from 'clsx';
+import {
+  Settings,
+  User,
+  Bell,
+  Shield,
+  Palette,
+  LogOut,
+  Camera,
+  Save,
+  Eye,
+  EyeOff,
+  BarChart2,
+} from 'lucide-react';
+
+import { Card, Button, Input, Avatar } from '@/components/ui';
+import { users, auth, adposts, type AdPost } from '@/lib/api';
+import { useAuthStore } from '@/store/auth';
+
+const TIME_ZONES = [
+  { value: 'America/Los_Angeles', label: 'Pacific Time (US & Canada)' },
+  { value: 'America/Denver', label: 'Mountain Time (US & Canada)' },
+  { value: 'America/Chicago', label: 'Central Time (US & Canada)' },
+  { value: 'America/New_York', label: 'Eastern Time (US & Canada)' },
+  { value: 'America/Anchorage', label: 'Alaska' },
+  { value: 'Pacific/Honolulu', label: 'Hawaii' },
+  { value: 'America/Phoenix', label: 'Arizona' },
+  { value: 'America/Mexico_City', label: 'Mexico City' },
+  { value: 'America/Sao_Paulo', label: 'Sao Paulo' },
+  { value: 'Europe/London', label: 'London (GMT)' },
+  { value: 'Europe/Paris', label: 'Paris' },
+  { value: 'Europe/Berlin', label: 'Berlin' },
+  { value: 'Europe/Madrid', label: 'Madrid' },
+  { value: 'Europe/Rome', label: 'Rome' },
+  { value: 'Africa/Johannesburg', label: 'Johannesburg' },
+  { value: 'Asia/Dubai', label: 'Dubai' },
+  { value: 'Asia/Kolkata', label: 'India Standard Time' },
+  { value: 'Asia/Bangkok', label: 'Bangkok' },
+  { value: 'Asia/Shanghai', label: 'China Standard Time' },
+  { value: 'Asia/Tokyo', label: 'Tokyo' },
+  { value: 'Asia/Seoul', label: 'Seoul' },
+  { value: 'Australia/Sydney', label: 'Sydney' },
+  { value: 'Australia/Perth', label: 'Perth' },
+  { value: 'Pacific/Auckland', label: 'Auckland' },
+];
+
+type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
+
+export default function SettingsPage() {
+  const router = useRouter();
+  const { user, updateUser, logout, isAuthenticated } = useAuthStore();
+
+  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
+
+  const [adsLoading, setAdsLoading] = useState(false);
+  const [adsData, setAdsData] = useState<{
+    totals: { views: number; clicks: number };
+    ads: AdPost[];
+    daily: { date: string; views: number; clicks: number }[];
+  } | null>(null);
+  const [adminAds, setAdminAds] = useState<AdPost[]>([]);
+
+  // Profile form
+  const [profileForm, setProfileForm] = useState({
+    displayName: '',
+    bio: '',
+    location: '',
+    timeZone: '',
+    website: '',
+  });
+
+  // Password form
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showPasswords, setShowPasswords] = useState(false);
+
+  // Initialize form with user data
+  useEffect(() => {
+    if (user) {
+      setProfileForm({
+        displayName: user.displayName || '',
+        bio: user.bio || '',
+        location: user.location || '',
+        timeZone: user.timeZone || '',
+        website: user.website || '',
+      });
+    }
+  }, [user]);
+
+  // Redirect if not authenticated
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/auth/login');
+    }
+  }, [isAuthenticated, router]);
+
+  // Read initial tab from URL on the client to avoid static export failures.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab && ['profile', 'account', 'notifications', 'privacy', 'ads'].includes(tab)) {
+      setActiveTab(tab as SettingsTab);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== 'ads') return;
+    setAdsLoading(true);
+    if (user?.role === 'SUPERUSER') {
+      adposts
+        .adminList()
+        .then((res) => {
+          setAdminAds(res.data || []);
+        })
+        .catch((err: any) => {
+          setError(err?.message || 'Failed to load ads');
+        })
+        .finally(() => setAdsLoading(false));
+      return;
+    }
+
+    adposts
+      .analytics(30)
+      .then((res) => {
+        setAdsData(res.data);
+      })
+      .catch((err: any) => {
+        setError(err?.message || 'Failed to load ad analytics');
+      })
+      .finally(() => setAdsLoading(false));
+  }, [activeTab]);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be smaller than 5MB');
+      return;
+    }
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setError('Please upload an image file');
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await users.uploadAvatar(file);
+      updateUser(response.data);
+      setSuccess('Avatar updated successfully!');
+    } catch (err: any) {
+      setError(err.message || 'Failed to upload avatar');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be smaller than 5MB');
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      setError('Please upload an image file');
+      return;
+    }
+
+    setIsUploadingCover(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await users.uploadCoverImage(file);
+      updateUser(response.data);
+      setSuccess('Cover image updated successfully!');
+    } catch (err: any) {
+      setError(err.message || 'Failed to upload cover image');
+    } finally {
+      setIsUploadingCover(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    if (!confirm('Are you sure you want to remove your avatar?')) return;
+
+    setIsUploadingAvatar(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await users.removeAvatar();
+      updateUser(response.data);
+      setSuccess('Avatar removed successfully!');
+    } catch (err: any) {
+      setError(err.message || 'Failed to remove avatar');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleProfileSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setIsLoading(true);
+
+    try {
+      const response = await users.updateProfile(profileForm);
+      updateUser(response.data);
+      setSuccess('Profile updated successfully!');
+    } catch (err: any) {
+      setError(err.message || 'Failed to update profile');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setError('New passwords do not match');
+      return;
+    }
+
+    if (passwordForm.newPassword.length < 8) {
+      setError('Password must be at least 8 characters');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      await auth.changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+      setSuccess('Password changed successfully!');
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err: any) {
+      setError(err.message || 'Failed to change password');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    router.push('/');
+  };
+
+  const tabs = [
+    { id: 'profile', label: 'Profile', icon: User },
+    { id: 'account', label: 'Account', icon: Shield },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'privacy', label: 'Privacy', icon: Eye },
+    { id: 'ads', label: 'Ads', icon: BarChart2 },
+  ];
+
+  if (!user) return null;
+
+  return (
+    <div className="h-full overflow-y-auto">
+      <div className="max-w-4xl mx-auto">
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
+            <Settings className="w-6 h-6 text-muted-foreground" />
+          </div>
+          <h1 className="text-2xl font-display font-bold text-foreground">Settings</h1>
+        </div>
+
+        <div className="flex gap-6">
+          {/* Sidebar */}
+          <div className="w-48 flex-shrink-0">
+            <nav className="space-y-1">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as SettingsTab)}
+                  className={clsx(
+                    'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left',
+                    activeTab === tab.id
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  )}
+                >
+                  <tab.icon className="w-5 h-5" />
+                  {tab.label}
+                </button>
+              ))}
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-400/10 transition-all text-left"
+              >
+                <LogOut className="w-5 h-5" />
+                Sign Out
+              </button>
+            </nav>
+          </div>
+
+          {/* Content */}
+          <div className="flex-1">
+            {success && (
+              <div className="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-xl text-primary text-sm">
+                {success}
+              </div>
+            )}
+
+            {error && (
+              <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm">
+                {error}
+              </div>
+            )}
+
+            {/* Profile Tab */}
+            {activeTab === 'profile' && (
+              <Card>
+                <h2 className="text-lg font-semibold text-foreground mb-6">Edit Profile</h2>
+
+                {/* Cover Image */}
+                <div className="mb-8">
+                  <div
+                    className="relative h-40 rounded-2xl overflow-hidden border border-border bg-muted"
+                    style={
+                      user.coverImage
+                        ? {
+                            backgroundImage: `url(${user.coverImage})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                          }
+                        : undefined
+                    }
+                  >
+                    <label
+                      htmlFor="cover-upload"
+                      className="absolute bottom-3 right-3 p-2 bg-primary rounded-full text-white hover:bg-primary transition-all cursor-pointer shadow-lg"
+                    >
+                      <Camera className="w-4 h-4" />
+                      <input
+                        id="cover-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCoverUpload}
+                        className="hidden"
+                        disabled={isUploadingCover}
+                      />
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Cover image (recommended 1600x900, max 5MB)
+                  </p>
+                </div>
+
+                {/* Avatar */}
+                <div className="flex items-center gap-6 mb-8">
+                  <div className="relative">
+                    <Avatar src={user.avatar} name={user.displayName} size="xl" className="w-24 h-24" />
+                    <label
+                      htmlFor="avatar-upload"
+                      className="absolute bottom-0 right-0 p-2 bg-primary rounded-full text-white hover:bg-primary transition-all cursor-pointer"
+                    >
+                      <Camera className="w-4 h-4" />
+                      <input
+                        id="avatar-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAvatarUpload}
+                        className="hidden"
+                        disabled={isUploadingAvatar}
+                      />
+                    </label>
+                  </div>
+                  <div>
+                    <p className="font-medium text-foreground">{user.displayName}</p>
+                    <p className="text-sm text-muted-foreground">@{user.username}</p>
+                    <div className="flex gap-2 mt-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => document.getElementById('avatar-upload')?.click()}
+                        isLoading={isUploadingAvatar}
+                      >
+                        Change Avatar
+                      </Button>
+                      {user.avatar && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleRemoveAvatar}
+                          isLoading={isUploadingAvatar}
+                          className="text-red-400 hover:text-red-300"
+                        >
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Max 5MB • JPG, PNG, GIF
+                    </p>
+                  </div>
+                </div>
+
+                <form onSubmit={handleProfileSave} className="space-y-6">
+                  <Input
+                    label="Display Name"
+                    value={profileForm.displayName}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({ ...prev, displayName: e.target.value }))
+                    }
+                    required
+                  />
+
+                  <div>
+                    <label className="block text-sm font-medium text-muted-foreground mb-2">Bio</label>
+                    <textarea
+                      value={profileForm.bio}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({ ...prev, bio: e.target.value }))
+                      }
+                      placeholder="Tell us about yourself..."
+                      rows={3}
+                      maxLength={160}
+                      className="input-field resize-none"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {profileForm.bio.length}/160 characters
+                    </p>
+                  </div>
+
+                  <Input
+                    label="Location"
+                    value={profileForm.location}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({ ...prev, location: e.target.value }))
+                    }
+                    placeholder="City, Country"
+                  />
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">Time Zone</label>
+                    <select
+                      value={profileForm.timeZone}
+                      onChange={(e) =>
+                        setProfileForm((prev) => ({ ...prev, timeZone: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-border bg-input px-4 py-3 text-foreground"
+                    >
+                      <option value="" disabled>
+                        Select time zone
+                      </option>
+                      {TIME_ZONES.map((tz) => (
+                        <option key={tz.value} value={tz.value}>
+                          {tz.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <Input
+                    label="Website"
+                    type="url"
+                    value={profileForm.website}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({ ...prev, website: e.target.value }))
+                    }
+                    placeholder="https://example.com"
+                  />
+
+                  <div className="flex justify-end pt-4 border-t border-border">
+                    <Button type="submit" isLoading={isLoading}>
+                      <Save className="w-4 h-4 mr-2" />
+                      Save Changes
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+            )}
+
+            {/* Account Tab */}
+            {activeTab === 'account' && (
+              <div className="space-y-6">
+                {/* Email */}
+                <Card>
+                  <h2 className="text-lg font-semibold text-foreground mb-4">Email Address</h2>
+                  <p className="text-muted-foreground mb-4">{user.email}</p>
+                  <Button variant="secondary" size="sm">
+                    Change Email
+                  </Button>
+                </Card>
+
+                {/* Password */}
+                <Card>
+                  <h2 className="text-lg font-semibold text-foreground mb-6">Change Password</h2>
+                  <form onSubmit={handlePasswordChange} className="space-y-4">
+                    <div className="relative">
+                      <Input
+                        label="Current Password"
+                        type={showPasswords ? 'text' : 'password'}
+                        value={passwordForm.currentPassword}
+                        onChange={(e) =>
+                          setPasswordForm((prev) => ({
+                            ...prev,
+                            currentPassword: e.target.value,
+                          }))
+                        }
+                        required
+                      />
+                    </div>
+
+                    <Input
+                      label="New Password"
+                      type={showPasswords ? 'text' : 'password'}
+                      value={passwordForm.newPassword}
+                      onChange={(e) =>
+                        setPasswordForm((prev) => ({
+                          ...prev,
+                          newPassword: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+
+                    <Input
+                      label="Confirm New Password"
+                      type={showPasswords ? 'text' : 'password'}
+                      value={passwordForm.confirmPassword}
+                      onChange={(e) =>
+                        setPasswordForm((prev) => ({
+                          ...prev,
+                          confirmPassword: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showPasswords}
+                        onChange={(e) => setShowPasswords(e.target.checked)}
+                        className="w-4 h-4 rounded border-border bg-muted text-primary"
+                      />
+                      <span className="text-sm text-muted-foreground">Show passwords</span>
+                    </label>
+
+                    <div className="flex justify-end pt-4 border-t border-border">
+                      <Button type="submit" isLoading={isLoading}>
+                        Update Password
+                      </Button>
+                    </div>
+                  </form>
+                </Card>
+
+                {/* Danger Zone */}
+                <Card className="border-red-500/20">
+                  <h2 className="text-lg font-semibold text-red-400 mb-4">Danger Zone</h2>
+                  <p className="text-muted-foreground mb-4">
+                    Once you delete your account, there is no going back. Please be certain.
+                  </p>
+                  <Button variant="danger" size="sm">
+                    Delete Account
+                  </Button>
+                </Card>
+              </div>
+            )}
+
+            {/* Notifications Tab */}
+            {activeTab === 'notifications' && (
+              <Card>
+                <h2 className="text-lg font-semibold text-foreground mb-6">
+                  Notification Preferences
+                </h2>
+                <div className="space-y-4">
+                  {[
+                    { id: 'yays', label: 'Yays on your content', desc: 'When someone yays your posts, primers, or propositions' },
+                    { id: 'comments', label: 'Comments', desc: 'When someone comments on your content' },
+                    { id: 'follows', label: 'New followers', desc: 'When someone follows you' },
+                    { id: 'memos', label: 'Direct memos', desc: 'When you receive a new memo' },
+                    { id: 'votes', label: 'Proposition updates', desc: 'When voting ends on propositions you participated in' },
+                    { id: 'primer', label: 'Primer conversions', desc: 'When your primer becomes a proposition' },
+                  ].map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between p-4 bg-muted/30 rounded-xl"
+                    >
+                      <div>
+                        <p className="font-medium text-foreground">{item.label}</p>
+                        <p className="text-sm text-muted-foreground">{item.desc}</p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" className="sr-only peer" defaultChecked />
+                        <div className="w-11 h-6 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+
+            {/* Privacy Tab */}
+            {activeTab === 'privacy' && (
+              <Card>
+                <h2 className="text-lg font-semibold text-foreground mb-6">Privacy Settings</h2>
+                <div className="space-y-4">
+                  {[
+                    { id: 'private', label: 'Private account', desc: 'Only approved followers can see your content' },
+                    { id: 'activity', label: 'Show activity status', desc: 'Let others see when you were last active' },
+                    { id: 'readReceipts', label: 'Read receipts', desc: 'Let others know when you\'ve read their memos' },
+                  ].map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between p-4 bg-muted/30 rounded-xl"
+                    >
+                      <div>
+                        <p className="font-medium text-foreground">{item.label}</p>
+                        <p className="text-sm text-muted-foreground">{item.desc}</p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" className="sr-only peer" />
+                        <div className="w-11 h-6 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+
+            {/* Ads Tab */}
+            {activeTab === 'ads' && (
+              <Card>
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground">Ad Analytics</h2>
+                    <p className="text-sm text-muted-foreground">Track the performance of your sponsored posts.</p>
+                  </div>
+                  <Button onClick={() => router.push('/create?type=adpost')}>Create Ad</Button>
+                </div>
+
+                {adsLoading && (
+                  <div className="text-sm text-muted-foreground">Loading analytics…</div>
+                )}
+
+                {!adsLoading && user?.role === 'SUPERUSER' && (
+                  <div className="space-y-4">
+                    {adminAds.length === 0 ? (
+                      <div className="text-sm text-muted-foreground">No ads yet.</div>
+                    ) : (
+                      adminAds.map((ad) => (
+                        <div
+                          key={ad.id}
+                          className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/20 p-4"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Avatar
+                              src={ad.author?.avatar}
+                              name={ad.author?.displayName || 'User'}
+                              size="md"
+                            />
+                            <div>
+                              <div className="font-medium text-foreground">
+                                {ad.title || 'Untitled Ad'}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {ad.author?.displayName || 'Unknown'} · {ad.status || 'PENDING'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={clsx(
+                                'text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full',
+                                ad.status === 'APPROVED'
+                                  ? 'bg-emerald-500/10 text-emerald-500'
+                                  : ad.status === 'REJECTED'
+                                    ? 'bg-red-500/10 text-red-500'
+                                    : 'bg-yellow-500/10 text-yellow-500'
+                              )}
+                            >
+                              {ad.status || 'PENDING'}
+                            </span>
+                            <Button
+                              size="sm"
+                              variant={ad.status === 'APPROVED' ? 'outline' : 'primary'}
+                              onClick={async () => {
+                                if (!ad.id) return;
+                                if (ad.status === 'APPROVED') {
+                                  await adposts.reject(ad.id);
+                                } else {
+                                  await adposts.approve(ad.id);
+                                }
+                                const refreshed = await adposts.adminList();
+                                setAdminAds(refreshed.data || []);
+                              }}
+                            >
+                              {ad.status === 'APPROVED' ? 'Deactivate' : 'Activate'}
+                            </Button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {!adsLoading && user?.role !== 'SUPERUSER' && adsData && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="rounded-xl border border-border bg-muted/30 p-4">
+                        <div className="text-xs uppercase tracking-wide text-muted-foreground">Total Views</div>
+                        <div className="text-2xl font-semibold text-foreground">{adsData.totals.views}</div>
+                      </div>
+                      <div className="rounded-xl border border-border bg-muted/30 p-4">
+                        <div className="text-xs uppercase tracking-wide text-muted-foreground">Total Clicks</div>
+                        <div className="text-2xl font-semibold text-foreground">{adsData.totals.clicks}</div>
+                      </div>
+                      <div className="rounded-xl border border-border bg-muted/30 p-4">
+                        <div className="text-xs uppercase tracking-wide text-muted-foreground">CTR</div>
+                        <div className="text-2xl font-semibold text-foreground">
+                          {adsData.totals.views
+                            ? `${((adsData.totals.clicks / adsData.totals.views) * 100).toFixed(1)}%`
+                            : '0%'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground mb-3">Your Ad Posts</h3>
+                      {adsData.ads.length === 0 ? (
+                        <div className="text-sm text-muted-foreground">No ad posts yet.</div>
+                      ) : (
+                        <div className="space-y-3">
+                          {adsData.ads.map((ad) => (
+                            <div
+                              key={ad.id}
+                              className="flex flex-col gap-2 rounded-xl border border-border bg-muted/20 p-4"
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="font-medium text-foreground">
+                                  {ad.title || 'Untitled Ad'}
+                                </div>
+                                <span
+                                  className={clsx(
+                                    'text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full',
+                                    ad.status === 'APPROVED'
+                                      ? 'bg-emerald-500/10 text-emerald-500'
+                                      : ad.status === 'REJECTED'
+                                        ? 'bg-red-500/10 text-red-500'
+                                        : 'bg-yellow-500/10 text-yellow-500'
+                                  )}
+                                >
+                                  {ad.status || 'PENDING'}
+                                </span>
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                Views: {ad.viewCount ?? 0} · Clicks: {ad.clickCount ?? 0}
+                              </div>
+                              {ad.linkUrl && (
+                                <a
+                                  href={ad.linkUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-xs text-primary underline"
+                                >
+                                  {ad.linkUrl}
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

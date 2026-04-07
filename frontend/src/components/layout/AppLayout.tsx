@@ -1,0 +1,670 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { LeftSidebar } from "./LeftSidebar";
+import { RightSidebar } from "./RightSidebar";
+import { useAuthStore } from "@/store/auth";
+import { notifications, users, type UserProfile } from "@/lib/api";
+import { Button } from "@/components/ui";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Avatar } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useAppTheme } from "@/lib/appTheme";
+import { LogIn, LogOut, Moon, MoreHorizontal, Plus, PlusCircle, Search, Sun, X } from "lucide-react";
+
+interface AppLayoutProps {
+  children: React.ReactNode;
+  showRightSidebar?: boolean;
+}
+
+const NOTIFICATION_PROMPT_DECISION_KEY = "thevote_notification_prompt_decision";
+const NOTIFICATION_PROMPT_REMIND_AT_KEY = "thevote_notification_prompt_remind_at";
+const NOTIFICATION_PROMPT_FORCE_KEY = "thevote_notification_prompt_force";
+const REMIND_LATER_MS = 3 * 24 * 60 * 60 * 1000;
+
+type ProfileCounts = UserProfile & {
+  primersCount?: number;
+  primerCount?: number;
+  draftsCount?: number;
+  draftCount?: number;
+};
+
+export default function AppLayout({ children, showRightSidebar = true }: AppLayoutProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isMemosPage = pathname.startsWith("/memos");
+  const isTheFloorPage = pathname.startsWith("/the-floor");
+  const isHomeFeedPage = pathname === "/" || pathname === "/feed";
+  const usesFeedLikeScrollBehavior = !isMemosPage && !isTheFloorPage;
+  
+  const { user, isAuthenticated, logout } = useAuthStore();
+  const { theme, toggle } = useAppTheme();
+  const isDark = theme === "dark";
+  const [activeNav, setActiveNav] = useState("home");
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [showGuestPrompt, setShowGuestPrompt] = useState(false);
+  const [guestDismissed, setGuestDismissed] = useState(false);
+  const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
+  const [isNotificationPromptBusy, setIsNotificationPromptBusy] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [hideMobileHeader, setHideMobileHeader] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const lastMobileScrollTopRef = useRef(0);
+
+  // Fetch profile counts once we have a user id
+  useEffect(() => {
+  if (!user?.id || profile?.id === user.id) return;
+
+  let cancelled = false;
+
+  users
+    .getById(user.id)
+    .then((res) => {
+      if (!cancelled) setProfile(res.data);
+    })
+    .catch(() => {
+      if (!cancelled) setProfile(null);
+    });
+
+  return () => {
+    cancelled = true;
+  };
+}, [user?.id, profile?.id]);
+
+
+  // Update active nav based on pathname
+  useEffect(() => {
+    if (pathname.startsWith("/feed/explore")) setActiveNav("explore");
+    else if (pathname.startsWith("/feed")) setActiveNav("home");
+    else if (pathname.startsWith("/the-floor")) setActiveNav("the_floor");
+    else if (pathname.startsWith("/ballot-box") || pathname.startsWith("/ballot_box"))
+    setActiveNav("ballot_box");
+    else if (pathname.startsWith("/search")) setActiveNav("search");
+    else if (pathname.startsWith("/primers")) setActiveNav("primers");
+    else if (pathname.startsWith("/drafts")) setActiveNav("drafts");
+    else if (pathname.startsWith("/propositions")) setActiveNav("propositions");
+    else if (pathname.startsWith("/memos")) setActiveNav("memos");
+    else if (pathname.startsWith("/notifications")) setActiveNav("notifications");
+    else if (pathname.startsWith("/profile")) setActiveNav("profile");
+    else if (pathname.startsWith("/settings")) setActiveNav("settings");
+    else if (pathname.startsWith("/create")) setActiveNav("create");
+    else if (pathname.startsWith("/posts")) setActiveNav("home");
+  }, [pathname]);
+
+  useEffect(() => {
+    if (isAuthenticated || guestDismissed) {
+      setShowGuestPrompt(false);
+      return;
+    }
+    if (pathname.startsWith("/auth")) return;
+    const timer = setTimeout(() => setShowGuestPrompt(true), 35000);
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, guestDismissed, pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setShowNotificationPrompt(false);
+      return;
+    }
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      return;
+    }
+
+    const browserPermission = Notification.permission;
+    if (browserPermission === "granted") {
+      window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "granted");
+      setShowNotificationPrompt(false);
+      return;
+    }
+    if (browserPermission === "denied") {
+      window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "denied");
+      setShowNotificationPrompt(false);
+      return;
+    }
+
+    const forcePrompt = window.localStorage.getItem(NOTIFICATION_PROMPT_FORCE_KEY) === "1";
+    const decision = window.localStorage.getItem(NOTIFICATION_PROMPT_DECISION_KEY) || "";
+    if (decision === "denied" || decision === "granted") {
+      setShowNotificationPrompt(false);
+      return;
+    }
+
+    const remindAtRaw = window.localStorage.getItem(NOTIFICATION_PROMPT_REMIND_AT_KEY) || "";
+    const remindAt = Number(remindAtRaw || "0");
+    const now = Date.now();
+    if (!forcePrompt && Number.isFinite(remindAt) && remindAt > now) {
+      setShowNotificationPrompt(false);
+      return;
+    }
+
+    if (forcePrompt) {
+      window.localStorage.removeItem(NOTIFICATION_PROMPT_FORCE_KEY);
+    }
+    setShowNotificationPrompt(true);
+  }, [isAuthenticated, pathname]);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!usesFeedLikeScrollBehavior) {
+      setHideMobileHeader(false);
+      window.dispatchEvent(
+        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
+      );
+      return;
+    }
+
+    const onFeedScroll = (event: Event) => {
+      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
+      setHideMobileHeader(Boolean(customEvent.detail?.hideHeader));
+    };
+
+    const onAnyScroll = (event: Event) => {
+      if (isHomeFeedPage) return;
+      const target = event.target as HTMLElement | null;
+      if (!target || typeof target.scrollTop !== "number") return;
+      if (target.scrollHeight <= target.clientHeight) return;
+
+      const currentTop = target.scrollTop;
+      const previousTop = lastMobileScrollTopRef.current;
+      const delta = currentTop - previousTop;
+      if (Math.abs(delta) < 6) return;
+
+      // Avoid header hide/show oscillation near the bottom where height changes can clamp scrollTop.
+      const maxTop = target.scrollHeight - target.clientHeight;
+      const nearBottom = maxTop > 0 && currentTop >= maxTop - 16;
+      if (nearBottom) {
+        lastMobileScrollTopRef.current = currentTop;
+        return;
+      }
+
+      const shouldHide = currentTop > 8 && delta > 0;
+      setHideMobileHeader(shouldHide);
+      window.dispatchEvent(
+        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: shouldHide } })
+      );
+      lastMobileScrollTopRef.current = currentTop;
+    };
+
+    lastMobileScrollTopRef.current = 0;
+    window.addEventListener("feed-mobile-scroll", onFeedScroll as EventListener);
+    document.addEventListener("scroll", onAnyScroll, true);
+    return () => {
+      window.removeEventListener("feed-mobile-scroll", onFeedScroll as EventListener);
+      document.removeEventListener("scroll", onAnyScroll, true);
+      setHideMobileHeader(false);
+      window.dispatchEvent(
+        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
+      );
+      lastMobileScrollTopRef.current = 0;
+    };
+  }, [isHomeFeedPage, usesFeedLikeScrollBehavior]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!isAuthenticated) {
+      setUnreadNotifications(0);
+      return;
+    }
+
+    const loadUnreadNotifications = async () => {
+      try {
+        const response = await notifications.getFeed(1, 100);
+        const unread = (response.data || []).reduce(
+          (sum, notification) => sum + (notification.isRead ? 0 : 1),
+          0
+        );
+        if (!cancelled) setUnreadNotifications(unread);
+      } catch {
+        if (!cancelled) setUnreadNotifications(0);
+      }
+    };
+
+    loadUnreadNotifications();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, pathname]);
+
+  const handleGuestLogin = () => {
+    setShowGuestPrompt(false);
+    router.push("/auth/login");
+  };
+
+  const handleGuestSignup = () => {
+    setShowGuestPrompt(false);
+    router.push("/auth/register");
+  };
+
+  const handleGuestContinue = () => {
+    setShowGuestPrompt(false);
+    setGuestDismissed(true);
+  };
+
+  const handleNotificationGrant = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setShowNotificationPrompt(false);
+      return;
+    }
+    setIsNotificationPromptBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "granted");
+        window.localStorage.removeItem(NOTIFICATION_PROMPT_REMIND_AT_KEY);
+        setShowNotificationPrompt(false);
+        return;
+      }
+      if (permission === "denied") {
+        window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "denied");
+        window.localStorage.removeItem(NOTIFICATION_PROMPT_REMIND_AT_KEY);
+        setShowNotificationPrompt(false);
+        return;
+      }
+      window.localStorage.setItem(
+        NOTIFICATION_PROMPT_REMIND_AT_KEY,
+        String(Date.now() + REMIND_LATER_MS)
+      );
+      setShowNotificationPrompt(false);
+    } catch {
+      window.localStorage.setItem(
+        NOTIFICATION_PROMPT_REMIND_AT_KEY,
+        String(Date.now() + REMIND_LATER_MS)
+      );
+      setShowNotificationPrompt(false);
+    } finally {
+      setIsNotificationPromptBusy(false);
+    }
+  };
+
+  const handleNotificationDeny = () => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(NOTIFICATION_PROMPT_DECISION_KEY, "denied");
+      window.localStorage.removeItem(NOTIFICATION_PROMPT_REMIND_AT_KEY);
+    }
+    setShowNotificationPrompt(false);
+  };
+
+  const handleNotificationRemindLater = () => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(
+        NOTIFICATION_PROMPT_REMIND_AT_KEY,
+        String(Date.now() + REMIND_LATER_MS)
+      );
+    }
+    setShowNotificationPrompt(false);
+  };
+
+  // ✅ tolerate backend field naming differences
+  const profileCounts = profile as ProfileCounts | null;
+  const primersCount =
+    profileCounts?.primersCount ??
+    profileCounts?.primerCount ??
+    0;
+  const draftsCount =
+    profileCounts?.draftsCount ??
+    profileCounts?.draftCount ??
+    0;
+  const totalDraftsCount = draftsCount + primersCount;
+
+  const currentUser = {
+    id: user?.id || "guest",
+    name: user?.displayName || "Guest User",
+    username: user?.username ? `@${user.username}` : "@guest",
+    avatar: user?.avatar || "",
+    followers: profile?.followersCount ?? 0,
+    following: profile?.followingCount ?? 0,
+    posts: profile?.postsCount ?? 0,
+    primers: primersCount,
+    drafts: totalDraftsCount,
+    propositions: profile?.propositionsCount ?? 0,
+    votes: profile?.votesCount ?? 0,
+  };
+
+  const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
+    home: { inactive: "/nav/home_i.png", active: "/nav/home_a.png", darkInactive: "/nav/home_iw.png" },
+    propositions: { inactive: "/nav/props_i.png", active: "/nav/props_a.png", darkInactive: "/nav/props_iw.png" },
+    primers: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+    drafts: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+    explore: { inactive: "/nav/trend_i.png", active: "/nav/trend_a.png", darkInactive: "/nav/trend_iw.png" },
+    the_floor: { inactive: "/nav/video_i.png", active: "/nav/video_a.png", darkInactive: "/nav/video_iw.png" },
+    ballot_box: { inactive: "/nav/vote_i.png", active: "/nav/vote_a.png", darkInactive: "/nav/vote_iw.png" },
+    associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkInactive: "/nav/associates_iw.png" },
+    settings: { inactive: "/nav/settings_i.png", active: "/nav/settings_a.png", darkInactive: "/nav/settings_iw.png" },
+    memos: { inactive: "/nav/messaging_i.png", active: "/nav/messaging_a.png", darkInactive: "/nav/messaging_iw.png" },
+    search: { inactive: "/nav/search_i.png", active: "/nav/search_a.png", darkInactive: "/nav/search_iw.png" },
+    notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkInactive: "/nav/notifications_iw.png" },
+    create: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+  };
+
+  const navItems = [
+    { id: "home", label: "Home", href: "/feed" },
+    { id: "explore", label: "Explore", href: "/feed/explore" },
+    { id: "ballot_box", label: "Ballot Box", href: "/ballot-box" },
+    { id: "the_floor", label: "The Floor", href: "/the-floor" },
+    { id: "search", label: "Search", href: "/search" },
+    { id: "drafts", label: "Drafts", href: "/drafts" },
+    { id: "propositions", label: "Propositions", href: "/propositions" },
+    { id: "memos", label: "Memos", href: "/memos" },
+    { id: "notifications", label: "Notifications", href: "/notifications" },
+    { id: "associates", label: "Associates", href: "/associates" },
+    { id: "settings", label: "Settings", href: "/settings" },
+  ];
+
+  const navIconSrc = (id: string, isActive: boolean): string | null => {
+    const iconSet = navIcons[id];
+    if (!iconSet) return null;
+    if (isActive) return isDark ? iconSet.darkActive ?? iconSet.active : iconSet.active;
+    return isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
+  };
+
+  const handleMobileAuthButton = async () => {
+    setMobileNavOpen(false);
+    if (!isAuthenticated) {
+      router.push("/auth/login");
+      return;
+    }
+    try {
+      await Promise.resolve(logout());
+    } finally {
+      router.push("/auth/login");
+    }
+  };
+
+  const handleMobileCreate = (e: React.MouseEvent) => {
+    if (isAuthenticated) return;
+    e.preventDefault();
+    setMobileNavOpen(false);
+    router.push("/auth/login");
+  };
+
+  return (
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
+      <header
+        className={`lg:hidden overflow-hidden bg-card/95 backdrop-blur transition-all duration-300 ease-out ${
+          usesFeedLikeScrollBehavior && hideMobileHeader && !mobileNavOpen
+            ? 'max-h-0 opacity-0 -translate-y-2 border-b-0 pointer-events-none'
+            : 'max-h-28 opacity-100 translate-y-0 border-b border-border/80'
+        }`}
+      >
+        <div className="h-14 px-3 flex items-center justify-between">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+              className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+            >
+              <MoreHorizontal className="w-5 h-5" />
+            </button>
+            <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/icon_tv_logo_32x32.png" alt="The Vote logo" className="w-6 h-6 shrink-0" />
+              <span>The Vote</span>
+            </Link>
+          </div>
+          <div className="flex items-center gap-1">
+            <Link
+              href="/ballot-box"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Ballot Box"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={navIconSrc("ballot_box", activeNav === "ballot_box") ?? "/nav/vote_i.png"} alt="Ballot Box" className="w-5 h-5" />
+            </Link>
+            <Link
+              href="/memos"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Memos"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={navIconSrc("memos", activeNav === "memos") ?? "/nav/messaging_i.png"} alt="Memos" className="w-5 h-5" />
+            </Link>
+            <Link
+              href="/search"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Search"
+            >
+              <Search className="w-5 h-5" />
+            </Link>
+            <Link
+              href="/create"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Create"
+            >
+              <Plus className="w-5 h-5" />
+            </Link>
+          </div>
+        </div>
+        <div className="h-12 px-3 border-t border-border/70 flex items-center justify-between">
+          <Link href="/feed" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("home", activeNav === "home") ?? "/nav/home_i.png"} alt="Home" className="w-5 h-5" />
+          </Link>
+          <Link href="/the-floor" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="The Floor">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/video_i.png"} alt="The Floor" className="w-5 h-5" />
+          </Link>
+          <Link href="/feed/explore" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Explore">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("explore", activeNav === "explore") ?? "/nav/trend_i.png"} alt="Explore" className="w-5 h-5" />
+          </Link>
+          <Link href="/associates" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Associates">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("associates", activeNav === "associates") ?? "/nav/associates_i.png"} alt="Associates" className="w-5 h-5" />
+          </Link>
+            <Link href="/notifications" className="relative h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Notifications">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={navIconSrc("notifications", activeNav === "notifications") ?? "/nav/notifications_i.png"} alt="Notifications" className="w-5 h-5" />
+              {unreadNotifications > 0 ? (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                  {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                </span>
+              ) : null}
+            </Link>
+          <Link href="/settings" className="rounded-full hover:ring-2 hover:ring-primary/40 transition-all" aria-label="Settings">
+            <Avatar src={user?.avatar || ""} name={user?.displayName || "User"} size="sm" />
+          </Link>
+        </div>
+      </header>
+      {mobileNavOpen && (
+        <div className="lg:hidden fixed inset-0 z-50">
+          <button
+            type="button"
+            aria-label="Close navigation overlay"
+            className="absolute inset-0 bg-black/45"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="absolute left-0 top-0 h-full w-[84%] max-w-[320px] bg-card border-r border-border shadow-2xl p-4 flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <p className="flex items-center gap-2 text-lg font-bold text-primary">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icons/icon_tv_logo_32x32.png" alt="The Vote logo" className="w-6 h-6 shrink-0" />
+                <span>The Vote</span>
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggle()}
+                  aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+                  className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+                >
+                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide -mx-2 px-2">
+              <nav className="flex flex-col gap-2">
+                {navItems.map((item) => {
+                  const iconSet = navIcons[item.id];
+                  let iconSrc: string | null = null;
+                  if (iconSet) {
+                    if (activeNav === item.id) {
+                      iconSrc = isDark ? iconSet.darkActive ?? iconSet.active : iconSet.active;
+                    } else {
+                      iconSrc = isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
+                    }
+                  }
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => {
+                        setMobileNavOpen(false);
+                        setActiveNav(item.id);
+                      }}
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors group"
+                    >
+                      <Checkbox
+                        checked={activeNav === item.id}
+                        className="relative -top-1 w-7 h-7 border-0 custom-checkbox checkbox-no-bg"
+                      />
+                      {iconSrc ? <img src={iconSrc} alt="" className="w-5 h-5" /> : null}
+                      <span className="font-medium text-foreground group-hover:text-primary">
+                        {item.label}
+                      </span>
+                      {item.id === "notifications" && unreadNotifications > 0 ? (
+                        <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                          {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="pt-4">
+                <Link href="/create" onClick={() => setMobileNavOpen(false)}>
+                  <button
+                    onClick={handleMobileCreate}
+                    className={[
+                      "w-full flex items-center justify-center gap-2 font-medium py-3 px-4 rounded-xl transition-all",
+                      isAuthenticated
+                        ? "bg-primary hover:bg-primary/90 text-primary-foreground hover:shadow-glow"
+                        : "bg-muted text-muted-foreground cursor-pointer hover:bg-muted/80",
+                    ].join(" ")}
+                    title={isAuthenticated ? "Create" : "Login to create"}
+                  >
+                    <PlusCircle className="w-5 h-5" />
+                    <span>Create</span>
+                  </button>
+                </Link>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-border">
+              <button
+                onClick={handleMobileAuthButton}
+                className={[
+                  "flex items-center gap-3 px-4 py-3 rounded-xl w-full transition-all",
+                  isAuthenticated
+                    ? "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90",
+                ].join(" ")}
+              >
+                {isAuthenticated ? (
+                  <>
+                    <LogOut className="w-5 h-5" />
+                    <span>Logout</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-5 h-5" />
+                    <span>Login / Register</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      <Dialog open={showGuestPrompt} onOpenChange={(open) => setShowGuestPrompt(open)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Join The Vote</DialogTitle>
+            <DialogDescription>
+              Create an account to follow, comment, vote, and connect. Or keep browsing as a guest.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button onClick={handleGuestLogin}>Sign in</Button>
+            <Button variant="secondary" onClick={handleGuestSignup}>
+              Sign up
+            </Button>
+            <Button variant="ghost" onClick={handleGuestContinue}>
+              Continue browsing as guest
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showNotificationPrompt} onOpenChange={setShowNotificationPrompt}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Enable Notifications?</DialogTitle>
+            <DialogDescription>
+              Get call and activity alerts in your browser. You can choose now or be reminded in 3 days.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button onClick={handleNotificationGrant} isLoading={isNotificationPromptBusy}>
+              Grant
+            </Button>
+            <Button variant="secondary" onClick={handleNotificationDeny} disabled={isNotificationPromptBusy}>
+              Deny
+            </Button>
+            <Button variant="ghost" onClick={handleNotificationRemindLater} disabled={isNotificationPromptBusy}>
+              Remind me later
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <main
+        className={`flex-1 flex justify-center px-3 lg:px-4 min-h-0 ${
+          isHomeFeedPage ? 'pt-0 pb-2 lg:py-2' : 'py-2'
+        }`}
+      >
+        <div className="flex gap-1.5 h-full w-full max-w-[1400px]">
+          <LeftSidebar
+            user={currentUser}
+            activeNav={activeNav}
+            onNavChange={setActiveNav}
+            unreadNotifications={unreadNotifications}
+          />
+          <div className="hidden lg:flex w-[3px] items-stretch gap-px">
+            <div className="w-px bg-gradient-to-b from-emerald-400/55 via-emerald-500/25 to-transparent rounded-full" />
+            <div className="w-px bg-gradient-to-b from-emerald-400/35 via-emerald-500/15 to-transparent rounded-full" />
+          </div>
+          <div
+            className={`flex flex-col min-h-0 min-w-0 overflow-y-auto scrollbar-hide ${
+              isMemosPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-3xl"
+            }`}
+          >
+            {children}
+          </div>
+          {showRightSidebar && (
+            <>
+              <div className="hidden xl:flex w-[3px] items-stretch gap-px">
+                <div className="w-px bg-gradient-to-b from-emerald-400/55 via-emerald-500/25 to-transparent rounded-full" />
+                <div className="w-px bg-gradient-to-b from-emerald-400/35 via-emerald-500/15 to-transparent rounded-full" />
+              </div>
+              <RightSidebar />
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
