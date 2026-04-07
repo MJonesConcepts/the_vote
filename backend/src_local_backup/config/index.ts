@@ -1,0 +1,117 @@
+import dotenv from 'dotenv';
+
+dotenv.config();
+import type { Secret, SignOptions } from "jsonwebtoken";
+
+// Validate critical environment variables in production
+if (process.env.NODE_ENV === 'production') {
+  const requiredEnvVars = [
+    'DATABASE_URL',
+    'JWT_SECRET',
+    'JWT_REFRESH_SECRET',
+    'REDIS_URL',
+  ];
+
+  const missingEnvVars = requiredEnvVars.filter(
+    (envVar) => !process.env[envVar] || process.env[envVar]?.includes('your-super-secret')
+  );
+
+  if (missingEnvVars.length > 0) {
+    throw new Error(
+      `Missing or invalid required environment variables in production: ${missingEnvVars.join(', ')}`
+    );
+  }
+}
+
+export const config = {
+  // Server
+  nodeEnv: process.env.NODE_ENV || 'development',
+  port: parseInt(process.env.PORT || '3001', 10),
+  apiVersion: process.env.API_VERSION || 'v1',
+
+  // Database
+  databaseUrl: process.env.DATABASE_URL || '',
+
+  // Redis
+  redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
+  redisEnabled:
+    (process.env.REDIS_DISABLED || '').toLowerCase() !== 'true' &&
+    (process.env.REDIS_URL || '').toLowerCase() !== 'disabled',
+
+  // JWT
+  jwt: {
+    secret: (process.env.JWT_SECRET || "your-super-secret-jwt-key") as Secret,
+    refreshSecret: (process.env.JWT_REFRESH_SECRET || "your-super-secret-refresh-key") as Secret,
+
+    // jsonwebtoken types expect: SignOptions["expiresIn"]
+    expiresIn: (process.env.JWT_EXPIRES_IN || "15m") as SignOptions["expiresIn"],
+    refreshExpiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || "7d") as SignOptions["expiresIn"],
+  },
+
+  // Cloudinary
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+    apiKey: process.env.CLOUDINARY_API_KEY || '',
+    apiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  },
+
+  // Email
+  email: {
+    host: process.env.SMTP_HOST || '',
+    port: parseInt(process.env.SMTP_PORT || '587', 10),
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.EMAIL_FROM || 'noreply@thevote.app',
+  },
+
+  // Push Notifications
+  vapid: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+  },
+
+  // Rate Limiting
+  rateLimit: {
+    windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
+    maxRequests: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100', 10),
+  },
+
+  // Voting System
+  voting: {
+    primerYayThreshold: parseInt(process.env.PRIMER_YAY_THRESHOLD || '10', 10),
+    propositionVotingPeriodDays: parseInt(process.env.PROPOSITION_VOTING_PERIOD_DAYS || '14', 10),
+  },
+
+  // CORS
+  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+
+  // Stories
+  storyExpirationHours: 24,
+
+  // Pagination defaults
+  pagination: {
+    defaultLimit: 20,
+    maxLimit: 100,
+  },
+
+  // Superuser / Admin
+  superuser: {
+    email: process.env.SUPERUSER_EMAIL || '',
+    username: process.env.SUPERUSER_USERNAME || '',
+    password: process.env.SUPERUSER_PASSWORD || '',
+    displayName: process.env.SUPERUSER_DISPLAY_NAME || 'Superuser',
+    standardAvatar: process.env.SUPERUSER_STANDARD_AVATAR || '',
+    sponsoredAvatar: process.env.SUPERUSER_SPONSORED_AVATAR || '',
+  },
+
+  // Matrix (Element Call / Synapse)
+  matrix: {
+    baseUrl: process.env.MATRIX_BASE_URL || 'https://matrix.thevote.mariosonline.site',
+    userSecret: process.env.MATRIX_USER_SECRET || '',
+    deviceName: process.env.MATRIX_DEVICE_NAME || 'The Vote Memos',
+    rtcUrl: process.env.MATRIX_RTC_URL || 'https://mrtc.thevote.mariosonline.site',
+    rtcAuthUrl: process.env.MATRIX_RTC_AUTH_URL || '',
+  },
+};
+
+export default config;
