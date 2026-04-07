@@ -1,0 +1,211 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { clsx } from "clsx";
+import { Mail, Lock, Eye, EyeOff, ChevronRight } from "lucide-react";
+import { Card, Button, Input } from "@/components/ui";
+import { useAuthStore } from "@/store/auth";
+import { ApiError } from "@/lib/api";
+
+type LoginField = "emailOrUsername" | "password";
+
+export default function LoginPage() {
+  const router = useRouter();
+
+  // assuming your zustand store exposes `login`
+  const login = useAuthStore((s) => s.login);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  const [emailOrUsername, setEmailOrUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push("/feed");
+    }
+  }, [isAuthenticated, router]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const email = params.get("email");
+    if (email) setEmailOrUsername(email);
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setFieldErrors({});
+
+    if (!emailOrUsername.trim()) {
+      setFieldErrors({ emailOrUsername: "Email or username is required." });
+      setError("Please fix the highlighted field.");
+      return;
+    }
+
+    if (!password) {
+      setFieldErrors({ password: "Password is required." });
+      setError("Please fix the highlighted field.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // IMPORTANT: login() must store tokens + user inside the store (and localStorage)
+      await login(emailOrUsername, password);
+
+      router.push("/feed");
+     } catch (err) {
+      if (err instanceof ApiError) {
+        if (Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
+          const nextErrors: Partial<Record<LoginField, string>> = {};
+          for (const issue of err.body.errors) {
+            const rawField = String(issue?.field || "").replace(/^body\./, "");
+            const message = String(issue?.message || "Invalid value");
+            if (rawField === "emailOrUsername" || rawField === "email" || rawField === "username") {
+              nextErrors.emailOrUsername = message;
+            } else if (rawField === "password") {
+              nextErrors.password = message;
+            }
+          }
+          setFieldErrors(nextErrors);
+          setError("Please review the highlighted fields.");
+        } else {
+          // Login failures (e.g., invalid credentials) are not field-specific from backend.
+          setError(err.message);
+        }
+      } else {
+        setError('An unexpected error occurred');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
+    <Card className="p-8 max-w-xl mx-auto">
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold text-foreground mb-2">Welcome back</h1>
+        <p className="text-muted-foreground">Sign in to continue to The Vote</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {error && (
+          <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
+            <p>{error}</p>
+            {Object.entries(fieldErrors).filter(([, msg]) => Boolean(msg)).length > 0 && (
+              <ul className="mt-2 list-disc pl-5 space-y-1">
+                {Object.entries(fieldErrors)
+                  .filter(([, msg]) => Boolean(msg))
+                  .map(([field, msg]) => (
+                    <li key={field}>
+                      <strong>{field}:</strong> {msg}
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        <Input
+          label="Email or Username"
+          type="text"
+          placeholder="you@example.com or username"
+          value={emailOrUsername}
+          onChange={(e) => {
+            setEmailOrUsername(e.target.value);
+            setFieldErrors((prev) => ({ ...prev, emailOrUsername: undefined }));
+          }}
+          icon={<Mail className="w-5 h-5" />}
+          error={fieldErrors.emailOrUsername}
+          required
+        />
+
+        <div className="relative">
+          <Input
+            label="Password"
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            }}
+            icon={<Lock className="w-5 h-5" />}
+            error={fieldErrors.password}
+            required
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            className={clsx(
+              "absolute right-4 top-[38px] hover:text-foreground",
+              fieldErrors.password ? "text-destructive" : "text-muted-foreground"
+            )}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              className="w-4 h-4 rounded border-border bg-input text-primary focus:ring-primary"
+            />
+            <span className="text-sm text-muted-foreground">Remember me</span>
+          </label>
+
+          <Link href="/auth/forgot-password" className="text-sm text-primary hover:text-primary/80">
+            Forgot password?
+          </Link>
+        </div>
+
+        <Button type="submit" className="w-full gap-2" size="lg" isLoading={isLoading}>
+          Sign in
+          {!isLoading && <ChevronRight className="w-4 h-4" />}
+        </Button>
+      </form>
+
+      <div className="my-6 flex items-center gap-3">
+        <div className="flex-1 h-px bg-border" />
+        <span className="text-xs text-muted-foreground">Or sign in with</span>
+        <div className="flex-1 h-px bg-border" />
+      </div>
+
+      <div className="space-y-2">
+        <Button variant="outline" className="w-full" disabled={isLoading}>
+          Sign in with Google
+        </Button>
+        <Button variant="outline" className="w-full" disabled={isLoading}>
+          Sign in with GitHub
+        </Button>
+      </div>
+
+      <div className="mt-6 text-center">
+        <p className="text-muted-foreground">
+          Don&apos;t have an account?{" "}
+          <Link href="/auth/register" className="text-primary hover:text-primary/80 font-medium">
+            Sign up
+          </Link>
+        </p>
+      </div>
+
+      <div className="mt-8 p-4 bg-muted/50 rounded-xl border border-border">
+        <p className="text-xs text-muted-foreground mb-2">Demo credentials:</p>
+        <p className="text-sm text-foreground">Email: mario@thevote.app</p>
+        <p className="text-sm text-foreground">Password: Password123!</p>
+      </div>
+    </Card>
+    </div>
+  );
+}
