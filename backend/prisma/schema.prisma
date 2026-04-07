@@ -1,0 +1,836 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  mongoId              String?   @unique
+  email                String    @unique
+  username             String    @unique
+  displayName          String?
+  password             String
+  role                 String    @default("USER")
+  isVerified           Boolean   @default(false)
+  isPrivate            Boolean   @default(false)
+  isAnonymousMode      Boolean   @default(false)
+  emailVerified        Boolean   @default(false)
+  phoneVerified        Boolean   @default(false)
+  twoFactorEnabled     Boolean   @default(false)
+  twoFactorSecret      String?
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+  lastSeen             DateTime?
+  avatar               String?
+  bio                  String?
+  location             String?
+  website              String?
+  timeZone             String?
+  coverImage           String?
+  matrixAccessToken    String?
+  matrixUserId         String?
+  matrixDeviceId       String?
+  matrixTokenUpdatedAt DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  posts                   Post[]
+  drafts                  Draft[]
+  propositions            Proposition[]
+  votes                   Vote[]
+  comments                Comment[]
+  sentMemos               Memo[]
+  initiatedConversations  Conversation[]       @relation("ConvInitiator")
+  receivedConversations   Conversation[]       @relation("ConvReceiver")
+  channels                Channel[]
+  videos                  Video[]
+  playlists               Playlist[]
+  refreshTokens           RefreshToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  receivedNotifications   Notification[]       @relation("NotifReceiver")
+  sentNotifications       Notification[]       @relation("NotifSender")
+  adPosts                 AdPost[]             @relation("AdPostAuthor")
+  approvedAdPosts         AdPost[]             @relation("AdPostApprover")
+  adPostEvents            AdPostEvent[]
+  yays                    Yay[]
+  nays                    Nay[]
+  primers                 Primer[]
+  initiatedAssociates     Associate[]          @relation("AssocInitiator")
+  receivedAssociates      Associate[]          @relation("AssocReceiver")
+  followers               Follow[]             @relation("FollowingUser")
+  following               Follow[]             @relation("FollowerUser")
+  channelSubscriptions    ChannelSubscription[]
+  videoFavorites          VideoFavorite[]
+  videoYays               VideoYay[]
+  videoNays               VideoNay[]
+  channelYays             ChannelYay[]
+  channelNays             ChannelNay[]
+  externalContacts        ExternalContact[]
+  blocksInitiated         Block[]              @relation("BlockInitiator")
+  blocksReceived          Block[]              @relation("BlockTarget")
+  bookmarks               Bookmark[]
+  reports                 Report[]
+  sessions                Session[]
+  shares                  Share[]
+  stories                 Story[]
+  storyViews              StoryView[]
+  mentions                Mention[]
+  polls                   Poll[]
+  pollResponses           PollResponse[]
+  groupsCreated           Group[]
+  groupMemberships        GroupMember[]
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  mongoId     String?  @unique
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  postType    String?  @default("STANDARD")
+  content     String
+  mediaUrls   String[]
+  mediaTypes  String[]
+  visibility  String   @default("PUBLIC")
+  isAnonymous Boolean  @default(false)
+  isPinned    Boolean  @default(false)
+  isArchived  Boolean   @default(false)
+  archivedAt  DateTime?
+  viewCount   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  comments     Comment[]
+  postHashtags PostHashtag[]
+  shares       Share[]
+  bookmarks    Bookmark[]
+  mentions     Mention[]
+  yays         Yay[]
+  nays         Nay[]
+}
+
+model Draft {
+  id                String   @id @default(cuid())
+  mongoId           String?  @unique
+  authorId          String
+  author            User     @relation(fields: [authorId], references: [id])
+  title             String?
+  content           String
+  mediaUrls         String[]
+  mediaTypes        String[]
+  category          String?
+  tags              String[]
+  options           Json?
+  visibility        String   @default("PUBLIC")
+  isAnonymous       Boolean  @default(false)
+  allowTextResponse Boolean  @default(false)
+  viewCount         Int      @default(0)
+  status            String    @default("ACTIVE")
+  isArchived        Boolean   @default(false)
+  archivedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  draftHashtags DraftHashtag[]
+  yays          Yay[]
+  nays          Nay[]
+  comments      Comment[]
+  shares        Share[]
+  bookmarks     Bookmark[]
+}
+
+model Primer {
+  id                String    @id @default(cuid())
+  mongoId           String?   @unique
+  authorId          String
+  author            User      @relation(fields: [authorId], references: [id])
+  title             String
+  content           String
+  mediaUrls         String[]
+  mediaTypes        String[]
+  category          String?
+  tags              String[]
+  options           Json?
+  visibility        String    @default("PUBLIC")
+  isAnonymous       Boolean   @default(false)
+  allowTextResponse Boolean   @default(false)
+  viewCount         Int       @default(0)
+  status            String    @default("ACTIVE")
+  isArchived        Boolean   @default(false)
+  archivedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  propositions   Proposition[]
+  yays           Yay[]
+  nays           Nay[]
+  comments       Comment[]
+  shares         Share[]
+  bookmarks      Bookmark[]
+  primerHashtags PrimerHashtag[]
+}
+
+model Proposition {
+  id                String    @id @default(cuid())
+  mongoId           String?   @unique
+  propositionCode   String?
+  authorId          String
+  author            User      @relation(fields: [authorId], references: [id])
+  primerId          String?
+  primer            Primer?   @relation(fields: [primerId], references: [id])
+  title             String
+  content           String
+  mediaUrls         String[]
+  mediaTypes        String[]
+  category          String?
+  tags              String[]
+  hashtagIds        String[]
+  visibility        String    @default("PUBLIC")
+  isAnonymous       Boolean   @default(false)
+  allowTextResponse Boolean   @default(false)
+  viewCount         Int       @default(0)
+  status            String    @default("ACTIVE")
+  votingStartsAt    DateTime?
+  votingEndsAt      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  votes               Vote[]
+  options             VoteOption[]
+  propositionResult   PropositionResult?
+  propositionHashtags PropositionHashtag[]
+  yays                Yay[]
+  nays                Nay[]
+  comments            Comment[]
+  shares              Share[]
+  bookmarks           Bookmark[]
+  mentions            Mention[]
+}
+
+model VoteOption {
+  id            String      @id @default(cuid())
+  mongoId       String?     @unique
+  propositionId String
+  proposition   Proposition @relation(fields: [propositionId], references: [id])
+  text          String
+  order         Int         @default(0)
+  voteCount     Int         @default(0)
+  percentage    Float       @default(0)
+
+  votes Vote[]
+}
+
+model Vote {
+  id            String      @id @default(cuid())
+  mongoId       String?     @unique
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  propositionId String
+  proposition   Proposition @relation(fields: [propositionId], references: [id])
+  optionId      String
+  option        VoteOption  @relation(fields: [optionId], references: [id])
+  isAnonymous   Boolean     @default(false)
+  textResponse  String?
+  createdAt     DateTime    @default(now())
+}
+
+model Yay {
+  id            String       @id @default(cuid())
+  mongoId       String?      @unique
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  postId        String?
+  post          Post?        @relation(fields: [postId], references: [id])
+  draftId       String?
+  draft         Draft?       @relation(fields: [draftId], references: [id])
+  primerId      String?
+  primer        Primer?      @relation(fields: [primerId], references: [id])
+  propositionId String?
+  proposition   Proposition? @relation(fields: [propositionId], references: [id])
+  videoId       String?
+  video         Video?       @relation(fields: [videoId], references: [id])
+  commentId     String?
+  comment       Comment?     @relation(fields: [commentId], references: [id])
+  createdAt     DateTime     @default(now())
+}
+
+model Nay {
+  id            String       @id @default(cuid())
+  mongoId       String?      @unique
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  postId        String?
+  post          Post?        @relation(fields: [postId], references: [id])
+  draftId       String?
+  draft         Draft?       @relation(fields: [draftId], references: [id])
+  primerId      String?
+  primer        Primer?      @relation(fields: [primerId], references: [id])
+  propositionId String?
+  proposition   Proposition? @relation(fields: [propositionId], references: [id])
+  videoId       String?
+  video         Video?       @relation(fields: [videoId], references: [id])
+  commentId     String?
+  comment       Comment?     @relation(fields: [commentId], references: [id])
+  createdAt     DateTime     @default(now())
+}
+
+model Associate {
+  id          String   @id @default(cuid())
+  mongoId     String?  @unique
+  initiatorId String
+  initiator   User     @relation("AssocInitiator", fields: [initiatorId], references: [id])
+  receiverId  String
+  receiver    User     @relation("AssocReceiver", fields: [receiverId], references: [id])
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  mongoId     String?  @unique
+  followerId  String
+  follower    User     @relation("FollowerUser", fields: [followerId], references: [id])
+  followingId String
+  following   User     @relation("FollowingUser", fields: [followingId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+}
+
+model Comment {
+  id            String       @id @default(cuid())
+  mongoId       String?      @unique
+  authorId      String
+  author        User         @relation(fields: [authorId], references: [id])
+  postId        String?
+  post          Post?        @relation(fields: [postId], references: [id])
+  draftId       String?
+  draft         Draft?       @relation(fields: [draftId], references: [id])
+  primerId      String?
+  primer        Primer?      @relation(fields: [primerId], references: [id])
+  propositionId String?
+  proposition   Proposition? @relation(fields: [propositionId], references: [id])
+  videoId       String?
+  video         Video?       @relation(fields: [videoId], references: [id])
+  parentId      String?
+  parent        Comment?     @relation("CommentReplies", fields: [parentId], references: [id])
+  replies       Comment[]    @relation("CommentReplies")
+  content       String
+  mediaUrls     String[]
+  isAnonymous   Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  yays Yay[]
+  nays Nay[]
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  mongoId    String?  @unique
+  receiverId String
+  receiver   User     @relation("NotifReceiver", fields: [receiverId], references: [id])
+  senderId   String?
+  sender     User?    @relation("NotifSender", fields: [senderId], references: [id])
+  type       String
+  title      String?
+  body       String?
+  data       Json?
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+  mongoId     String?   @unique
+  initiatorId String
+  initiator   User      @relation("ConvInitiator", fields: [initiatorId], references: [id])
+  receiverId  String
+  receiver    User      @relation("ConvReceiver", fields: [receiverId], references: [id])
+  lastMemoAt    DateTime?
+  matrixRoomId  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  memos Memo[]
+}
+
+model Memo {
+  id             String        @id @default(cuid())
+  mongoId        String?       @unique
+  senderId       String
+  sender         User          @relation(fields: [senderId], references: [id])
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id])
+  groupId        String?
+  group          Group?        @relation("GroupMemos", fields: [groupId], references: [id])
+  replyToId      String?
+  replyTo        Memo?         @relation("MemoReplies", fields: [replyToId], references: [id])
+  replies        Memo[]        @relation("MemoReplies")
+  content        String?
+  mediaUrls      String[]
+  mediaTypes     String[]
+  memoType       String        @default("text")
+  isEdited       Boolean       @default(false)
+  isDeleted      Boolean       @default(false)
+  readBy         String[]
+  deliveredTo    String[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Channel {
+  id          String   @id @default(cuid())
+  mongoId     String?  @unique
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  name        String
+  slug        String   @unique
+  description String?
+  avatar      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  videos               Video[]
+  channelSubscriptions ChannelSubscription[]
+  channelYays          ChannelYay[]
+  channelNays          ChannelNay[]
+}
+
+model Video {
+  id              String   @id @default(cuid())
+  mongoId         String?  @unique
+  channelId       String
+  channel         Channel  @relation(fields: [channelId], references: [id])
+  uploaderId      String
+  uploader        User     @relation(fields: [uploaderId], references: [id])
+  title           String
+  description     String?
+  mediaUrl        String?
+  mediaType       String?
+  thumbnailUrl    String?
+  durationSeconds Int?
+  category        String?
+  viewCount       Int      @default(0)
+  isPublic        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  comments       Comment[]
+  playlistItems  PlaylistItem[]
+  videoFavorites VideoFavorite[]
+  videoYays      VideoYay[]
+  videoNays      VideoNay[]
+  yays           Yay[]
+  nays           Nay[]
+}
+
+model Playlist {
+  id          String   @id @default(cuid())
+  mongoId     String?  @unique
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  title       String
+  description String?
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items PlaylistItem[]
+}
+
+model PlaylistItem {
+  id         String   @id @default(cuid())
+  mongoId    String?  @unique
+  playlistId String
+  playlist   Playlist @relation(fields: [playlistId], references: [id])
+  videoId    String
+  video      Video    @relation(fields: [videoId], references: [id])
+  order      Int      @default(0)
+  addedAt    DateTime @default(now())
+}
+
+model ChannelSubscription {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  channelId String
+  channel   Channel  @relation(fields: [channelId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, userId])
+}
+
+model VideoFavorite {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  videoId   String
+  video     Video    @relation(fields: [videoId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([videoId, userId])
+}
+
+model VideoYay {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  videoId   String
+  video     Video    @relation(fields: [videoId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([videoId, userId])
+}
+
+model VideoNay {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  videoId   String
+  video     Video    @relation(fields: [videoId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([videoId, userId])
+}
+
+model ChannelYay {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  channelId String
+  channel   Channel  @relation(fields: [channelId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, userId])
+}
+
+model ChannelNay {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  channelId String
+  channel   Channel  @relation(fields: [channelId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, userId])
+}
+
+model AdPost {
+  id           String    @id @default(cuid())
+  mongoId      String?   @unique
+  authorId     String
+  author       User      @relation("AdPostAuthor", fields: [authorId], references: [id])
+  approvedById String?
+  approvedBy   User?     @relation("AdPostApprover", fields: [approvedById], references: [id])
+  title        String?
+  content      String
+  mediaUrls    String[]
+  mediaTypes   String[]
+  linkUrl      String?
+  visibility   String    @default("PUBLIC")
+  isAnonymous  Boolean   @default(false)
+  status       String    @default("pending")
+  viewCount    Int       @default(0)
+  clickCount   Int       @default(0)
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  events AdPostEvent[]
+}
+
+model AdPostEvent {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  adPostId  String
+  adPost    AdPost   @relation(fields: [adPostId], references: [id])
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model PropositionResult {
+  id            String      @id @default(cuid())
+  mongoId       String?     @unique
+  propositionId String      @unique
+  proposition   Proposition @relation(fields: [propositionId], references: [id])
+  totalVotes    Int         @default(0)
+  resultsJson   Json?
+  winningOption String?
+  createdAt     DateTime    @default(now())
+}
+
+model PropositionCounter {
+  id         String   @id @default(cuid())
+  mongoId    String?  @unique
+  lastNumber Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
+model Hashtag {
+  id         String   @id @default(cuid())
+  mongoId    String?  @unique
+  tag        String   @unique
+  usageCount Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  postHashtags        PostHashtag[]
+  propositionHashtags PropositionHashtag[]
+  draftHashtags       DraftHashtag[]
+  primerHashtags      PrimerHashtag[]
+}
+
+model PostHashtag {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  hashtagId String
+  hashtag   Hashtag  @relation(fields: [hashtagId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model PropositionHashtag {
+  id            String      @id @default(cuid())
+  mongoId       String?     @unique
+  propositionId String
+  proposition   Proposition @relation(fields: [propositionId], references: [id])
+  hashtagId     String
+  hashtag       Hashtag     @relation(fields: [hashtagId], references: [id])
+  createdAt     DateTime    @default(now())
+}
+
+model DraftHashtag {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  draftId   String
+  draft     Draft    @relation(fields: [draftId], references: [id])
+  hashtagId String
+  hashtag   Hashtag  @relation(fields: [hashtagId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model PrimerHashtag {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  primerId  String
+  primer    Primer   @relation(fields: [primerId], references: [id])
+  hashtagId String
+  hashtag   Hashtag  @relation(fields: [hashtagId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model ExternalContact {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id])
+  name      String
+  email     String?
+  phone     String?
+  label     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  blockerId String
+  blocker   User     @relation("BlockInitiator", fields: [blockerId], references: [id])
+  blockedId String
+  blocked   User     @relation("BlockTarget", fields: [blockedId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Bookmark {
+  id            String       @id @default(cuid())
+  mongoId       String?      @unique
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  postId        String?
+  post          Post?        @relation(fields: [postId], references: [id])
+  draftId       String?
+  draft         Draft?       @relation(fields: [draftId], references: [id])
+  primerId      String?
+  primer        Primer?      @relation(fields: [primerId], references: [id])
+  propositionId String?
+  proposition   Proposition? @relation(fields: [propositionId], references: [id])
+  createdAt     DateTime     @default(now())
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  mongoId    String?  @unique
+  reporterId String
+  reporter   User     @relation(fields: [reporterId], references: [id])
+  targetId   String
+  targetType String
+  reason     String?
+  createdAt  DateTime @default(now())
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  mongoId   String?   @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  token     String    @unique
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Share {
+  id            String       @id @default(cuid())
+  mongoId       String?      @unique
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  postId        String?
+  post          Post?        @relation(fields: [postId], references: [id])
+  draftId       String?
+  draft         Draft?       @relation(fields: [draftId], references: [id])
+  primerId      String?
+  primer        Primer?      @relation(fields: [primerId], references: [id])
+  propositionId String?
+  proposition   Proposition? @relation(fields: [propositionId], references: [id])
+  createdAt     DateTime     @default(now())
+}
+
+model Story {
+  id         String    @id @default(cuid())
+  mongoId    String?   @unique
+  authorId   String
+  author     User      @relation(fields: [authorId], references: [id])
+  mediaUrl   String?
+  mediaType  String?
+  caption    String?
+  visibility String    @default("PUBLIC")
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  views StoryView[]
+}
+
+model StoryView {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Mention {
+  id              String       @id @default(cuid())
+  mongoId         String?      @unique
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+  mentionedUserId String?
+  postId          String?
+  post            Post?        @relation(fields: [postId], references: [id])
+  propositionId   String?
+  proposition     Proposition? @relation(fields: [propositionId], references: [id])
+  createdAt       DateTime     @default(now())
+}
+
+model Poll {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  question  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  options   PollOption[]
+  responses PollResponse[]
+}
+
+model PollOption {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  pollId    String
+  poll      Poll     @relation(fields: [pollId], references: [id])
+  text      String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  responses PollResponse[]
+}
+
+model PollResponse {
+  id        String     @id @default(cuid())
+  mongoId   String?    @unique
+  pollId    String
+  poll      Poll       @relation(fields: [pollId], references: [id])
+  optionId  String
+  option    PollOption @relation(fields: [optionId], references: [id])
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  createdAt DateTime   @default(now())
+}
+
+model Group {
+  id          String    @id @default(cuid())
+  mongoId     String?   @unique
+  creatorId   String
+  creator     User      @relation(fields: [creatorId], references: [id])
+  name        String
+  description String?
+  avatar      String?
+  isPublic    Boolean   @default(false)
+  inviteCode  String?   @unique
+  lastMemoAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  members GroupMember[]
+  memos   Memo[]        @relation("GroupMemos")
+}
+
+model GroupMember {
+  id        String   @id @default(cuid())
+  mongoId   String?  @unique
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  role      String   @default("member")
+  joinedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@unique([groupId, userId])
+}
