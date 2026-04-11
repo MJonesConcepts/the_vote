@@ -87,6 +87,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     else if (pathname.startsWith("/propositions")) setActiveNav("propositions");
     else if (pathname.startsWith("/memos")) setActiveNav("memos");
     else if (pathname.startsWith("/notifications")) setActiveNav("notifications");
+    else if (pathname.startsWith("/transparency")) setActiveNav("transparency");
     else if (pathname.startsWith("/profile")) setActiveNav("profile");
     else if (pathname.startsWith("/settings")) setActiveNav("settings");
     else if (pathname.startsWith("/create")) setActiveNav("create");
@@ -352,6 +353,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     { id: "propositions", label: "Propositions", href: "/propositions" },
     { id: "memos", label: "Memos", href: "/memos" },
     { id: "notifications", label: "Notifications", href: "/notifications" },
+    { id: "transparency", label: "The Chain", href: "/transparency" },
     { id: "associates", label: "Associates", href: "/associates" },
     { id: "settings", label: "Settings", href: "/settings" },
   ];

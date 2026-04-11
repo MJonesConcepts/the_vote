@@ -1,6 +1,7 @@
 import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { CreatePrimerRequest, FeedItem } from "../types/index.js";
+import { blockchain } from "./blockchain.service.js";
 import {
   sanitizeUser,
   AppError,
@@ -45,6 +46,7 @@ export class PrimerService {
         category: data.category as any,
         tags: data.tags || [],
         options: Array.isArray(data.options) ? data.options : [],
+        status: "ACTIVE",
         visibility: (data.visibility as any) || "PUBLIC",
         isAnonymous: data.isAnonymous || false,
         allowTextResponse: data.allowTextResponse || false,
@@ -119,6 +121,7 @@ export class PrimerService {
       }
     }
 
+    blockchain.primerCreated(primer.id, userId, data.title || primer.id);
     return this.formatPrimer(primer, userId);
   }
 
@@ -343,6 +346,7 @@ export class PrimerService {
 
     // Add yay
     await prisma.yay.create({ data: { userId, primerId } });
+    blockchain.yay(userId, primerId, 'primer');
 
     const yayCount = await prisma.yay.count({ where: { primerId } });
 
@@ -386,6 +390,7 @@ export class PrimerService {
     if (existingNay) throw new AppError("Already nayed", 400);
 
     await prisma.nay.create({ data: { userId, primerId } });
+    blockchain.nay(userId, primerId, 'primer');
 
     const nayCount = await prisma.nay.count({ where: { primerId } });
     return { nayed: true, nayCount };
@@ -457,6 +462,7 @@ export class PrimerService {
         isAnonymous: primer.isAnonymous,
         allowTextResponse: primer.allowTextResponse || false,
         votingEndsAt,
+        status: "VOTING",
         options: {
           create: primerOptions.map((text: string, order: number) => ({ text, order })),
         },

@@ -1,5 +1,6 @@
 import prisma from "../config/database.js";
 import { CreateCommentRequest } from "../types/index.js";
+import { blockchain } from "./blockchain.service.js";
 import {
   sanitizeUser,
   AppError,
@@ -161,6 +162,7 @@ export class CommentService {
       });
     }
 
+    blockchain.comment(comment.id, userId, target.id, target.kind, data.parentId ?? undefined);
     return this.formatComment(comment, userId);
   }
 
@@ -486,6 +488,7 @@ export class CommentService {
     if (existingYay) throw new AppError("Already yayed", 400);
 
     await prisma.yay.create({ data: { userId, commentId } });
+    blockchain.yay(userId, commentId, 'comment');
 
     const count = await prisma.yay.count({ where: { commentId } });
     return { yayCount: count };
@@ -506,6 +509,7 @@ export class CommentService {
     if (existingNay) throw new AppError("Already nayed", 400);
 
     await prisma.nay.create({ data: { userId, commentId } });
+    blockchain.nay(userId, commentId, 'comment');
 
     const count = await prisma.nay.count({ where: { commentId } });
     return { nayCount: count };

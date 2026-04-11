@@ -192,7 +192,7 @@ model Proposition {
   isAnonymous       Boolean   @default(false)
   allowTextResponse Boolean   @default(false)
   viewCount         Int       @default(0)
-  status            String    @default("ACTIVE")
+  status            String    @default("VOTING")
   votingStartsAt    DateTime?
   votingEndsAt      DateTime?
   createdAt         DateTime  @default(now())
@@ -540,7 +540,7 @@ model AdPost {
   linkUrl      String?
   visibility   String    @default("PUBLIC")
   isAnonymous  Boolean   @default(false)
-  status       String    @default("pending")
+  status       String    @default("PENDING")
   viewCount    Int       @default(0)
   clickCount   Int       @default(0)
   approvedAt   DateTime?

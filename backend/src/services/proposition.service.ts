@@ -1,6 +1,7 @@
 import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { CreatePropositionRequest, FeedItem, VoteOptionResponse } from "../types/index.js";
+import { blockchain } from "./blockchain.service.js";
 import {
   sanitizeUser,
   AppError,
@@ -76,6 +77,7 @@ export class PropositionService {
           isAnonymous: data.isAnonymous || false,
           allowTextResponse: data.allowTextResponse || false,
           votingEndsAt,
+          status: "VOTING",
 
           // Mongo-safe array field
           hashtagIds: [],
@@ -147,6 +149,7 @@ export class PropositionService {
       }
     }
 
+    blockchain.propositionCreated(proposition.id, userId, data.title || proposition.id);
     return this.formatProposition(proposition, userId);
   }
 
@@ -358,6 +361,7 @@ export class PropositionService {
       console.error("Socket emit error:", error);
     }
 
+    blockchain.vote(userId, propositionId, optionId);
     return result;
   }
 
@@ -463,6 +467,7 @@ export class PropositionService {
     }
 
     await prisma.yay.create({ data: { userId, propositionId } });
+    blockchain.yay(userId, propositionId, 'proposition');
 
     const proposition = await prisma.proposition.findUnique({
       where: { id: propositionId },
@@ -505,6 +510,7 @@ export class PropositionService {
     }
 
     await prisma.nay.create({ data: { userId, propositionId } });
+    blockchain.nay(userId, propositionId, 'proposition');
 
     const nayCount = await prisma.nay.count({ where: { propositionId } });
     return { nayed: true, nayCount };

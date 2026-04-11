@@ -1,6 +1,7 @@
 import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { CreateDraftRequest, FeedItem } from "../types/index.js";
+import { blockchain } from "./blockchain.service.js";
 import {
   AppError,
   parsePagination,
@@ -42,6 +43,7 @@ export class DraftService {
         category: data.category as any,
         tags: data.tags || [],
         options: Array.isArray(data.options) ? data.options : [],
+        status: "ACTIVE",
         visibility: (data.visibility as any) || "PUBLIC",
         isAnonymous: data.isAnonymous || false,
         allowTextResponse: data.allowTextResponse || false,
@@ -109,6 +111,7 @@ export class DraftService {
       }
     }
 
+    blockchain.draftCreated(draft.id, userId, data.title || draft.id);
     return this.formatDraft(draft, userId);
   }
 
@@ -323,6 +326,7 @@ export class DraftService {
 
     await prisma.nay.deleteMany({ where: { userId, draftId } });
     await prisma.yay.create({ data: { userId, draftId } });
+    blockchain.yay(userId, draftId, 'draft');
 
     const yayCount = await prisma.yay.count({ where: { draftId } });
 
@@ -366,6 +370,7 @@ export class DraftService {
     if (existingNay) throw new AppError("Already nayed", 400);
 
     await prisma.nay.create({ data: { userId, draftId } });
+    blockchain.nay(userId, draftId, 'draft');
 
     const nayCount = await prisma.nay.count({ where: { draftId } });
     return { nayed: true, nayCount };
@@ -489,6 +494,7 @@ export class DraftService {
         isAnonymous: primer.isAnonymous,
         allowTextResponse: primer.allowTextResponse || false,
         votingEndsAt,
+        status: "VOTING",
         options: {
           create: primerOptions.map((text: string, order: number) => ({ text, order })),
         },

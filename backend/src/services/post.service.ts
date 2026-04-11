@@ -1,6 +1,7 @@
 import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { CreatePostRequest, FeedItem } from "../types/index.js";
+import { blockchain } from "./blockchain.service.js";
 import {
   sanitizeUser,
   AppError,
@@ -114,6 +115,7 @@ export class PostService {
       }
     }
 
+    blockchain.postCreated(post.id, userId, post.content.slice(0, 80), hashtags);
     return this.formatPost(post, userId);
   }
 
@@ -417,6 +419,7 @@ export class PostService {
     if (existingYay) throw new AppError("Already yayed", 400);
 
     await prisma.yay.create({ data: { userId, postId } });
+    blockchain.yay(userId, postId, 'post');
 
     const post = await prisma.post.findUnique({
       where: { id: postId },
@@ -464,6 +467,7 @@ export class PostService {
     if (existingNay) throw new AppError("Already nayed", 400);
 
     await prisma.nay.create({ data: { userId, postId } });
+    blockchain.nay(userId, postId, 'post');
 
     const count = await prisma.nay.count({ where: { postId } });
     return { nayCount: count };
