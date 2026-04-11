@@ -1042,6 +1042,7 @@ export default function PostDetailClient() {
                                 const rName = reply.isAnonymous ? "Anonymous" : rUser?.displayName || "User";
                                 const rUsername = !reply.isAnonymous && rUser?.username ? String(rUser.username) : null;
                                 const rDate = reply.createdAt ? new Date(reply.createdAt) : null;
+                                const rs = getCommentState(reply);
                                 return (
                                   <div key={reply.id} className="flex items-start gap-2">
                                     {rUsername ? (
@@ -1061,6 +1062,17 @@ export default function PostDetailClient() {
                                         {rDate && <span className="text-xs text-muted-foreground">{formatDistanceToNow(rDate, { addSuffix: true })}</span>}
                                       </div>
                                       <p className="text-sm text-muted-foreground whitespace-pre-wrap">{reply.content}</p>
+                                      <div className="flex items-center gap-3 mt-1.5">
+                                        <button onClick={() => handleCommentYay(reply)} className={clsx("flex items-center gap-1 text-xs transition-colors", rs.hasYayed ? "text-accent" : "text-muted-foreground hover:text-accent")}>
+                                          <ThumbsUp className="w-3 h-3" />{rs.yayCount > 0 && rs.yayCount}
+                                        </button>
+                                        <button onClick={() => handleCommentNay(reply)} className={clsx("flex items-center gap-1 text-xs transition-colors", rs.hasNayed ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                                          <ThumbsDown className="w-3 h-3" />{rs.nayCount > 0 && rs.nayCount}
+                                        </button>
+                                        <button onClick={() => setReplyingToId(replyingToId === c.id ? null : c.id)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                                          Reply
+                                        </button>
+                                      </div>
                                     </div>
                                   </div>
                                 );

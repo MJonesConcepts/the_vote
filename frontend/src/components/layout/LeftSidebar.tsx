@@ -72,6 +72,7 @@ const navItems = [
   { id: 'propositions', label: 'Propositions', href: '/propositions' },
   { id: 'memos', label: 'Memos', href: '/memos' },
   { id: 'notifications', label: 'Notifications', href: '/notifications' },
+  { id: 'transparency', label: 'The Chain', href: '/transparency' },
   { id: 'associates', label: 'Associates', href: '/associates' },
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];

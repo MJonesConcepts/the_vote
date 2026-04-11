@@ -480,6 +480,7 @@ export default function PrimerDetailClient() {
                         const rUser = reply.author;
                         const rName = reply.isAnonymous ? 'Anonymous' : rUser?.displayName || 'User';
                         const rDate = reply.createdAt ? new Date(reply.createdAt) : null;
+                        const rs = getCommentState(reply);
                         return (
                           <div key={reply.id} className="flex items-start gap-2">
                             <Avatar userId={rUser?.id ?? null} src={rUser?.avatar} name={rName} size="sm" />
@@ -489,6 +490,17 @@ export default function PrimerDetailClient() {
                                 {rDate && <span className="text-xs text-muted-foreground">{formatDistanceToNow(rDate, { addSuffix: true })}</span>}
                               </div>
                               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{reply.content}</p>
+                              <div className="flex items-center gap-3 mt-1.5">
+                                <button onClick={() => handleCommentYay(reply)} className={`flex items-center gap-1 text-xs transition-colors ${rs.hasYayed ? 'text-accent' : 'text-muted-foreground hover:text-accent'}`}>
+                                  <ThumbsUp className="w-3 h-3" />{rs.yayCount > 0 && rs.yayCount}
+                                </button>
+                                <button onClick={() => handleCommentNay(reply)} className={`flex items-center gap-1 text-xs transition-colors ${rs.hasNayed ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
+                                  <ThumbsDown className="w-3 h-3" />{rs.nayCount > 0 && rs.nayCount}
+                                </button>
+                                <button onClick={() => setReplyingToId(replyingToId === comment.id ? null : comment.id)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                                  Reply
+                                </button>
+                              </div>
                             </div>
                           </div>
                         );

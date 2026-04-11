@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import prisma from '../config/database.js';
 import { propositionService } from '../services/proposition.service.js';
 import { storyService } from '../services/story.service.js';
+import { blockchain } from '../services/blockchain.service.js';
 
 // Close expired propositions and calculate results
 // Runs every hour
@@ -142,6 +143,25 @@ export const updateTrendingScores = cron.schedule('30 * * * *', async () => {
   }
 }, { scheduled: false });
 
+// Blockchain snapshot — every 15 minutes
+export const blockchainSnapshot = cron.schedule('*/15 * * * *', async () => {
+  try {
+    const [posts, drafts, primers, propositions, comments, yays, nays, votes] = await Promise.all([
+      prisma.post.count(),
+      prisma.draft.count(),
+      prisma.primer.count(),
+      prisma.proposition.count(),
+      prisma.comment.count(),
+      prisma.yay.count(),
+      prisma.nay.count(),
+      prisma.vote.count(),
+    ]);
+    await blockchain.snapshot({ posts, drafts, primers, propositions, comments, yays, nays, votes });
+  } catch (error) {
+    console.error('Error in blockchainSnapshot cron:', error);
+  }
+}, { scheduled: false });
+
 // Start all cron jobs
 export const startCronJobs = () => {
   closeExpiredPropositions.start();
@@ -149,6 +169,7 @@ export const startCronJobs = () => {
   cleanupExpiredTokens.start();
   sendVoteReminders.start();
   updateTrendingScores.start();
+  blockchainSnapshot.start();
   console.log('✅ Cron jobs started');
 };
 
@@ -159,5 +180,6 @@ export const stopCronJobs = () => {
   cleanupExpiredTokens.stop();
   sendVoteReminders.stop();
   updateTrendingScores.stop();
+  blockchainSnapshot.stop();
   console.log('Cron jobs stopped');
 };
