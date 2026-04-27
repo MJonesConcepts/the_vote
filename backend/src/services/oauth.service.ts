@@ -1,8 +1,17 @@
 import crypto from "node:crypto";
-import { prisma } from "../config/database.js";
-import { signAccessToken, signRefreshToken } from "../utils/helpers.js";
+import jwt from "jsonwebtoken";
+import prisma from "../config/database.js";
+import config from "../config/index.js";
 import { sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
+
+function signAccessToken(userId: string) {
+  return jwt.sign({ userId }, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
+}
+
+function signRefreshToken(userId: string, tokenId: string) {
+  return jwt.sign({ userId, tokenId }, config.jwt.refreshSecret, { expiresIn: config.jwt.refreshExpiresIn });
+}
 
 export async function findOrCreateOAuthUser(profile: {
   provider: "google" | "github";
