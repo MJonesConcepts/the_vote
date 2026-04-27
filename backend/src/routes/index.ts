@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
+import oauthRoutes from './oauth.routes.js';
 import userRoutes from './user.routes.js';
 import postRoutes from './post.routes.js';
 import primerRoutes from './primer.routes.js';
@@ -31,6 +32,7 @@ router.get('/health', (req, res) => {
 
 // Mount routes
 router.use('/auth', authRoutes);
+router.use('/auth/oauth', oauthRoutes);
 router.use('/users', userRoutes);
 router.use('/posts', postRoutes);
 router.use('/primers', primerRoutes);

@@ -105,31 +105,13 @@ export class AuthService {
       console.error("Failed to send verification email:", error);
     }
 
-    // issue tokens immediately on register (common UX)
-    const accessToken = signAccessToken(user.id);
-
-    const refreshRecord = await prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        token: crypto.randomUUID(),
-        // match your refreshExpiresIn roughly; using 7 days default per config
-        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
-      },
-    });
-
-    const refreshToken = signRefreshToken(user.id, refreshRecord.id);
-
     try {
       await ensureSuperuserConnectionsForUser(user.id);
     } catch (error) {
       console.error("Failed to link superuser follows:", error);
     }
 
-    return {
-      user: sanitizeUser(user),
-      accessToken,
-      refreshToken,
-    };
+    return { pending: true };
   }
 
   /**
@@ -151,6 +133,10 @@ export class AuthService {
 
     const ok = await bcrypt.compare(input.password, user.password);
     if (!ok) throw new AppError("Invalid credentials", 401);
+
+    if (!user.emailVerified) {
+      throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403);
+    }
 
     const accessToken = signAccessToken(user.id);
 
@@ -294,21 +280,7 @@ export class AuthService {
     });
     await prisma.emailVerificationToken.delete({ where: { token } });
 
-    const accessToken = signAccessToken(user.id);
-    const refreshRecord = await prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        token: crypto.randomUUID(),
-        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
-      },
-    });
-    const refreshToken = signRefreshToken(user.id, refreshRecord.id);
-
-    return {
-      user: sanitizeUser(user),
-      accessToken,
-      refreshToken,
-    };
+    return { verified: true, email: user.email };
   }
 }
 

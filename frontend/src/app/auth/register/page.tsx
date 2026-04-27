@@ -147,7 +147,6 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
-      // First, register the user
       await register(
         formData.email,
         formData.username,
@@ -157,24 +156,7 @@ export default function RegisterPage() {
         formData.password
       );
 
-      // If avatar was selected, upload it
-      if (avatarFile) {
-    try {
-        await users.uploadAvatar(avatarFile);
-        await useAuthStore.getState().checkAuth(); // refresh user so avatar is set
-      } catch (avatarError) {
-        console.error('Avatar upload failed:', avatarError);
-      }
-    }
-
-      if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem('iswi_notification_prompt_force', '1');
-        } catch {
-          // ignore storage failures
-        }
-      }
-      router.push('/feed');
+      router.push(`/auth/verify?sent=1&email=${encodeURIComponent(formData.email)}`);
     } catch (err) {
       if (err instanceof ApiError) {
         if (Array.isArray(err.body?.errors) && err.body.errors.length > 0) {

@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import passport from 'passport';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { createServer as createHttpServer } from 'http';
@@ -39,6 +40,7 @@ socketService.initialize(server);
 
 // Security middleware
 app.use(helmet());
+app.use(passport.initialize());
 
 // CORS - Support multiple origins
 const allowedOrigins = process.env.ALLOWED_ORIGINS
