@@ -1,1 +1,4 @@
 node_modules
+frontend/src-tauri/target/
+backend/.env
+blockchain-node/data/
