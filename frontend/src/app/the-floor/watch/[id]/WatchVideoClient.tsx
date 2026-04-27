@@ -126,11 +126,11 @@ export default function WatchVideoClient() {
       };
       void tryPlay();
     };
-    window.addEventListener('thevote:call:incoming', onIncoming as EventListener);
-    window.addEventListener('thevote:call:ended', onEnded as EventListener);
+    window.addEventListener('iswi:call:incoming', onIncoming as EventListener);
+    window.addEventListener('iswi:call:ended', onEnded as EventListener);
     return () => {
-      window.removeEventListener('thevote:call:incoming', onIncoming as EventListener);
-      window.removeEventListener('thevote:call:ended', onEnded as EventListener);
+      window.removeEventListener('iswi:call:incoming', onIncoming as EventListener);
+      window.removeEventListener('iswi:call:ended', onEnded as EventListener);
     };
   }, []);
 

@@ -1,12 +1,12 @@
-# The Vote - Frontend
+# Iswi - Frontend
 
-A modern Next.js frontend for The Vote social voting platform.
+A modern Next.js frontend for Iswi social voting platform.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Node.js 18+
-- The Vote Backend running (see backend README)
+- Iswi Backend running (see backend README)
 
 ### Installation
 
@@ -212,10 +212,10 @@ npm run lint
 ## 🧪 Test Credentials
 
 ```
-Email: mario@thevote.app
+Email: mario@iswi.co.za
 Password: Password123!
 ```
 
 ## 📄 License
 
-MIT © The Vote Team
+MIT © Iswi Team

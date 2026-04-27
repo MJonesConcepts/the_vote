@@ -2,7 +2,7 @@
 // Run this with: mongosh "your-connection-string" < setup-sparse-index.js
 
 // Switch to your database
-use thevote;
+use iswi;
 
 // Drop the old non-sparse unique index if it exists
 print("Checking for existing indexes...");

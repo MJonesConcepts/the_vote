@@ -1,8 +1,8 @@
 [package]
-name = "the-vote-desktop"
+name = "iswi-desktop"
 version = "0.1.0"
-description = "The Vote Desktop Client"
-authors = ["The Vote"]
+description = "Iswi Desktop Client"
+authors = ["Iswi"]
 edition = "2021"
 
 [build-dependencies]

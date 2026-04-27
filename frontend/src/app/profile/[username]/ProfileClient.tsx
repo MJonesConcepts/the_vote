@@ -882,7 +882,7 @@ export default function ProfilePage() {
           <DialogHeader>
             <DialogTitle>Report user</DialogTitle>
             <DialogDescription>
-              Help us keep The Vote safe. Choose a reason and add details if needed.
+              Help us keep Iswi safe. Choose a reason and add details if needed.
             </DialogDescription>
           </DialogHeader>
 

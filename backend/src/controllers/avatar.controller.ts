@@ -46,7 +46,7 @@ export async function uploadAvatar(req: Request, res: Response, next: NextFuncti
     const result = await new Promise<any>((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
-          folder: 'the-vote/avatars',
+          folder: 'iswi/avatars',
           public_id: `avatar_${userId}_${Date.now()}`,
           transformation: [
             { width: 400, height: 400, crop: 'fill', gravity: 'face' },
@@ -103,7 +103,7 @@ export async function uploadCoverImage(req: Request, res: Response, next: NextFu
     const result = await new Promise<any>((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
-          folder: 'the-vote/covers',
+          folder: 'iswi/covers',
           public_id: `cover_${userId}_${Date.now()}`,
           transformation: [
             { width: 1600, height: 900, crop: 'fill', gravity: 'auto' },

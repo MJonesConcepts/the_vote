@@ -16,10 +16,10 @@ export default function AuthLayout({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
           <Link href="/feed" className="flex items-center gap-2" aria-label="Back to home feed">
             <img src='/icons/tv_logo.png' className="w-12  "/>
-            <span className="text-xl font-bold text-foreground">The Vote</span>
+            <span className="text-xl font-bold text-foreground">Iswi</span>
           </Link>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground hidden sm:inline">New to The Vote?</span>
+            <span className="text-muted-foreground hidden sm:inline">New to Iswi?</span>
             <Link href="/auth/register">
               <Button variant="ghost" size="sm">Sign Up</Button>
             </Link>
@@ -83,7 +83,7 @@ export default function AuthLayout({
                   <Vote className="w-6 h-6 text-primary-foreground" />
                 </div>
                 <span className="font-bold text-2xl text-foreground">
-                  The Vote
+                  Iswi
                 </span>
               </Link>
             </div>

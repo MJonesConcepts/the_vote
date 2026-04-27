@@ -140,7 +140,7 @@ export default function SearchPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search The Vote..."
+              placeholder="Search Iswi..."
               className="input-field pl-12 pr-12 py-4 text-lg"
               autoFocus
             />

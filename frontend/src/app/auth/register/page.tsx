@@ -169,7 +169,7 @@ export default function RegisterPage() {
 
       if (typeof window !== 'undefined') {
         try {
-          window.localStorage.setItem('thevote_notification_prompt_force', '1');
+          window.localStorage.setItem('iswi_notification_prompt_force', '1');
         } catch {
           // ignore storage failures
         }
@@ -210,7 +210,7 @@ export default function RegisterPage() {
               Create your account
             </h2>
             <p className="text-muted-foreground">
-              Join The Vote and start making your voice heard
+              Join Iswi and start making your voice heard
             </p>
           </div>
 

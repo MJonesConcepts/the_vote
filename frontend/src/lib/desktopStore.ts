@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Store } from "@tauri-apps/plugin-store";
 
-const STORE_PATH = "thevote.store.json";
+const STORE_PATH = "iswi.store.json";
 // Note: this is a persistence layer. Encryption is handled separately
 // via Stronghold (wired in Tauri) and can be layered here when needed.
 

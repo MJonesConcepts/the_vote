@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "Default permissions for The Vote desktop.",
+  "description": "Default permissions for Iswi desktop.",
   "local": true,
   "permissions": [
     "core:default",

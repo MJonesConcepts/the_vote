@@ -62,7 +62,7 @@ export const config = {
     port: parseInt(process.env.SMTP_PORT || '587', 10),
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
-    from: process.env.EMAIL_FROM || 'noreply@thevote.app',
+    from: process.env.EMAIL_FROM || 'noreply@iswi.co.za',
   },
 
   // Push Notifications
@@ -107,10 +107,10 @@ export const config = {
 
   // Matrix (Element Call / Synapse)
   matrix: {
-    baseUrl: process.env.MATRIX_BASE_URL || 'https://matrix.thevote.mariosonline.site',
+    baseUrl: process.env.MATRIX_BASE_URL || 'https://matrix.iswi.co.za',
     userSecret: process.env.MATRIX_USER_SECRET || '',
-    deviceName: process.env.MATRIX_DEVICE_NAME || 'The Vote Memos',
-    rtcUrl: process.env.MATRIX_RTC_URL || 'https://mrtc.thevote.mariosonline.site',
+    deviceName: process.env.MATRIX_DEVICE_NAME || 'Iswi Memos',
+    rtcUrl: process.env.MATRIX_RTC_URL || 'https://rtc.iswi.co.za',
     rtcAuthUrl: process.env.MATRIX_RTC_AUTH_URL || '',
   },
 };

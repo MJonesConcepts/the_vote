@@ -62,7 +62,7 @@ export const thumbnailUpload = makeUpload("image").single("file");
 export async function uploadChannelAvatar(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.file) throw new AppError("No file uploaded", 400);
-    const upload = await uploadToCloudinary(req.file, "the-vote/floor/channels", "image");
+    const upload = await uploadToCloudinary(req.file, "iswi/floor/channels", "image");
     res.json(ApiResponse.success(upload, "Avatar uploaded"));
   } catch (error) {
     next(error);
@@ -72,7 +72,7 @@ export async function uploadChannelAvatar(req: Request, res: Response, next: Nex
 export async function uploadVideoMedia(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.file) throw new AppError("No file uploaded", 400);
-    const upload = await uploadToCloudinary(req.file, "the-vote/floor/videos", "video");
+    const upload = await uploadToCloudinary(req.file, "iswi/floor/videos", "video");
     res.json(ApiResponse.success(upload, "Video uploaded"));
   } catch (error) {
     next(error);
@@ -82,7 +82,7 @@ export async function uploadVideoMedia(req: Request, res: Response, next: NextFu
 export async function uploadVideoThumbnail(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.file) throw new AppError("No file uploaded", 400);
-    const upload = await uploadToCloudinary(req.file, "the-vote/floor/thumbnails", "image");
+    const upload = await uploadToCloudinary(req.file, "iswi/floor/thumbnails", "image");
     res.json(ApiResponse.success(upload, "Thumbnail uploaded"));
   } catch (error) {
     next(error);

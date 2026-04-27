@@ -3,7 +3,10 @@
     "allow": [
       "Bash(npx prisma:*)",
       "Bash(npm run:*)",
-      "Bash(node -e \" const fs = require\\('fs'\\); const lines = fs.readFileSync\\('C:/Users/mjc/.claude/projects/d--SSDOffload-Downloads-The-Vote-the-vote/05ee9b50-d197-42f8-ad28-82bf8817b9cd.jsonl', 'utf8'\\).split\\('\\\\n'\\); for \\(let i = 0; i < lines.length; i++\\) { if \\(!lines[i]\\) continue; try { const data = JSON.parse\\(lines[i]\\); if \\(data.type === 'user'\\) { const content = JSON.stringify\\(data.message?.content || ''\\); if \\(content.includes\\('model Block'\\) && content.includes\\('ownerId'\\) && content.includes\\('model Group'\\)\\) { console.log\\('Found at line', i\\); // Print just the relevant part const str = content.substring\\(0, 8000\\); console.log\\(str\\); break; } } } catch\\(e\\) {} } \")"
+      "Bash(node -e \" const fs = require\\('fs'\\); const lines = fs.readFileSync\\('C:/Users/mjc/.claude/projects/d--SSDOffload-Downloads-The-Vote-the-vote/05ee9b50-d197-42f8-ad28-82bf8817b9cd.jsonl', 'utf8'\\).split\\('\\\\n'\\); for \\(let i = 0; i < lines.length; i++\\) { if \\(!lines[i]\\) continue; try { const data = JSON.parse\\(lines[i]\\); if \\(data.type === 'user'\\) { const content = JSON.stringify\\(data.message?.content || ''\\); if \\(content.includes\\('model Block'\\) && content.includes\\('ownerId'\\) && content.includes\\('model Group'\\)\\) { console.log\\('Found at line', i\\); // Print just the relevant part const str = content.substring\\(0, 8000\\); console.log\\(str\\); break; } } } catch\\(e\\) {} } \")",
+      "Bash(grep -E \"\\\\.\\(json|html|webmanifest\\)$\")",
+      "Bash(Get-ChildItem \"C:\\\\Program Files\\\\PostgreSQL\" -Recurse -Filter \"psql.exe\")",
+      "Bash(git add *)"
     ]
   }
 }

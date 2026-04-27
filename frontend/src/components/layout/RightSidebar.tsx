@@ -16,6 +16,7 @@ export function RightSidebar() {
   const [memosError, setMemosError] = useState('');
   const [associateItems, setAssociateItems] = useState<FeedItem[]>([]);
   const [isLoadingAssociates, setIsLoadingAssociates] = useState(false);
+  const [associatesError, setAssociatesError] = useState('');
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -53,11 +54,14 @@ export function RightSidebar() {
     const loadAssociatesFeed = async () => {
       try {
         setIsLoadingAssociates(true);
+        setAssociatesError('');
         const res = await feed.getAssociates(3);
         const items = Array.isArray(res.data) ? res.data : [];
         setAssociateItems(items);
-      } catch (error) {
+      } catch (error: unknown) {
+        const msg = error instanceof Error ? error.message : 'Failed to load associates';
         console.error("Failed to load associates' posts:", error);
+        setAssociatesError(msg);
         setAssociateItems([]);
       } finally {
         setIsLoadingAssociates(false);
@@ -197,6 +201,8 @@ export function RightSidebar() {
         <div className="space-y-3">
           {isLoadingAssociates ? (
             <div className="text-xs text-muted-foreground">Loading associates...</div>
+          ) : associatesError ? (
+            <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">{associatesError}</div>
           ) : associateCards.length === 0 ? (
             <div className="text-xs text-muted-foreground">No associate posts yet</div>
           ) : (
@@ -241,7 +247,7 @@ export function RightSidebar() {
           <div className="bg-card/60 rounded p-3 cursor-pointer hover:bg-card transition-colors">
             <p className="text-xs font-medium text-primary mb-1">Featured Ad</p>
             <p className="text-sm text-foreground line-clamp-2">
-              Decentralized voting is the way to true democracy, The Vote is your first glimpse
+              Decentralized voting is the way to true democracy, Iswi is your first glimpse
             </p>
           </div>
         </div>

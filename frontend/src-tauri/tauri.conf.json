@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "The Vote",
+  "productName": "Iswi",
   "version": "0.1.0",
-  "identifier": "app.thevote.desktop",
+  "identifier": "app.iswi.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
@@ -15,7 +15,7 @@
     },
     "windows": [
       {
-        "title": "The Vote",
+        "title": "Iswi",
         "width": 1280,
         "height": 800,
         "resizable": true
@@ -34,8 +34,8 @@
   "plugins": {
     "updater": {
       "active": true,
-      "endpoints": ["https://thevote.mariosonline.site/updates/latest.json"],
-      "pubkey": "keys/thevote_pw.key.pub"
+      "endpoints": ["https://home.iswi.co.za/updates/latest.json"],
+      "pubkey": "keys/iswi_pw.key.pub"
     },
     "store": {
       "auto_save": true
