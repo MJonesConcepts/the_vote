@@ -23,7 +23,7 @@ type MatrixError = {
 const matrixBaseUrl =
   (config as any).matrix?.baseUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_BASE_URL ||
-  "https://matrix.thevote.mariosonline.site";
+  "https://matrix.iswi.co.za";
 const matrixBaseUrlFallback =
   String(process.env.MATRIX_BASE_URL_FALLBACK || "").trim().replace(/\/$/, "");
 const matrixTlsInsecure =
@@ -54,7 +54,7 @@ const matrixUserSecret =
 const matrixDeviceName =
   (config as any).matrix?.deviceName?.toString() ||
   process.env.MATRIX_DEVICE_NAME ||
-  "The Vote Memos";
+  "Iswi Memos";
 
 const accessCache = new Map<
   string,
@@ -62,7 +62,7 @@ const accessCache = new Map<
 >();
 const tokenMaxAgeMs = 7 * 24 * 60 * 60 * 1000;
 
-const makeMatrixUsername = (userId: string) => `thevote_${userId}`;
+const makeMatrixUsername = (userId: string) => `iswi_${userId}`;
 
 const makeMatrixPassword = (userId: string) => {
   return crypto

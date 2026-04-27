@@ -1,6 +1,6 @@
-# The Vote - Backend API (MongoDB)
+# Iswi - Backend API (MongoDB)
 
-A comprehensive backend for "The Vote" - a social media platform focused on voting and polling with features inspired by Facebook, Twitter, Instagram, and WhatsApp. Built with **Node.js**, **Express**, **Prisma**, and **MongoDB**.
+A comprehensive backend for "Iswi" - a social media platform focused on voting and polling with features inspired by Facebook, Twitter, Instagram, and WhatsApp. Built with **Node.js**, **Express**, **Prisma**, and **MongoDB**.
 
 ## 🗳️ Features
 
@@ -47,7 +47,7 @@ A comprehensive backend for "The Vote" - a social media platform focused on voti
 
 ```bash
 # Clone and install
-cd the-vote-backend
+cd iswi-backend
 npm install
 
 # Set up environment
@@ -74,9 +74,9 @@ npm run dev
 
 ```env
 # Required - MongoDB Connection
-DATABASE_URL="mongodb+srv://username:password@cluster.mongodb.net/thevote?retryWrites=true&w=majority"
+DATABASE_URL="mongodb+srv://username:password@cluster.mongodb.net/iswi?retryWrites=true&w=majority"
 # For local MongoDB:
-# DATABASE_URL="mongodb://localhost:27017/thevote"
+# DATABASE_URL="mongodb://localhost:27017/iswi"
 
 JWT_SECRET="your-secret-key"
 JWT_REFRESH_SECRET="your-refresh-secret"
@@ -94,7 +94,7 @@ CLOUDINARY_CLOUD_NAME="your-cloud"
 docker-compose up -d
 
 # Use this connection string
-DATABASE_URL="mongodb://root:password@localhost:27017/thevote?authSource=admin"
+DATABASE_URL="mongodb://root:password@localhost:27017/iswi?authSource=admin"
 ```
 
 ## 🧪 Test Credentials
@@ -102,11 +102,11 @@ DATABASE_URL="mongodb://root:password@localhost:27017/thevote?authSource=admin"
 After running the seed (`npm run db:seed`), you can login with:
 
 ```
-Email: mario@thevote.app
+Email: mario@iswi.co.za
 Password: Password123!
 ```
 
-Other test users: ghada@thevote.app, danny@thevote.app, tasha@thevote.app, eric@thevote.app, amel@thevote.app (all use same password)
+Other test users: ghada@iswi.co.za, danny@iswi.co.za, tasha@iswi.co.za, eric@iswi.co.za, amel@iswi.co.za (all use same password)
 
 ## 📚 API Documentation
 
@@ -325,7 +325,7 @@ npm start
 
 If you see this error during `db:push`:
 ```
-E11000 duplicate key error collection: thevote.Primer index: Primer_convertedToPropositionId_key dup key: { convertedToPropositionId: null }
+E11000 duplicate key error collection: iswi.Primer index: Primer_convertedToPropositionId_key dup key: { convertedToPropositionId: null }
 ```
 
 **Quick Fix:**
@@ -351,4 +351,4 @@ PORT=3002
 
 ## 📄 License
 
-MIT © The Vote Team
+MIT © Iswi Team

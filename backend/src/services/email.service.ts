@@ -19,7 +19,7 @@ const transport = hasSmtpConfig
   : null;
 
 export async function sendVerificationEmail(to: string, verifyUrl: string, displayName?: string) {
-  const subject = "Verify your email for The Vote";
+  const subject = "Verify your email for Iswi";
   const greeting = displayName ? `Hi ${displayName},` : "Hi there,";
   const html = `
     <div style="font-family: Arial, sans-serif; line-height: 1.5;">

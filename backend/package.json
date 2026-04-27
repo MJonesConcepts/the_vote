@@ -1,7 +1,7 @@
 {
-  "name": "the-vote-backend",
+  "name": "iswi-backend",
   "version": "1.0.0",
-  "description": "Backend API for The Vote - a social media platform focused on voting and polling",
+  "description": "Backend API for Iswi - a social media platform focused on voting and polling",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -56,6 +56,6 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "author": "The Vote Team",
+  "author": "Iswi Team",
   "license": "MIT"
 }

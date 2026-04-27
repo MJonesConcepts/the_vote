@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Default permissions for The Vote desktop.","local":true,"permissions":["core:default","store:default","stronghold:default","updater:default"]}}
+{"default":{"identifier":"default","description":"Default permissions for Iswi desktop.","local":true,"permissions":["core:default","store:default","stronghold:default","updater:default"]}}

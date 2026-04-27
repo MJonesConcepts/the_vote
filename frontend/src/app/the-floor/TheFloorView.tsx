@@ -427,7 +427,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
 
             <div className="flex items-center gap-2 min-w-0">
               <Link href="/feed" aria-label="Back to home feed" className="h-12 w-12 flex items-center justify-center shrink-0">
-                <img src="/icons/tv_logo.png" className="h-12 w-12 object-contain" alt="The Vote" />
+                <img src="/icons/tv_logo.png" className="h-12 w-12 object-contain" alt="Iswi" />
               </Link>
               <Link
                 href="/the-floor"

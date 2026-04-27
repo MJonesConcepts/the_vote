@@ -3,18 +3,18 @@
 This project uses Tauri v2 for desktop builds.
 
 ## App Identifier
-`app.thevote.desktop`
+`app.iswi.desktop`
 
 ## Update Hosting (Option B)
 Updates are served from:
-`https://thevote.mariosonline.site/updates/latest.json`
+`https://home.iswi.co.za/updates/latest.json`
 
 ## Keys (Updater Signing)
 Generate a signing keypair and replace the public key in:
 `frontend/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`.
 
 Example (run on your dev machine):
-`tauri signer generate -w ~/.tauri/thevote.key`
+`tauri signer generate -w ~/.tauri/iswi.key`
 
 Keep the private key safe. The updater uses it to sign release artifacts.
 
@@ -30,7 +30,7 @@ The release artifacts will be in:
 
 ## Update Files Layout (Recommended)
 Host these files under:
-`https://thevote.mariosonline.site/updates/`
+`https://home.iswi.co.za/updates/`
 
 Expected:
 - `latest.json`

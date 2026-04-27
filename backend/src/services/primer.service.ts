@@ -434,7 +434,7 @@ export class PrimerService {
     });
 
     const number = counter.lastNumber.toString().padStart(7, "0");
-    return `AP#${number}`;
+    return `CP#${number}`;
   }
 
   private async createPropositionFromPrimerTx(tx: any, primer: any) {

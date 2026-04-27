@@ -1,7 +1,7 @@
 // MongoDB Shell Script to Drop Old Indexes
 // Run this with: mongosh "your-connection-string" < drop-old-indexes.js
 
-use thevote;
+use iswi;
 
 print("🧹 Dropping old indexes to allow fresh schema push...\n");
 

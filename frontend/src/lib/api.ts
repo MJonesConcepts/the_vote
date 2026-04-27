@@ -1,9 +1,9 @@
 /* frontend/src/lib/api.ts */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const DEFAULT_PROD_API_URL = "https://thevote.mariosonline.site/api/v1";
+const DEFAULT_PROD_API_URL = "https://api.iswi.co.za/api/v1";
 const DEFAULT_LOCAL_API_URL = "http://localhost:3001/api/v1";
-const PROD_HOSTS = new Set(["thevote.mariosonline.site", "www.thevote.mariosonline.site"]);
+const PROD_HOSTS = new Set(["home.iswi.co.za", "www.iswi.co.za", "iswi.co.za"]);
 
 function isPrivateHost(hostname: string): boolean {
   if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {

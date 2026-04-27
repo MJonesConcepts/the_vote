@@ -47,7 +47,7 @@ type LivekitAuthToken =
 const matrixBaseUrl =
   (config as any).matrix?.baseUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_BASE_URL ||
-  "https://matrix.thevote.mariosonline.site";
+  "https://matrix.iswi.co.za";
 const matrixBaseUrlFallback =
   String(process.env.MATRIX_BASE_URL_FALLBACK || "").trim().replace(/\/$/, "");
 const matrixTlsInsecure =
@@ -59,7 +59,7 @@ if (matrixTlsInsecure) {
 const matrixRtcUrl =
   (config as any).matrix?.rtcUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_RTC_URL ||
-  "https://mrtc.thevote.mariosonline.site";
+  "https://rtc.iswi.co.za";
 const matrixRtcAuthUrl =
   (config as any).matrix?.rtcAuthUrl?.toString().replace(/\/$/, "") ||
   process.env.MATRIX_RTC_AUTH_URL ||
@@ -242,7 +242,7 @@ const createMatrixRoom = async (
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      name: `The Vote Memos · ${conversationId}`,
+      name: `Iswi Memos · ${conversationId}`,
       is_direct: true,
       preset: "private_chat",
       invite: [inviteMatrixUserId],
@@ -477,8 +477,8 @@ const requestLivekitToken = async (
 };
 
 const buildDirectLivekitSession = (conversationId: string, userId: string) => {
-  const roomId = `thevote_conv_${conversationId}`;
-  const participantIdentity = `thevote_${userId}`;
+  const roomId = `iswi_conv_${conversationId}`;
+  const participantIdentity = `iswi_${userId}`;
   const token = createLivekitJwt(roomId, participantIdentity);
   return {
     url: resolveDirectLivekitUrl(),

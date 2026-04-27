@@ -124,7 +124,7 @@ export default function GlobalCallListener() {
           createdAt: data.createdAt,
         });
 
-        window.dispatchEvent(new CustomEvent("thevote:call:incoming", { detail: data }));
+        window.dispatchEvent(new CustomEvent("iswi:call:incoming", { detail: data }));
 
         if (
           typeof window !== "undefined" &&
@@ -166,7 +166,7 @@ export default function GlobalCallListener() {
           if (!current) return current;
           if (current.conversationId !== data.conversationId) return current;
           stopRing();
-          window.dispatchEvent(new CustomEvent("thevote:call:ended", { detail: data }));
+          window.dispatchEvent(new CustomEvent("iswi:call:ended", { detail: data }));
           return null;
         });
       });
@@ -221,7 +221,7 @@ export default function GlobalCallListener() {
           } catch {
             // ignore
           }
-          window.dispatchEvent(new CustomEvent("thevote:call:ended", { detail: current }));
+          window.dispatchEvent(new CustomEvent("iswi:call:ended", { detail: current }));
         }}
       >
         <DialogContent className="max-w-sm">
@@ -252,7 +252,7 @@ export default function GlobalCallListener() {
                     conversationId: current.conversationId,
                   });
                 }
-                window.dispatchEvent(new CustomEvent("thevote:call:ended", { detail: current }));
+                window.dispatchEvent(new CustomEvent("iswi:call:ended", { detail: current }));
               }}
             >
               Decline
@@ -271,7 +271,7 @@ export default function GlobalCallListener() {
                 }
 
                 try {
-                  sessionStorage.setItem("thevote_pending_call", JSON.stringify(current));
+                  sessionStorage.setItem("iswi_pending_call", JSON.stringify(current));
                 } catch {
                   // ignore
                 }
@@ -284,7 +284,7 @@ export default function GlobalCallListener() {
                   });
                 }
 
-                window.dispatchEvent(new CustomEvent("thevote:call:incoming", { detail: current }));
+                window.dispatchEvent(new CustomEvent("iswi:call:incoming", { detail: current }));
                 router.push(`/memos?user=${encodeURIComponent(current.fromUserId)}&call=1`);
               }}
             >

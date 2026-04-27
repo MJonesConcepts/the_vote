@@ -120,7 +120,7 @@ app.use(`/api/${config.apiVersion}`, routes);
 // Root route
 app.get('/', (req, res) => {
   res.json({
-    name: 'The Vote API',
+    name: 'Iswi API',
     version: config.apiVersion,
     status: 'running',
     docs: `/api/${config.apiVersion}/docs`,
@@ -205,7 +205,7 @@ const startServer = async () => {
       const line = (text: string) => `║${padLine(text)}║`;
       const colorize = (text: string, color: string) => `${color}${text}${RESET}`;
 
-      const titleText = 'THE VOTE API SERVER';
+      const titleText = 'ISWI API SERVER';
       const ballotText = '[x]';
       const titleRaw = padLine(`     ${ballotText}  ${titleText}`);
       const titleColored = titleRaw

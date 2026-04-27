@@ -215,7 +215,7 @@ export function LeftSidebar({
     <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col">
       {/* Logo */}
       <Link href="/feed" className="relative -top-18 flex justify-center mt-1">
-        <img alt="The Vote" className="h-50" src="/icons/tv_logo.png" />
+        <img alt="Iswi" className="h-50" src="/icons/tv_logo.png" />
       </Link>
 
       {/* User Profile Card */}

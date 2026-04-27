@@ -47,7 +47,7 @@ const robotoMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'The Vote',
+  title: 'Iswi',
   description: 'A social platform for civic engagement, voting, and meaningful discourse.',
   keywords: ['voting', 'democracy', 'social media', 'civic engagement', 'polls'],
   icons: {

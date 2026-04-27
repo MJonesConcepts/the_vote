@@ -82,7 +82,7 @@ type CallSession = {
   roomId: string;
 };
 
-const CALL_MEDIA_PROMPT_SEEN_KEY = 'thevote_call_media_prompt_seen';
+const CALL_MEDIA_PROMPT_SEEN_KEY = 'iswi_call_media_prompt_seen';
 
 const normalizeCallSession = (data: any): CallSession | null => {
   if (!data) return null;
@@ -374,8 +374,8 @@ export default function MemosPage() {
     if (!identity) return null;
     const localPart = identity.split(':')[0]?.replace('@', '');
     if (!localPart) return null;
-    if (localPart.startsWith('thevote_')) {
-      return localPart.replace('thevote_', '');
+    if (localPart.startsWith('iswi_')) {
+      return localPart.replace('iswi_', '');
     }
     return null;
   };
@@ -663,7 +663,7 @@ export default function MemosPage() {
     if (!isAuthenticated) return;
     if (typeof window === 'undefined') return;
     try {
-      const raw = sessionStorage.getItem('thevote_pending_call');
+      const raw = sessionStorage.getItem('iswi_pending_call');
       if (!raw) return;
       const parsed = JSON.parse(raw || '{}');
       const conversationId = String(parsed?.conversationId || '').trim();
@@ -740,7 +740,7 @@ export default function MemosPage() {
     // Consume.
     pendingIncomingCallRef.current = null;
     try {
-      sessionStorage.removeItem('thevote_pending_call');
+      sessionStorage.removeItem('iswi_pending_call');
     } catch {
       // ignore
     }
@@ -1759,7 +1759,7 @@ export default function MemosPage() {
     });
     logCallMemo(incomingCall.conversationId, 'Call rejected');
     setIncomingCall(null);
-    window.dispatchEvent(new CustomEvent('thevote:call:ended', { detail: incomingCall }));
+    window.dispatchEvent(new CustomEvent('iswi:call:ended', { detail: incomingCall }));
   };
 
   const handleOpenCallPicker = (mode: 'voice' | 'video') => {
@@ -1944,7 +1944,7 @@ export default function MemosPage() {
     setIsCallFullscreen(false);
     setCallSession(null);
     setActiveCallConversationId(null);
-    window.dispatchEvent(new CustomEvent('thevote:call:ended', { detail: { conversationId: activeCallConversationId } }));
+    window.dispatchEvent(new CustomEvent('iswi:call:ended', { detail: { conversationId: activeCallConversationId } }));
   };
 
   const resetContactForm = () => {
@@ -2360,7 +2360,7 @@ export default function MemosPage() {
 	                <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-800/60">
 	                  <div>
 	                    <div className="text-xs uppercase tracking-[0.3em] text-emerald-300/80">
-	                      The Vote Memos
+	                      Iswi Memos
 	                    </div>
 	                    <div className="text-sm text-emerald-100">
 	                      {callMode === 'video' ? 'Video Call' : 'Voice Call'} ·{' '}

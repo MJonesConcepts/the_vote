@@ -36,7 +36,7 @@ const uploadToCloudinary = (file: Express.Multer.File) =>
     const resourceType = file.mimetype.startsWith('audio/') ? 'video' : 'auto';
     const uploadStream = cloudinary.uploader.upload_stream(
       {
-        folder: 'the-vote/memos',
+        folder: 'iswi/memos',
         resource_type: resourceType,
         public_id: `memo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       },

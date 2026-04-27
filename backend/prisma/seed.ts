@@ -5,7 +5,7 @@ import process from "node:process";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🌱 Starting database seed for MongoDB...");
+  console.log("🌱 Starting database seed for PostgreSQL...");
 
   // -----------------------------
   // Clean existing data (reverse dependency order)
@@ -72,18 +72,18 @@ async function main() {
   const users = await Promise.all([
     prisma.user.create({
       data: {
-        email: "mario@thevote.app",
+        email: "mario@iswi.co.za",
         username: "mariojones",
         displayName: "Mario Jones",
         password: hashedPassword,
-        bio: "Creator of The Vote. Passionate about democracy and civic engagement.",
+        bio: "Creator of Iswi. Passionate about democracy and civic engagement.",
         avatar: "/users/mj.png",
         isVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "ghada@thevote.app",
+        email: "ghada@iswi.co.za",
         username: "ghadaali",
         displayName: "Ghada Ali",
         password: hashedPassword,
@@ -94,52 +94,57 @@ async function main() {
     }),
     prisma.user.create({
       data: {
-        email: "danny@thevote.app",
+        email: "danny@iswi.co.za",
         username: "dannysoto",
         displayName: "Danny Soto",
         password: hashedPassword,
         bio: "Tech enthusiast. Interested in automation and its effects on society.",
         avatar: "/users/Danny_Soto.png",
+        isVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "tasha@thevote.app",
+        email: "tasha@iswi.co.za",
         username: "tashasanders",
         displayName: "Tasha Sanders",
         password: hashedPassword,
         bio: "Community organizer and advocate.",
         avatar: "/users/Tasha_Sanders.png",
+        isVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "eric@thevote.app",
+        email: "eric@iswi.co.za",
         username: "ericross",
         displayName: "Eric Ross",
         password: hashedPassword,
         bio: "Movie buff and pop culture enthusiast.",
         avatar: "/users/Eric_Ross.png",
+        isVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "tanya@thevote.app",
+        email: "tanya@iswi.co.za",
         username: "tanyajeffries",
         displayName: "Tanya Jeffries",
         password: hashedPassword,
         bio: "Local politics watcher. Seattle native.",
         avatar: "/users/Tanya_Jeffries.png",
+        isVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "amel@thevote.app",
+        email: "amel@iswi.co.za",
         username: "amelfisher",
         displayName: "Amel Fisher",
         password: hashedPassword,
         bio: "Traveler and cultural observer.",
         avatar: "/users/Amel_Fisher.png",
+        isVerified: true,
       },
     }),
   ]);
@@ -546,7 +551,7 @@ async function attachPropositionHashtags(propositionId: string, hashtagIds: stri
 
   console.log("\n🎉 Database seeding completed successfully!");
   console.log("\n📋 Test Accounts:");
-  console.log("   Email: mario@thevote.app");
+  console.log("   Email: mario@iswi.co.za");
   console.log("   Password: Password123!");
   console.log("\n   (All users share the same password)");
 }

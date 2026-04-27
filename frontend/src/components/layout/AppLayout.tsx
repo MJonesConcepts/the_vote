@@ -19,9 +19,9 @@ interface AppLayoutProps {
   showRightSidebar?: boolean;
 }
 
-const NOTIFICATION_PROMPT_DECISION_KEY = "thevote_notification_prompt_decision";
-const NOTIFICATION_PROMPT_REMIND_AT_KEY = "thevote_notification_prompt_remind_at";
-const NOTIFICATION_PROMPT_FORCE_KEY = "thevote_notification_prompt_force";
+const NOTIFICATION_PROMPT_DECISION_KEY = "iswi_notification_prompt_decision";
+const NOTIFICATION_PROMPT_REMIND_AT_KEY = "iswi_notification_prompt_remind_at";
+const NOTIFICATION_PROMPT_FORCE_KEY = "iswi_notification_prompt_force";
 const REMIND_LATER_MS = 3 * 24 * 60 * 60 * 1000;
 
 type ProfileCounts = UserProfile & {
@@ -406,8 +406,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </button>
             <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/icon_tv_logo_32x32.png" alt="The Vote logo" className="w-6 h-6 shrink-0" />
-              <span>The Vote</span>
+              <img src="/icons/icon_tv_logo_32x32.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
+              <span>Iswi</span>
             </Link>
           </div>
           <div className="flex items-center gap-1">
@@ -486,8 +486,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <div className="flex items-center justify-between mb-4">
               <p className="flex items-center gap-2 text-lg font-bold text-primary">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons/icon_tv_logo_32x32.png" alt="The Vote logo" className="w-6 h-6 shrink-0" />
-                <span>The Vote</span>
+                <img src="/icons/icon_tv_logo_32x32.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
+                <span>Iswi</span>
               </p>
               <div className="flex items-center gap-2">
                 <button
@@ -596,7 +596,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
       <Dialog open={showGuestPrompt} onOpenChange={(open) => setShowGuestPrompt(open)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Join The Vote</DialogTitle>
+            <DialogTitle>Join Iswi</DialogTitle>
             <DialogDescription>
               Create an account to follow, comment, vote, and connect. Or keep browsing as a guest.
             </DialogDescription>

@@ -889,10 +889,10 @@ export default function CreatePage() {
           desc: 'Create a sponsored ad (requires approval).',
         },
         {
-          value: 'draft' as ContentType,
-          label: 'Draft',
+          value: 'primer' as ContentType,
+          label: 'Primer',
           icon: Lightbulb,
-          desc: 'Create a draft (same as a primer).',
+          desc: 'Create a primer to gather community input before converting to a proposition.',
         },
         {
           value: 'proposition' as ContentType,

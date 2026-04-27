@@ -94,7 +94,7 @@ export default function LoginPage() {
     <Card className="p-8 max-w-xl mx-auto">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold text-foreground mb-2">Welcome back</h1>
-        <p className="text-muted-foreground">Sign in to continue to The Vote</p>
+        <p className="text-muted-foreground">Sign in to continue to Iswi</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -202,7 +202,7 @@ export default function LoginPage() {
 
       <div className="mt-8 p-4 bg-muted/50 rounded-xl border border-border">
         <p className="text-xs text-muted-foreground mb-2">Demo credentials:</p>
-        <p className="text-sm text-foreground">Email: mario@thevote.app</p>
+        <p className="text-sm text-foreground">Email: mario@iswi.co.za</p>
         <p className="text-sm text-foreground">Password: Password123!</p>
       </div>
     </Card>

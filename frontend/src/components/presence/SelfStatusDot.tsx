@@ -13,7 +13,7 @@ import {
 
 type SelfStatus = 'active' | 'away' | 'idle';
 
-const KEY = 'thevote_self_status';
+const KEY = 'iswi_self_status';
 
 function statusColorClass(status: SelfStatus): string {
   if (status === 'active') return 'bg-green-500';
