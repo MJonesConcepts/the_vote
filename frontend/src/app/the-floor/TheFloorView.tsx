@@ -33,6 +33,7 @@ import { readFloorHistory } from '@/lib/floorHistory';
 
 type NavItem = { label: string; href: string };
 const floorNav: (NavItem & { id: string; icon: { active: string; inactive: string } })[] = [
+  { id: 'main', label: 'Main', href: '/the-floor', icon: { active: '/nav/main_floor_a.png', inactive: '/nav/main_floor_iw.png' } },
   { id: 'history', label: 'History', href: '/the-floor/history', icon: { active: '/nav/history_a.png', inactive: '/nav/history_iw.png' } },
   { id: 'playlists', label: 'Playlists', href: '/the-floor/playlists', icon: { active: '/nav/playlist_a.png', inactive: '/nav/playlist_iw.png' } },
   { id: 'favorites', label: 'Favorites', href: '/the-floor/favorites', icon: { active: '/nav/favorites_a.png', inactive: '/nav/favorites_iw.png' } },
@@ -60,6 +61,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
   const isMyVideos = mode === 'my-videos';
   const isPlaylistsPage = mode === 'playlists';
   const isFavorites = mode === 'favorites';
+  const isMain = mode === 'home';
 
   const [navExpanded, setNavExpanded] = useState(false);
   const [subsExpanded, setSubsExpanded] = useState(false);
@@ -427,11 +429,11 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
 
             <div className="flex items-center gap-2 min-w-0">
               <Link href="/feed" aria-label="Back to home feed" className="h-12 w-12 flex items-center justify-center shrink-0">
-                <img src="/icons/iswi_logo.png" className="h-12 w-auto object-contain" alt="Iswi" />
+                <img src="/nav/video_a.png" className="h-12 w-12 object-contain" alt="" />
               </Link>
               <Link
                 href="/the-floor"
-                className="h-12 flex items-center text-lg sm:text-base font-display font-bold leading-none text-emerald-50 truncate"
+                className="h-12 flex items-center text-2xl font-display font-bold leading-none text-accent truncate"
               >
                 The Floor
               </Link>
@@ -521,6 +523,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
               </Link>
               {floorNav.map((item) => {
                 const isActive =
+                  (isMain && item.id === 'main') ||
                   (isHistory && item.id === 'history') ||
                   (isMyVideos && item.id === 'your_videos') ||
                   (isPlaylistsPage && item.id === 'playlists') ||
@@ -537,7 +540,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                   </Link>
                 );
               })}
-              <div className="mt-auto pt-2">
+              <div className="mt-auto pt-2 flex flex-col items-center gap-3">
                 <Link
                   href="/feed"
                   className="p-2 rounded-lg hover:bg-emerald-900/40 text-emerald-200/70"
@@ -545,21 +548,20 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                 >
                   <LogOut className="w-4 h-4" />
                 </Link>
+                <img src="/icons/iswi_logo.png" alt="Iswi" className="w-8 h-auto object-contain opacity-60" />
               </div>
             </div>
           ) : (
             <div className="p-4 space-y-6 w-full">
               <Link
-                href="/the-floor"
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl ${
-                  isHistory ? 'hover:bg-emerald-900/40' : 'bg-emerald-900/50 text-emerald-50 font-semibold'
-                }`}
+                href="/feed"
+                className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-900/40"
               >
                 <Checkbox
-                  checked={!isHistory}
+                  checked={false}
                   className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg"
                 />
-                <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
+                <img src="/nav/home_iw.png" alt="" className="w-5 h-5" />
                 <span>Home</span>
               </Link>
 
@@ -567,6 +569,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                 <p className="text-xs uppercase text-emerald-200/70 px-3">The Floor</p>
                 {visibleNav.map((item) => {
                   const isActive =
+                    (isMain && item.id === 'main') ||
                     (isHistory && item.id === 'history') ||
                     (isMyVideos && item.id === 'your_videos') ||
                     (isPlaylistsPage && item.id === 'playlists') ||
@@ -632,6 +635,9 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                   <LogOut className="w-4 h-4" />
                   Exit
                 </Link>
+                <div className="px-3 pt-4">
+                  <img src="/icons/iswi_logo.png" alt="Iswi" className="w-full h-auto object-contain opacity-60" />
+                </div>
               </div>
             </div>
           )}
