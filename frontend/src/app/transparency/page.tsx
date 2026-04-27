@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Shield, Search, RefreshCw, CheckCircle, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, RefreshCw, CheckCircle, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
+import { useAppTheme } from '@/lib/appTheme';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 
 const CHAIN_URL = process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || 'http://localhost:4444';
@@ -132,6 +133,8 @@ function BlockRow({ block }: { block: Block }) {
 
 export default function TransparencyPage() {
   const { user } = useAuthStore();
+  const { theme } = useAppTheme();
+  const isDark = theme === 'dark';
 
   const [time, setTime] = useState('');
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -232,7 +235,7 @@ export default function TransparencyPage() {
             </p>
           </div>
           <div className="flex items-center justify-center">
-            <Shield className="w-8 h-8 text-primary translate-x-full" />
+            <img src="/nav/blockchain_a.png" className="w-8 h-8 object-contain translate-x-full" alt="" />
           </div>
           <div className="justify-self-end">
             <button
@@ -256,8 +259,8 @@ export default function TransparencyPage() {
             </p>
           </div>
           <div className="flex flex-row items-center gap-5">
-            <Shield className="w-9 h-9 text-primary" />
-            <h1 className="text-2xl font-display font-bold text-primary">The Chain</h1>
+            <img src="/nav/blockchain_a.png" className="w-9 h-9 object-contain" alt="" />
+            <h1 className="text-2xl font-display font-bold text-accent">The Chain</h1>
           </div>
           <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
