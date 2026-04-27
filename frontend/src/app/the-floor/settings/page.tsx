@@ -93,7 +93,7 @@ export default function TheFloorSettingsPage() {
         </button>
         <div className="flex items-center gap-2">
           <Link href="/feed" aria-label="Back to home feed">
-            <img src="/icons/tv_logo.png" className="h-12 w-12 object-contain shrink-0" alt="Iswi" />
+            <img src="/icons/iswi_logo.png" className="h-12 w-auto object-contain shrink-0" alt="Iswi" />
           </Link>
           <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-emerald-50">
             The Floor

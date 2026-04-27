@@ -212,14 +212,14 @@ export function LeftSidebar({
   );
 
   return (
-    <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col">
+    <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col pt-4">
       {/* Logo */}
-      <Link href="/feed" className="relative -top-18 flex justify-center mt-1">
-        <img alt="Iswi" className="h-50" src="/icons/tv_logo.png" />
+      <Link href="/feed" className="flex justify-center mb-4 px-4">
+        <img alt="Iswi" className="w-full h-auto object-contain" src={isDark ? '/icons/iswi_logo.png' : '/icons/iswi_logo_t.png'} />
       </Link>
 
       {/* User Profile Card */}
-      <Card className="relative -top-40 p-4 mb-4">
+      <Card className="mx-2 p-4 mb-4">
         <div className="flex items-center gap-3">
           <span className="relative inline-block">
             <Avatar userId={user.id} src={user.avatar} name={user.name} size="lg" />
@@ -324,7 +324,7 @@ export function LeftSidebar({
       </Dialog>
 
       {/* Navigation */}
-      <div className="relative -top-40 p-3">
+      <div className="p-3 flex-1">
         <nav className="flex flex-col gap-2">
           {navItems.map((item) => {
             const iconSet = navIcons[item.id];
@@ -364,7 +364,7 @@ export function LeftSidebar({
       </div>
 
       {/* Create Button (gray + redirects to login when guest) */}
-      <div className="px-4 py-2 -mt-20">
+      <div className="px-4 py-2">
         {isAuthenticated ? (
           <Link href="/create">{CreateButton}</Link>
         ) : (
