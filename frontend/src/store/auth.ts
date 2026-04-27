@@ -9,7 +9,7 @@ type AuthState = {
 
   login: (emailOrUsername: string, password: string) => Promise<void>;
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<void>;
-  verifyEmail: (token: string) => Promise<User>;
+  verifyEmail: (token: string) => Promise<{ email: string }>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
@@ -61,52 +61,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   register: async (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => {
     set({ isLoading: true });
-
-    const response = await auth.register(email, username, displayName, location, timeZone, password);
-
-    // ✅ canonical backend response:
-    // { success, data: { user, accessToken, refreshToken } }
-    const user = response?.data?.user;
-    const accessToken = response?.data?.accessToken;
-    const refreshToken = response?.data?.refreshToken;
-
-    if (!user || !accessToken || !refreshToken) {
-      set({ isLoading: false });
-      throw new Error("Registration succeeded but user/tokens were missing from the response.");
-    }
-
-    setTokens(accessToken, refreshToken);
-
-    storeUser(user);
-    set({
-      user,
-      isAuthenticated: true,
-      isLoading: false,
-    });
+    await auth.register(email, username, displayName, location, timeZone, password);
+    set({ isLoading: false });
   },
 
   verifyEmail: async (token: string) => {
     set({ isLoading: true });
-
     const response = await auth.verifyEmail(token);
-    const user = response?.data?.user;
-    const accessToken = response?.data?.accessToken;
-    const refreshToken = response?.data?.refreshToken;
-
-    if (!user || !accessToken || !refreshToken) {
-      set({ isLoading: false });
-      throw new Error("Verification succeeded but user/tokens were missing from the response.");
-    }
-
-    setTokens(accessToken, refreshToken);
-    storeUser(user);
-    set({
-      user,
-      isAuthenticated: true,
-      isLoading: false,
-    });
-
-    return user;
+    set({ isLoading: false });
+    return { email: response?.data?.email ?? '' };
   },
 
   logout: async () => {

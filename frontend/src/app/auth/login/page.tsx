@@ -7,7 +7,9 @@ import { clsx } from "clsx";
 import { Mail, Lock, Eye, EyeOff, ChevronRight } from "lucide-react";
 import { Card, Button, Input } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
-import { ApiError } from "@/lib/api";
+import { ApiError, API_URL } from "@/lib/api";
+
+const OAUTH_BASE = API_URL.replace(/\/api\/v1\/?$/, '/api/v1/auth/oauth');
 
 type LoginField = "emailOrUsername" | "password";
 
@@ -183,10 +185,20 @@ export default function LoginPage() {
       </div>
 
       <div className="space-y-2">
-        <Button variant="outline" className="w-full" disabled={isLoading}>
+        <Button
+          variant="outline"
+          className="w-full"
+          disabled={isLoading}
+          onClick={() => { window.location.href = `${OAUTH_BASE}/google`; }}
+        >
           Sign in with Google
         </Button>
-        <Button variant="outline" className="w-full" disabled={isLoading}>
+        <Button
+          variant="outline"
+          className="w-full"
+          disabled={isLoading}
+          onClick={() => { window.location.href = `${OAUTH_BASE}/github`; }}
+        >
           Sign in with GitHub
         </Button>
       </div>

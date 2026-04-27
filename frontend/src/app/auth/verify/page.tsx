@@ -32,11 +32,11 @@ export default function VerifyEmailPage() {
     let active = true;
     setStatus("loading");
     verifyEmail(token)
-      .then((user) => {
+      .then((result) => {
         if (!active) return;
-        setEmail(user.email || emailParam);
+        setEmail(result.email || emailParam);
         setStatus("success");
-        setMessage("Your account has been created.");
+        setMessage("Your Iswi profile has been verified.");
       })
       .catch((err) => {
         if (!active) return;
@@ -60,21 +60,11 @@ export default function VerifyEmailPage() {
           </>
         ) : status === "success" ? (
           <>
-            <h1 className="text-2xl font-bold text-foreground mb-2">Account created</h1>
-            <p className="text-muted-foreground mb-6">{message}</p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button
-                type="button"
-                onClick={() => router.push("/feed")}
-              >
-                Go to Feed
-              </Button>
-              <Link href={`/auth/login?email=${encodeURIComponent(email)}`}>
-                <Button type="button" variant="secondary">
-                  Continue to Login
-                </Button>
-              </Link>
-            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-2">Profile verified</h1>
+            <p className="text-muted-foreground mb-6">{message} You can now sign in.</p>
+            <Link href={`/auth/login?email=${encodeURIComponent(email)}`}>
+              <Button type="button">Sign in to Iswi</Button>
+            </Link>
           </>
         ) : status === "error" ? (
           <>
