@@ -60,6 +60,7 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png', darkInactive: '/nav/messaging_iw.png' },
   search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
   notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
+  transparency: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
 };
 
 const navItems = [
