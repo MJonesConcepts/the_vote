@@ -1,21 +1,27 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element */
+
 import Link from 'next/link';
-import { Vote } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { useAppTheme } from '@/lib/appTheme';
 
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { theme } = useAppTheme();
+  const isDark = theme === 'dark';
+  const logoSrc = isDark ? '/icons/iswi_logo.png' : '/icons/iswi_logo_t.png';
+
   return (
     <div className="flex flex-col w-full min-h-screen">
       {/* Header */}
       <header className="w-full border-b border-border bg-card/95">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-24 items-center justify-between">
           <Link href="/feed" className="flex items-center" aria-label="Back to home feed">
-            <img src='/icons/iswi_logo_t.png' className="h-25 w-auto object-contain" />
+            <img src={logoSrc} alt="Iswi" className="h-[88px] w-auto object-contain py-2" />
           </Link>
           <p className="absolute left-1/2 -translate-x-1/2 text-2xl font-semibold text-muted-foreground italic hidden sm:block">
             To Amplify Our Collective Voice
@@ -36,7 +42,6 @@ export default function AuthLayout({
             className="absolute inset-0 opacity-10 bg-repeat pointer-events-none"
             style={{ backgroundImage: "url('/patterns/people_pattern.png')", backgroundSize: '240px' }}
           />
-          {/* Background effects */}
           <div className="absolute top-1/4 -left-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
           <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
 
@@ -80,8 +85,8 @@ export default function AuthLayout({
           <div className="w-full max-w-md">
             {/* Mobile logo */}
             <div className="lg:hidden flex justify-center mb-8">
-              <Link href="/feed" className="flex items-center gap-3" aria-label="Back to home feed">
-                <img src='/icons/iswi_logo_t.png' className="h-10 w-auto object-contain" alt="Iswi" />
+              <Link href="/feed" aria-label="Back to home feed">
+                <img src={logoSrc} alt="Iswi" className="h-10 w-auto object-contain" />
               </Link>
             </div>
 
