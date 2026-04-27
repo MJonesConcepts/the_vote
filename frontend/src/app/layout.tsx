@@ -52,8 +52,8 @@ export const metadata: Metadata = {
   keywords: ['voting', 'democracy', 'social media', 'civic engagement', 'polls'],
   icons: {
     icon: [
-      { url: '/icons/icon_tv_logo_32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icons/icon_tv_logo_32x32.png', media: '(prefers-color-scheme: dark)' },
+      { url: '/icons/Iswi_icon_50px.png', media: '(prefers-color-scheme: light)' },
+      { url: '/icons/Iswi_icon_50px.png', media: '(prefers-color-scheme: dark)' },
     ],
   },
 };

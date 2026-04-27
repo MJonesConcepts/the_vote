@@ -406,7 +406,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </button>
             <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/icon_tv_logo_32x32.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
+              <img src="/icons/Iswi_icon_50px.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
               <span>Iswi</span>
             </Link>
           </div>
@@ -486,7 +486,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <div className="flex items-center justify-between mb-4">
               <p className="flex items-center gap-2 text-lg font-bold text-primary">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons/icon_tv_logo_32x32.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
+                <img src="/icons/Iswi_icon_50px.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
                 <span>Iswi</span>
               </p>
               <div className="flex items-center gap-2">
