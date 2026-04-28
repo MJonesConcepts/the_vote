@@ -130,7 +130,7 @@ export interface SafeUser {
   id: string;
   email: string;
   username: string;
-  displayName: string;
+  displayName: string | null;
   avatar: string | null;
   coverImage: string | null;
   bio: string | null;
@@ -208,7 +208,7 @@ export interface ConversationResponse {
   otherUser: SafeUser;
   lastMemo: MemoResponse | null;
   unreadCount: number;
-  lastMemoAt: Date;
+  lastMemoAt: Date | null;
 }
 
 export interface MemoResponse {
@@ -241,8 +241,8 @@ export interface MemoContactResponse {
 export interface NotificationResponse {
   id: string;
   type: string;
-  title: string;
-  body: string;
+  title: string | null;
+  body: string | null;
   sender: SafeUser | null;
   data: any;
   isRead: boolean;

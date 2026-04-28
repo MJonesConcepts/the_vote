@@ -54,7 +54,7 @@ export class VideoService {
         channel: {
           include: {
             owner: true,
-            _count: { select: { subscribers: true, videos: true } },
+            _count: { select: { channelSubscriptions: true, videos: true } },
           },
         },
         uploader: true,
@@ -91,12 +91,12 @@ export class VideoService {
 
     return {
       ...video,
-      uploader: sanitizeUser(video.uploader),
+      uploader: sanitizeUser((video as any).uploader),
       channel: {
-        ...video.channel,
-        owner: sanitizeUser(video.channel.owner),
-        subscribersCount: video.channel._count.subscribers,
-        videosCount: video.channel._count.videos,
+        ...(video as any).channel,
+        owner: sanitizeUser((video as any).channel?.owner),
+        subscribersCount: (video as any).channel?._count?.channelSubscriptions ?? 0,
+        videosCount: (video as any).channel?._count?.videos ?? 0,
       },
       yayCount,
       nayCount,

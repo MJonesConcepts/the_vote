@@ -97,6 +97,7 @@ export class PostService {
       for (const mentionedUser of mentionedUsers) {
         await prisma.mention.create({
           data: {
+            userId,
             mentionedUserId: mentionedUser.id,
             postId: post.id,
           },
@@ -499,7 +500,7 @@ export class PostService {
 
   // Share post
   async share(postId: string, userId: string, comment?: string): Promise<void> {
-    await prisma.share.create({ data: { userId, postId, comment } });
+    await prisma.share.create({ data: { userId, postId } });
 
     const post = await prisma.post.findUnique({
       where: { id: postId },

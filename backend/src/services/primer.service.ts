@@ -103,8 +103,8 @@ export class PrimerService {
       for (const mentionedUser of mentionedUsers) {
         await prisma.mention.create({
           data: {
+            userId,
             mentionedUserId: mentionedUser.id,
-            primerId: primer.id,
           },
         });
 
@@ -264,7 +264,7 @@ export class PrimerService {
         tags: data.tags ?? primer.tags,
         mediaUrls: data.mediaUrls ?? primer.mediaUrls,
         mediaTypes: data.mediaTypes ?? primer.mediaTypes,
-        options: Array.isArray(data.options) ? data.options : primer.options,
+        options: Array.isArray(data.options) ? data.options : (primer.options as any),
         visibility: (data.visibility as any) ?? primer.visibility,
         isAnonymous: typeof data.isAnonymous === "boolean" ? data.isAnonymous : primer.isAnonymous,
         allowTextResponse:
