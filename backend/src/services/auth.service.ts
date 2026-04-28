@@ -100,7 +100,7 @@ export class AuthService {
 
     const verifyUrl = buildVerificationLink(verificationToken);
     try {
-      await sendVerificationEmail(user.email, verifyUrl, user.displayName);
+      await sendVerificationEmail(user.email, verifyUrl, user.displayName ?? undefined);
     } catch (error) {
       console.error("Failed to send verification email:", error);
       console.log("\n[dev] Verification link:", verifyUrl, "\n");

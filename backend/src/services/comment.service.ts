@@ -231,8 +231,8 @@ export class CommentService {
     for (const mentionedUserId of uniqueIds) {
       await prisma.mention.create({
         data: {
+          userId: args.senderId,
           mentionedUserId,
-          commentId: args.commentId,
         },
       });
 

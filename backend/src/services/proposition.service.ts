@@ -131,6 +131,7 @@ export class PropositionService {
       for (const mentionedUser of mentionedUsers) {
         await prisma.mention.create({
           data: {
+            userId,
             mentionedUserId: mentionedUser.id,
             propositionId: proposition.id,
           },
@@ -312,7 +313,7 @@ export class PropositionService {
 
       if (!proposition) throw new AppError("Proposition not found", 404);
       if (proposition.status !== "VOTING") throw new AppError("Voting has ended for this proposition", 400);
-      if (new Date() > proposition.votingEndsAt) throw new AppError("Voting period has ended", 400);
+      if (proposition.votingEndsAt && new Date() > proposition.votingEndsAt) throw new AppError("Voting period has ended", 400);
 
       const option = proposition.options.find((o) => o.id === optionId);
       if (!option) throw new AppError("Invalid option", 400);

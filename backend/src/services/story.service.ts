@@ -71,7 +71,7 @@ export class StoryService {
       include: {
         author: true,
         views: {
-          where: { viewerId: userId },
+          where: { userId },
           select: { id: true },
         },
         _count: { select: { views: true } },
@@ -124,7 +124,7 @@ export class StoryService {
       include: {
         author: true,
         views: viewerId
-          ? { where: { viewerId }, select: { id: true } }
+          ? { where: { userId: viewerId }, select: { id: true } }
           : false,
         _count: { select: { views: true } },
       },
@@ -144,20 +144,20 @@ export class StoryService {
       throw new AppError('Story not found', 404);
     }
 
-    if (story.expiresAt < new Date()) {
+    if (story.expiresAt && story.expiresAt < new Date()) {
       throw new AppError('Story has expired', 404);
     }
 
     // Check if already viewed
-    const existingView = await prisma.storyView.findUnique({
-      where: { storyId_viewerId: { storyId, viewerId: userId } },
+    const existingView = await prisma.storyView.findFirst({
+      where: { storyId, userId },
     });
 
     if (!existingView) {
       await prisma.storyView.create({
         data: {
           storyId,
-          viewerId: userId,
+          userId,
         },
       });
     }
@@ -179,13 +179,13 @@ export class StoryService {
 
     const views = await prisma.storyView.findMany({
       where: { storyId },
-      include: { viewer: true },
-      orderBy: { viewedAt: 'desc' },
+      include: { user: true },
+      orderBy: { createdAt: 'desc' },
     });
 
     return views.map((v) => ({
-      user: sanitizeUser(v.viewer),
-      viewedAt: v.viewedAt,
+      user: sanitizeUser((v as any).user),
+      viewedAt: v.createdAt,
     }));
   }
 

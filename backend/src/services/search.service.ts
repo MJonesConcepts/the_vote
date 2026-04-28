@@ -33,8 +33,8 @@ export class SearchService {
           ...(userId && {
             NOT: {
               OR: [
-                { blocking: { some: { blockedId: userId } } },
-                { blockedBy: { some: { blockerId: userId } } },
+                { blocksReceived: { some: { blockerId: userId } } },
+                { blocksInitiated: { some: { blockedId: userId } } },
               ],
             },
           }),
@@ -194,8 +194,8 @@ export class SearchService {
           ...(userId && {
             NOT: {
               OR: [
-                { blocking: { some: { blockedId: userId } } },
-                { blockedBy: { some: { blockerId: userId } } },
+                { blocksReceived: { some: { blockerId: userId } } },
+                { blocksInitiated: { some: { blockedId: userId } } },
               ],
             },
           }),
@@ -233,8 +233,8 @@ export class SearchService {
           ...(userId && {
             NOT: {
               OR: [
-                { blocking: { some: { blockedId: userId } } },
-                { blockedBy: { some: { blockerId: userId } } },
+                { blocksReceived: { some: { blockerId: userId } } },
+                { blocksInitiated: { some: { blockedId: userId } } },
               ],
             },
           }),

@@ -6,12 +6,10 @@ class ReportService {
     const report = await prisma.report.create({
       data: {
         reporterId,
-        reportedUserId: payload.reportedUserId,
-        contentType: payload.contentType,
-        contentId: payload.contentId,
+        targetId: payload.contentId || payload.reportedUserId,
+        targetType: payload.contentType || 'user',
         reason: payload.reason,
-        description: payload.description,
-      },
+      } as any,
     });
 
     return report;

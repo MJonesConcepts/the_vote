@@ -59,19 +59,7 @@ export type {
   Report,
 } from '@prisma/client';
 
-// Re-export enums
-export {
-  AssociateStatus,
-  PrimerStatus,
-  PropositionStatus,
-  GroupRole,
-  MemoType,
-  NotificationType,
-  ReportReason,
-  ReportStatus,
-  Visibility,
-  Category,
-} from '@prisma/client';
+// Note: enums removed — schema uses String fields not Prisma enums
 
 // Re-export Prisma client for direct database access
 export { default as prisma } from '../config/database.js';

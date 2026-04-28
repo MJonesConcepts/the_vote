@@ -36,14 +36,14 @@ export class ChannelService {
       },
       include: {
         owner: true,
-        _count: { select: { videos: true, subscribers: true } },
+        _count: { select: { videos: true, channelSubscriptions: true } },
       },
     });
 
     return {
       ...channel,
       owner: sanitizeUser(channel.owner),
-      subscribersCount: channel._count.subscribers,
+      subscribersCount: channel._count.channelSubscriptions,
       videosCount: channel._count.videos,
     };
   }
@@ -53,7 +53,7 @@ export class ChannelService {
       where: { ownerId },
       include: {
         owner: true,
-        _count: { select: { videos: true, subscribers: true } },
+        _count: { select: { videos: true, channelSubscriptions: true } },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -61,7 +61,7 @@ export class ChannelService {
     return channels.map((channel) => ({
       ...channel,
       owner: sanitizeUser(channel.owner),
-      subscribersCount: channel._count.subscribers,
+      subscribersCount: channel._count.channelSubscriptions,
       videosCount: channel._count.videos,
     }));
   }
@@ -71,7 +71,7 @@ export class ChannelService {
       where: { id: channelId },
       include: {
         owner: true,
-        _count: { select: { videos: true, subscribers: true } },
+        _count: { select: { videos: true, channelSubscriptions: true } },
       },
     });
 
@@ -108,7 +108,7 @@ export class ChannelService {
     return {
       ...channel,
       owner: sanitizeUser(channel.owner),
-      subscribersCount: channel._count.subscribers,
+      subscribersCount: channel._count.channelSubscriptions,
       videosCount: channel._count.videos,
       isSubscribed,
       yayCount,
@@ -198,7 +198,7 @@ export class ChannelService {
         channel: {
           include: {
             owner: true,
-            _count: { select: { videos: true, subscribers: true } },
+            _count: { select: { videos: true, channelSubscriptions: true } },
           },
         },
       },
@@ -207,10 +207,10 @@ export class ChannelService {
     });
 
     return subs.map((s) => ({
-      ...s.channel,
-      owner: sanitizeUser(s.channel.owner),
-      subscribersCount: s.channel._count.subscribers,
-      videosCount: s.channel._count.videos,
+      ...(s as any).channel,
+      owner: sanitizeUser((s as any).channel.owner),
+      subscribersCount: (s as any).channel._count.channelSubscriptions,
+      videosCount: (s as any).channel._count.videos,
     }));
   }
 }

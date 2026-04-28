@@ -93,8 +93,8 @@ export class DraftService {
       for (const mentionedUser of mentionedUsers) {
         await prisma.mention.create({
           data: {
+            userId,
             mentionedUserId: mentionedUser.id,
-            draftId: draft.id,
           },
         });
 
@@ -252,7 +252,7 @@ export class DraftService {
         tags: data.tags ?? draft.tags,
         mediaUrls: data.mediaUrls ?? draft.mediaUrls,
         mediaTypes: data.mediaTypes ?? draft.mediaTypes,
-        options: Array.isArray(data.options) ? data.options : draft.options,
+        options: Array.isArray(data.options) ? data.options : (draft.options as any),
         visibility: (data.visibility as any) ?? draft.visibility,
         isAnonymous: typeof data.isAnonymous === "boolean" ? data.isAnonymous : draft.isAnonymous,
         allowTextResponse:
@@ -397,13 +397,13 @@ export class DraftService {
       const primer = await tx.primer.create({
         data: {
           authorId: draft.authorId,
-          title: draft.title,
+          title: draft.title ?? '',
           content: draft.content,
           mediaUrls: draft.mediaUrls,
           mediaTypes: draft.mediaTypes,
           category: draft.category,
           tags: draft.tags,
-          options: draft.options,
+          options: draft.options as any,
           visibility: draft.visibility,
           isAnonymous: draft.isAnonymous,
           allowTextResponse: draft.allowTextResponse || false,
