@@ -31,7 +31,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
             displayName: profile.displayName || email?.split("@")[0] || "User",
             avatar,
           });
-          done(null, result);
+          done(null, result as any);
         } catch (err) {
           done(err as Error);
         }
@@ -81,7 +81,7 @@ if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
             displayName: profile.displayName || profile.username || "User",
             avatar,
           });
-          done(null, result);
+          done(null, result as any);
         } catch (err) {
           done(err as Error);
         }
