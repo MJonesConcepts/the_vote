@@ -103,6 +103,7 @@ export class AuthService {
       await sendVerificationEmail(user.email, verifyUrl, user.displayName);
     } catch (error) {
       console.error("Failed to send verification email:", error);
+      console.log("\n[dev] Verification link:", verifyUrl, "\n");
     }
 
     try {
