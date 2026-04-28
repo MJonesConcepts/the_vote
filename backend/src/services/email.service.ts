@@ -12,8 +12,12 @@ const transport = hasSmtpConfig
       port: config.email.port,
       secure: config.email.port === 465,
       auth: {
+        type: 'login',
         user: config.email.user,
         pass: config.email.pass,
+      },
+      tls: {
+        rejectUnauthorized: false,
       },
     })
   : null;

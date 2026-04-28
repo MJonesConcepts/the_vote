@@ -67,84 +67,207 @@ async function main() {
   // -----------------------------
   // Create users
   // -----------------------------
-  const hashedPassword = await bcrypt.hash("Password123!", 12);
+  const [
+    pwTanya, pwDanny, pwTasha, pwCarrie, pwAmel,
+    pwEric, pwFatima, pwMarko, pwGhada, pwLeah,
+    pwCasey, pwJeff, pwKufee, pwGuiermo, pwNosi,
+  ] = await Promise.all([
+    bcrypt.hash("Tanya1234", 12),
+    bcrypt.hash("Danny1234", 12),
+    bcrypt.hash("Tasha1234", 12),
+    bcrypt.hash("Carrie1234", 12),
+    bcrypt.hash("Amel1234", 12),
+    bcrypt.hash("Eric1234", 12),
+    bcrypt.hash("Fatima1234", 12),
+    bcrypt.hash("Marko1234", 12),
+    bcrypt.hash("Ghada1234", 12),
+    bcrypt.hash("Leah1234", 12),
+    bcrypt.hash("Casey1234", 12),
+    bcrypt.hash("Jeff1234", 12),
+    bcrypt.hash("Kufee1234", 12),
+    bcrypt.hash("Guiermo1234", 12),
+    bcrypt.hash("Nosindiso1234", 12),
+  ]);
 
   const users = await Promise.all([
     prisma.user.create({
       data: {
-        email: "mario@iswi.co.za",
-        username: "mariojones",
-        displayName: "Mario Jones",
-        password: hashedPassword,
-        bio: "Creator of Iswi. Passionate about democracy and civic engagement.",
-        avatar: "/users/mj.png",
+        email: "tanyajeffries@thevote.app",
+        username: "tanya_j",
+        displayName: "Tanya Jeffries",
+        password: pwTanya,
+        bio: "Local politics watcher. Keeping city hall accountable.",
+        avatar: "/users/Tanya_Jeffries.png",
         isVerified: true,
+        emailVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "ghada@iswi.co.za",
-        username: "ghadaali",
+        email: "dannysoto@thevote.app",
+        username: "dsoto",
+        displayName: "Danny Soto",
+        password: pwDanny,
+        bio: "Tech enthusiast. Watching automation reshape the world.",
+        avatar: "/users/Danny_Soto.png",
+        isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "tashasanders@thevote.app",
+        username: "tasha_s",
+        displayName: "Tasha Sanders",
+        password: pwTasha,
+        bio: "Community organizer and grassroots advocate.",
+        avatar: "/users/Tasha_Sanders.png",
+        isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "carriemac@thevote.app",
+        username: "carriemac",
+        displayName: "Carrie McTavish",
+        password: pwCarrie,
+        bio: "Journalist. Telling the stories that matter.",
+        avatar: "/users/Carrie_McTavish.png",
+        isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "amelfisher@thevote.app",
+        username: "amel_f",
+        displayName: "Amel Fisher",
+        password: pwAmel,
+        bio: "Traveler, cultural observer, lover of good debate.",
+        avatar: "/users/Amel_Fisher.png",
+        isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "ericross@thevote.app",
+        username: "ericr",
+        displayName: "Eric Ross",
+        password: pwEric,
+        bio: "Film critic and pop culture commentator.",
+        avatar: "/users/Eric_Ross.png",
+        isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "fatimaaladamah@thevote.app",
+        username: "fatima_a",
+        displayName: "Fatima Al Adamah",
+        password: pwFatima,
+        bio: "Human rights advocate and policy researcher.",
+        avatar: "/users/Fatima_Aladamah.png",
+        isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "markosenna@thevote.app",
+        username: "markosenna",
+        displayName: "Marko Senna",
+        password: pwMarko,
+        bio: "Entrepreneur and economic justice advocate.",
+        avatar: "/users/anonymous.png",
+        isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "ghadaali@thevote.app",
+        username: "ghada_a",
         displayName: "Ghada Ali",
-        password: hashedPassword,
+        password: pwGhada,
         bio: "Political analyst and social commentator.",
         avatar: "/users/Ghada_Ali.png",
         isVerified: true,
+        emailVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "danny@iswi.co.za",
-        username: "dannysoto",
-        displayName: "Danny Soto",
-        password: hashedPassword,
-        bio: "Tech enthusiast. Interested in automation and its effects on society.",
-        avatar: "/users/Danny_Soto.png",
+        email: "leahjames@thevote.app",
+        username: "leahjames",
+        displayName: "Leah James",
+        password: pwLeah,
+        bio: "Environmental activist. The planet votes too.",
+        avatar: "/users/Leah_James.png",
         isVerified: true,
+        emailVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "tasha@iswi.co.za",
-        username: "tashasanders",
-        displayName: "Tasha Sanders",
-        password: hashedPassword,
-        bio: "Community organizer and advocate.",
-        avatar: "/users/Tasha_Sanders.png",
+        email: "caseylindo@thevote.app",
+        username: "casey_l",
+        displayName: "Casey Lindo",
+        password: pwCasey,
+        bio: "Public health professional and community voice.",
+        avatar: "/users/Casey_Lindo.png",
         isVerified: true,
+        emailVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "eric@iswi.co.za",
-        username: "ericross",
-        displayName: "Eric Ross",
-        password: hashedPassword,
-        bio: "Movie buff and pop culture enthusiast.",
-        avatar: "/users/Eric_Ross.png",
+        email: "jeffcardiff@thevote.app",
+        username: "jeffcardiff",
+        displayName: "Jeff Cardiff",
+        password: pwJeff,
+        bio: "Small business owner. Real talk about real issues.",
+        avatar: "/users/Jeff_Cardiff.png",
         isVerified: true,
+        emailVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "tanya@iswi.co.za",
-        username: "tanyajeffries",
-        displayName: "Tanya Jeffries",
-        password: hashedPassword,
-        bio: "Local politics watcher. Seattle native.",
-        avatar: "/users/Tanya_Jeffries.png",
+        email: "kufeeiyanda@thevote.app",
+        username: "kufee_i",
+        displayName: "Kufee Iyanda",
+        password: pwKufee,
+        bio: "Cultural educator and youth mentor.",
+        avatar: "/users/Kufee_Iyanda.png",
         isVerified: true,
+        emailVerified: true,
       },
     }),
     prisma.user.create({
       data: {
-        email: "amel@iswi.co.za",
-        username: "amelfisher",
-        displayName: "Amel Fisher",
-        password: hashedPassword,
-        bio: "Traveler and cultural observer.",
-        avatar: "/users/Amel_Fisher.png",
+        email: "guiermogonzoles@thevote.app",
+        username: "guiermo_g",
+        displayName: "Guiermo Gonzales",
+        password: pwGuiermo,
+        bio: "Immigration advocate and community liaison.",
+        avatar: "/users/Guiermo_Gonzoles.png",
         isVerified: true,
+        emailVerified: true,
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "nosijibela@thevote.app",
+        username: "nosi_j",
+        displayName: "Nosi Jibela",
+        password: pwNosi,
+        bio: "Social entrepreneur building bridges across communities.",
+        avatar: "/users/anonymous.png",
+        isVerified: true,
+        emailVerified: true,
       },
     }),
   ]);
@@ -551,9 +674,21 @@ async function attachPropositionHashtags(propositionId: string, hashtagIds: stri
 
   console.log("\n🎉 Database seeding completed successfully!");
   console.log("\n📋 Test Accounts:");
-  console.log("   Email: mario@iswi.co.za");
-  console.log("   Password: Password123!");
-  console.log("\n   (All users share the same password)");
+  console.log("   tanyajeffries@thevote.app  : Tanya1234");
+  console.log("   dannysoto@thevote.app      : Danny1234");
+  console.log("   tashasanders@thevote.app   : Tasha1234");
+  console.log("   carriemac@thevote.app      : Carrie1234");
+  console.log("   amelfisher@thevote.app     : Amel1234");
+  console.log("   ericross@thevote.app       : Eric1234");
+  console.log("   fatimaaladamah@thevote.app : Fatima1234");
+  console.log("   markosenna@thevote.app     : Marko1234");
+  console.log("   ghadaali@thevote.app       : Ghada1234");
+  console.log("   leahjames@thevote.app      : Leah1234");
+  console.log("   caseylindo@thevote.app     : Casey1234");
+  console.log("   jeffcardiff@thevote.app    : Jeff1234");
+  console.log("   kufeeiyanda@thevote.app    : Kufee1234");
+  console.log("   guiermogonzoles@thevote.app: Guiermo1234");
+  console.log("   nosijibela@thevote.app     : Nosindiso1234");
 }
 
 main()
