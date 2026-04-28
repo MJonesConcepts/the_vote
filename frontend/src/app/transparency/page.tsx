@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Search, RefreshCw, CheckCircle, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import Link from 'next/link';
+import { Search, RefreshCw, CheckCircle, AlertCircle, ChevronDown, ChevronUp, User } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { useAppTheme } from '@/lib/appTheme';
+import { API_URL, getToken } from '@/lib/api';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 
 const CHAIN_URL = process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || 'http://localhost:4444';
@@ -65,34 +67,65 @@ const TYPE_LABELS: Record<string, string> = {
   SNAPSHOT: 'Snapshot',
 };
 
-function summariseData(type: string, data: Record<string, unknown>): string {
-  switch (type) {
-    case 'GENESIS': return (data.message as string) ?? 'Genesis block';
-    case 'POST_CREATED': return `Post by ${data.authorId ?? '?'}: "${(data.title as string ?? '').slice(0, 50)}"`;
-    case 'DRAFT_CREATED': return `Draft by ${data.authorId ?? '?'}: "${(data.title as string ?? '').slice(0, 50)}"`;
-    case 'PRIMER_CREATED': return `Primer by ${data.authorId ?? '?'}: "${(data.title as string ?? '').slice(0, 50)}"`;
-    case 'PROPOSITION_CREATED': return `Proposition by ${data.authorId ?? '?'}: "${(data.title as string ?? '').slice(0, 50)}"`;
-    case 'COMMENT': return data.parentId
-      ? `Reply by ${data.authorId ?? '?'} on ${data.targetType ?? '?'} (to comment ${String(data.parentId).slice(0, 8)}…)`
-      : `Comment by ${data.authorId ?? '?'} on ${data.targetType ?? '?'}`;
-    case 'YAY': return `Yay by ${data.userId ?? '?'} on ${data.targetType ?? '?'}`;
-    case 'NAY': return `Nay by ${data.userId ?? '?'} on ${data.targetType ?? '?'}`;
-    case 'VOTE': return `Vote by ${data.userId ?? '?'} on proposition ${String(data.propositionId ?? '?').slice(0, 12)}…`;
-    case 'SNAPSHOT': {
-      const { posts, drafts, primers, propositions, comments, votes } = data as Record<string, number>;
-      return `Snapshot — ${posts ?? 0} posts, ${drafts ?? 0} drafts, ${primers ?? 0} primers, ${propositions ?? 0} propositions, ${comments ?? 0} comments, ${votes ?? 0} votes`;
-    }
-    default: return JSON.stringify(data).slice(0, 80);
+function getTargetHref(data: Record<string, unknown>): string | null {
+  const id = String(data.targetId ?? '');
+  if (!id) return null;
+  switch (String(data.targetType ?? '')) {
+    case 'post': return `/posts/${id}`;
+    case 'primer': return `/primers/${id}`;
+    case 'draft': return `/drafts/${id}`;
+    case 'proposition': return `/propositions/${id}`;
+    default: return null;
   }
 }
 
-function BlockRow({ block }: { block: Block }) {
+function describeBlock(block: Block): { action: string; href: string | null } {
+  const d = block.data;
+  switch (block.type) {
+    case 'POST_CREATED':
+      return { action: `posted "${String(d.title ?? 'a post').slice(0, 60)}"`, href: d.postId ? `/posts/${d.postId}` : null };
+    case 'DRAFT_CREATED':
+      return { action: `created draft "${String(d.title ?? 'a draft').slice(0, 60)}"`, href: d.draftId ? `/drafts/${d.draftId}` : null };
+    case 'PRIMER_CREATED':
+      return { action: `created primer "${String(d.title ?? 'a primer').slice(0, 60)}"`, href: d.primerId ? `/primers/${d.primerId}` : null };
+    case 'PROPOSITION_CREATED':
+      return { action: `created proposition "${String(d.title ?? 'a proposition').slice(0, 60)}"`, href: d.propositionId ? `/propositions/${d.propositionId}` : null };
+    case 'YAY':
+      return { action: `yayed a ${d.targetType ?? 'item'}`, href: getTargetHref(d) };
+    case 'NAY':
+      return { action: `nayed a ${d.targetType ?? 'item'}`, href: getTargetHref(d) };
+    case 'VOTE':
+      return { action: 'voted on a proposition', href: d.propositionId ? `/propositions/${d.propositionId}` : null };
+    case 'COMMENT': {
+      const base = d.parentId ? `replied to a comment on a ${d.targetType}` : `commented on a ${d.targetType}`;
+      return { action: base, href: getTargetHref(d) };
+    }
+    case 'SNAPSHOT': {
+      const s = d as Record<string, number>;
+      return { action: `snapshot — ${s.posts ?? 0}p ${s.drafts ?? 0}d ${s.primers ?? 0}pr ${s.propositions ?? 0}prop ${s.comments ?? 0}c ${s.yays ?? 0}y ${s.nays ?? 0}n ${s.votes ?? 0}v`, href: null };
+    }
+    case 'GENESIS':
+      return { action: String(d.message ?? 'Genesis block'), href: null };
+    default:
+      return { action: JSON.stringify(d).slice(0, 80), href: null };
+  }
+}
+
+function actorId(block: Block): string | null {
+  return String(block.data.userId ?? block.data.authorId ?? '') || null;
+}
+
+function BlockRow({ block, userMap }: { block: Block; userMap: Map<string, string> }) {
   const [expanded, setExpanded] = useState(false);
+  const { action, href } = describeBlock(block);
+  const actor = actorId(block);
+  const actorName = actor ? (userMap.get(actor) ?? `…${actor.slice(-6)}`) : 'System';
+  const isSystem = block.type === 'SNAPSHOT' || block.type === 'GENESIS';
 
   return (
     <div className="border-b border-border last:border-0">
       <button
-        onClick={() => setExpanded((v) => !v)}
+        onClick={() => setExpanded(v => !v)}
         className="w-full text-left px-4 py-3 hover:bg-muted/40 transition-colors flex items-start gap-3"
       >
         <span className="text-xs text-muted-foreground font-mono mt-0.5 w-10 shrink-0">
@@ -101,15 +134,27 @@ function BlockRow({ block }: { block: Block }) {
         <span className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${TYPE_COLORS[block.type] ?? 'bg-muted text-muted-foreground'}`}>
           {TYPE_LABELS[block.type] ?? block.type}
         </span>
-        <span className="flex-1 text-sm text-foreground truncate">
-          {summariseData(block.type, block.data)}
-        </span>
-        <span className="text-xs text-muted-foreground shrink-0">
+        <div className="flex-1 min-w-0">
+          <p className="text-sm text-foreground truncate">
+            {!isSystem && <span className="font-medium text-primary">{actorName} </span>}
+            <span className="text-foreground/80">{action}</span>
+          </p>
+          {href && (
+            <Link
+              href={href}
+              onClick={e => e.stopPropagation()}
+              className="text-xs text-primary/70 hover:text-primary hover:underline"
+            >
+              View →
+            </Link>
+          )}
+        </div>
+        <span className="text-xs text-muted-foreground shrink-0 mt-0.5">
           {new Date(block.timestamp).toLocaleTimeString()}
         </span>
         {expanded
-          ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" />
-          : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
+          ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+          : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />}
       </button>
 
       {expanded && (
@@ -117,6 +162,12 @@ function BlockRow({ block }: { block: Block }) {
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
             <span className="text-muted-foreground">Timestamp</span>
             <span className="font-mono">{new Date(block.timestamp).toISOString()}</span>
+            {actor && (
+              <>
+                <span className="text-muted-foreground">Actor</span>
+                <span className="font-mono">{actorName} ({actor})</span>
+              </>
+            )}
             <span className="text-muted-foreground">Hash</span>
             <span className="font-mono break-all text-[11px]">{block.hash}</span>
             <span className="text-muted-foreground">Prev Hash</span>
@@ -132,7 +183,7 @@ function BlockRow({ block }: { block: Block }) {
 }
 
 export default function TransparencyPage() {
-  const { user } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
 
@@ -142,14 +193,15 @@ export default function TransparencyPage() {
   const [verify, setVerify] = useState<VerifyResult | null>(null);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
+  const [showMine, setShowMine] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [userMap, setUserMap] = useState<Map<string, string>>(new Map());
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Live clock matching other pages
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
@@ -161,7 +213,43 @@ export default function TransparencyPage() {
     return () => clearInterval(id);
   }, [user]);
 
-  const fetchBlocks = useCallback(async (pg = page, q = search, t = typeFilter) => {
+  // Resolve userIds to display names
+  useEffect(() => {
+    const ids = new Set<string>();
+    blocks.forEach(b => {
+      const id = actorId(b);
+      if (id) ids.add(id);
+    });
+    const unknown = Array.from(ids).filter(id => !userMap.has(id));
+    if (unknown.length === 0) return;
+
+    const token = getToken();
+    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+
+    Promise.all(
+      unknown.map(async id => {
+        try {
+          const res = await fetch(`${API_URL}/users/${id}`, { headers });
+          if (!res.ok) return [id, `…${id.slice(-6)}`] as [string, string];
+          const json = await res.json();
+          const name = json?.data?.displayName ?? json?.data?.username ?? `…${id.slice(-6)}`;
+          return [id, name] as [string, string];
+        } catch {
+          return [id, `…${id.slice(-6)}`] as [string, string];
+        }
+      })
+    ).then(entries => {
+      setUserMap(prev => {
+        const next = new Map(prev);
+        entries.forEach(([id, name]) => next.set(id, name));
+        return next;
+      });
+    });
+  }, [blocks]);
+
+  const effectiveSearch = showMine && user?.id ? user.id : search;
+
+  const fetchBlocks = useCallback(async (pg = page, q = effectiveSearch, t = typeFilter) => {
     try {
       const params = new URLSearchParams({ page: String(pg), limit: '30' });
       if (q) params.set('search', q);
@@ -178,7 +266,7 @@ export default function TransparencyPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, typeFilter]);
+  }, [page, effectiveSearch, typeFilter]);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -193,17 +281,19 @@ export default function TransparencyPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetchBlocks(page, search, typeFilter);
+    fetchBlocks(page, effectiveSearch, typeFilter);
     fetchStats();
+    if (intervalRef.current) clearInterval(intervalRef.current);
     intervalRef.current = setInterval(() => {
-      fetchBlocks(page, search, typeFilter);
+      fetchBlocks(page, effectiveSearch, typeFilter);
       fetchStats();
     }, 10_000);
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [page, search, typeFilter, fetchBlocks, fetchStats]);
+  }, [page, effectiveSearch, typeFilter, fetchBlocks, fetchStats]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setShowMine(false);
     setPage(1);
     setLoading(true);
     fetchBlocks(1, search, typeFilter);
@@ -213,13 +303,19 @@ export default function TransparencyPage() {
     setTypeFilter(t);
     setPage(1);
     setLoading(true);
-    fetchBlocks(1, search, t);
   };
 
   const handleRefresh = () => {
     setLoading(true);
-    fetchBlocks(page, search, typeFilter);
+    fetchBlocks(page, effectiveSearch, typeFilter);
     fetchStats();
+  };
+
+  const toggleMine = () => {
+    setShowMine(v => !v);
+    setSearch('');
+    setPage(1);
+    setLoading(true);
   };
 
   return (
@@ -294,20 +390,36 @@ export default function TransparencyPage() {
 
       {/* ── Search + type filter ── */}
       <div className="bg-card border border-border rounded-lg px-4 py-3 mb-3 space-y-3 flex-shrink-0">
-        <form onSubmit={handleSearch} className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search hash, type, or data…"
-              className="w-full pl-8 pr-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
-          </div>
-          <button type="submit" className="px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
-            Search
-          </button>
-        </form>
+        <div className="flex gap-2">
+          <form onSubmit={handleSearch} className="flex gap-2 flex-1">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                value={search}
+                onChange={e => { setSearch(e.target.value); if (showMine) setShowMine(false); }}
+                placeholder="Search hash, type, or data…"
+                disabled={showMine}
+                className="w-full pl-8 pr-3 py-1.5 text-sm bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50"
+              />
+            </div>
+            <button type="submit" disabled={showMine} className="px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50">
+              Search
+            </button>
+          </form>
+          {isAuthenticated && (
+            <button
+              onClick={toggleMine}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border transition-colors ${
+                showMine
+                  ? 'bg-accent text-accent-foreground border-accent'
+                  : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/60'
+              }`}
+            >
+              <User className="w-3.5 h-3.5" />
+              My Activity
+            </button>
+          )}
+        </div>
 
         <div className="flex flex-wrap gap-1.5">
           {Object.keys(TYPE_LABELS).map(t => (
@@ -332,9 +444,6 @@ export default function TransparencyPage() {
           <div className="flex flex-col items-center justify-center gap-3 py-20 text-center px-6">
             <AlertCircle className="w-10 h-10 text-muted-foreground/50" />
             <p className="text-sm text-muted-foreground">{error}</p>
-            <p className="text-xs text-muted-foreground/70">
-              Start the blockchain node: <code className="bg-muted px-1 py-0.5 rounded">npm start</code> in <code className="bg-muted px-1 py-0.5 rounded">blockchain-node/</code>
-            </p>
           </div>
         ) : loading ? (
           <div className="flex items-center justify-center py-20">
@@ -342,15 +451,17 @@ export default function TransparencyPage() {
           </div>
         ) : blocks.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-sm text-muted-foreground">
-            <Shield className="w-10 h-10 mb-3 text-muted-foreground/30" />
-            No blocks match your filter.
+            <img src="/nav/blockchain_a.png" alt="" className="w-10 h-10 mb-3 opacity-30" />
+            {showMine ? 'No activity recorded for your account yet.' : 'No blocks match your filter.'}
           </div>
         ) : (
           <>
-            <div className="text-xs text-muted-foreground px-4 py-2 border-b border-border">
-              {total} block{total !== 1 ? 's' : ''} · newest first · auto-refreshes every 10s
+            <div className="text-xs text-muted-foreground px-4 py-2 border-b border-border flex items-center gap-2">
+              <span>{total} block{total !== 1 ? 's' : ''}</span>
+              {showMine && <span className="text-accent font-medium">· My Activity</span>}
+              <span className="ml-auto">newest first · auto-refreshes every 10s</span>
             </div>
-            {blocks.map(b => <BlockRow key={b.index} block={b} />)}
+            {blocks.map(b => <BlockRow key={b.index} block={b} userMap={userMap} />)}
           </>
         )}
 

@@ -4,7 +4,7 @@
  * that a down audit node never breaks the main app.
  */
 
-const CHAIN_URL = process.env.BLOCKCHAIN_URL || 'http://localhost:4444';
+const getChainUrl = () => process.env.BLOCKCHAIN_URL || 'http://localhost:4444';
 
 type BlockType =
   | 'POST_CREATED'
@@ -19,14 +19,20 @@ type BlockType =
 
 async function record(type: BlockType, data: Record<string, unknown>): Promise<void> {
   try {
-    await fetch(`${CHAIN_URL}/block`, {
+    const res = await fetch(`${getChainUrl()}/block`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type, data }),
       signal: AbortSignal.timeout(5000),
     });
-  } catch {
-    // Audit node unavailable — main app continues normally
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      console.error(`[blockchain] ❌ Failed to record ${type}: ${res.status} ${text}`);
+    } else {
+      console.log(`[blockchain] ✅ ${type} recorded at ${getChainUrl()}`);
+    }
+  } catch (err) {
+    console.error(`[blockchain] ❌ ${type} unreachable at ${getChainUrl()}:`, err instanceof Error ? err.message : err);
   }
 }
 

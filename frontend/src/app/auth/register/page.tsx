@@ -7,7 +7,10 @@ import { clsx } from 'clsx';
 import { Mail, Lock, User, AtSign, Eye, EyeOff, Camera } from 'lucide-react';
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { useAuthStore } from '@/store/auth';
-import { ApiError, users } from '@/lib/api';
+import { ApiError } from '@/lib/api';
+
+const PENDING_AVATAR_KEY = 'iswi_pending_avatar';
+const PENDING_AVATAR_TYPE_KEY = 'iswi_pending_avatar_type';
 
 const TIME_ZONES = [
   { value: 'America/Los_Angeles', label: 'Pacific Time (US & Canada)' },
@@ -50,6 +53,8 @@ export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string>('');
   const [formData, setFormData] = useState({
     email: '',
     username: '',
@@ -59,8 +64,6 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
@@ -87,24 +90,16 @@ export default function RegisterPage() {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    // Validate file size (5MB max)
     if (file.size > 5 * 1024 * 1024) {
       setFieldErrors((prev) => ({ ...prev, avatar: 'Image must be smaller than 5MB.' }));
-      setError('Please fix the highlighted field.');
       return;
     }
-
-    // Validate file type
     if (!file.type.startsWith('image/')) {
       setFieldErrors((prev) => ({ ...prev, avatar: 'Please upload an image file.' }));
-      setError('Please fix the highlighted field.');
       return;
     }
-
     setAvatarFile(file);
     setAvatarPreview(URL.createObjectURL(file));
-    setError('');
     setFieldErrors((prev) => ({ ...prev, avatar: undefined }));
   };
 
@@ -155,6 +150,20 @@ export default function RegisterPage() {
         formData.timeZone,
         formData.password
       );
+
+      // Save avatar to localStorage so it can be uploaded after email verification + login
+      if (avatarFile) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            localStorage.setItem(PENDING_AVATAR_KEY, reader.result as string);
+            localStorage.setItem(PENDING_AVATAR_TYPE_KEY, avatarFile.type);
+          } catch {
+            // localStorage full — avatar will need to be set from settings
+          }
+        };
+        reader.readAsDataURL(avatarFile);
+      }
 
       router.push(`/auth/verify?sent=1&email=${encodeURIComponent(formData.email)}`);
     } catch (err) {
@@ -217,15 +226,15 @@ export default function RegisterPage() {
             {/* Avatar Upload */}
             <div className="flex flex-col items-center gap-3 py-4">
               <div className="relative">
-                <Avatar 
-                  src={avatarPreview} 
-                  name={formData.displayName || 'User'} 
-                  size="xl" 
+                <Avatar
+                  src={avatarPreview}
+                  name={formData.displayName || 'User'}
+                  size="xl"
                   className="w-24 h-24"
                 />
                 <label
                   htmlFor="avatar-input"
-                  className="absolute bottom-0 right-0 p-2 bg-primary rounded-full text-white hover:bg-primary transition-all cursor-pointer shadow-lg"
+                  className="absolute bottom-0 right-0 p-2 bg-primary rounded-full text-white hover:bg-primary/90 transition-all cursor-pointer shadow-lg"
                 >
                   <Camera className="w-4 h-4" />
                 </label>
@@ -242,9 +251,7 @@ export default function RegisterPage() {
                 <p className="text-sm text-muted-foreground">
                   {avatarFile ? avatarFile.name : 'Add profile picture (optional)'}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Max 5MB • JPG, PNG, GIF
-                </p>
+                <p className="text-xs text-muted-foreground mt-1">Max 5MB · JPG, PNG, GIF</p>
                 {fieldErrors.avatar && <p className="mt-2 text-sm text-destructive">{fieldErrors.avatar}</p>}
               </div>
             </div>

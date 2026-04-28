@@ -1,6 +1,25 @@
 import { create } from "zustand";
 import type { User } from "@/lib/api";
-import { auth, getToken, setTokens, clearTokens } from "@/lib/api";
+import { auth, users, getToken, setTokens, clearTokens } from "@/lib/api";
+
+const PENDING_AVATAR_KEY = 'iswi_pending_avatar';
+const PENDING_AVATAR_TYPE_KEY = 'iswi_pending_avatar_type';
+
+async function uploadPendingAvatar() {
+  try {
+    const dataUrl = localStorage.getItem(PENDING_AVATAR_KEY);
+    const mimeType = localStorage.getItem(PENDING_AVATAR_TYPE_KEY) || 'image/jpeg';
+    if (!dataUrl) return;
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    const file = new File([blob], 'avatar', { type: mimeType });
+    await users.uploadAvatar(file);
+    localStorage.removeItem(PENDING_AVATAR_KEY);
+    localStorage.removeItem(PENDING_AVATAR_TYPE_KEY);
+  } catch {
+    // silent — user can set avatar from settings
+  }
+}
 
 type AuthState = {
   user: User | null;
@@ -56,6 +75,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       user,
       isAuthenticated: true,
       isLoading: false,
+    });
+
+    // Upload avatar saved during registration if present
+    uploadPendingAvatar().then(() => {
+      auth.me().then((res) => {
+        storeUser(res.data);
+        set({ user: res.data });
+      }).catch(() => {});
     });
   },
 
