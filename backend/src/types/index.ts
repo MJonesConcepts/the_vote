@@ -347,6 +347,7 @@ export interface JWTPayload {
 
 declare global {
   namespace Express {
+    interface User extends JWTPayload {}
     interface Request {
       user?: JWTPayload;
       file?: Express.Multer.File;
