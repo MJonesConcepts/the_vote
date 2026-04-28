@@ -7,7 +7,7 @@ import { clsx } from "clsx";
 import { Mail, Lock, Eye, EyeOff, ChevronRight } from "lucide-react";
 import { Card, Button, Input } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
-import { ApiError } from "@/lib/api";
+import { ApiError, auth as authApi } from "@/lib/api";
 
 function getOAuthBase() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -29,6 +29,8 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [unverifiedEmail, setUnverifiedEmail] = useState("");
+  const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent">("idle");
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -82,8 +84,10 @@ export default function LoginPage() {
           }
           setFieldErrors(nextErrors);
           setError("Please review the highlighted fields.");
+        } else if (err.status === 403) {
+          setUnverifiedEmail(emailOrUsername);
+          setError(err.message);
         } else {
-          // Login failures (e.g., invalid credentials) are not field-specific from backend.
           setError(err.message);
         }
       } else {
@@ -116,6 +120,24 @@ export default function LoginPage() {
                     </li>
                   ))}
               </ul>
+            )}
+            {unverifiedEmail && (
+              <button
+                type="button"
+                className="mt-3 text-sm underline text-destructive hover:text-destructive/80"
+                disabled={resendStatus !== 'idle'}
+                onClick={async () => {
+                  setResendStatus('sending');
+                  try {
+                    await authApi.resendVerification(unverifiedEmail);
+                    setResendStatus('sent');
+                  } catch {
+                    setResendStatus('idle');
+                  }
+                }}
+              >
+                {resendStatus === 'sending' ? 'Sending…' : resendStatus === 'sent' ? '✓ Verification email sent — check your inbox' : 'Resend verification email'}
+              </button>
             )}
           </div>
         )}
