@@ -671,6 +671,12 @@ export const auth = {
       body: JSON.stringify({ token }),
     }),
 
+  resendVerification: (email: string) =>
+    fetchAPI<ApiResponse<{ sent: boolean }>>("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
   me: () => fetchAPI<ApiResponse<User>>("/auth/me"),
 
   logout: () => fetchAPI<ApiResponse<null>>("/auth/logout", { method: "POST" }),

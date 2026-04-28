@@ -29,6 +29,9 @@ router.post("/forgot-password", authController.forgotPassword);
 // Verify email
 router.post("/verify-email", validate(verifyEmailSchema), authController.verifyEmail);
 
+// Resend verification email
+router.post("/resend-verification", authController.resendVerification);
+
 // Get current user
 router.get("/me", authenticate, authController.me);
 

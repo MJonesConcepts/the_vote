@@ -283,6 +283,36 @@ export class AuthService {
 
     return { verified: true, email: user.email };
   }
+
+  /**
+   * POST /auth/resend-verification
+   */
+  async resendVerification(email: string) {
+    const normalized = normalizeEmail(email);
+    const user = await prisma.user.findUnique({ where: { email: normalized } });
+
+    if (!user) throw new AppError("No account found with that email", 404);
+    if (user.emailVerified) throw new AppError("This account is already verified", 400);
+
+    // Delete any existing tokens for this user
+    await prisma.emailVerificationToken.deleteMany({ where: { userId: user.id } });
+
+    const verificationToken = crypto.randomUUID();
+    const verifyExpiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24);
+    await prisma.emailVerificationToken.create({
+      data: { userId: user.id, token: verificationToken, expiresAt: verifyExpiresAt },
+    });
+
+    const verifyUrl = buildVerificationLink(verificationToken);
+    try {
+      await sendVerificationEmail(user.email, verifyUrl, user.displayName ?? undefined);
+    } catch (error) {
+      console.error("Failed to resend verification email:", error);
+      console.log("\n[dev] Verification link:", verifyUrl, "\n");
+    }
+
+    return { sent: true };
+  }
 }
 
 export const authService = new AuthService();
