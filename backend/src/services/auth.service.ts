@@ -313,6 +313,72 @@ export class AuthService {
 
     return { sent: true };
   }
+
+  /**
+   * DELETE /auth/account
+   * Anonymises the user row and deletes personal/auth records.
+   * Content (posts, votes, comments, etc.) is intentionally preserved.
+   */
+  async deleteAccount(userId: string) {
+    await prisma.$transaction(async (tx) => {
+      // Delete views of the user's own stories first, then the stories themselves
+      const userStoryIds = await tx.story
+        .findMany({ where: { authorId: userId }, select: { id: true } })
+        .then((s) => s.map((r) => r.id));
+      if (userStoryIds.length) {
+        await tx.storyView.deleteMany({ where: { storyId: { in: userStoryIds } } });
+      }
+      await tx.story.deleteMany({ where: { authorId: userId } });
+
+      // Personal/session records
+      await tx.storyView.deleteMany({ where: { userId } });
+      await tx.share.deleteMany({ where: { userId } });
+      await tx.bookmark.deleteMany({ where: { userId } });
+      await tx.mention.deleteMany({ where: { userId } });
+      await tx.report.deleteMany({ where: { reporterId: userId } });
+      await tx.externalContact.deleteMany({ where: { ownerId: userId } });
+
+      // Social graph
+      await tx.follow.deleteMany({ where: { OR: [{ followerId: userId }, { followingId: userId }] } });
+      await tx.associate.deleteMany({ where: { OR: [{ initiatorId: userId }, { receiverId: userId }] } });
+      await tx.block.deleteMany({ where: { OR: [{ blockerId: userId }, { blockedId: userId }] } });
+      await tx.groupMember.deleteMany({ where: { userId } });
+
+      // Notifications & auth tokens
+      await tx.notification.deleteMany({ where: { OR: [{ receiverId: userId }, { senderId: userId }] } });
+      await tx.session.deleteMany({ where: { userId } });
+      await tx.refreshToken.deleteMany({ where: { userId } });
+      await tx.emailVerificationToken.deleteMany({ where: { userId } });
+
+      // Anonymise the user row — keeps FK references intact for posts/votes/comments
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          email: `deleted_${userId}@deleted.iswi`,
+          username: `deleted_${userId.slice(-8)}`,
+          password: "",
+          displayName: null,
+          bio: null,
+          avatar: null,
+          coverImage: null,
+          location: null,
+          website: null,
+          timeZone: null,
+          emailVerified: false,
+          isVerified: false,
+          googleId: null,
+          githubId: null,
+          matrixAccessToken: null,
+          matrixUserId: null,
+          matrixDeviceId: null,
+          passwordResetToken: null,
+          passwordResetExpires: null,
+          twoFactorSecret: null,
+          twoFactorEnabled: false,
+        },
+      });
+    });
+  }
 }
 
 export const authService = new AuthService();

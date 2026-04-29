@@ -666,7 +666,7 @@ export const auth = {
     }),
 
   verifyEmail: (token: string) =>
-    fetchAPI<ApiResponse<AuthPayload>>("/auth/verify-email", {
+    fetchAPI<ApiResponse<{ email: string }>>("/auth/verify-email", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
@@ -686,6 +686,9 @@ export const auth = {
       method: "POST",
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
+
+  deleteAccount: () =>
+    fetchAPI<ApiResponse<null>>("/auth/account", { method: "DELETE" }),
 };
 
 /* =====================================================

@@ -52,10 +52,12 @@ type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user, updateUser, logout, isAuthenticated } = useAuthStore();
+  const { user, updateUser, logout, deleteAccount, isAuthenticated } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
   const [isLoading, setIsLoading] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [success, setSuccess] = useState('');
@@ -576,11 +578,40 @@ export default function SettingsPage() {
                 <Card className="border-red-500/20">
                   <h2 className="text-lg font-semibold text-red-400 mb-4">Danger Zone</h2>
                   <p className="text-muted-foreground mb-4">
-                    Once you delete your account, there is no going back. Please be certain.
+                    Once you delete your account, there is no going back. Your profile and personal data will be removed. Your posts, votes, and comments will remain.
                   </p>
-                  <Button variant="danger" size="sm">
-                    Delete Account
-                  </Button>
+                  {!showDeleteConfirm ? (
+                    <Button variant="danger" size="sm" onClick={() => setShowDeleteConfirm(true)}>
+                      Delete Account
+                    </Button>
+                  ) : (
+                    <div className="space-y-3">
+                      <p className="text-sm font-medium text-red-400">Are you sure? This cannot be undone.</p>
+                      <div className="flex gap-3">
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          isLoading={isDeleting}
+                          onClick={async () => {
+                            setIsDeleting(true);
+                            try {
+                              await deleteAccount();
+                              router.push('/');
+                            } catch {
+                              setIsDeleting(false);
+                              setShowDeleteConfirm(false);
+                              setError('Failed to delete account. Please try again.');
+                            }
+                          }}
+                        >
+                          Yes, delete my account
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setShowDeleteConfirm(false)}>
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </Card>
               </div>
             )}

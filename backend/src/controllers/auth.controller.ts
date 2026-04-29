@@ -91,6 +91,15 @@ export const authController = {
     }
   },
 
+  async deleteAccount(req: Request, res: Response, next: NextFunction) {
+    try {
+      await authService.deleteAccount(req.user!.userId);
+      res.json(ApiResponse.success(null, "Account deleted"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async me(req: Request, res: Response, next: NextFunction) {
     try {
       const user = await userService.getById(req.user!.userId);

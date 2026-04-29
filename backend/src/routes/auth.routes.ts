@@ -32,6 +32,9 @@ router.post("/verify-email", validate(verifyEmailSchema), authController.verifyE
 // Resend verification email
 router.post("/resend-verification", validate(resendVerificationSchema), authController.resendVerification);
 
+// Delete account
+router.delete("/account", authenticate, authController.deleteAccount);
+
 // Get current user
 router.get("/me", authenticate, authController.me);
 

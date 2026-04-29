@@ -30,6 +30,7 @@ type AuthState = {
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<void>;
   verifyEmail: (token: string) => Promise<{ email: string }>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   checkAuth: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
 };
@@ -97,6 +98,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const response = await auth.verifyEmail(token);
       return { email: response?.data?.email ?? '' };
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  deleteAccount: async () => {
+    set({ isLoading: true });
+    try {
+      await auth.deleteAccount();
+      clearTokens();
+      storeUser(null);
+      set({ user: null, isAuthenticated: false, isLoading: false });
     } finally {
       set({ isLoading: false });
     }
