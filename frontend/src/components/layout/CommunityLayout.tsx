@@ -1,0 +1,275 @@
+'use client';
+
+/* eslint-disable @next/next/no-img-element */
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { Menu, Plus, Search, X } from 'lucide-react';
+import { Avatar } from '@/components/ui/avatar';
+import { useAuthStore } from '@/store/auth';
+import { useAppTheme } from '@/lib/appTheme';
+import { notifications, communities, type Community } from '@/lib/api';
+
+interface CommunityLayoutProps {
+  children: React.ReactNode;
+}
+
+const CENTER_NAV = [
+  { id: 'home',        label: 'Home',        href: '/feed',        icon: '/nav/home_i.png',        activeIcon: '/nav/home_a.png'        },
+  { id: 'associates',  label: 'Associates',  href: '/associates',  icon: '/nav/associates_i.png',  activeIcon: '/nav/associates_a.png'  },
+  { id: 'the_floor',   label: 'The Floor',   href: '/the-floor',   icon: '/nav/video_i.png',       activeIcon: '/nav/video_a.png'       },
+  { id: 'communities', label: 'Communities', href: '/communities', icon: '/nav/communities_i.png', activeIcon: '/nav/communities_a.png' },
+];
+
+const DRAWER_NAV = [
+  { label: 'Home',          href: '/feed',         icon: '/nav/home_i.png'          },
+  { label: 'Explore',       href: '/feed/explore', icon: '/nav/trend_i.png'         },
+  { label: 'Drafts',        href: '/drafts',        icon: '/nav/primers_i.png'       },
+  { label: 'Propositions',  href: '/propositions',  icon: '/nav/props_i.png'         },
+  { label: 'Ballot Box',    href: '/ballot-box',    icon: '/nav/vote_i.png'          },
+  { label: 'The Floor',     href: '/the-floor',     icon: '/nav/video_i.png'         },
+  { label: 'Memos',         href: '/memos',         icon: '/nav/messaging_i.png'     },
+  { label: 'Associates',    href: '/associates',    icon: '/nav/associates_i.png'    },
+  { label: 'Communities',   href: '/communities',   icon: '/nav/communities_i.png'   },
+  { label: 'Notifications', href: '/notifications', icon: '/nav/notifications_i.png' },
+  { label: 'The Chain',     href: '/transparency',  icon: '/nav/blockchain_i.png'    },
+  { label: 'Settings',      href: '/settings',      icon: '/nav/settings_i.png'      },
+];
+
+export default function CommunityLayout({ children }: CommunityLayoutProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, isAuthenticated } = useAuthStore();
+  const { theme } = useAppTheme();
+  const isDark = theme === 'dark';
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [myCommunities, setMyCommunities] = useState<Community[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) { setUnreadCount(0); return; }
+    notifications.getFeed(1, 100)
+      .then((res) => setUnreadCount((res.data || []).filter((n) => !n.isRead).length))
+      .catch(() => {});
+  }, [isAuthenticated, pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated) { setMyCommunities([]); return; }
+    communities.getMine()
+      .then((res) => setMyCommunities(res.data || []))
+      .catch(() => {});
+  }, [isAuthenticated]);
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+  }
+
+  function iconSrc(base: string) {
+    if (!isDark) return base;
+    return base.replace('_i.png', '_iw.png');
+  }
+
+  return (
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-background">
+      {/* ── Header ── */}
+      <header className="h-14 shrink-0 bg-card border-b border-border flex items-center px-3 gap-2 z-20">
+
+        {/* Left: logo + search */}
+        <div className="flex items-center gap-2 w-[260px] shrink-0">
+          <Link href="/feed" className="shrink-0">
+            <img src="/icons/Iswi_icon_50px.png" alt="Iswi" className="w-8 h-8" />
+          </Link>
+          <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 bg-muted rounded-full px-3 h-9">
+            <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search Iswi"
+              className="flex-1 min-w-0 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
+            />
+          </form>
+        </div>
+
+        {/* Center: nav icons */}
+        <div className="flex-1 flex justify-center">
+          <div className="flex items-center">
+            {CENTER_NAV.map((item) => {
+              const active = item.id === 'communities'
+                ? pathname.startsWith('/communities')
+                : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  title={item.label}
+                  className={`relative w-12 h-11 flex items-center justify-center transition-colors rounded-lg ${
+                    active ? 'border-b-[3px] border-primary rounded-none' : 'hover:bg-muted'
+                  }`}
+                >
+                  <img
+                    src={active ? item.activeIcon : iconSrc(item.icon)}
+                    alt={item.label}
+                    className="w-5 h-5"
+                  />
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: memos, notifications, avatar, hamburger — right to left in layout */}
+        <div className="flex items-center gap-1 shrink-0">
+          {/* Hamburger */}
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="w-9 h-9 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors"
+            title="Menu"
+          >
+            <Menu className="w-5 h-5 text-foreground" />
+          </button>
+
+          {/* Memos */}
+          <Link
+            href="/memos"
+            className="w-9 h-9 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors"
+            title="Memos"
+          >
+            <img src={iconSrc('/nav/messaging_i.png')} alt="Memos" className="w-5 h-5" />
+          </Link>
+
+          {/* Notifications */}
+          <Link
+            href="/notifications"
+            className="relative w-9 h-9 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors"
+            title="Notifications"
+          >
+            <img src={iconSrc('/nav/notifications_i.png')} alt="Notifications" className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
+
+          {/* Avatar */}
+          {user ? (
+            <Link href="/settings" title="Settings">
+              <Avatar src={user.avatar} name={user.displayName || user.username} size="sm" className="cursor-pointer hover:ring-2 hover:ring-primary/40 transition-all" />
+            </Link>
+          ) : (
+            <Link href="/auth/login" className="text-xs font-medium text-primary hover:underline px-2">
+              Login
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {/* ── Body ── */}
+      <div className="flex flex-1 min-h-0">
+
+        {/* Left sidebar */}
+        <aside className="hidden lg:flex w-[280px] shrink-0 flex-col border-r border-border overflow-y-auto scrollbar-hide p-3">
+          <div className="flex items-center justify-between mb-2 px-2">
+            <h2 className="text-lg font-bold text-foreground">Communities</h2>
+            {isAuthenticated && (
+              <Link href="/communities/new">
+                <button className="w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors" title="Create community">
+                  <Plus className="w-4 h-4" />
+                </button>
+              </Link>
+            )}
+          </div>
+
+          <nav className="space-y-0.5">
+            <Link
+              href="/communities"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                pathname === '/communities' ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'
+              }`}
+            >
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <img src={iconSrc('/nav/communities_i.png')} alt="" className="w-4 h-4" />
+              </div>
+              Discover
+            </Link>
+          </nav>
+
+          {myCommunities.length > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-1.5">
+                Your Communities
+              </p>
+              <div className="space-y-0.5">
+                {myCommunities.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={`/communities/${c.id}`}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                      pathname === `/communities/${c.id}` ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'
+                    }`}
+                  >
+                    <Avatar src={c.avatar ?? undefined} name={c.name} size="sm" className="shrink-0" />
+                    <span className="truncate font-medium">{c.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
+
+        {/* Main content */}
+        <main className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
+          {children}
+        </main>
+      </div>
+
+      {/* ── Right drawer (home menu) ── */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50">
+          <button
+            aria-label="Close menu"
+            className="absolute inset-0 bg-black/45"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div className="absolute right-0 top-0 h-full w-[80%] max-w-[300px] bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
+              <div className="flex items-center gap-2">
+                <img src="/icons/Iswi_icon_50px.png" alt="Iswi" className="w-6 h-6" />
+                <span className="font-bold text-lg text-primary">Iswi</span>
+              </div>
+              <button
+                onClick={() => setDrawerOpen(false)}
+                className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto scrollbar-hide p-3 space-y-0.5">
+              {DRAWER_NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors"
+                >
+                  <img src={iconSrc(item.icon)} alt="" className="w-5 h-5" />
+                  <span className="font-medium text-foreground">{item.label}</span>
+                  {item.label === 'Notifications' && unreadCount > 0 && (
+                    <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

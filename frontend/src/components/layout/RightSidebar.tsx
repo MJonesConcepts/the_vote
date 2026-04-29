@@ -4,13 +4,17 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
+import { Search } from 'lucide-react';
 import { Card, Avatar } from '@/components/ui';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { feed, memos as memoApi, type Conversation, type FeedItem } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 export function RightSidebar() {
+  const router = useRouter();
   const { isAuthenticated } = useAuthStore();
+  const [searchQuery, setSearchQuery] = useState('');
   const [memoConversations, setMemoConversations] = useState<Conversation[]>([]);
   const [isLoadingMemos, setIsLoadingMemos] = useState(false);
   const [memosError, setMemosError] = useState('');
@@ -148,8 +152,29 @@ export function RightSidebar() {
     });
   }, [associateItems]);
 
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+  }
+
   return (
     <aside className="hidden xl:flex xl:w-72 flex-shrink-0 h-full min-h-0 overflow-y-auto scrollbar-hide flex-col space-y-4">
+      {/* Search Card */}
+      <Card className="p-4">
+        <form onSubmit={handleSearch} className="flex items-center gap-2 bg-muted rounded-lg px-3 h-10">
+          <button type="submit" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
+            <Search className="w-4 h-4" />
+          </button>
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search Iswi..."
+            className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
+          />
+        </form>
+      </Card>
+
       {/* Memos Card */}
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-4">
