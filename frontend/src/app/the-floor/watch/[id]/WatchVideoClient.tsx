@@ -437,37 +437,7 @@ export default function WatchVideoClient() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border/60 bg-background/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <Link href="/the-floor" className="text-lg font-semibold text-foreground">
-              The Floor
-            </Link>
-            <div className="hidden items-center gap-2 rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs text-muted-foreground md:flex">
-              <Search size={14} />
-              <span>Search</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="md:hidden">
-              <Search size={18} />
-            </Button>
-            <Button variant="ghost" size="icon">
-              <Bell size={18} />
-            </Button>
-            <Button variant="ghost" size="icon">
-              <Plus size={18} />
-            </Button>
-            {headerAvatar ? (
-              <Avatar src={headerAvatar} name={user?.displayName || user?.username || 'User'} />
-            ) : (
-              <Avatar name={user?.displayName || user?.username || 'User'} />
-            )}
-          </div>
-        </div>
-      </header>
-
+    <div className="min-h-full">
       <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:flex-row">
         <section className="flex-1 space-y-6">
           <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/80">

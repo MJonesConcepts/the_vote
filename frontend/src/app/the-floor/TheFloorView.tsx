@@ -3,45 +3,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
-import {
-  Menu,
-  X,
-  Mic,
-  Plus,
-  Bell,
-  LogOut,
-  ChevronDown,
-  ChevronUp,
-  Search,
-  MoreVertical,
-  Share2,
-} from 'lucide-react';
+import { MoreVertical, Share2 } from 'lucide-react';
 
 import { Avatar, Button } from '@/components/ui';
 import ShareDialog from '@/components/share/ShareDialog';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthStore } from '@/store/auth';
 import {
   channels as channelApi,
   videos as videoApi,
   playlists as playlistApi,
-  type Channel as ApiChannel,
   type Video,
   type Playlist,
 } from '@/lib/api';
 import { readFloorHistory } from '@/lib/floorHistory';
-
-type NavItem = { label: string; href: string };
-const floorNav: (NavItem & { id: string; icon: { active: string; inactive: string } })[] = [
-  { id: 'main', label: 'Main', href: '/the-floor', icon: { active: '/nav/main_floor_a.png', inactive: '/nav/main_floor_iw.png' } },
-  { id: 'history', label: 'History', href: '/the-floor/history', icon: { active: '/nav/history_a.png', inactive: '/nav/history_iw.png' } },
-  { id: 'playlists', label: 'Playlists', href: '/the-floor/playlists', icon: { active: '/nav/playlist_a.png', inactive: '/nav/playlist_iw.png' } },
-  { id: 'favorites', label: 'Favorites', href: '/the-floor/favorites', icon: { active: '/nav/favorites_a.png', inactive: '/nav/favorites_iw.png' } },
-  { id: 'your_videos', label: 'Your videos', href: '/the-floor/your-videos', icon: { active: '/nav/video_a.png', inactive: '/nav/video_iw.png' } },
-  { id: 'settings', label: 'Settings', href: '/the-floor/settings', icon: { active: '/nav/settings_a.png', inactive: '/nav/settings_iw.png' } },
-  { id: 'help', label: 'Help', href: '/the-floor/help', icon: { active: '/nav/help_a.png', inactive: '/nav/help_w.png' } },
-  { id: 'feedback', label: 'Send feedback', href: '/the-floor/feedback', icon: { active: '/nav/feedback_a.png', inactive: '/nav/feedback_w.png' } },
-];
 
 const filters = [
   'All',
@@ -63,26 +37,16 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
   const isFavorites = mode === 'favorites';
   const isMain = mode === 'home';
 
-  const [navExpanded, setNavExpanded] = useState(false);
-  const [subsExpanded, setSubsExpanded] = useState(false);
   const [activeFilter, setActiveFilter] = useState('All');
   const [query, setQuery] = useState('');
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [isNavCollapsed, setIsNavCollapsed] = useState(false);
   const [videoItems, setVideoItems] = useState<Video[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [isPlaylistsLoading, setIsPlaylistsLoading] = useState(false);
-  const [subscriptions, setSubscriptions] = useState<ApiChannel[]>([]);
-  const [isSubsLoading, setIsSubsLoading] = useState(false);
-  const [headerAvatar, setHeaderAvatar] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareTarget, setShareTarget] = useState<{ title: string; url: string } | null>(null);
   const [durationOverrides, setDurationOverrides] = useState<Record<string, string>>({});
-
-  const visibleNav = navExpanded ? floorNav : floorNav.slice(0, 5);
-  const visibleSubs = subsExpanded ? subscriptions : subscriptions.slice(0, 5);
 
   useEffect(() => {
     if (isHistory || isMyVideos || isFavorites) return;
@@ -239,30 +203,6 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
     load();
   }, [isFavorites, isAuthenticated]);
 
-  useEffect(() => {
-    setHeaderAvatar(user?.avatar || null);
-  }, [user?.avatar]);
-
-  useEffect(() => {
-    const loadSubs = async () => {
-      if (!isAuthenticated) {
-        setSubscriptions([]);
-        return;
-      }
-      try {
-        setIsSubsLoading(true);
-        const res = await channelApi.subscriptions(50);
-        setSubscriptions(res.data ?? []);
-      } catch (error) {
-        console.error('Failed to load subscriptions:', error);
-        setSubscriptions([]);
-      } finally {
-        setIsSubsLoading(false);
-      }
-    };
-
-    loadSubs();
-  }, [isAuthenticated]);
 
   useEffect(() => {
     if (isHistory || isMyVideos || isFavorites) return;
@@ -407,244 +347,8 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-[#0c1412] text-slate-100">
-      {/* Header */}
-      <header className="border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur">
-        <div className="h-14 flex items-center justify-between px-4 gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden"
-              onClick={() => setMobileNavOpen((v) => !v)}
-              aria-label="Toggle navigation"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <button
-              className="hidden lg:inline-flex p-2 rounded-lg hover:bg-emerald-900/40"
-              onClick={() => setIsNavCollapsed((v) => !v)}
-              aria-label={isNavCollapsed ? 'Expand navigation' : 'Collapse navigation'}
-            >
-              {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
-            </button>
-
-            <div className="flex items-center gap-2 min-w-0">
-              <Link href="/feed" aria-label="Back to home feed" className="h-12 w-12 flex items-center justify-center shrink-0">
-                <img src="/nav/video_a.png" className="h-12 w-12 object-contain" alt="" />
-              </Link>
-              <Link
-                href="/the-floor"
-                className="h-12 flex items-center text-2xl font-display font-bold leading-none text-accent truncate"
-              >
-                The Floor
-              </Link>
-            </div>
-          </div>
-
-          <div className="hidden lg:flex flex-1 items-center justify-center px-3">
-          <div className="max-w-xl w-full flex items-center gap-2">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-200/70" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search videos"
-                className="w-full pl-9 pr-3 py-2 rounded-full bg-[#0f1a17] border border-emerald-900/70 text-sm text-emerald-50 placeholder:text-emerald-200/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-              />
-            </div>
-            <button className="w-10 h-10 rounded-full bg-emerald-900/40 hover:bg-emerald-900/60 flex items-center justify-center">
-              <Mic className="w-5 h-5 text-emerald-100/80" />
-            </button>
-          </div>
-        </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-          {isPlaylistsPage ? (
-            <Link href="/the-floor/playlists/create" className="hidden sm:flex">
-              <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
-                <Plus className="w-4 h-4" />
-                Create playlist
-              </Button>
-            </Link>
-          ) : (
-            <Link href="/the-floor/upload" className="hidden sm:flex">
-              <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
-                <Plus className="w-4 h-4" />
-                Create
-              </Button>
-            </Link>
-          )}
-          <button className="h-12 w-12 rounded-full hover:bg-emerald-900/50 flex items-center justify-center">
-            <Bell className="w-5 h-5" />
-          </button>
-          <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" className="h-12 w-12" />
-          </div>
-        </div>
-
-        {/* Mobile: search row under header */}
-        <div className="lg:hidden px-4 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-200/70" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search videos"
-                className="w-full pl-9 pr-3 py-2 rounded-full bg-[#0f1a17] border border-emerald-900/70 text-sm text-emerald-50 placeholder:text-emerald-200/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-              />
-            </div>
-            <button
-              type="button"
-              className="h-10 w-10 rounded-full bg-emerald-900/40 hover:bg-emerald-900/60 flex items-center justify-center shrink-0"
-              aria-label="Voice search"
-            >
-              <Mic className="w-5 h-5 text-emerald-100/80" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="flex flex-1 min-h-0">
-        {/* Sidebar */}
-        <aside
-          className={`${
-            mobileNavOpen ? 'block' : 'hidden'
-          } lg:flex ${isNavCollapsed ? 'w-[50px]' : 'w-72'} flex-shrink-0 border-r border-emerald-900/60 bg-[#0f1a17] h-full overflow-y-auto`}
-        >
-          {isNavCollapsed ? (
-            <div className="flex flex-col items-center gap-3 py-4 w-full">
-              <Link
-                href="/the-floor"
-                className={`p-2 rounded-lg ${
-                  isHistory ? 'hover:bg-emerald-900/40' : 'bg-emerald-900/50 text-emerald-50'
-                }`}
-                aria-label="Home"
-              >
-                <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
-              </Link>
-              {floorNav.map((item) => {
-                const isActive =
-                  (isMain && item.id === 'main') ||
-                  (isHistory && item.id === 'history') ||
-                  (isMyVideos && item.id === 'your_videos') ||
-                  (isPlaylistsPage && item.id === 'playlists') ||
-                  (isFavorites && item.id === 'favorites') ||
-                  item.id === 'settings';
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className={`p-2 rounded-lg ${isActive ? 'bg-emerald-900/50' : 'hover:bg-emerald-900/40'}`}
-                    aria-label={item.label}
-                  >
-                    <img src={isActive ? item.icon.active : item.icon.inactive} alt="" className="w-5 h-5" />
-                  </Link>
-                );
-              })}
-              <div className="mt-auto pt-2 flex flex-col items-center gap-3">
-                <Link
-                  href="/feed"
-                  className="p-2 rounded-lg hover:bg-emerald-900/40 text-emerald-200/70"
-                  aria-label="Exit"
-                >
-                  <LogOut className="w-4 h-4" />
-                </Link>
-                <img src="/icons/iswi_logo.png" alt="Iswi" className="w-8 h-auto object-contain opacity-60" />
-              </div>
-            </div>
-          ) : (
-            <div className="p-4 space-y-6 w-full">
-              <Link
-                href="/feed"
-                className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-900/40"
-              >
-                <Checkbox
-                  checked={false}
-                  className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg"
-                />
-                <img src="/nav/home_iw.png" alt="" className="w-5 h-5" />
-                <span>Home</span>
-              </Link>
-
-              <div className="space-y-2">
-                <p className="text-xs uppercase text-emerald-200/70 px-3">The Floor</p>
-                {visibleNav.map((item) => {
-                  const isActive =
-                    (isMain && item.id === 'main') ||
-                    (isHistory && item.id === 'history') ||
-                    (isMyVideos && item.id === 'your_videos') ||
-                    (isPlaylistsPage && item.id === 'playlists') ||
-                    (isFavorites && item.id === 'favorites');
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-                        isActive ? 'bg-emerald-900/50 text-emerald-50 font-semibold' : 'hover:bg-emerald-900/40'
-                      }`}
-                    >
-                      <Checkbox
-                        checked={isActive}
-                        className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg"
-                      />
-                      <img src={isActive ? item.icon.active : item.icon.inactive} alt="" className="w-5 h-5" />
-                      <span className="text-sm font-medium">{item.label}</span>
-                    </Link>
-                  );
-                })}
-                <button
-                  onClick={() => setNavExpanded((v) => !v)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-emerald-200/70 hover:text-emerald-50"
-                >
-                  {navExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  {navExpanded ? 'Show less' : 'Show more'}
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-xs uppercase text-emerald-200/70 px-3">Subscriptions</p>
-                {isSubsLoading ? (
-                  <div className="px-3 py-2 text-sm text-emerald-200/60">Loading...</div>
-                ) : visibleSubs.length === 0 ? (
-                  <div className="px-3 py-2 text-sm text-emerald-200/60">No subscriptions yet.</div>
-                ) : (
-                  visibleSubs.map((channel) => (
-                    <Link
-                      key={channel.id}
-                      href={`/the-floor/channel/${channel.id}`}
-                      className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-900/40 transition-colors"
-                    >
-                      <Avatar src={channel.avatar} name={channel.name} size="sm" />
-                      <span className="text-sm font-medium">{channel.name}</span>
-                    </Link>
-                  ))
-                )}
-                <button
-                  onClick={() => setSubsExpanded((v) => !v)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-emerald-200/70 hover:text-emerald-50"
-                >
-                  {subsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  {subsExpanded ? 'Show less' : 'Show more'}
-                </button>
-              </div>
-
-              <div className="pt-4 border-t border-emerald-900/70">
-                <Link
-                  href="/feed"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-900/40 transition-colors text-emerald-200/70"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Exit
-                </Link>
-                <div className="px-3 pt-4">
-                  <img src="/icons/iswi_logo.png" alt="Iswi" className="w-full h-auto object-contain opacity-60" />
-                </div>
-              </div>
-            </div>
-          )}
-        </aside>
-
-        {/* Main */}
-        <main className="flex-1 min-w-0 overflow-y-auto">
+    <>
+      <main className="flex-1 min-w-0 overflow-y-auto">
           <div className="px-6 py-5 space-y-5">
             {!isPlaylistsPage && (
               <div className="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 -mx-6 px-6">
@@ -850,7 +554,6 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
             )}
           </div>
         </main>
-      </div>
       <ShareDialog
         open={shareOpen && !!shareTarget}
         onClose={() => setShareOpen(false)}
@@ -860,6 +563,6 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
         enableMemo
         enablePrimer
       />
-    </div>
+    </>
   );
 }
