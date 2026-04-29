@@ -349,7 +349,7 @@ export default function WatchVideoClient() {
     const canDelete = isAuthenticated && user?.id === comment.author?.id;
 
     return (
-      <div key={comment.id} className="space-y-3 rounded-2xl border border-border/60 bg-card/80 p-4">
+      <div key={comment.id} className="space-y-3 rounded-2xl border border-emerald-900/60 bg-[#111c19] p-4">
         <div className="flex items-start gap-3">
           <Avatar
             src={comment.author?.avatar || undefined}
@@ -357,23 +357,23 @@ export default function WatchVideoClient() {
           />
           <div className="flex-1 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-foreground">
+              <span className="text-sm font-semibold text-emerald-50">
                 {comment.author?.displayName || comment.author?.username || 'User'}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-emerald-200/70">
                 {comment.createdAt ? formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true }) : ''}
               </span>
             </div>
-            <p className="text-sm text-foreground/90">{comment.content}</p>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <p className="text-sm text-emerald-50/90">{comment.content}</p>
+            <div className="flex items-center gap-2 text-xs text-emerald-200/70">
               <button
-                className="hover:text-foreground"
+                className="hover:text-emerald-50"
                 onClick={() => setActiveReplyId(showReplyBox ? null : comment.id)}
               >
                 Reply
               </button>
               {canDelete ? (
-                <button className="hover:text-foreground" onClick={() => handleDeleteComment(comment.id)}>
+                <button className="hover:text-emerald-50" onClick={() => handleDeleteComment(comment.id)}>
                   Delete
                 </button>
               ) : null}
@@ -382,9 +382,9 @@ export default function WatchVideoClient() {
         </div>
 
         {showReplyBox ? (
-          <div className="space-y-2 rounded-xl border border-border/60 bg-background p-3">
+          <div className="space-y-2 rounded-xl border border-emerald-900/60 bg-[#0f1a17] p-3">
             <textarea
-              className="min-h-[70px] w-full resize-none rounded-lg border border-border/60 bg-transparent p-2 text-sm text-foreground"
+              className="min-h-[70px] w-full resize-none rounded-lg border border-emerald-900/60 bg-transparent text-emerald-50 placeholder:text-emerald-200/50 p-2 text-sm text-emerald-50"
               placeholder="Write a reply..."
               value={replyDraft}
               onChange={(event) =>
@@ -405,7 +405,7 @@ export default function WatchVideoClient() {
         {(comment.replies ?? []).length ? (
           <div className="space-y-3 pl-6">
             {(comment.replies ?? []).map((reply) => (
-              <div key={reply.id} className="rounded-xl border border-border/60 bg-background/70 p-3">
+              <div key={reply.id} className="rounded-xl border border-emerald-900/60 bg-[#0f1a17]/70 p-3">
                 <div className="flex items-start gap-3">
                   <Avatar
                     src={reply.author?.avatar || undefined}
@@ -413,16 +413,16 @@ export default function WatchVideoClient() {
                   />
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground">
+                      <span className="text-xs font-semibold text-emerald-50">
                         {reply.author?.displayName || reply.author?.username || 'User'}
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-[11px] text-emerald-200/70">
                         {reply.createdAt ? formatDistanceToNow(new Date(reply.createdAt), { addSuffix: true }) : ''}
                       </span>
                     </div>
-                    <p className="text-xs text-foreground/80">{reply.content}</p>
+                    <p className="text-xs text-emerald-50/80">{reply.content}</p>
                     {user?.id === reply.author?.id ? (
-                      <button className="text-[11px] text-muted-foreground hover:text-foreground" onClick={() => handleDeleteComment(reply.id, comment.id)}>
+                      <button className="text-[11px] text-emerald-200/70 hover:text-emerald-50" onClick={() => handleDeleteComment(reply.id, comment.id)}>
                         Delete
                       </button>
                     ) : null}
@@ -440,9 +440,9 @@ export default function WatchVideoClient() {
     <div className="min-h-full">
       <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:flex-row">
         <section className="flex-1 space-y-6">
-          <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/80">
+          <div className="overflow-hidden rounded-3xl border border-emerald-900/60 bg-[#111c19]">
             {isLoading ? (
-              <div className="aspect-video w-full animate-pulse bg-muted" />
+              <div className="aspect-video w-full animate-pulse bg-emerald-900/30" />
             ) : video?.mediaUrl ? (
               <video
                 ref={videoRef}
@@ -452,12 +452,12 @@ export default function WatchVideoClient() {
                 src={video.mediaUrl}
               />
             ) : (
-              <div className="aspect-video w-full bg-muted" />
+              <div className="aspect-video w-full bg-emerald-900/30" />
             )}
             <div className="space-y-4 p-4 md:p-6">
               <div className="space-y-2">
-                <h1 className="text-2xl font-semibold text-foreground">{video?.title || 'Untitled video'}</h1>
-                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <h1 className="text-2xl font-semibold text-emerald-50">{video?.title || 'Untitled video'}</h1>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-emerald-200/70">
                   <span>{(video?.viewCount ?? 0).toLocaleString()} views</span>
                   <span>•</span>
                   <span>
@@ -475,8 +475,8 @@ export default function WatchVideoClient() {
                     name={video?.channel?.name || 'Channel'}
                   />
                   <div>
-                    <div className="text-sm font-semibold text-foreground">{video?.channel?.name || 'Channel'}</div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-sm font-semibold text-emerald-50">{video?.channel?.name || 'Channel'}</div>
+                    <div className="text-xs text-emerald-200/70">
                       {(video?.channel?.subscribersCount ?? 0).toLocaleString()} subscribers
                     </div>
                   </div>
@@ -498,9 +498,9 @@ export default function WatchVideoClient() {
                       <MoreVertical size={18} />
                     </Button>
                     {isMenuOpen ? (
-                      <div className="absolute right-0 top-12 z-10 w-48 rounded-xl border border-border/60 bg-popover p-2 shadow-lg">
+                      <div className="absolute right-0 top-12 z-10 w-48 rounded-xl border border-emerald-900/60 bg-[#0f1a17] p-2 shadow-lg">
                         <button
-                          className="w-full rounded-lg px-3 py-2 text-left text-sm text-foreground hover:bg-muted"
+                          className="w-full rounded-lg px-3 py-2 text-left text-sm text-emerald-50 hover:bg-emerald-900/40"
                           onClick={handleToggleFavorite}
                         >
                           {video?.hasFavorited ? 'Remove from favorites' : 'Save to favorites'}
@@ -511,28 +511,28 @@ export default function WatchVideoClient() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border/60 bg-background/80 p-4 text-sm text-foreground/90">
+              <div className="rounded-2xl border border-emerald-900/60 bg-[#0f1a17] p-4 text-sm text-emerald-50/90">
                 {video?.description || 'No description provided.'}
               </div>
 
               {isOwner ? (
-                <div className="rounded-2xl border border-border/60 bg-background/80 p-4">
-                  <div className="mb-3 text-sm font-semibold text-foreground">Edit video</div>
+                <div className="rounded-2xl border border-emerald-900/60 bg-[#0f1a17] p-4">
+                  <div className="mb-3 text-sm font-semibold text-emerald-50">Edit video</div>
                   <div className="grid gap-3">
                     <input
-                      className="w-full rounded-lg border border-border/60 bg-transparent px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-emerald-900/60 bg-transparent text-emerald-50 placeholder:text-emerald-200/50 px-3 py-2 text-sm"
                       value={editTitle}
                       onChange={(event) => setEditTitle(event.target.value)}
                       placeholder="Title"
                     />
                     <textarea
-                      className="min-h-[120px] w-full rounded-lg border border-border/60 bg-transparent px-3 py-2 text-sm"
+                      className="min-h-[120px] w-full rounded-lg border border-emerald-900/60 bg-transparent text-emerald-50 placeholder:text-emerald-200/50 px-3 py-2 text-sm"
                       value={editDescription}
                       onChange={(event) => setEditDescription(event.target.value)}
                       placeholder="Description"
                     />
                     <div className="flex flex-wrap items-center gap-3">
-                      <label className="flex items-center gap-2 text-sm text-foreground">
+                      <label className="flex items-center gap-2 text-sm text-emerald-50">
                         <input
                           type="checkbox"
                           checked={editIsPublic}
@@ -540,7 +540,7 @@ export default function WatchVideoClient() {
                         />
                         Public
                       </label>
-                      <label className="flex items-center gap-2 text-sm text-foreground">
+                      <label className="flex items-center gap-2 text-sm text-emerald-50">
                         <input
                           type="file"
                           accept="image/*"
@@ -568,10 +568,10 @@ export default function WatchVideoClient() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-border/60 bg-card/80 p-4 md:p-6">
+          <div className="rounded-3xl border border-emerald-900/60 bg-[#111c19] p-4 md:p-6">
             <div className="mb-4 flex items-center justify-between">
-              <div className="text-lg font-semibold text-foreground">Comments</div>
-              <div className="text-sm text-muted-foreground">
+              <div className="text-lg font-semibold text-emerald-50">Comments</div>
+              <div className="text-sm text-emerald-200/70">
                 {(video?.commentCount ?? 0).toLocaleString()} comments
               </div>
             </div>
@@ -584,7 +584,7 @@ export default function WatchVideoClient() {
 
             <div className="mb-4 space-y-3">
               <textarea
-                className="min-h-[90px] w-full rounded-2xl border border-border/60 bg-transparent px-3 py-2 text-sm"
+                className="min-h-[90px] w-full rounded-2xl border border-emerald-900/60 bg-transparent text-emerald-50 placeholder:text-emerald-200/50 px-3 py-2 text-sm"
                 placeholder="Add a comment"
                 value={commentText}
                 onChange={(event) => setCommentText(event.target.value)}
@@ -597,13 +597,13 @@ export default function WatchVideoClient() {
             </div>
 
             {isCommentsLoading ? (
-              <div className="text-sm text-muted-foreground">Loading comments...</div>
+              <div className="text-sm text-emerald-200/70">Loading comments...</div>
             ) : (
               <div className="space-y-4">
                 {visibleComments.length ? (
                   visibleComments.map(renderComment)
                 ) : (
-                  <div className="text-sm text-muted-foreground">No comments yet.</div>
+                  <div className="text-sm text-emerald-200/70">No comments yet.</div>
                 )}
               </div>
             )}
@@ -611,15 +611,15 @@ export default function WatchVideoClient() {
         </section>
 
         <aside className="w-full max-w-md space-y-4">
-          <div className="rounded-3xl border border-border/60 bg-card/80 p-4">
-            <div className="mb-3 text-sm font-semibold text-foreground">Related videos</div>
+          <div className="rounded-3xl border border-emerald-900/60 bg-[#111c19] p-4">
+            <div className="mb-3 text-sm font-semibold text-emerald-50">Related videos</div>
             <div className="space-y-3">
               {related.length ? (
                 related.map((item) => (
                   <Link
                     key={item.id}
                     href={`/the-floor/watch/${item.id}`}
-                    className="flex items-start gap-3 rounded-2xl border border-border/50 bg-background/70 p-2 transition hover:bg-muted"
+                    className="flex items-start gap-3 rounded-2xl border border-emerald-900/50 bg-[#0f1a17]/70 p-2 transition hover:bg-emerald-900/40"
                   >
                     <img
                       src={item.thumbnailUrl || '/images/placeholder-video.png'}
@@ -627,16 +627,16 @@ export default function WatchVideoClient() {
                       className="h-20 w-32 rounded-xl object-cover"
                     />
                     <div className="flex-1">
-                      <div className="line-clamp-2 text-sm font-semibold text-foreground">{item.title}</div>
-                      <div className="text-xs text-muted-foreground">{item.channel?.name || 'Channel'}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="line-clamp-2 text-sm font-semibold text-emerald-50">{item.title}</div>
+                      <div className="text-xs text-emerald-200/70">{item.channel?.name || 'Channel'}</div>
+                      <div className="text-xs text-emerald-200/70">
                         {(item.viewCount ?? 0).toLocaleString()} views
                       </div>
                     </div>
                   </Link>
                 ))
               ) : (
-                <div className="text-sm text-muted-foreground">No related videos found.</div>
+                <div className="text-sm text-emerald-200/70">No related videos found.</div>
               )}
             </div>
           </div>
