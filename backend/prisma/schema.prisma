@@ -85,6 +85,8 @@ model User {
   pollResponses           PollResponse[]
   groupsCreated           Group[]
   groupMemberships        GroupMember[]
+  communitiesCreated      Community[]      @relation("CommunityCreator")
+  communityMemberships    CommunityMember[]
 }
 
 model Post {
@@ -105,6 +107,8 @@ model Post {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
+  communityId  String?
+  community    Community? @relation(fields: [communityId], references: [id])
   comments     Comment[]
   postHashtags PostHashtag[]
   shares       Share[]
@@ -136,6 +140,8 @@ model Draft {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
+  communityId   String?
+  community     Community? @relation(fields: [communityId], references: [id])
   draftHashtags DraftHashtag[]
   yays          Yay[]
   nays          Nay[]
@@ -200,6 +206,8 @@ model Proposition {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
+  communityId         String?
+  community           Community? @relation(fields: [communityId], references: [id])
   votes               Vote[]
   options             VoteOption[]
   propositionResult   PropositionResult?
@@ -835,4 +843,39 @@ model GroupMember {
   createdAt DateTime @default(now())
 
   @@unique([groupId, userId])
+}
+
+model Community {
+  id          String    @id @default(cuid())
+  creatorId   String
+  creator     User      @relation("CommunityCreator", fields: [creatorId], references: [id])
+  name        String
+  slug        String    @unique
+  description String?
+  avatar      String?
+  coverImage  String?
+  rules       String?
+  isPublic    Boolean   @default(true)
+  inviteCode  String?   @unique
+  memberCount Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  members      CommunityMember[]
+  posts        Post[]
+  drafts       Draft[]
+  propositions Proposition[]
+}
+
+model CommunityMember {
+  id          String    @id @default(cuid())
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  role        String    @default("MEMBER")
+  joinedAt    DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+
+  @@unique([communityId, userId])
 }

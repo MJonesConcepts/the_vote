@@ -692,6 +692,131 @@ export const auth = {
 };
 
 /* =====================================================
+   COMMUNITIES
+===================================================== */
+export interface Community {
+  id: string;
+  slug: string;
+  name: string;
+  description?: string | null;
+  avatar?: string | null;
+  coverImage?: string | null;
+  rules?: string | null;
+  isPublic: boolean;
+  inviteCode?: string | null;
+  memberCount: number;
+  createdAt: string;
+  creator: { id: string; username: string; displayName?: string | null; avatar?: string | null };
+  role?: string | null;
+  isMember?: boolean;
+}
+
+export interface CommunityMember {
+  id: string;
+  userId: string;
+  role: string;
+  joinedAt: string;
+  user: { id: string; username: string; displayName?: string | null; avatar?: string | null };
+}
+
+export interface CommunityPost {
+  id: string;
+  content: string;
+  mediaUrls: string[];
+  mediaTypes: string[];
+  communityId: string;
+  createdAt: string;
+  author: { id: string; username: string; displayName?: string | null; avatar?: string | null };
+  _count: { yays: number; nays: number; comments: number };
+}
+
+export interface CommunityDraft {
+  id: string;
+  title?: string | null;
+  content: string;
+  options: unknown;
+  allowTextResponse: boolean;
+  status: string;
+  communityId: string;
+  createdAt: string;
+  author: { id: string; username: string; displayName?: string | null; avatar?: string | null };
+  _count: { yays: number; nays: number };
+}
+
+export interface CommunityProposition {
+  id: string;
+  propositionCode?: string | null;
+  title: string;
+  content: string;
+  status: string;
+  votingEndsAt?: string | null;
+  communityId: string;
+  createdAt: string;
+  author: { id: string; username: string; displayName?: string | null; avatar?: string | null };
+  options: { id: string; text: string; order: number; voteCount: number; percentage: number }[];
+  _count: { votes: number; comments: number };
+}
+
+export const communities = {
+  list: (page = 1, limit = 20) =>
+    fetchAPI<PaginatedResponse<Community>>(`/communities?page=${page}&limit=${limit}`),
+
+  getMine: () =>
+    fetchAPI<ApiResponse<Community[]>>("/communities/my"),
+
+  getById: (id: string) =>
+    fetchAPI<ApiResponse<Community>>(`/communities/${encodeURIComponent(id)}`),
+
+  create: (data: { name: string; description?: string; isPublic?: boolean; rules?: string }) =>
+    fetchAPI<ApiResponse<Community>>("/communities", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  update: (id: string, data: Partial<{ name: string; description: string; isPublic: boolean; rules: string; avatar: string; coverImage: string }>) =>
+    fetchAPI<ApiResponse<Community>>(`/communities/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  join: (id: string, inviteCode?: string) =>
+    fetchAPI<ApiResponse<null>>(`/communities/${encodeURIComponent(id)}/join`, {
+      method: "POST",
+      body: JSON.stringify({ inviteCode }),
+    }),
+
+  leave: (id: string) =>
+    fetchAPI<ApiResponse<null>>(`/communities/${encodeURIComponent(id)}/join`, { method: "DELETE" }),
+
+  getMembers: (id: string, page = 1) =>
+    fetchAPI<PaginatedResponse<CommunityMember>>(`/communities/${encodeURIComponent(id)}/members?page=${page}`),
+
+  getPosts: (id: string, page = 1) =>
+    fetchAPI<PaginatedResponse<CommunityPost>>(`/communities/${encodeURIComponent(id)}/posts?page=${page}`),
+
+  createPost: (id: string, data: { content: string; mediaUrls?: string[]; mediaTypes?: string[] }) =>
+    fetchAPI<ApiResponse<CommunityPost>>(`/communities/${encodeURIComponent(id)}/posts`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  getDrafts: (id: string, page = 1) =>
+    fetchAPI<PaginatedResponse<CommunityDraft>>(`/communities/${encodeURIComponent(id)}/drafts?page=${page}`),
+
+  createDraft: (id: string, data: { title?: string; content: string; options?: string[]; allowTextResponse?: boolean }) =>
+    fetchAPI<ApiResponse<CommunityDraft>>(`/communities/${encodeURIComponent(id)}/drafts`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  promoteDraft: (id: string, draftId: string) =>
+    fetchAPI<ApiResponse<CommunityProposition>>(`/communities/${encodeURIComponent(id)}/drafts/${encodeURIComponent(draftId)}/promote`, { method: "POST" }),
+
+  getPropositions: (id: string, page = 1) =>
+    fetchAPI<PaginatedResponse<CommunityProposition>>(`/communities/${encodeURIComponent(id)}/propositions?page=${page}`),
+};
+
+/* =====================================================
    USERS
 ===================================================== */
 export const users = {

@@ -1,0 +1,126 @@
+import { Request, Response, NextFunction } from "express";
+import { communityService } from "../services/community.service.js";
+import { ApiResponse } from "../utils/helpers.js";
+
+const p = (n: unknown, def = 1) => Math.max(1, parseInt(String(n ?? def), 10) || def);
+
+export const communityController = {
+  async list(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await communityService.list(req.user?.userId, p(req.query.page), p(req.query.limit, 20));
+      res.json(ApiResponse.paginated(result.data, result.pagination));
+    } catch (e) { next(e); }
+  },
+
+  async getMine(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.getMine(req.user!.userId);
+      res.json(ApiResponse.success(data));
+    } catch (e) { next(e); }
+  },
+
+  async getById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.getById(req.params.id, req.user?.userId);
+      res.json(ApiResponse.success(data));
+    } catch (e) { next(e); }
+  },
+
+  async create(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.create(req.user!.userId, req.body);
+      res.status(201).json(ApiResponse.success(data, "Community created"));
+    } catch (e) { next(e); }
+  },
+
+  async update(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.update(req.params.id, req.user!.userId, req.body);
+      res.json(ApiResponse.success(data, "Community updated"));
+    } catch (e) { next(e); }
+  },
+
+  async deleteCommunity(req: Request, res: Response, next: NextFunction) {
+    try {
+      await communityService.delete(req.params.id, req.user!.userId);
+      res.json(ApiResponse.success(null, "Community deleted"));
+    } catch (e) { next(e); }
+  },
+
+  async join(req: Request, res: Response, next: NextFunction) {
+    try {
+      await communityService.join(req.params.id, req.user!.userId, req.body.inviteCode);
+      res.json(ApiResponse.success(null, "Joined community"));
+    } catch (e) { next(e); }
+  },
+
+  async leave(req: Request, res: Response, next: NextFunction) {
+    try {
+      await communityService.leave(req.params.id, req.user!.userId);
+      res.json(ApiResponse.success(null, "Left community"));
+    } catch (e) { next(e); }
+  },
+
+  async getMembers(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await communityService.getMembers(req.params.id, req.user!.userId, p(req.query.page), p(req.query.limit, 30));
+      res.json(ApiResponse.paginated(result.data, result.pagination));
+    } catch (e) { next(e); }
+  },
+
+  async updateMemberRole(req: Request, res: Response, next: NextFunction) {
+    try {
+      await communityService.updateMemberRole(req.params.id, req.user!.userId, req.params.userId, req.body.role);
+      res.json(ApiResponse.success(null, "Role updated"));
+    } catch (e) { next(e); }
+  },
+
+  async removeMember(req: Request, res: Response, next: NextFunction) {
+    try {
+      await communityService.removeMember(req.params.id, req.user!.userId, req.params.userId);
+      res.json(ApiResponse.success(null, "Member removed"));
+    } catch (e) { next(e); }
+  },
+
+  async getPosts(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await communityService.getPosts(req.params.id, req.user!.userId, p(req.query.page), p(req.query.limit, 20));
+      res.json(ApiResponse.paginated(result.data, result.pagination));
+    } catch (e) { next(e); }
+  },
+
+  async createPost(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.createPost(req.params.id, req.user!.userId, req.body);
+      res.status(201).json(ApiResponse.success(data, "Post created"));
+    } catch (e) { next(e); }
+  },
+
+  async getDrafts(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await communityService.getDrafts(req.params.id, req.user!.userId, p(req.query.page), p(req.query.limit, 20));
+      res.json(ApiResponse.paginated(result.data, result.pagination));
+    } catch (e) { next(e); }
+  },
+
+  async createDraft(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.createDraft(req.params.id, req.user!.userId, req.body);
+      res.status(201).json(ApiResponse.success(data, "Draft created"));
+    } catch (e) { next(e); }
+  },
+
+  async promoteDraft(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.promoteDraft(req.params.id, req.user!.userId, req.params.draftId);
+      res.status(201).json(ApiResponse.success(data, "Draft promoted to proposition"));
+    } catch (e) { next(e); }
+  },
+
+  async getPropositions(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await communityService.getPropositions(req.params.id, req.user!.userId, p(req.query.page), p(req.query.limit, 20));
+      res.json(ApiResponse.paginated(result.data, result.pagination));
+    } catch (e) { next(e); }
+  },
+};
