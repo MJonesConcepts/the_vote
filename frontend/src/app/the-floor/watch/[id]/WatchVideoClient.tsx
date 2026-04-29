@@ -486,11 +486,11 @@ export default function WatchVideoClient() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="outline" size="sm" onClick={handleYay} disabled={!isAuthenticated || isReacting}>
-                    <ThumbsUp size={16} className="mr-2" />
+                    <ThumbsUp size={16} className="mr-2 text-emerald-200" />
                     {(video?.yayCount ?? 0).toLocaleString()}
                   </Button>
                   <Button variant="outline" size="sm" onClick={handleNay} disabled={!isAuthenticated || isReacting}>
-                    <ThumbsDown size={16} className="mr-2" />
+                    <ThumbsDown size={16} className="mr-2 text-emerald-200" />
                     {(video?.nayCount ?? 0).toLocaleString()}
                   </Button>
                   <div className="relative">
