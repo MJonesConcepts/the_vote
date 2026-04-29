@@ -90,6 +90,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     else if (pathname.startsWith("/transparency")) setActiveNav("transparency");
     else if (pathname.startsWith("/profile")) setActiveNav("profile");
     else if (pathname.startsWith("/settings")) setActiveNav("settings");
+    else if (pathname.startsWith("/communities")) setActiveNav("communities");
     else if (pathname.startsWith("/create")) setActiveNav("create");
     else if (pathname.startsWith("/posts")) setActiveNav("home");
   }, [pathname]);
