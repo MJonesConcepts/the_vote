@@ -5,7 +5,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Plus, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PlusCircle, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { FeedItem } from '@/components/feed';
@@ -414,8 +414,8 @@ export default function FeedPage() {
               </p>
             </div>
             <div className="text-center md:text-left hidden sm:block">
-              <span className="font-medium text-sm text-primary">Conecpt of the Day:</span>
-              <p className="font-medium text-foreground text-sm">Revolution</p>
+              <span className="font-medium text-sm text-primary">Concept of the Day:</span>
+              <p className="font-medium text-foreground text-sm">Evolution</p>
             </div>
             <ThemeToggleInline className="text-center md:text-left hidden md:block" />
           </div>
@@ -496,13 +496,13 @@ export default function FeedPage() {
         </div>
 
         {/* Exercise Your Voice Input */}
-        <div className="max-w-3xl w-full mx-auto flex gap-2 mb-3 flex-shrink-0">
+        <div className="max-w-3xl w-full mx-auto flex items-start gap-2 mb-3 flex-shrink-0">
           <div className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
             {user?.displayName?.charAt(0) || 'G'}
           </div>
           <div className="flex flex-1 flex-col gap-2">
             <form
-              className="flex min-h-[42px] md:min-h-[40px]"
+              className="flex h-11"
               onSubmit={(e) => {
                 e.preventDefault();
                 handleCreatePost();
@@ -518,12 +518,12 @@ export default function FeedPage() {
                     handleCreatePost();
                   }
                 }}
-                className="h-[42px] md:h-auto min-h-[42px] md:min-h-[40px] max-h-40 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-1 md:py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+                className="h-11 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
               />
               <button
                 type="submit"
                 disabled={!postDraft.trim() || isPosting}
-                className="h-[42px] md:h-auto flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+                className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
               >
                 {isPosting ? 'Posting...' : 'Post'}
               </button>
@@ -533,6 +533,24 @@ export default function FeedPage() {
               <div className="text-xs text-destructive">{postError}</div>
             )}
           </div>
+          {/* Create button — same height as avatar */}
+          <Link
+            href={isAuthenticated ? '/create' : '/auth/login'}
+            className="flex-shrink-0"
+          >
+            <button
+              className={[
+                'h-11 px-3 flex items-center gap-1.5 rounded-xl font-medium text-sm transition-all',
+                isAuthenticated
+                  ? 'bg-primary hover:bg-primary/90 text-primary-foreground hover:shadow-glow'
+                  : 'bg-muted hover:bg-muted/80 text-muted-foreground',
+              ].join(' ')}
+              title={isAuthenticated ? 'Create' : 'Login to create'}
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">Create</span>
+            </button>
+          </Link>
         </div>
       </div>
 
@@ -569,7 +587,7 @@ export default function FeedPage() {
               href="/create"
               className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2 rounded-xl hover:bg-primary/90 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <PlusCircle className="w-4 h-4" />
               Create Post
             </Link>
           </Card>

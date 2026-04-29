@@ -1,5 +1,5 @@
-import AppLayout from '@/components/layout/AppLayout';
+import CommunityLayout from '@/components/layout/CommunityLayout';
 
 export default function CommunitiesLayout({ children }: { children: React.ReactNode }) {
-  return <AppLayout>{children}</AppLayout>;
+  return <CommunityLayout>{children}</CommunityLayout>;
 }

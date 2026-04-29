@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button, Avatar } from '@/components/ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PlusCircle, LogIn, LogOut } from 'lucide-react';
+import { ChevronDown, ChevronUp, LogIn, LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { ENABLE_PRESENCE } from '@/lib/flags';
 import { useAppTheme } from '@/lib/appTheme';
@@ -58,27 +58,31 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkInactive: '/nav/associates_iw.png' },
   settings: { inactive: '/nav/settings_i.png', active: '/nav/settings_a.png', darkInactive: '/nav/settings_iw.png' },
   memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png', darkInactive: '/nav/messaging_iw.png' },
-  communities: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkInactive: '/nav/associates_iw.png' },
+  communities: { inactive: '/nav/communities_i.png', active: '/nav/communities_a.png', darkInactive: '/nav/communities_iw.png' },
   search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
   notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
   transparency: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
 };
 
-const navItems = [
+const primaryNavItems = [
   { id: 'home', label: 'Home', href: '/feed' },
   { id: 'explore', label: 'Explore', href: '/feed/explore' },
-  { id: 'ballot_box', label: 'Ballot Box', href: '/ballot-box' },
-  { id: 'the_floor', label: 'The Floor', href: '/the-floor' },
-  { id: 'search', label: 'Search', href: '/search' },
   { id: 'drafts', label: 'Drafts', href: '/drafts' },
   { id: 'propositions', label: 'Propositions', href: '/propositions' },
+  { id: 'ballot_box', label: 'Ballot Box', href: '/ballot-box' },
+  { id: 'the_floor', label: 'The Floor', href: '/the-floor' },
   { id: 'memos', label: 'Memos', href: '/memos' },
-  { id: 'communities', label: 'Communities', href: '/communities' },
-  { id: 'notifications', label: 'Notifications', href: '/notifications' },
-  { id: 'transparency', label: 'The Chain', href: '/transparency' },
   { id: 'associates', label: 'Associates', href: '/associates' },
+  { id: 'communities', label: 'Communities', href: '/communities' },
+];
+
+const secondaryNavItems = [
+  { id: 'notifications', label: 'Notifications', href: '/notifications' },
+  { id: 'primers', label: 'Primers', href: '/primers' },
+  { id: 'transparency', label: 'The Chain', href: '/transparency' },
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];
+
 
 export function LeftSidebar({
   user,
@@ -90,6 +94,7 @@ export function LeftSidebar({
   const { logout, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
+  const [showMore, setShowMore] = useState(false);
   const [followModalOpen, setFollowModalOpen] = useState(false);
   const [followTab, setFollowTab] = useState<'followers' | 'following'>('followers');
   const [followers, setFollowers] = useState<User[]>([]);
@@ -118,11 +123,6 @@ export function LeftSidebar({
     }
   };
 
-  const handleCreateClick = (e: React.MouseEvent) => {
-    if (isAuthenticated) return;
-    e.preventDefault();
-    router.push('/auth/login');
-  };
 
   const openFollowModal = (tab: 'followers' | 'following') => {
     if (!isAuthenticated) {
@@ -199,20 +199,6 @@ export function LeftSidebar({
     </Link>
   );
 
-  const CreateButton = (
-    <button
-      className={[
-        'w-full flex items-center justify-center gap-2 font-medium py-3 px-4 rounded-xl transition-all',
-        isAuthenticated
-          ? 'bg-primary hover:bg-primary/90 text-primary-foreground hover:shadow-glow'
-          : 'bg-muted text-muted-foreground cursor-pointer hover:bg-muted/80',
-      ].join(' ')}
-      title={isAuthenticated ? 'Create' : 'Login to create'}
-    >
-      <PlusCircle className="w-5 h-5" />
-      <span>Create</span>
-    </button>
-  );
 
   return (
     <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col pt-4">
@@ -329,7 +315,7 @@ export function LeftSidebar({
       {/* Navigation */}
       <div className="p-3 flex-1">
         <nav className="flex flex-col gap-2">
-          {navItems.map((item) => {
+          {(showMore ? [...primaryNavItems, ...secondaryNavItems] : primaryNavItems).map((item) => {
             const iconSet = navIcons[item.id];
             let iconSrc: string | null = null;
             if (iconSet) {
@@ -363,18 +349,17 @@ export function LeftSidebar({
               </Link>
             );
           })}
+          {/* Show more / less toggle */}
+          <button
+            onClick={() => setShowMore((v) => !v)}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+          >
+            <span className="w-7 h-7 flex items-center justify-center">
+              {showMore ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </span>
+            <span className="font-medium text-sm">{showMore ? 'Show less' : 'Show more'}</span>
+          </button>
         </nav>
-      </div>
-
-      {/* Create Button (gray + redirects to login when guest) */}
-      <div className="px-4 py-2">
-        {isAuthenticated ? (
-          <Link href="/create">{CreateButton}</Link>
-        ) : (
-          <a href="/auth/login" onClick={handleCreateClick}>
-            {CreateButton}
-          </a>
-        )}
       </div>
 
       {/* Auth Button (PRIMARY when guest) */}

@@ -339,23 +339,24 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkInactive: "/nav/associates_iw.png" },
     settings: { inactive: "/nav/settings_i.png", active: "/nav/settings_a.png", darkInactive: "/nav/settings_iw.png" },
     memos: { inactive: "/nav/messaging_i.png", active: "/nav/messaging_a.png", darkInactive: "/nav/messaging_iw.png" },
-    search: { inactive: "/nav/search_i.png", active: "/nav/search_a.png", darkInactive: "/nav/search_iw.png" },
+    communities: { inactive: "/nav/communities_i.png", active: "/nav/communities_a.png", darkInactive: "/nav/communities_iw.png" },
     notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkInactive: "/nav/notifications_iw.png" },
-    create: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+    transparency: { inactive: "/nav/blockchain_i.png", active: "/nav/blockchain_a.png", darkInactive: "/nav/blockchain_iw.png" },
   };
 
   const navItems = [
     { id: "home", label: "Home", href: "/feed" },
     { id: "explore", label: "Explore", href: "/feed/explore" },
-    { id: "ballot_box", label: "Ballot Box", href: "/ballot-box" },
-    { id: "the_floor", label: "The Floor", href: "/the-floor" },
-    { id: "search", label: "Search", href: "/search" },
     { id: "drafts", label: "Drafts", href: "/drafts" },
     { id: "propositions", label: "Propositions", href: "/propositions" },
+    { id: "ballot_box", label: "Ballot Box", href: "/ballot-box" },
+    { id: "the_floor", label: "The Floor", href: "/the-floor" },
     { id: "memos", label: "Memos", href: "/memos" },
-    { id: "notifications", label: "Notifications", href: "/notifications" },
-    { id: "transparency", label: "The Chain", href: "/transparency" },
     { id: "associates", label: "Associates", href: "/associates" },
+    { id: "communities", label: "Communities", href: "/communities" },
+    { id: "notifications", label: "Notifications", href: "/notifications" },
+    { id: "primers", label: "Primers", href: "/primers" },
+    { id: "transparency", label: "The Chain", href: "/transparency" },
     { id: "settings", label: "Settings", href: "/settings" },
   ];
 
@@ -652,7 +653,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
           </div>
           <div
             className={`flex flex-col min-h-0 min-w-0 overflow-y-auto scrollbar-hide ${
-              isMemosPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-3xl"
+              isMemosPage || isTheFloorPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-3xl"
             }`}
           >
             {children}
