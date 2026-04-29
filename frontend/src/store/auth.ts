@@ -94,9 +94,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   verifyEmail: async (token: string) => {
     set({ isLoading: true });
-    const response = await auth.verifyEmail(token);
-    set({ isLoading: false });
-    return { email: response?.data?.email ?? '' };
+    try {
+      const response = await auth.verifyEmail(token);
+      return { email: response?.data?.email ?? '' };
+    } finally {
+      set({ isLoading: false });
+    }
   },
 
   logout: async () => {

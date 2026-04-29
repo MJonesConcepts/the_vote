@@ -57,11 +57,8 @@ export const config = {
   },
 
   // Email
+  resendApiKey: process.env.RESEND_API_KEY || '',
   email: {
-    host: process.env.SMTP_HOST || '',
-    port: parseInt(process.env.SMTP_PORT || '587', 10),
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || '',
     from: process.env.EMAIL_FROM || 'noreply@iswi.co.za',
   },
 

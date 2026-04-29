@@ -104,6 +104,12 @@ export const verifyEmailSchema = z.object({
   }),
 });
 
+export const resendVerificationSchema = z.object({
+  body: z.object({
+    email: z.string().email("Valid email is required"),
+  }),
+});
+
 // Post schemas
 export const createPostSchema = z.object({
   body: z.object({
