@@ -1,22 +1,7 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import config from "../config/index.js";
 
-const hasSmtpConfig =
-  Boolean(config.email.host) &&
-  Boolean(config.email.user) &&
-  Boolean(config.email.pass);
-
-const transport = hasSmtpConfig
-  ? nodemailer.createTransport({
-      host: config.email.host,
-      port: config.email.port,
-      secure: config.email.port === 465,
-      auth: {
-        user: config.email.user,
-        pass: config.email.pass,
-      },
-    })
-  : null;
+const resend = config.resendApiKey ? new Resend(config.resendApiKey) : null;
 
 export async function sendVerificationEmail(to: string, verifyUrl: string, displayName?: string) {
   const subject = "Verify your Iswi profile";
@@ -34,15 +19,19 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, displ
     </div>
   `;
 
-  if (!transport) {
-    console.log("[email] Verification link:", verifyUrl);
+  if (!resend) {
+    console.log("[email] No RESEND_API_KEY set. Verification link:", verifyUrl);
     return;
   }
 
-  await transport.sendMail({
+  const { error } = await resend.emails.send({
     from: config.email.from,
     to,
     subject,
     html,
   });
+
+  if (error) {
+    throw new Error(`Resend error: ${error.message}`);
+  }
 }
