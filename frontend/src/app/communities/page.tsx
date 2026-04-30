@@ -13,7 +13,7 @@ function CommunityCard({ c }: { c: Community }) {
     <Link href={`/communities/${c.id}`}>
       <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors cursor-pointer">
         {/* Community avatar or gradient */}
-        <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-gradient-to-br from-primary/30 to-primary/10 relative">
+        <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-muted relative">
           {c.avatar
             ? <img src={c.avatar} alt={c.name} className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center text-primary font-bold text-lg">{c.name.charAt(0)}</div>
@@ -84,7 +84,7 @@ export default function CommunitiesPage() {
           <div className="space-y-1">
             <button
               onClick={() => router.push('/communities/new')}
-              className="w-full flex items-center gap-3 px-3 py-2.5 bg-primary/10 hover:bg-primary/15 text-primary rounded-lg text-sm font-semibold transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2.5 bg-muted hover:bg-muted/80 text-foreground rounded-lg text-sm font-semibold transition-colors"
             >
               <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-lg font-bold shrink-0">+</span>
               Create new community
@@ -151,7 +151,7 @@ export default function CommunitiesPage() {
                 <Link key={c.id} href={`/communities/${c.id}`}>
                   <Card className="p-0 overflow-hidden hover:border-primary/40 transition-colors cursor-pointer h-full">
                     {/* Cover strip */}
-                    <div className="h-20 bg-gradient-to-br from-primary/20 to-primary/5 relative">
+                    <div className="h-20 bg-muted relative">
                       {c.coverImage && <img src={c.coverImage} alt="" className="w-full h-full object-cover" />}
                       <div className="absolute bottom-0 translate-y-1/2 left-4">
                         <Avatar src={c.avatar ?? undefined} name={c.name} size="md" className="ring-2 ring-card" />
