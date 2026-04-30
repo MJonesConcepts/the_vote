@@ -37,6 +37,17 @@ export default function RichTextEditor({ value, onChange, placeholder, className
 
   const initial = useMemo(() => parseRich(value), [value]);
 
+  // Strip inline color styles so stored dark-mode colours don't render invisible in light mode
+  function stripColors(html: string): string {
+    if (!html || typeof document === 'undefined') return html;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll<HTMLElement>('[style]').forEach((el) => {
+      el.style.removeProperty('color');
+    });
+    doc.querySelectorAll('font[color]').forEach((el) => el.removeAttribute('color'));
+    return doc.body.innerHTML;
+  }
+
   useEffect(() => {
     if (!editorRef.current) return;
     if (isFocused) return;
@@ -54,7 +65,7 @@ export default function RichTextEditor({ value, onChange, placeholder, className
     }
 
     if (nextHtml) {
-      editorRef.current.innerHTML = nextHtml;
+      editorRef.current.innerHTML = stripColors(nextHtml);
     } else if (nextText) {
       editorRef.current.innerText = nextText;
     } else {
