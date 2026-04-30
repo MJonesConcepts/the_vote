@@ -514,7 +514,7 @@ export default function CommunityPage() {
     <div className="flex flex-col min-h-full">
 
       {/* ── Full-width cover ── */}
-      <div className="h-60 w-full bg-background relative shrink-0">
+      <div className="h-60 w-full bg-muted relative shrink-0">
         {community.coverImage && (
           <img src={community.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
         )}
