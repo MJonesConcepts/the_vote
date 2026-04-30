@@ -115,7 +115,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
         </div>
 
         {/* Center: nav icons */}
-        <div className="flex-1 flex items-stretch">
+        <div className="flex-1 flex items-stretch justify-center">
           {CENTER_NAV.map((item) => {
             const active = item.id === 'communities'
               ? pathname.startsWith('/communities')
@@ -125,7 +125,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 key={item.id}
                 href={item.href}
                 title={item.label}
-                className={`flex-1 flex items-center justify-center transition-colors h-14 border-b-[3px] ${
+                className={`w-20 flex items-center justify-center transition-colors h-14 border-b-[3px] ${
                   active ? 'border-primary' : 'border-transparent hover:bg-muted/60 hover:border-border'
                 }`}
               >
