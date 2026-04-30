@@ -5,7 +5,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, PlusCircle, RefreshCw } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, PlusCircle, RefreshCw } from 'lucide-react';
+import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
 import { Card } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { FeedItem } from '@/components/feed';
@@ -33,6 +34,7 @@ type CarouselItem = {
 export default function FeedPage() {
   const { isAuthenticated, user } = useAuthStore();
   const router = useRouter();
+  const unreadCount = useUnreadNotifications();
   const [feedItems, setFeedItems] = useState<FeedItemType[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -391,13 +393,16 @@ export default function FeedPage() {
             <div className="flex items-center justify-center">
               <img src="/nav/home_a.png" alt="" className="w-8 translate-x-full" />
             </div>
-            <div className="justify-self-end">
-              <button
-                onClick={handleRefresh}
-                disabled={isLoading}
-                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                title="Refresh"
-              >
+            <div className="justify-self-end flex items-center gap-1">
+              <Link href="/notifications" className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+                <Bell className="w-5 h-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </Link>
+              <button onClick={handleRefresh} disabled={isLoading} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all" title="Refresh">
                 <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
               </button>
             </div>
@@ -417,13 +422,17 @@ export default function FeedPage() {
               <span className="font-medium text-sm text-primary">Concept of the Day:</span>
               <p className="font-medium text-foreground text-sm">Evolution</p>
             </div>
+            <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+              <Bell className="w-5 h-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
             <ThemeToggleInline className="text-center md:text-left hidden md:block" />
           </div>
-          <button
-            onClick={handleRefresh}
-            disabled={isLoading}
-            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-          >
+          <button onClick={handleRefresh} disabled={isLoading} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
             <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>

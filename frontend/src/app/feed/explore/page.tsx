@@ -1,13 +1,14 @@
 'use client';
 
-import {ChevronLeft, ChevronRight, Compass, RefreshCw } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, Compass, PlusCircle, RefreshCw } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { FeedItem } from '@/components/feed';
-import { feed, propositions,type FeedItem as FeedItemType } from '@/lib/api';
+import { feed, posts, propositions, type FeedItem as FeedItemType } from '@/lib/api';
+import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
 
 // Featured propositions for carousel
 const featuredPropositions = [
@@ -94,6 +95,25 @@ type CarouselItem = {
 };
 
  const { isAuthenticated, user } = useAuthStore();
+  const unreadCount = useUnreadNotifications();
+  const [postDraft, setPostDraft] = useState('');
+  const [isPosting, setIsPosting] = useState(false);
+  const [postError, setPostError] = useState('');
+
+  const handleCreatePost = async () => {
+    if (!postDraft.trim() || isPosting) return;
+    setIsPosting(true);
+    setPostError('');
+    try {
+      const res = await posts.create({ content: postDraft.trim(), visibility: 'PUBLIC' });
+      setItems((prev) => [{ type: 'post', id: String(res.data?.id ?? ''), data: res.data } as FeedItemType, ...prev]);
+      setPostDraft('');
+    } catch {
+      setPostError('Failed to post. Please try again.');
+    } finally {
+      setIsPosting(false);
+    }
+  };
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
  const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
   const [time, setTime] = useState('');
@@ -287,13 +307,16 @@ type CarouselItem = {
           <div className="flex items-center justify-center">
             <img src="/nav/trend_a.png" alt="" className="w-8 text-primary translate-x-full" />
           </div>
-          <div className="justify-self-end">
-            <button
-              onClick={handleRefresh}
-              disabled={isLoading}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-              title="Refresh"
-            >
+          <div className="justify-self-end flex items-center gap-1">
+            <Link href="/notifications" className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+              <Bell className="w-5 h-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
+            <button onClick={handleRefresh} disabled={isLoading} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all" title="Refresh">
               <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
           </div>
@@ -318,13 +341,17 @@ type CarouselItem = {
             </div>
           </div>
           
+          <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
           <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
-        <button
-          onClick={handleRefresh}
-          disabled={isLoading}
-          className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-        >
+        <button onClick={handleRefresh} disabled={isLoading} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
           <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
         </button>
       </div>
@@ -395,6 +422,34 @@ type CarouselItem = {
           </div>
         </div>
       </div>
+      </div>
+
+      {/* Post Composer */}
+      <div className="flex items-start gap-2 mb-3 flex-shrink-0">
+        <div className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
+          {user?.displayName?.charAt(0) || 'G'}
+        </div>
+        <div className="flex flex-1 flex-col gap-2">
+          <form className="flex h-11" onSubmit={(e) => { e.preventDefault(); handleCreatePost(); }}>
+            <textarea
+              placeholder="Exercise Your Voice..."
+              value={postDraft}
+              onChange={(e) => setPostDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleCreatePost(); } }}
+              className="h-11 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+            />
+            <button type="submit" disabled={!postDraft.trim() || isPosting}
+              className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors">
+              {isPosting ? 'Posting...' : 'Post'}
+            </button>
+          </form>
+          {postError && <div className="text-xs text-destructive">{postError}</div>}
+        </div>
+        <Link href={isAuthenticated ? '/create' : '/auth/login'} className="flex-shrink-0">
+          <button className={['h-11 px-3 flex items-center gap-1.5 rounded-xl font-medium text-sm transition-all', isAuthenticated ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-muted-foreground'].join(' ')}>
+            <PlusCircle className="w-4 h-4" /><span className="hidden sm:inline">Create</span>
+          </button>
+        </Link>
       </div>
 
       {/* Feed with Infinite Scroll */}

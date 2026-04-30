@@ -7,15 +7,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
 import {
-  Box,
-  RefreshCw,
-  Clock,
-  CheckCircle2,
-  Filter,
-  ChevronDown,
-  ChevronLeft, 
-  ChevronRight,
+  Bell, Box, RefreshCw, Clock, CheckCircle2, Filter, ChevronDown, ChevronLeft, ChevronRight,
 } from 'lucide-react';
+import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
 import { Card, 
   Button } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
@@ -65,6 +59,7 @@ export const dynamic = 'force-dynamic';
 export default function BallotBoxPage() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
+  const unreadCount = useUnreadNotifications();
   const [items, setItems] = useState<Proposition[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -322,6 +317,14 @@ export default function BallotBoxPage() {
             </div>
           </div>
 
+          <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
           <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
 
