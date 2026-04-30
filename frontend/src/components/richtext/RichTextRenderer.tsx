@@ -175,7 +175,21 @@ export default function RichTextRenderer({ content, className, liftColorsInDark 
 
   const renderedHtml = useMemo(() => {
     if (!rich?.html) return '';
-    if (!liftColorsInDark || !isDark) return rich.html;
+
+    // Light mode: strip all inline colours so CSS text-foreground takes effect
+    if (!isDark) {
+      const container = document.createElement('div');
+      container.innerHTML = rich.html;
+      container.querySelectorAll<HTMLElement>('[style]').forEach((el) => {
+        el.style.removeProperty('color');
+      });
+      container.querySelectorAll<HTMLElement>('font[color]').forEach((el) => {
+        el.removeAttribute('color');
+      });
+      return container.innerHTML;
+    }
+
+    if (!liftColorsInDark) return rich.html;
 
     const container = document.createElement('div');
     container.innerHTML = rich.html;
