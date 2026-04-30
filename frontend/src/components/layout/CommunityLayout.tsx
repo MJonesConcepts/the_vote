@@ -125,7 +125,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 key={item.id}
                 href={item.href}
                 title={item.label}
-                className={`w-20 flex items-center justify-center transition-colors h-14 border-b-[3px] ${
+                className={`w-[125px] flex items-center justify-center transition-colors h-14 border-b-[3px] ${
                   active ? 'border-primary' : 'border-transparent hover:bg-muted/60 hover:border-border'
                 }`}
               >
