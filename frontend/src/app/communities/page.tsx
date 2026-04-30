@@ -13,7 +13,7 @@ function CommunityCard({ c }: { c: Community }) {
     <Link href={`/communities/${c.id}`}>
       <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors cursor-pointer">
         {/* Community avatar or gradient */}
-        <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-muted relative">
+        <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-card relative">
           {c.avatar
             ? <img src={c.avatar} alt={c.name} className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center text-primary font-bold text-lg">{c.name.charAt(0)}</div>
