@@ -325,14 +325,14 @@ type CarouselItem = {
 
       {/* Header - Desktop */}
       <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
-        <div className="flex items-center justify-btween gap-40">
+        <div className="flex items-center justify-between gap-4">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
             <p className="font-medium text-foreground text-sm">
               {user?.location || 'Unknown location'} ({time})
             </p>
           </div>
-          <div className="flex flex-row items-center justify-btween gap-5 ">
+          <div className="flex flex-row items-center justify-between gap-5 ">
             <div>
               <img src='/nav/trend_a.png' alt="" className="w-9 text-primary" />
             </div>
