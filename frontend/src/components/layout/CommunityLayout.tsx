@@ -416,7 +416,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                     <Link key={c.id} href={`/communities/${c.id}`}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${pathname.startsWith(`/communities/${c.id}`) ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
                     >
-                      <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-muted">
+                      <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-card">
                         {c.avatar ? <img src={c.avatar} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-primary font-bold">{c.name.charAt(0)}</div>}
                       </div>
                       <div className="min-w-0">
@@ -436,7 +436,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                     <Link key={c.id} href={`/communities/${c.id}`}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${pathname.startsWith(`/communities/${c.id}`) ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
                     >
-                      <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-muted">
+                      <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-card">
                         {c.avatar ? <img src={c.avatar} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-primary font-bold">{c.name.charAt(0)}</div>}
                       </div>
                       <div className="min-w-0">
