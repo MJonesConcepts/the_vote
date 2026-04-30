@@ -191,7 +191,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
             <button className="absolute inset-0 bg-black/50" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation" />
             <aside className="absolute left-0 top-0 h-full w-72 bg-[#0f1a17] border-r border-emerald-900/60 overflow-y-auto">
               <div className="p-4 space-y-6 w-full">
-                <Link href="/the-floor" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-900/40">
+                <Link href="/feed" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-900/40">
                   <Checkbox checked={false} className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg" />
                   <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
                   <span>Home</span>
@@ -223,7 +223,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
           <aside className={`hidden lg:flex ${isNavCollapsed ? 'w-[50px]' : 'w-72'} flex-shrink-0 flex-col border-r border-emerald-900/60 bg-[#0f1a17] h-full overflow-y-auto`}>
             {isNavCollapsed ? (
               <div className="flex flex-col items-center gap-3 py-4 w-full">
-                <Link href="/the-floor" className={`p-2 rounded-lg ${activeId === 'main' ? 'bg-emerald-900/50' : 'hover:bg-emerald-900/40'}`} aria-label="Home">
+                <Link href="/feed" className="p-2 rounded-lg hover:bg-emerald-900/40" aria-label="Home">
                   <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
                 </Link>
                 {floorNav.map((item) => (
@@ -245,7 +245,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
               </div>
             ) : (
               <div className="p-4 space-y-6 w-full">
-                <Link href="/the-floor" className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-900/40">
+                <Link href="/feed" className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-900/40">
                   <Checkbox checked={false} className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg" />
                   <img src="/nav/home_iw.png" alt="" className="w-5 h-5" />
                   <span>Home</span>
