@@ -521,7 +521,7 @@ export default function CommunityPage() {
       </div>
 
       {/* ── Community identity ── */}
-      <div className="bg-card border-b border-border px-5 pt-4 pb-0">
+      <div className="border-b border-border px-5 pt-4 pb-0">
         <div className="max-w-5xl mx-auto">
           <h1 className="text-2xl font-bold text-foreground leading-tight">{community.name}</h1>
 
@@ -542,11 +542,11 @@ export default function CommunityPage() {
                     src={m.user?.avatar ?? undefined}
                     name={m.user?.displayName ?? m.user?.username ?? ''}
                     size="sm"
-                    className="ring-2 ring-card w-7 h-7"
+                    className="ring-2 ring-background w-7 h-7"
                   />
                 ))}
                 {community.memberCount > 10 && (
-                  <div className="w-7 h-7 rounded-full bg-muted ring-2 ring-card flex items-center justify-center text-[10px] font-semibold text-muted-foreground shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-muted ring-2 ring-background flex items-center justify-center text-[10px] font-semibold text-muted-foreground shrink-0">
                     +{(community.memberCount - 10).toLocaleString()}
                   </div>
                 )}
@@ -608,7 +608,7 @@ export default function CommunityPage() {
       </div>
 
       {/* ── Tab content ── */}
-      <div className="flex-1 bg-muted/20">
+      <div className="flex-1">
         {/* Private gate */}
         {!community.isPublic && !isMember && tab !== 'about' ? (
           <div className="max-w-5xl mx-auto px-5 py-16 text-center text-muted-foreground">
