@@ -77,21 +77,6 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
     router.replace(`${pathname}?${params.toString()}`, { scroll: false } as never);
   }
 
-  const SidebarLink = ({ item }: { item: typeof floorNav[0] }) => {
-    const isActive = activeId === item.id;
-    return (
-      <Link
-        href={item.href}
-        className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-          isActive ? 'bg-emerald-900/50 text-emerald-50 font-semibold' : 'hover:bg-emerald-900/40'
-        }`}
-      >
-        <Checkbox checked={isActive} className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg" />
-        <img src={isActive ? item.icon.active : item.icon.inactive} alt="" className="w-5 h-5" />
-        <span className="text-sm font-medium">{item.label}</span>
-      </Link>
-    );
-  };
 
   return (
     <div className="fixed inset-0 flex flex-col bg-[#0c1412] text-slate-100">
@@ -200,7 +185,12 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
                   <p className="text-xs uppercase text-emerald-200/70 px-3">The Floor</p>
                   {visibleNav.map((item) => (
                     <div key={item.id} onClick={() => setMobileNavOpen(false)}>
-                      <SidebarLink item={item} />
+                      <Link href={item.href}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${activeId === item.id ? 'bg-emerald-900/50 text-emerald-50 font-semibold' : 'hover:bg-emerald-900/40'}`}>
+                        <Checkbox checked={activeId === item.id} className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg" />
+                        <img src={activeId === item.id ? item.icon.active : item.icon.inactive} alt="" className="w-5 h-5" />
+                        <span className="text-sm font-medium">{item.label}</span>
+                      </Link>
                     </div>
                   ))}
                   <button onClick={() => setNavExpanded((v) => !v)} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-emerald-200/70 hover:text-emerald-50">
@@ -252,7 +242,17 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
                 </Link>
                 <div className="space-y-2">
                   <p className="text-xs uppercase text-emerald-200/70 px-3">The Floor</p>
-                  {visibleNav.map((item) => <SidebarLink key={item.id} item={item} />)}
+                  {visibleNav.map((item) => {
+                    const active = activeId === item.id;
+                    return (
+                      <Link key={item.id} href={item.href}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${active ? 'bg-emerald-900/50 text-emerald-50 font-semibold' : 'hover:bg-emerald-900/40'}`}>
+                        <Checkbox checked={active} className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg" />
+                        <img src={active ? item.icon.active : item.icon.inactive} alt="" className="w-5 h-5" />
+                        <span className="text-sm font-medium">{item.label}</span>
+                      </Link>
+                    );
+                  })}
                   <button onClick={() => setNavExpanded((v) => !v)} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-emerald-200/70 hover:text-emerald-50">
                     {navExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     {navExpanded ? 'Show less' : 'Show more'}
