@@ -298,7 +298,7 @@ export default function BallotBoxPage() {
       </div>
 
       <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
-        <div className="flex items-center justify-between gap-16">
+        <div className="flex items-center justify-between gap-10">
           <div className="text-center md:text-left">
             <span className="font-medium text-sm text-primary">Location:</span>
             <p className="font-medium text-foreground text-sm">
