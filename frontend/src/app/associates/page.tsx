@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Users, UserPlus, RefreshCw } from 'lucide-react';
+import { Bell, Users, UserPlus, RefreshCw } from 'lucide-react';
+import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
 
 import { Card, Button, Avatar } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
@@ -14,6 +15,7 @@ import { showToast } from '@/lib/toast';
 export default function AssociatesPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
+  const unreadCount = useUnreadNotifications();
 
   const [associates, setAssociates] = useState<User[]>([]);
   const [suggestedAll, setSuggestedAll] = useState<User[]>([]);
@@ -211,6 +213,14 @@ export default function AssociatesPage() {
             </div>
           </div>
 
+          <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
           <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
 

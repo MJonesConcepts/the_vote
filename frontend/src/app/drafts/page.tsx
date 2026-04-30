@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
-import { Lightbulb, Plus, Filter, RefreshCw } from 'lucide-react';
+import { Bell, Lightbulb, Plus, Filter, RefreshCw } from 'lucide-react';
+import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
 
 import { DraftCard, PrimerCard } from '@/components/feed';
 import { Card, Button } from '@/components/ui';
@@ -32,6 +33,7 @@ const categories = [
 
 export default function DraftsPage() {
   const { isAuthenticated, user } = useAuthStore();
+  const unreadCount = useUnreadNotifications();
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [items, setItems] = useState<DraftsItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -167,6 +169,14 @@ export default function DraftsPage() {
             </div>
           </div>
 
+          <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
           <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>
 
