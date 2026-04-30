@@ -25,12 +25,12 @@ const floorNav = [
 ];
 
 function getActiveId(pathname: string) {
-  if (pathname === '/the-floor') return 'main';
   if (pathname.startsWith('/the-floor/history'))    return 'history';
   if (pathname.startsWith('/the-floor/playlists'))  return 'playlists';
   if (pathname.startsWith('/the-floor/favorites'))  return 'favorites';
   if (pathname.startsWith('/the-floor/your-videos'))return 'your_videos';
   if (pathname.startsWith('/the-floor/settings'))   return 'settings';
+  if (pathname.startsWith('/the-floor'))            return 'main';
   return null;
 }
 
