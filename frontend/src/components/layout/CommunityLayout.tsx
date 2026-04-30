@@ -362,42 +362,89 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
 
           ) : (
             /* ── Discovery sidebar ── */
-            <div className="p-3">
-              <div className="flex items-center justify-between mb-2 px-2">
+            <div className="p-3 space-y-1">
+              <div className="flex items-center justify-between px-2 py-2">
                 <h2 className="text-lg font-bold text-foreground">Communities</h2>
-                {isAuthenticated && (
-                  <Link href="/communities/new">
-                    <button className="w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors" title="Create community">
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </Link>
-                )}
               </div>
 
-              <nav className="space-y-0.5">
-                <Link href="/communities"
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${pathname === '/communities' ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
-                >
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    <img src={iconSrc('/nav/communities_i.png')} alt="" className="w-4 h-4" />
-                  </div>
-                  Discover
-                </Link>
-              </nav>
+              {/* Primary nav */}
+              <Link href="/communities"
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${pathname === '/communities' ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
+              >
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <img src={iconSrc('/nav/home_i.png')} alt="" className="w-4 h-4" />
+                </div>
+                Your feed
+              </Link>
+              <Link href="/communities"
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-muted text-foreground`}
+              >
+                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                  <img src={iconSrc('/nav/communities_i.png')} alt="" className="w-4 h-4" />
+                </div>
+                Discover
+              </Link>
+              <Link href="/communities"
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-muted text-foreground`}
+              >
+                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4 text-muted-foreground" />
+                </div>
+                Your groups
+              </Link>
 
-              {myCommunities.length > 0 && (
-                <div className="mt-4">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-1.5">Your Communities</p>
-                  <div className="space-y-0.5">
-                    {myCommunities.map((c) => (
-                      <Link key={c.id} href={`/communities/${c.id}`}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${pathname === `/communities/${c.id}` ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
-                      >
-                        <Avatar src={c.avatar ?? undefined} name={c.name} size="sm" className="shrink-0" />
-                        <span className="truncate font-medium">{c.name}</span>
-                      </Link>
-                    ))}
+              <div className="pt-2 pb-1 border-t border-border" />
+
+              {/* Create new community */}
+              {isAuthenticated && (
+                <Link href="/communities/new"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-primary hover:bg-primary/5 transition-colors"
+                >
+                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 text-primary-foreground font-bold text-lg leading-none">+</div>
+                  Create new community
+                </Link>
+              )}
+
+              {/* Groups you manage */}
+              {myCommunities.filter((c) => c.role === 'ADMIN').length > 0 && (
+                <div className="pt-2">
+                  <div className="flex items-center justify-between px-3 mb-1">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Communities you manage</p>
+                    <Link href="/communities" className="text-xs text-primary hover:underline">See all</Link>
                   </div>
+                  {myCommunities.filter((c) => c.role === 'ADMIN').map((c) => (
+                    <Link key={c.id} href={`/communities/${c.id}`}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${pathname.startsWith(`/communities/${c.id}`) ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
+                    >
+                      <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-gradient-to-br from-primary/20 to-muted">
+                        {c.avatar ? <img src={c.avatar} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-primary font-bold">{c.name.charAt(0)}</div>}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-sm leading-tight">{c.name}</p>
+                        <p className="text-xs text-muted-foreground">{c.memberCount.toLocaleString()} members</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {/* Groups you've joined */}
+              {myCommunities.filter((c) => c.role !== 'ADMIN').length > 0 && (
+                <div className="pt-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-1">Communities you&apos;ve joined</p>
+                  {myCommunities.filter((c) => c.role !== 'ADMIN').map((c) => (
+                    <Link key={c.id} href={`/communities/${c.id}`}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${pathname.startsWith(`/communities/${c.id}`) ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
+                    >
+                      <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-gradient-to-br from-primary/20 to-muted">
+                        {c.avatar ? <img src={c.avatar} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-primary font-bold">{c.name.charAt(0)}</div>}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-sm leading-tight">{c.name}</p>
+                        <p className="text-xs text-muted-foreground">{c.memberCount.toLocaleString()} members</p>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>
