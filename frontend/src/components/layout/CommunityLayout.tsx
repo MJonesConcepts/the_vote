@@ -115,30 +115,28 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
         </div>
 
         {/* Center: nav icons */}
-        <div className="flex-1 flex justify-center">
-          <div className="flex items-center">
-            {CENTER_NAV.map((item) => {
-              const active = item.id === 'communities'
-                ? pathname.startsWith('/communities')
-                : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  title={item.label}
-                  className={`relative w-12 h-11 flex items-center justify-center transition-colors rounded-lg ${
-                    active ? 'border-b-[3px] border-primary rounded-none' : 'hover:bg-muted'
-                  }`}
-                >
-                  <img
-                    src={active ? item.activeIcon : iconSrc(item.icon)}
-                    alt={item.label}
-                    className="w-5 h-5"
-                  />
-                </Link>
-              );
-            })}
-          </div>
+        <div className="flex-1 flex items-stretch">
+          {CENTER_NAV.map((item) => {
+            const active = item.id === 'communities'
+              ? pathname.startsWith('/communities')
+              : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                title={item.label}
+                className={`flex-1 flex items-center justify-center transition-colors h-14 border-b-[3px] ${
+                  active ? 'border-primary' : 'border-transparent hover:bg-muted/60 hover:border-border'
+                }`}
+              >
+                <img
+                  src={active ? item.activeIcon : iconSrc(item.icon)}
+                  alt={item.label}
+                  className="w-6 h-6"
+                />
+              </Link>
+            );
+          })}
         </div>
 
         {/* Right: memos, notifications, avatar, hamburger — right to left in layout */}
