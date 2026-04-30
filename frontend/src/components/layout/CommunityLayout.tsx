@@ -13,6 +13,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { useAuthStore } from '@/store/auth';
 import { useAppTheme } from '@/lib/appTheme';
 import { notifications, communities, type Community } from '@/lib/api';
+import AppThemeController from '@/components/ui/AppThemeController';
 
 interface CommunityLayoutProps {
   children: React.ReactNode;
@@ -92,7 +93,8 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   }
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-background">
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
+      <AppThemeController />
       {/* ── Header ── */}
       <header className="h-14 shrink-0 bg-card border-b border-border flex items-center px-3 gap-2 z-20">
 
