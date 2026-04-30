@@ -454,12 +454,12 @@
   color: #f3f7ff !important;
 }
 
-/* Light mode: reset near-white inline text colours that are invisible on white background. */
-:root:not(.dark):not(.app-dark) .detail-richtext [style*='color' i],
-:root:not(.dark):not(.app-dark) .detail-richtext font[color],
-:root:not(.dark):not(.app-dark) .feed-richtext [style*='color' i],
-:root:not(.dark):not(.app-dark) .feed-richtext font[color],
-:root:not(.dark):not(.app-dark) [contenteditable] [style*='color' i],
-:root:not(.dark):not(.app-dark) [contenteditable] font[color] {
-  color: hsl(var(--foreground)) !important;
+/* Light mode: reset all inline text colours to foreground so stored dark-mode colours are readable. */
+html:not(.dark):not(.app-dark) .detail-richtext [style],
+html:not(.dark):not(.app-dark) .detail-richtext font,
+html:not(.dark):not(.app-dark) .feed-richtext [style],
+html:not(.dark):not(.app-dark) .feed-richtext font,
+html:not(.dark):not(.app-dark) [contenteditable] [style],
+html:not(.dark):not(.app-dark) [contenteditable] font {
+  color: #1a1510 !important;
 }
