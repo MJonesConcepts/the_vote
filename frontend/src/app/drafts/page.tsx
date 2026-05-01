@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
-import { Bell, Lightbulb, Plus, Filter, RefreshCw } from 'lucide-react';
+import { Lightbulb, Plus, Filter, RefreshCw } from 'lucide-react';
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications';
 
 import { DraftCard, PrimerCard } from '@/components/feed';
@@ -170,7 +170,8 @@ export default function DraftsPage() {
           </div>
 
           <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
-            <Bell className="w-5 h-5" />
+            <img src="/nav/notifications_i.png" alt="Notifications" className="w-5 h-5 dark:hidden" />
+            <img src="/nav/notifications_iw.png" alt="Notifications" className="w-5 h-5 hidden dark:block" />
             {unreadCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, ChevronLeft, ChevronRight, Compass, PlusCircle, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, PlusCircle, RefreshCw } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -307,15 +307,7 @@ type CarouselItem = {
           <div className="flex items-center justify-center">
             <img src="/nav/trend_a.png" alt="" className="w-8 text-primary translate-x-full" />
           </div>
-          <div className="justify-self-end flex items-center gap-1">
-            <Link href="/notifications" className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
-              <Bell className="w-5 h-5" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </Link>
+          <div className="justify-self-end">
             <button onClick={handleRefresh} disabled={isLoading} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all" title="Refresh">
               <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
@@ -342,7 +334,8 @@ type CarouselItem = {
           </div>
           
           <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
-            <Bell className="w-5 h-5" />
+            <img src="/nav/notifications_i.png" alt="Notifications" className="w-5 h-5 dark:hidden" />
+            <img src="/nav/notifications_iw.png" alt="Notifications" className="w-5 h-5 hidden dark:block" />
             {unreadCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
