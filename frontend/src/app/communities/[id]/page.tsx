@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import {
   Globe, Lock, Users, Settings, Send, Plus, ChevronRight,
@@ -194,10 +195,12 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
           posts.map((post) => (
             <Card key={post.id} className="p-4">
               <div className="flex gap-3">
-                <Avatar src={post.author.avatar ?? undefined} name={post.author.displayName ?? post.author.username} size="sm" />
+                <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="shrink-0 hover:opacity-80 transition-opacity">
+                  <Avatar src={post.author.avatar ?? undefined} name={post.author.displayName ?? post.author.username} size="sm" />
+                </Link>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="font-medium text-sm text-foreground">{post.author.displayName ?? post.author.username}</span>
+                    <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="font-medium text-sm text-foreground hover:underline">{post.author.displayName ?? post.author.username}</Link>
                     <span className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</span>
                   </div>
                   <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>
@@ -331,7 +334,7 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
                     {draft.title && <h4 className="font-medium text-foreground text-sm mb-1">{draft.title}</h4>}
                     <p className="text-sm text-muted-foreground line-clamp-2">{draft.content}</p>
                     <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                      <span>by {draft.author.displayName ?? draft.author.username}</span>
+                      <Link href={`/profile/${encodeURIComponent(draft.author.username)}`} className="hover:underline">{draft.author.displayName ?? draft.author.username}</Link>
                       <span>{timeAgo(draft.createdAt)}</span>
                       <span>{draft._count.yays} yays</span>
                     </div>

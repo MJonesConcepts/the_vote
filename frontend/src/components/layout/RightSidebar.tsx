@@ -133,6 +133,7 @@ export function RightSidebar() {
         id: String(data.id || item.id || ''),
         type: String(item.type || data.type || '').toLowerCase(),
         authorName: author.displayName || author.username || 'Unknown',
+        authorUsername: author.username || '',
         authorAvatar: author.avatar || '',
         authorId,
         time: createdAt
@@ -232,28 +233,28 @@ export function RightSidebar() {
             <div className="text-xs text-muted-foreground">No associate posts yet</div>
           ) : (
             associateCards.map((post) => (
-              <Link
-                key={post.id}
-                href={post.href}
-                className="block p-3 rounded-lg text-sm transition-colors bg-muted hover:bg-muted/80"
-              >
+              <div key={post.id} className="p-3 rounded-lg text-sm bg-muted space-y-1">
                 <div className="flex items-center gap-2">
-                  <Avatar userId={post.authorId} src={post.authorAvatar} name={post.authorName} size="sm" className="w-7 h-7" />
-                  <p className="font-medium text-foreground flex-1 truncate">{post.authorName}</p>
-                  {post.time ? <p className="text-muted-foreground text-xs">{post.time}</p> : null}
+                  <Link href={post.authorUsername ? `/profile/${encodeURIComponent(post.authorUsername)}` : '#'} className="flex items-center gap-2 flex-1 min-w-0 hover:opacity-80 transition-opacity">
+                    <Avatar userId={post.authorId} src={post.authorAvatar} name={post.authorName} size="sm" className="w-7 h-7 shrink-0" />
+                    <p className="font-medium text-foreground truncate">{post.authorName}</p>
+                  </Link>
+                  {post.time ? <p className="text-muted-foreground text-xs shrink-0">{post.time}</p> : null}
                 </div>
-                <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                  <span className="uppercase tracking-wide text-[10px] text-primary/80">
-                    {post.type === 'primer' ? 'Primer' : post.type === 'draft' ? 'Draft' : 'Post'}
-                  </span>
-                  <span>Yay {post.yayCount}</span>
-                  <span>|</span>
-                  <span>Nay {post.nayCount}</span>
-                </div>
-                <p className="text-muted-foreground text-xs mt-1 line-clamp-2">
-                  {post.type === 'primer' || post.type === 'draft' ? post.title : post.content}
-                </p>
-              </Link>
+                <Link href={post.href} className="block hover:opacity-80 transition-opacity">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className="uppercase tracking-wide text-[10px] text-primary/80">
+                      {post.type === 'primer' ? 'Primer' : post.type === 'draft' ? 'Draft' : 'Post'}
+                    </span>
+                    <span>Yay {post.yayCount}</span>
+                    <span>|</span>
+                    <span>Nay {post.nayCount}</span>
+                  </div>
+                  <p className="text-muted-foreground text-xs mt-0.5 line-clamp-2">
+                    {post.type === 'primer' || post.type === 'draft' ? post.title : post.content}
+                  </p>
+                </Link>
+              </div>
             ))
           )}
         </div>

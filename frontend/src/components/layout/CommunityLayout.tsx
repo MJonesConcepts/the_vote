@@ -10,6 +10,7 @@ import {
   Home, Info, Menu, Plus, Search, Settings, Shield, Users, Vote, X,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthStore } from '@/store/auth';
 import { useAppTheme } from '@/lib/appTheme';
 import { notifications, communities, type Community } from '@/lib/api';
@@ -367,31 +368,23 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 <h2 className="text-lg font-bold text-foreground">Communities</h2>
               </div>
 
-              {/* Primary nav */}
-              <Link href="/communities"
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${pathname === '/communities' ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
-              >
-                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
-                  <img src={iconSrc('/nav/home_i.png')} alt="" className="w-4 h-4" />
-                </div>
-                Your feed
-              </Link>
-              <Link href="/communities"
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-muted text-foreground`}
-              >
-                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
-                  <img src={iconSrc('/nav/communities_i.png')} alt="" className="w-4 h-4" />
-                </div>
-                Discover
-              </Link>
-              <Link href="/communities"
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-muted text-foreground`}
-              >
-                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                </div>
-                Your groups
-              </Link>
+              {/* Primary nav — matches main LeftSidebar style */}
+              {[
+                { label: 'Explore',           href: '/communities',     icon: { active: '/nav/trend_a.png',       inactive: '/nav/trend_i.png',       darkInactive: '/nav/trend_iw.png'       } },
+                { label: 'Your Communities',  href: '/communities',     icon: { active: '/nav/communities_a.png', inactive: '/nav/communities_i.png', darkInactive: '/nav/communities_iw.png' } },
+              ].map(({ label, href, icon }) => {
+                const active = pathname === '/communities' || pathname === '/communities/';
+                const src = active ? icon.active : (isDark ? icon.darkInactive : icon.inactive);
+                return (
+                  <Link key={label} href={href}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${active ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-foreground'}`}
+                  >
+                    <Checkbox checked={active} className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox checkbox-no-bg" />
+                    <img src={src} alt="" className="w-5 h-5" />
+                    <span className="font-medium text-sm">{label}</span>
+                  </Link>
+                );
+              })}
 
               <div className="pt-2 pb-1 border-t border-border" />
 

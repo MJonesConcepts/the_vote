@@ -361,13 +361,13 @@ export default function DraftDetailClient() {
       {/* Draft */}
       <Card className="p-6 space-y-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <Link href={authorUsername ? `/profile/${encodeURIComponent(authorUsername)}` : '#'} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <Avatar userId={author?.id ?? null} src={authorAvatar} name={authorName} />
             <div>
               <div className="font-semibold text-foreground">{authorName}</div>
               <div className="text-sm text-muted-foreground">{authorUsername}</div>
             </div>
-          </div>
+          </Link>
 
           {createdAt && (
             <div className="text-sm text-muted-foreground">
