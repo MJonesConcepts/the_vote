@@ -362,7 +362,8 @@ export class PropositionService {
       console.error("Socket emit error:", error);
     }
 
-    blockchain.vote(userId, propositionId, optionId);
+    const selectedOption = result.find((o) => o.id === optionId);
+    blockchain.vote(userId, propositionId, optionId, selectedOption?.text);
     return result;
   }
 

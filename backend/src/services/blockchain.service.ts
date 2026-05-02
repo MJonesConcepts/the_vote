@@ -58,8 +58,8 @@ export const blockchain = {
   nay: (userId: string, targetId: string, targetType: string) =>
     record('NAY', { userId, targetId, targetType }),
 
-  vote: (userId: string, propositionId: string, choice: string) =>
-    record('VOTE', { userId, propositionId, choice }),
+  vote: (userId: string, propositionId: string, optionId: string, optionText?: string) =>
+    record('VOTE', { userId, propositionId, optionId, choice: optionText ?? optionId }),
 
   snapshot: (counts: Record<string, number>) =>
     record('SNAPSHOT', { ...counts, snapshotAt: new Date().toISOString() }),
