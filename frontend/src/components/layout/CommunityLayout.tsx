@@ -370,10 +370,10 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
 
               {/* Primary nav — matches main LeftSidebar style */}
               {[
-                { label: 'Explore',           href: '/communities',     icon: { active: '/nav/trend_a.png',       inactive: '/nav/trend_i.png',       darkInactive: '/nav/trend_iw.png'       } },
-                { label: 'Your Communities',  href: '/communities',     icon: { active: '/nav/communities_a.png', inactive: '/nav/communities_i.png', darkInactive: '/nav/communities_iw.png' } },
-              ].map(({ label, href, icon }) => {
-                const active = pathname === '/communities' || pathname === '/communities/';
+                { label: 'Your feed',         href: '/feed',        active: false,                                                       icon: { active: '/nav/home_a.png',        inactive: '/nav/home_i.png',        darkInactive: '/nav/home_iw.png'        } },
+                { label: 'Explore',           href: '/communities', active: pathname === '/communities' || pathname === '/communities/',   icon: { active: '/nav/trend_a.png',       inactive: '/nav/trend_i.png',       darkInactive: '/nav/trend_iw.png'       } },
+                { label: 'Your Communities',  href: '/communities', active: false,                                                       icon: { active: '/nav/communities_a.png', inactive: '/nav/communities_i.png', darkInactive: '/nav/communities_iw.png' } },
+              ].map(({ label, href, active, icon }) => {
                 const src = active ? icon.active : (isDark ? icon.darkInactive : icon.inactive);
                 return (
                   <Link key={label} href={href}

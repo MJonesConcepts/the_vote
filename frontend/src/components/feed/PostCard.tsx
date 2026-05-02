@@ -516,7 +516,10 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               </div>
             </div>
           ) : (
-          <div className="flex items-center gap-2 mb-2">
+          <Link
+            href={(repostItem as any).author?.username ? `/profile/${encodeURIComponent((repostItem as any).author.username)}` : '#'}
+            className="flex items-center gap-2 mb-2 hover:opacity-80 transition-opacity"
+          >
             <Avatar
               userId={(repostItem as any).author?.id ?? (repostItem as any).author?._id ?? null}
               src={(repostItem as any).author?.avatar ?? null}
@@ -533,7 +536,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                 </div>
               )}
             </div>
-          </div>
+          </Link>
           )}
 
           {(repostItem as any).title && (
