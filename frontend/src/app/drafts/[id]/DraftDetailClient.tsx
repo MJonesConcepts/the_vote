@@ -558,10 +558,20 @@ export default function DraftDetailClient() {
                         const rs = getCommentState(reply);
                         return (
                           <div key={reply.id} className="flex items-start gap-2">
-                            <Avatar userId={rUser?.id ?? null} src={rUser?.avatar} name={rName} size="sm" />
+                            {!reply.isAnonymous && rUser?.username ? (
+                              <Link href={`/profile/${encodeURIComponent(rUser.username)}`} className="shrink-0 hover:opacity-80 transition-opacity">
+                                <Avatar userId={rUser?.id ?? null} src={rUser?.avatar} name={rName} size="sm" />
+                              </Link>
+                            ) : (
+                              <Avatar userId={rUser?.id ?? null} src={rUser?.avatar} name={rName} size="sm" />
+                            )}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-0.5">
-                                <span className="text-sm font-semibold text-foreground">{rName}</span>
+                                {!reply.isAnonymous && rUser?.username ? (
+                                  <Link href={`/profile/${encodeURIComponent(rUser.username)}`} className="text-sm font-semibold text-foreground hover:underline">{rName}</Link>
+                                ) : (
+                                  <span className="text-sm font-semibold text-foreground">{rName}</span>
+                                )}
                                 {rDate && <span className="text-xs text-muted-foreground">{formatDistanceToNow(rDate, { addSuffix: true })}</span>}
                               </div>
                               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{reply.content}</p>
