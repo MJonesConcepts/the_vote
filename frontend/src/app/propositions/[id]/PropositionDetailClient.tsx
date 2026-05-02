@@ -238,13 +238,13 @@ export default function PropositionDetailClient() {
 
       <Card className="p-6 space-y-6">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <Link href={author?.username ? `/profile/${encodeURIComponent(author.username)}` : '#'} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <Avatar userId={author?.id ?? null} src={authorAvatar} name={authorName} />
             <div>
               <div className="font-semibold text-foreground">{authorName}</div>
               <div className="text-sm text-muted-foreground">{authorUsername}</div>
             </div>
-          </div>
+          </Link>
 
           {createdAt && (
             <div className="text-sm text-muted-foreground">
@@ -366,10 +366,20 @@ export default function PropositionDetailClient() {
             const cs = getCommentState(comment);
             return (
               <div key={comment.id} className="flex items-start gap-3">
-                <Avatar userId={(commentAuthor as any)?.id ?? null} src={commentAvatar} name={commentName} />
+                {commentAuthor?.username ? (
+                  <Link href={`/profile/${encodeURIComponent(commentAuthor.username)}`} className="shrink-0 hover:opacity-80 transition-opacity">
+                    <Avatar userId={(commentAuthor as any)?.id ?? null} src={commentAvatar} name={commentName} />
+                  </Link>
+                ) : (
+                  <Avatar userId={(commentAuthor as any)?.id ?? null} src={commentAvatar} name={commentName} />
+                )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <div className="font-semibold text-foreground">{commentName}</div>
+                    {commentAuthor?.username ? (
+                      <Link href={`/profile/${encodeURIComponent(commentAuthor.username)}`} className="font-semibold text-foreground hover:underline">{commentName}</Link>
+                    ) : (
+                      <div className="font-semibold text-foreground">{commentName}</div>
+                    )}
                     {commentDate && (
                       <div className="text-xs text-muted-foreground">
                         {formatDistanceToNow(commentDate, { addSuffix: true })}
@@ -408,10 +418,20 @@ export default function PropositionDetailClient() {
                         const rs = getCommentState(reply);
                         return (
                           <div key={reply.id} className="flex items-start gap-2">
-                            <Avatar userId={rUser?.id ?? null} src={rUser?.avatar} name={rName} size="sm" />
+                            {!reply.isAnonymous && rUser?.username ? (
+                              <Link href={`/profile/${encodeURIComponent(rUser.username)}`} className="shrink-0 hover:opacity-80 transition-opacity">
+                                <Avatar userId={rUser?.id ?? null} src={rUser?.avatar} name={rName} size="sm" />
+                              </Link>
+                            ) : (
+                              <Avatar userId={rUser?.id ?? null} src={rUser?.avatar} name={rName} size="sm" />
+                            )}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-0.5">
-                                <span className="text-sm font-semibold text-foreground">{rName}</span>
+                                {!reply.isAnonymous && rUser?.username ? (
+                                  <Link href={`/profile/${encodeURIComponent(rUser.username)}`} className="text-sm font-semibold text-foreground hover:underline">{rName}</Link>
+                                ) : (
+                                  <span className="text-sm font-semibold text-foreground">{rName}</span>
+                                )}
                                 {rDate && <span className="text-xs text-muted-foreground">{formatDistanceToNow(rDate, { addSuffix: true })}</span>}
                               </div>
                               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{reply.content}</p>
