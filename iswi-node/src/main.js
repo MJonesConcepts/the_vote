@@ -1,11 +1,13 @@
 import { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage } from 'electron';
-import { autoUpdater } from 'electron-updater';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { ChainStore }    from './chain-store.js';
 import { Verifier }      from './verifier.js';
 import { SyncManager }   from './sync-manager.js';
 import { AuthStore }     from './auth-store.js';
+import pkg from 'electron-updater';
+
+const { autoUpdater } = pkg;
 
 const __dirname  = path.dirname(fileURLToPath(import.meta.url));
 const isDev      = process.argv.includes('--dev');
