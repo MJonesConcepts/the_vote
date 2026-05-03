@@ -1,0 +1,51 @@
+{
+  "name": "iswi-node",
+  "productName": "Iswi",
+  "version": "1.0.0",
+  "description": "Iswi verification node — stores and independently verifies the Iswi civic blockchain on your device.",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "start":   "electron .",
+    "dev":     "electron . --dev",
+    "build":   "electron-builder",
+    "build:win":   "electron-builder --win",
+    "build:mac":   "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.3",
+    "electron-updater": "^6.1.7"
+  },
+  "devDependencies": {
+    "electron":         "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId":       "co.iswi.node",
+    "productName": "Iswi",
+    "copyright":   "Copyright © 2026 Iswi",
+    "icon":        "assets/icon",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "assets/**/*", "node_modules/**/*"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
+      "icon":   "assets/icon.icns",
+      "category": "public.app-category.utilities"
+    },
+    "linux": {
+      "target": ["AppImage", "deb", "rpm"],
+      "icon":   "assets/icon.png",
+      "category": "Utility"
+    },
+    "publish": {
+      "provider": "github",
+      "owner":    "MJonesConcepts",
+      "repo":     "iswi"
+    }
+  }
+}
