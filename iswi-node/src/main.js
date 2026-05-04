@@ -53,9 +53,9 @@ function createWindow() {
 
 // ── Tray ──────────────────────────────────────────────────────────────────────
 function createTray() {
-  const icon = nativeImage.createFromPath(
-    path.join(__dirname, '..', 'assets', 'tray.png')
-  );
+  const trayIconPath = path.join(__dirname, '..', 'assets', 'tray.png');
+  const icon = nativeImage.createFromPath(trayIconPath);
+  if (icon.isEmpty()) return; // no tray icon asset yet — skip silently
   tray = new Tray(icon);
   tray.setToolTip('Iswi — verification node active');
   tray.setContextMenu(Menu.buildFromTemplate([

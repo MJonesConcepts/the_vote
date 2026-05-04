@@ -31,6 +31,7 @@
     },
     "files": [
       "src/**/*",
+      "ui/**/*",
       "assets/**/*",
       "node_modules/**/*"
     ],
@@ -45,6 +46,14 @@
         }
       ],
       "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowDirChange": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Iswi",
+      "deleteAppDataOnUninstall": false
     },
     "mac": {
       "target": [
