@@ -2,3 +2,15 @@ node_modules
 frontend/src-tauri/target/
 backend/.env
 blockchain-node/data/
+# build output
+dist/
+iswi-node/dist/
+
+# Electron
+*.blockmap
+latest.yml
+builder-debug.yml
+builder-effective-config.yaml
+
+# dependencies
+node_modules/
