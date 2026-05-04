@@ -25,7 +25,7 @@
     "appId": "co.iswi.node",
     "productName": "Iswi",
     "copyright": "Copyright © 2026 Iswi",
-    "icon": "assets/icon",
+    "icon": "assets/icon.png",
     "directories": {
       "output": "dist"
     },
@@ -45,11 +45,11 @@
           ]
         }
       ],
-      "icon": "assets/icon.ico"
+      "icon": "assets/icon.png"
     },
     "nsis": {
       "oneClick": false,
-      "allowDirChange": true,
+      "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Iswi",
@@ -65,7 +65,7 @@
           ]
         }
       ],
-      "icon": "assets/icon.icns",
+      "icon": "assets/icon.png",
       "category": "public.app-category.utilities"
     },
     "linux": {
