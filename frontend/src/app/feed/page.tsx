@@ -430,8 +430,8 @@ export default function FeedPage() {
           </button>
         </div>
 
-        {/* Carousel */}
-        <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
+        {/* Carousel — hidden on mobile when not authenticated (prevents scroll jitter) */}
+        {(!isMobileViewport || isAuthenticated) && <div className="max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
           <div className="relative">
             <div className="overflow-hidden rounded-lg relative">
               {isCarouselLoading && carouselItems.length === 0 ? (
@@ -495,10 +495,10 @@ export default function FeedPage() {
               </button>
             </div>
           </div>
-        </div>
+        </div>}
 
-        {/* Exercise Your Voice Input */}
-        <div className="max-w-3xl w-full mx-auto flex items-start gap-2 mb-3 flex-shrink-0">
+        {/* Exercise Your Voice Input — hidden on mobile when not authenticated */}
+        {(!isMobileViewport || isAuthenticated) && <div className="max-w-3xl w-full mx-auto flex items-start gap-2 mb-3 flex-shrink-0">
           <div className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
             {user?.displayName?.charAt(0) || 'G'}
           </div>
@@ -553,7 +553,7 @@ export default function FeedPage() {
               <span className="hidden sm:inline">Create</span>
             </button>
           </Link>
-        </div>
+        </div>}
       </div>
 
       {/* Feed with Infinite Scroll - This is the scrollable area */}
