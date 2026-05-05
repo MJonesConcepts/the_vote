@@ -39,6 +39,7 @@ export interface CreatePrimerRequest {
   isAnonymous?: boolean;
   allowTextResponse?: boolean;
   votingPeriodDays?: number;
+  communityId?: string;
 }
 
 export type CreateDraftRequest = CreatePrimerRequest;
