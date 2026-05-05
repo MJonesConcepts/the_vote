@@ -13,16 +13,18 @@ const SYNC_INTERVAL_MS = 30_000; // 30 seconds
 
 export class SyncManager {
   constructor(chainStore, verifier, chainUrl) {
-    this.store    = chainStore;
-    this.verifier = verifier;
-    this.chainUrl = chainUrl;
-    this._timer   = null;
-    this._syncing = false;
-    this._userId  = null;
+    this.store      = chainStore;
+    this.verifier   = verifier;
+    this.chainUrl   = chainUrl;
+    this._timer     = null;
+    this._syncing   = false;
+    this._userId    = null;
+    this._lastError = null;
   }
 
   setUserId(id) { this._userId = id; }
   isSyncing()   { return this._syncing; }
+  getLastError() { return this._lastError; }
 
   async start() {
     await this.syncNow();
@@ -39,8 +41,10 @@ export class SyncManager {
     try {
       await this._syncHeaders();
       if (this._userId) await this._syncMyRecords();
+      this._lastError = null;
     } catch (err) {
       console.error('[Sync] error:', err.message);
+      this._lastError = err.message;
     } finally {
       this._syncing = false;
     }

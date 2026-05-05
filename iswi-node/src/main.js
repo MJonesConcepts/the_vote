@@ -107,11 +107,14 @@ ipcMain.handle('auth:login', async (_e, { emailOrUsername, password }) => {
   const json = await res.json();
   if (!res.ok) throw new Error(json.message || 'Login failed');
   authStore.save(json.data);
+  syncManager.setUserId(json.data.user.id);
+  syncManager.syncNow();
   return json.data.user;
 });
 
 ipcMain.handle('auth:logout', () => {
   authStore.clear();
+  syncManager.setUserId(null);
   return true;
 });
 
@@ -119,10 +122,11 @@ ipcMain.handle('auth:getUser', () => authStore.getUser());
 
 // Chain status
 ipcMain.handle('chain:status', () => ({
-  tip:      chainStore.getTip(),
-  count:    chainStore.getCount(),
-  verified: verifier.getLastResult(),
-  syncing:  syncManager.isSyncing(),
+  tip:       chainStore.getTip(),
+  count:     chainStore.getCount(),
+  verified:  verifier.getLastResult(),
+  syncing:   syncManager.isSyncing(),
+  syncError: syncManager.getLastError(),
 }));
 
 // My records — returns all on-chain records for the logged-in user
