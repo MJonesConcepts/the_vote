@@ -10,6 +10,7 @@ import {
   CheckCircle2, Clock, BarChart2, ChevronDown, Share2, UserPlus, Camera,
 } from 'lucide-react';
 import { Card, Button, Avatar, Input } from '@/components/ui';
+import { CommunityRightSidebar } from '@/components/layout/CommunityRightSidebar';
 import {
   communities,
   type Community,
@@ -528,8 +529,12 @@ export default function CommunityPage() {
   // First 10 member avatars from the community object
   const memberPreviews = (community as any).members ?? [];
 
+  const memberIds = memberPreviews.map((m: any) => m.user?.id ?? m.userId ?? '').filter(Boolean);
+
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex h-full min-h-0">
+    {/* ── Main content column ── */}
+    <div className="flex-1 min-w-0 flex flex-col overflow-y-auto">
 
       {/* ── Full-width cover (25% taller: 240px → 300px) ── */}
       <div className="h-[300px] w-full bg-muted relative shrink-0 group">
@@ -719,6 +724,11 @@ export default function CommunityPage() {
           </div>
         )}
       </div>
+    </div>{/* end main column */}
+
+    {/* ── Right sidebar ── */}
+    <CommunityRightSidebar communityId={community.id} memberIds={memberIds} />
+
     </div>
   );
 }
