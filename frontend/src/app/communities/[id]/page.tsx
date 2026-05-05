@@ -13,6 +13,8 @@ import { Card, Button, Avatar, Input } from '@/components/ui';
 import { CommunityRightSidebar } from '@/components/layout/CommunityRightSidebar';
 import CommunityInviteModal from '@/components/community/CommunityInviteModal';
 import ShareDialog from '@/components/share/ShareDialog';
+import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
+import MediaPastePreview from '@/components/media/MediaPastePreview';
 import {
   communities,
   type Community,
@@ -139,6 +141,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
   const [isLoading, setIsLoading] = useState(true);
   const [content, setContent] = useState('');
   const [posting, setPosting] = useState(false);
+  const [pastedMedia, setPastedMedia] = useState<PastedMedia | null>(null);
 
   const load = useCallback(async () => {
     try { const res = await communities.getPosts(communityId); setPosts(res.data); }
@@ -153,9 +156,13 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
     if (!content.trim()) return;
     setPosting(true);
     try {
-      const res = await communities.createPost(communityId, { content });
+      const res = await communities.createPost(communityId, {
+        content,
+        ...(pastedMedia ? { mediaUrls: [pastedMedia.url], mediaTypes: [pastedMedia.type === 'image' ? 'image/url' : pastedMedia.type === 'video' ? 'video/url' : 'embed/url'] } : {}),
+      });
       setPosts((p) => [res.data, ...p]);
       setContent('');
+      setPastedMedia(null);
     } catch { /* */ }
     finally { setPosting(false); }
   }
@@ -172,10 +179,18 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
+                  onPaste={(e) => {
+                    const text = e.clipboardData.getData('text/plain').trim();
+                    const media = detectMedia(text);
+                    if (media) { e.preventDefault(); setPastedMedia(media); }
+                  }}
                   placeholder="Write something..."
                   rows={2}
                   className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none"
                 />
+                {pastedMedia && (
+                  <MediaPastePreview media={pastedMedia} onRemove={() => setPastedMedia(null)} />
+                )}
                 <div className="flex justify-end mt-2">
                   <Button type="submit" size="sm" isLoading={posting} disabled={!content.trim()}>
                     <Send className="w-3.5 h-3.5 mr-1" /> Post
@@ -237,6 +252,7 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
   const [showDraftForm, setShowDraftForm] = useState(false);
   const [draftForm, setDraftForm] = useState({ title: '', content: '', options: 'Yes\nNo\nUnsure' });
   const [submitting, setSubmitting] = useState(false);
+  const [draftPastedMedia, setDraftPastedMedia] = useState<PastedMedia | null>(null);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
 
   const loadDrafts = useCallback(async () => {
@@ -263,9 +279,11 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
         title: draftForm.title.trim() || undefined,
         content: draftForm.content.trim(),
         options: options.length >= 2 ? options : undefined,
+        ...(draftPastedMedia ? { mediaUrls: [draftPastedMedia.url], mediaTypes: [draftPastedMedia.type === 'image' ? 'image/url' : draftPastedMedia.type === 'video' ? 'video/url' : 'embed/url'] } : {}),
       });
       setDrafts((d) => [res.data, ...d]);
       setDraftForm({ title: '', content: '', options: 'Yes\nNo\nUnsure' });
+      setDraftPastedMedia(null);
       setShowDraftForm(false);
     } catch { /* */ }
     finally { setSubmitting(false); }
@@ -306,8 +324,17 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
               <Card className="p-4">
                 <form onSubmit={submitDraft} className="space-y-3">
                   <Input placeholder="Title (optional)" value={draftForm.title} onChange={(e) => setDraftForm((f) => ({ ...f, title: e.target.value }))} />
-                  <textarea required placeholder="Describe the issue or proposal..." rows={3} value={draftForm.content} onChange={(e) => setDraftForm((f) => ({ ...f, content: e.target.value }))}
+                  <textarea required placeholder="Describe the issue or proposal..." rows={3} value={draftForm.content}
+                    onChange={(e) => setDraftForm((f) => ({ ...f, content: e.target.value }))}
+                    onPaste={(e) => {
+                      const text = e.clipboardData.getData('text/plain').trim();
+                      const media = detectMedia(text);
+                      if (media) { e.preventDefault(); setDraftPastedMedia(media); }
+                    }}
                     className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none" />
+                  {draftPastedMedia && (
+                    <MediaPastePreview media={draftPastedMedia} onRemove={() => setDraftPastedMedia(null)} />
+                  )}
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">Vote options (one per line)</label>
                     <textarea rows={3} value={draftForm.options} onChange={(e) => setDraftForm((f) => ({ ...f, options: e.target.value }))}
