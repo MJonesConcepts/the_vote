@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
+import { v2 as cloudinary } from 'cloudinary';
 import { communityService } from "../services/community.service.js";
-import { ApiResponse } from "../utils/helpers.js";
+import { ApiResponse, AppError } from "../utils/helpers.js";
 
 const p = (n: unknown, def = 1) => Math.max(1, parseInt(String(n ?? def), 10) || def);
 
@@ -37,6 +38,21 @@ export const communityController = {
     try {
       const data = await communityService.update(req.params.id, req.user!.userId, req.body);
       res.json(ApiResponse.success(data, "Community updated"));
+    } catch (e) { next(e); }
+  },
+
+  async uploadCover(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.file) throw new AppError('No file uploaded', 400);
+      const result = await new Promise<any>((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'iswi/community-covers', transformation: [{ width: 1600, height: 400, crop: 'fill', gravity: 'auto' }, { quality: 'auto:good' }] },
+          (err, res) => err ? reject(err) : resolve(res)
+        );
+        stream.end(req.file!.buffer);
+      });
+      const data = await communityService.update(req.params.id, req.user!.userId, { coverImage: result.secure_url });
+      res.json(ApiResponse.success(data, "Cover updated"));
     } catch (e) { next(e); }
   },
 

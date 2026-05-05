@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { communityController } from "../controllers/community.controller.js";
 import { authenticate, optionalAuth } from "../middleware/auth.js";
+import { upload } from "../controllers/avatar.controller.js";
 
 const router = Router();
 
@@ -12,6 +13,7 @@ router.get("/:id",        optionalAuth, communityController.getById);
 // CRUD
 router.post("/",          authenticate, communityController.create);
 router.patch("/:id",      authenticate, communityController.update);
+router.post("/:id/cover", authenticate, upload.single('coverImage'), communityController.uploadCover);
 router.delete("/:id",     authenticate, communityController.deleteCommunity);
 
 // Membership

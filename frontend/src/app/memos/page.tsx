@@ -2351,82 +2351,46 @@ export default function MemosPage() {
             {isCallOpen && selectedConversation && (
               <div
                 className={clsx(
-                  'bg-emerald-950/95 border border-emerald-700/50 flex flex-col',
+                  'bg-[hsl(165,25%,6%)] border border-[hsl(165,25%,18%)] flex flex-col',
                   isCallFullscreen
                     ? 'fixed inset-0 z-50'
                     : 'absolute inset-0 z-30 m-4 rounded-2xl overflow-hidden'
                 )}
               >
-	                <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-800/60">
-	                  <div>
-	                    <div className="text-xs uppercase tracking-[0.3em] text-emerald-300/80">
-	                      Iswi Memos
-	                    </div>
-	                    <div className="text-sm text-emerald-100">
-	                      {callMode === 'video' ? 'Video Call' : 'Voice Call'} ·{' '}
-	                      {resolveDisplayName(selectedConversation.otherUser)}
-	                    </div>
-	                  </div>
-	                  <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-2">
-	                    <div className="flex items-center justify-end gap-2">
-	                      <div className="flex items-center rounded-full border border-emerald-600/50 overflow-hidden">
-	                        <button
-	                          type="button"
-	                          onClick={() => switchCallMode('voice')}
-	                          className={clsx(
-	                            'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
-	                            callMode === 'voice'
-	                              ? 'bg-emerald-500/70 text-emerald-950'
-	                              : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
-	                          )}
-	                        >
-	                          Voice
-	                        </button>
-	                        <button
-	                          type="button"
-	                          onClick={() => switchCallMode('video')}
-	                          className={clsx(
-	                            'px-3 py-2 text-[10px] uppercase tracking-[0.2em] transition',
-	                            callMode === 'video'
-	                              ? 'bg-emerald-500/70 text-emerald-950'
-	                              : 'bg-transparent text-emerald-200/80 hover:bg-emerald-800/50'
-	                          )}
-	                        >
-	                          Video
-	                        </button>
-	                      </div>
-	                      <button
-	                        type="button"
-	                        onClick={() => setIsCallFullscreen((prev) => !prev)}
-	                        className="flex items-center gap-2 px-3 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-emerald-700/60 hover:bg-emerald-600/70"
-	                      >
-	                        {isCallFullscreen ? (
-	                          <Minimize2 className="h-4 w-4" />
-	                        ) : (
-	                          <Maximize2 className="h-4 w-4" />
-	                        )}
-	                        {isCallFullscreen ? 'Exit' : 'Full'}
-	                      </button>
-	                    </div>
+                {/* ── Mobile top bar ── */}
+                <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-[hsl(165,25%,18%)] shrink-0">
+                  <div className="flex items-center gap-2">
+                    <img src="/icons/iswi_icon_n.png" alt="" className="w-6 h-6 rounded" />
+                    <div>
+                      <p className="text-sm font-semibold text-[hsl(152,81%,96%)] leading-tight">
+                        {resolveDisplayName(selectedConversation.otherUser)}
+                      </p>
+                      <p className="text-[10px] text-[hsl(149,45%,60%)]">
+                        {callMode === 'video' ? 'Video Call' : 'Voice Call'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex rounded-full border border-[hsl(165,25%,18%)] overflow-hidden text-[10px]">
+                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('px-3 py-1.5 transition', callMode === 'voice' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
+                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('px-3 py-1.5 transition', callMode === 'video' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
+                    </div>
+                    <button type="button" onClick={() => setIsCallFullscreen(p => !p)} className="p-1.5 rounded-full text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)] transition">
+                      {isCallFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
 
-	                    <button
-	                      type="button"
-	                      onClick={() => closeCall()}
-	                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs uppercase tracking-[0.2em] text-emerald-50 bg-rose-600/80 hover:bg-rose-500/90"
-	                    >
-	                      <PhoneOff className="h-4 w-4" />
-	                      End Call
-	                    </button>
-	                  </div>
-	                </div>
-                <div className="relative flex-1 bg-black">
+                {/* ── Content row (video + desktop panel) ── */}
+                <div className="flex flex-1 min-h-0 flex-col md:flex-row">
+                <div className="relative flex-1 bg-black min-h-0">
                   {showMediaPermissionPrompt && (
                     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 px-6">
-                      <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-emerald-950/95 p-5 text-emerald-50 shadow-2xl">
-                        <div className="text-xs uppercase tracking-[0.3em] text-emerald-300/80">
+                      <div className="w-full max-w-sm rounded-2xl border border-[hsl(165,25%,18%)] bg-[hsl(165,25%,6%)]/95 p-5 text-[hsl(152,81%,96%)] shadow-2xl">
+                        <div className="text-xs uppercase tracking-[0.3em] text-[hsl(149,45%,60%)]">
                           Permissions Required
                         </div>
-                        <div className="mt-2 text-sm text-emerald-100">
+                        <div className="mt-2 text-sm text-[hsl(152,81%,96%)]">
                           Tap below to allow {callMode === 'video' ? 'camera and microphone' : 'microphone'} access.
                         </div>
                         {mediaPermissionError && (
@@ -2448,8 +2412,8 @@ export default function MemosPage() {
                             className={clsx(
                               'flex-1 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition',
                               isRequestingMediaPermission
-                                ? 'bg-emerald-900/60 text-emerald-200/70'
-                                : 'bg-emerald-400/90 text-emerald-950 hover:bg-emerald-300'
+                                ? 'bg-[hsl(165,25%,12%)] text-[hsl(149,45%,60%)]'
+                                : 'bg-[hsl(25,95%,53%)] text-white hover:bg-[hsl(25,95%,44%)]'
                             )}
                           >
                             {isRequestingMediaPermission ? 'Requesting…' : 'Enable'}
@@ -2462,12 +2426,12 @@ export default function MemosPage() {
                               setCallBannerMessage('Call not connected yet. Tap "Enable Media" to join.');
                               window.setTimeout(() => setCallBannerMessage(null), 5000);
                             }}
-                            className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-100 hover:bg-black/40"
+                            className="rounded-full border border-[hsl(165,25%,18%)] bg-[hsl(165,25%,12%)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(152,81%,96%)] hover:bg-[hsl(165,25%,16%)]"
                           >
                             Not Now
                           </button>
                         </div>
-                        <div className="mt-3 text-[11px] text-emerald-200/70">
+                        <div className="mt-3 text-[11px] text-[hsl(149,45%,60%)]">
                           If you don’t see a prompt, you may need HTTPS on mobile or to enable permissions in browser settings.
                         </div>
                       </div>
@@ -2538,7 +2502,7 @@ export default function MemosPage() {
                     </div>
                   )}
                   <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                  <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-black/75 border border-white/10 rounded-full px-4 py-3 shadow-xl">
+                  <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-[hsl(164,27%,8%)]/90 border border-[hsl(165,25%,18%)] rounded-full px-5 py-3 shadow-xl backdrop-blur-sm">
                     <button
                       type="button"
                       onClick={toggleMic}
@@ -2546,7 +2510,7 @@ export default function MemosPage() {
                         'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
                         isMicMuted
                           ? 'bg-rose-600/80 border-rose-400/60'
-                          : 'bg-emerald-900/70 border-emerald-500/40 hover:bg-emerald-800/80'
+                          : 'bg-[hsl(165,25%,12%)] border-[hsl(165,25%,22%)] hover:bg-[hsl(165,25%,16%)]'
                       )}
                       title={isMicMuted ? 'Unmute' : 'Mute'}
                     >
@@ -2559,7 +2523,7 @@ export default function MemosPage() {
                         'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
                         isCameraOff
                           ? 'bg-rose-600/80 border-rose-400/60'
-                          : 'bg-emerald-900/70 border-emerald-500/40 hover:bg-emerald-800/80'
+                          : 'bg-[hsl(165,25%,12%)] border-[hsl(165,25%,22%)] hover:bg-[hsl(165,25%,16%)]'
                       )}
                       title={isCameraOff ? 'Camera On' : 'Camera Off'}
                     >
@@ -2571,23 +2535,23 @@ export default function MemosPage() {
                       className={clsx(
                         'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
                         isScreenSharing
-                          ? 'bg-emerald-500/80 border-emerald-300/60 text-emerald-950'
-                          : 'bg-emerald-900/70 border-emerald-500/40 hover:bg-emerald-800/80'
+                          ? 'bg-[hsl(25,95%,53%)]/80 border-[hsl(25,95%,53%)]/60'
+                          : 'bg-[hsl(165,25%,12%)] border-[hsl(165,25%,22%)] hover:bg-[hsl(165,25%,16%)]'
                       )}
                       title={isScreenSharing ? 'Stop Sharing' : 'Share Screen'}
                     >
-                      {isScreenSharing ? (
-                        <ScreenShareOff className="h-5 w-5" />
-                      ) : (
-                        <ScreenShare className="h-5 w-5" />
-                      )}
+                      {isScreenSharing ? <ScreenShareOff className="h-5 w-5" /> : <ScreenShare className="h-5 w-5" />}
                     </button>
-                    <div className="hidden sm:flex flex-col pl-2">
-                      <span className="text-[10px] uppercase tracking-[0.3em] text-emerald-200">
-                        Powered by Element
-                      </span>
-                      <span className="text-xs text-white/70">Room: {callRoomId || '—'}</span>
-                    </div>
+                    {/* Mobile-only end call */}
+                    <div className="w-px h-8 bg-[hsl(165,25%,18%)] md:hidden" />
+                    <button
+                      type="button"
+                      onClick={() => closeCall()}
+                      className="md:hidden pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600 hover:bg-rose-500 text-white transition"
+                      title="End Call"
+                    >
+                      <PhoneOff className="h-5 w-5" />
+                    </button>
                   </div>
                   {callAuthError && (
                     <div className="absolute top-4 right-4 bg-rose-600/90 text-white text-xs px-3 py-2 rounded-lg">
@@ -2603,17 +2567,61 @@ export default function MemosPage() {
                     <button
                       type="button"
                       onClick={() => setShowMediaPermissionPrompt(true)}
-                      className="absolute top-4 left-4 z-20 rounded-full border border-emerald-400/40 bg-emerald-900/70 px-3 py-2 text-xs font-semibold text-emerald-100 hover:bg-emerald-800/70"
+                      className="absolute top-4 left-4 z-20 rounded-full border border-[hsl(165,25%,18%)] bg-[hsl(165,25%,12%)] px-3 py-2 text-xs font-semibold text-[hsl(152,81%,96%)] hover:bg-[hsl(165,25%,16%)]"
                     >
                       Enable Media
                     </button>
                   )}
                   {isCallAuthLoading && (
-                    <div className="absolute top-4 left-4 bg-emerald-900/80 text-emerald-100 text-xs px-3 py-2 rounded-lg">
-                      Syncing your Matrix session...
+                    <div className="absolute top-4 left-4 bg-[hsl(165,25%,12%)] text-[hsl(152,81%,96%)] text-xs px-3 py-2 rounded-lg">
+                      Syncing your session…
                     </div>
                   )}
                 </div>
+
+                {/* ── Desktop right panel ── */}
+                <div className="hidden md:flex flex-col w-64 border-l border-[hsl(165,25%,18%)] bg-[hsl(164,27%,8%)] p-5 shrink-0">
+                  <div className="flex items-center gap-2 mb-6">
+                    <img src="/icons/iswi_icon_n.png" alt="" className="w-7 h-7 rounded" />
+                    <span className="font-bold text-sm text-[hsl(152,81%,96%)]">Iswi Memos</span>
+                  </div>
+                  <div className="flex flex-col items-center text-center flex-1 justify-center gap-3">
+                    <Avatar
+                      userId={selectedConversation.otherUser.id ?? null}
+                      src={selectedConversation.otherUser.avatar}
+                      name={resolveDisplayName(selectedConversation.otherUser)}
+                      size="xl"
+                      className="w-20 h-20"
+                    />
+                    <div>
+                      <h2 className="font-semibold text-[hsl(152,81%,96%)]">
+                        {resolveDisplayName(selectedConversation.otherUser)}
+                      </h2>
+                      <p className="text-xs text-[hsl(149,45%,60%)] mt-0.5">
+                        {callMode === 'video' ? 'Video Call' : 'Voice Call'}
+                      </p>
+                    </div>
+                    <p className="text-xs text-[hsl(149,35%,48%)]">Waiting for others to join…</p>
+                    {callRoomId && (
+                      <p className="text-[10px] font-mono text-[hsl(149,30%,42%)] break-all px-2">{callRoomId}</p>
+                    )}
+                  </div>
+                  <div className="space-y-2 mt-auto">
+                    <div className="flex rounded-xl border border-[hsl(165,25%,18%)] overflow-hidden text-xs">
+                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'voice' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
+                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'video' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
+                    </div>
+                    <button type="button" onClick={() => setIsCallFullscreen(p => !p)} className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs text-[hsl(149,45%,60%)] border border-[hsl(165,25%,18%)] hover:bg-[hsl(165,25%,12%)] transition">
+                      {isCallFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                      {isCallFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                    </button>
+                    <button type="button" onClick={() => closeCall()} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-500 text-white transition">
+                      <PhoneOff className="h-4 w-4" /> End Call
+                    </button>
+                  </div>
+                </div>
+
+                </div>{/* end content row */}
               </div>
             )}
 

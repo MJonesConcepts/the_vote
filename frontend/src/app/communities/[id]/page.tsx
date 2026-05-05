@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import {
   Globe, Lock, Users, Settings, Send, Plus, ChevronRight,
-  CheckCircle2, Clock, BarChart2, ChevronDown, Share2, UserPlus,
+  CheckCircle2, Clock, BarChart2, ChevronDown, Share2, UserPlus, Camera,
 } from 'lucide-react';
 import { Card, Button, Avatar, Input } from '@/components/ui';
 import {
@@ -517,9 +517,30 @@ export default function CommunityPage() {
     <div className="flex flex-col min-h-full">
 
       {/* ── Full-width cover ── */}
-      <div className="h-60 w-full bg-muted relative shrink-0">
-        {community.coverImage && (
-          <img src={community.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      <div className="h-60 w-full bg-muted relative shrink-0 group">
+        {community.coverImage
+          ? <img src={community.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          : <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/10" />
+        }
+        {canEdit && (
+          <label className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/75 text-white text-xs font-medium cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity">
+            <Camera className="w-3.5 h-3.5" />
+            {community.coverImage ? 'Change banner' : 'Add banner'}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                  const res = await communities.uploadCover(community.id, file);
+                  setCommunity(res.data);
+                } catch { /* ignore */ }
+                e.target.value = '';
+              }}
+            />
+          </label>
         )}
       </div>
 

@@ -10,6 +10,8 @@ import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 
 const CHAIN_URL = process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || 'http://localhost:4444';
 
+const EXPLORER_URL = 'https://chain.iswi.co.za';
+
 type Block = {
   index: number;
   timestamp: string;
@@ -17,6 +19,7 @@ type Block = {
   data: Record<string, unknown>;
   previousHash: string;
   hash: string;
+  merkleRoot?: string | null;
 };
 
 type ChainResponse = {
@@ -172,10 +175,26 @@ function BlockRow({ block, userMap }: { block: Block; userMap: Map<string, strin
             <span className="font-mono break-all text-[11px]">{block.hash}</span>
             <span className="text-muted-foreground">Prev Hash</span>
             <span className="font-mono break-all text-[11px]">{block.previousHash}</span>
+            {block.merkleRoot && (
+              <>
+                <span className="text-muted-foreground">Merkle Root</span>
+                <span className="font-mono break-all text-[11px]">{block.merkleRoot}</span>
+              </>
+            )}
           </div>
-          <pre className="text-[11px] bg-muted rounded p-2 overflow-x-auto">
-            {JSON.stringify(block.data, null, 2)}
-          </pre>
+          <div className="flex items-center justify-between">
+            <pre className="text-[11px] bg-muted rounded p-2 overflow-x-auto flex-1">
+              {JSON.stringify(block.data, null, 2)}
+            </pre>
+          </div>
+          <a
+            href={`${EXPLORER_URL}/proof/${block.index}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-1"
+          >
+            View merkle proof →
+          </a>
         </div>
       )}
     </div>
