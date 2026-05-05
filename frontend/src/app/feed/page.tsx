@@ -464,7 +464,7 @@ export default function FeedPage() {
                     <div className="absolute inset-0 flex flex-col justify-between p-3">
                       <div className="space-y-1">
                         <h3 className="font-bold text-xl text-primary drop-shadow-lg">
-                          {`Prop: #${proposition.code}`}
+                          {`Prop: ${proposition.code}`}
                         </h3>
                         <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
                           {proposition.title}
