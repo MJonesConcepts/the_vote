@@ -252,6 +252,27 @@ export class CommunityService {
     ]);
   }
 
+  async inviteUsers(communityId: string, inviterId: string, userIds: string[]) {
+    await this.assertMember(communityId, inviterId);
+    const community = await prisma.community.findUnique({ where: { id: communityId }, select: { name: true, inviteCode: true } });
+    if (!community) throw new AppError("Community not found", 404);
+    const inviter = await prisma.user.findUnique({ where: { id: inviterId }, select: { displayName: true, username: true } });
+    const inviterName = inviter?.displayName || inviter?.username || "A member";
+    await Promise.all(userIds.map(userId =>
+      prisma.notification.create({
+        data: {
+          receiverId: userId,
+          senderId: inviterId,
+          type: "COMMUNITY_INVITE",
+          title: `You're invited to join ${community.name}`,
+          body: `${inviterName} invited you to join the community "${community.name}"`,
+          data: { communityId, communityName: community.name, inviteCode: community.inviteCode },
+        },
+      })
+    ));
+    return { invited: userIds.length };
+  }
+
   async getMembers(communityId: string, userId: string, page = 1, limit = 30) {
     await this.assertAccess(communityId, userId);
     const skip = (page - 1) * limit;
