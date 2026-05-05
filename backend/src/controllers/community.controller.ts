@@ -60,7 +60,7 @@ export const communityController = {
       });
       const data = await communityService.update(req.params.id, req.user!.userId, { coverImage: result.secure_url });
       res.json(ApiResponse.success(data, "Cover updated"));
-    } catch (e) { next(e); }
+    } catch (e) { console.error('[community.uploadCover]', e); next(e); }
   },
 
   async deleteCommunity(req: Request, res: Response, next: NextFunction) {
