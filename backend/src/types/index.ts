@@ -37,6 +37,7 @@ export interface CreatePrimerRequest {
   visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
   isAnonymous?: boolean;
   allowTextResponse?: boolean;
+  votingPeriodDays?: number;
 }
 
 export type CreateDraftRequest = CreatePrimerRequest;
