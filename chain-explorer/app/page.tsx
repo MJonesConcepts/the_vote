@@ -112,7 +112,7 @@ export default function ChainExplorer() {
       <header className="border-b border-gray-200 bg-white sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-sm shrink-0">I</div>
+            <img src="/iswi-linc-icon.png" alt="Iswi-linc" className="w-8 h-8 rounded-lg shrink-0" />
             <div>
               <h1 className="font-bold text-lg leading-none">Iswi Chain Explorer</h1>
               <p className="text-xs text-gray-500">chain.iswi.co.za — public audit ledger</p>
