@@ -187,6 +187,13 @@ export class UserController {
     }
   }
 
+  async getSentPendingRequests(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const requests = await userService.getSentPendingRequests(req.user!.userId);
+      res.json(ApiResponse.success(requests));
+    } catch (error) { next(error); }
+  }
+
   /**
    * Block a user
    * POST /api/v1/users/:id/block

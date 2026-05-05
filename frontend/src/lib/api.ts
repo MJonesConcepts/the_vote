@@ -918,6 +918,9 @@ export const users = {
   getPendingAssociateRequests: () =>
     fetchAPI<ApiResponse<any[]>>(`/users/associate/pending`),
 
+  getSentAssociateRequests: () =>
+    fetchAPI<ApiResponse<any[]>>(`/users/associate/sent`),
+
   getAssociates: (userId: string, page = 1, limit = 100) =>
     fetchAPI<PaginatedResponse<User>>(
       `/users/${encodeURIComponent(userId)}/associates?page=${page}&limit=${limit}`
