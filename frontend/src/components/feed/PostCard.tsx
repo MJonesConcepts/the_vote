@@ -9,8 +9,8 @@ import { ThumbsUp, ThumbsDown, MessageCircle, Share2, Bookmark } from 'lucide-re
 
 import { Avatar, Card } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
-import { posts, primers, propositions, videos, API_URL } from '@/lib/api';
-import type { Post, Primer, Proposition, Video } from '@/lib/api';
+import { posts, primers, propositions, videos, communities, API_URL } from '@/lib/api';
+import type { Post, Primer, Proposition, Video, Community } from '@/lib/api';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
@@ -35,8 +35,8 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const [isBookmarking, setIsBookmarking] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
-  const [repostItem, setRepostItem] = useState<Post | Primer | Proposition | Video | null>(null);
-  const [repostType, setRepostType] = useState<'post' | 'primer' | 'proposition' | 'video' | null>(null);
+  const [repostItem, setRepostItem] = useState<Post | Primer | Proposition | Video | Community | null>(null);
+  const [repostType, setRepostType] = useState<'post' | 'primer' | 'proposition' | 'video' | 'community' | null>(null);
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const repostMediaContainerRef = useRef<HTMLDivElement | null>(null);
@@ -162,6 +162,10 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             const res = await videos.getById(maybeVideoId);
             setRepostItem(res.data as any);
             setRepostType('video');
+          } else if (type === 'communities') {
+            const res = await communities.getById(id);
+            setRepostItem(res.data as any);
+            setRepostType('community');
           }
         } catch {
           setRepostItem(null);
@@ -500,7 +504,47 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
         <RichTextRenderer content={displayContent ?? ''} className="mb-4 richtext-body" />
       </Link>
 
-      {repostUrl && repostItem && repostType && (
+      {repostUrl && repostItem && repostType === 'community' && (
+        <Link href={`/communities/${(repostItem as any).id}`} className="block mb-4">
+          <div className="rounded-xl border border-border overflow-hidden hover:border-primary/40 transition-colors">
+            {/* Cover strip */}
+            <div className="h-20 bg-muted relative">
+              {(repostItem as any).coverImage && (
+                <img src={(repostItem as any).coverImage} alt="" className="w-full h-full object-cover" />
+              )}
+              <div className="absolute bottom-0 translate-y-1/2 left-4">
+                <Avatar
+                  src={(repostItem as any).avatar ?? undefined}
+                  name={(repostItem as any).name}
+                  size="md"
+                  className="ring-2 ring-card"
+                />
+              </div>
+            </div>
+            <div className="pt-8 px-4 pb-4 bg-card">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-semibold text-foreground leading-tight line-clamp-1">
+                  {(repostItem as any).name}
+                </h3>
+                {(repostItem as any).isPublic
+                  ? <span className="text-xs text-muted-foreground shrink-0">Public</span>
+                  : <span className="text-xs text-muted-foreground shrink-0">Private</span>}
+              </div>
+              {(repostItem as any).description && (
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                  {(repostItem as any).description}
+                </p>
+              )}
+              <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+                <span>{((repostItem as any).memberCount ?? 0).toLocaleString()} members</span>
+                <span className="text-primary font-medium">View community →</span>
+              </div>
+            </div>
+          </div>
+        </Link>
+      )}
+
+      {repostUrl && repostItem && repostType && repostType !== 'community' && (
         <div className="mb-4 rounded-xl border border-border bg-muted/30 p-3">
           {repostType === 'video' ? (
             <div className="flex items-center gap-2 mb-2">
@@ -691,6 +735,13 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                   : 'Original Video'}
           </div>
         </div>
+      )}
+
+      {repostUrl && !repostItem && repostType === null && (
+        <a href={repostUrl} target="_blank" rel="noopener noreferrer"
+          className="mb-4 block rounded-xl border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground hover:bg-muted/50 truncate">
+          {repostUrl}
+        </a>
       )}
 
       {mediaSrc && (
