@@ -13,7 +13,8 @@
       "Bash(git rm *)",
       "Bash(git commit -m 'Add gitignore for Tauri build artifacts, env files, and blockchain data *)",
       "Bash(git commit -m 'Skip ESLint and TS errors during production build *)",
-      "Bash(git commit -m 'Floor page updates, auth layout branding, and new nav icons *)"
+      "Bash(git commit -m 'Floor page updates, auth layout branding, and new nav icons *)",
+      "Bash(ssh root@162.212.158.120 \"cat /etc/nginx/sites-available/iswi\")"
     ]
   }
 }
