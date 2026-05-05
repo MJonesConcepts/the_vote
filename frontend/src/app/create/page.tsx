@@ -24,6 +24,8 @@ import { Card, Button, Input } from '@/components/ui';
 import { posts, primers, drafts, propositions, adposts, memos, notifications, users, API_URL, ApiError, type MemoType } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import RichTextEditor from '@/components/richtext/RichTextEditor';
+import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
+import MediaPastePreview from '@/components/media/MediaPastePreview';
 
 type ContentType =
   | 'post'
@@ -127,6 +129,7 @@ export default function CreatePage() {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [allowTextResponse, setAllowTextResponse] = useState(false);
   const [votingPeriodDays, setVotingPeriodDays] = useState(42);
+  const [pastedMedia, setPastedMedia] = useState<PastedMedia | null>(null);
   const [notificationScope, setNotificationScope] = useState<'all' | 'single' | 'multiple'>('single');
   const [notificationTargets, setNotificationTargets] = useState('');
   const [memoRecipient, setMemoRecipient] = useState('');
@@ -1052,6 +1055,17 @@ export default function CreatePage() {
                     setContent(e.target.value);
                     setFieldErrors((prev) => ({ ...prev, content: undefined }));
                   }}
+                  onPaste={(e) => {
+                    const text = e.clipboardData.getData('text/plain').trim();
+                    const media = detectMedia(text);
+                    if (media) {
+                      e.preventDefault();
+                      setPastedMedia(media);
+                      if (!mediaLinks.includes(media.url)) {
+                        setMediaLinks(prev => [...prev, media.url]);
+                      }
+                    }
+                  }}
                   className={clsx(
                     'w-full min-h-[150px] bg-input border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-none',
                     fieldErrors.content
@@ -1059,6 +1073,15 @@ export default function CreatePage() {
                       : 'border-border focus:border-primary'
                   )}
                   required
+                />
+              )}
+              {pastedMedia && !useRichEditor && (
+                <MediaPastePreview
+                  media={pastedMedia}
+                  onRemove={() => {
+                    setPastedMedia(null);
+                    setMediaLinks(prev => prev.filter(u => u !== pastedMedia.url));
+                  }}
                 />
               )}
               {fieldErrors.content && <p className="mt-2 text-sm text-destructive">{fieldErrors.content}</p>}
