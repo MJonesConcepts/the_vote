@@ -123,35 +123,24 @@ const CallStage = ({
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
   const trackRefs = tracks.filter(isTrackReference).filter((t) => t.participant);
-  const [featuredTrack, setFeaturedTrack] = useState<typeof trackRefs[number] | null>(null);
 
-  useEffect(() => {
-    if (trackRefs.length === 0) {
-      setFeaturedTrack(null);
-      return;
-    }
-    if (!featuredTrack) return;
-    const stillExists = trackRefs.some(
-      (track) =>
-        track.participant.identity === featuredTrack.participant.identity &&
-        track.source === featuredTrack.source
-    );
-    if (!stillExists) {
-      setFeaturedTrack(null);
-    }
-  }, [trackRefs, featuredTrack]);
+  const remoteTracks = trackRefs.filter(t => t.participant.identity !== localParticipant?.identity);
+  const localTracks  = trackRefs.filter(t => t.participant.identity === localParticipant?.identity);
+  const primaryRemote = remoteTracks[0] ?? null;
+  const localTrack    = localTracks[0] ?? null;
 
+  // ── Voice mode ────────────────────────────────────────────────────────────
   if (mode === 'voice') {
     return (
       <div className="h-full w-full flex items-center justify-center">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl px-6">
           {participants.map((participant) => {
-            const isLocal = participant === localParticipant;
+            const isLocal = participant.identity === localParticipant?.identity;
             const info = resolveParticipant(participant.identity, isLocal);
             return (
               <div
                 key={participant.identity}
-                className="bg-emerald-900/40 border border-emerald-700/50 rounded-2xl p-6 text-center"
+                className="bg-[hsl(165,25%,12%)] border border-[hsl(165,25%,18%)] rounded-2xl p-6 text-center"
               >
                 <Avatar
                   userId={info.userId ?? null}
@@ -160,45 +149,46 @@ const CallStage = ({
                   size="lg"
                   className="mx-auto"
                 />
-                <div className="mt-3 text-sm text-emerald-100">
-                  {info.isLocal ? 'ME' : info.name}
+                <div className="mt-3 text-sm text-[hsl(152,81%,96%)]">
+                  {isLocal ? 'You' : info.name}
                 </div>
-                {info.isLocal && (
-                  <div className="text-xs text-emerald-300/70 mt-1">ME</div>
-                )}
               </div>
             );
           })}
+          {participants.length === 0 && (
+            <div className="col-span-full flex items-center justify-center text-[hsl(149,45%,60%)] text-sm py-16">
+              Waiting for others to join…
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
-  if (featuredTrack) {
-    return (
-      <div className="h-full w-full p-4 flex flex-col gap-4">
-        <button
-          type="button"
-          onClick={() => setFeaturedTrack(null)}
-          className="self-start text-xs uppercase tracking-[0.2em] text-emerald-200 hover:text-emerald-50"
-        >
-          Back to grid
-        </button>
-        <div className="relative flex-1 rounded-2xl overflow-hidden bg-black/90">
-          <VideoTrack
-            participant={featuredTrack.participant}
-            publication={featuredTrack.publication}
-            source={featuredTrack.source}
-            className="h-full w-full object-cover"
-          />
+  // ── Video mode — PiP layout ───────────────────────────────────────────────
+  return (
+    <div className="relative h-full w-full bg-black">
+      {/* Remote participant — full view */}
+      {primaryRemote ? (
+        <VideoTrack
+          participant={primaryRemote.participant}
+          publication={primaryRemote.publication}
+          source={primaryRemote.source}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center text-[hsl(149,45%,60%)] text-sm">
+          Waiting for others to join…
         </div>
-        <div className="flex gap-3 overflow-x-auto scrollbar-hide">
-          {trackRefs.map((trackRef) => (
-            <button
-              key={trackRef.publication?.trackSid ?? `${trackRef.participant.identity}-${trackRef.source}`}
-              type="button"
-              onClick={() => setFeaturedTrack(trackRef)}
-              className="relative h-20 w-28 rounded-xl overflow-hidden bg-black/70 border border-emerald-500/40"
+      )}
+
+      {/* Additional remote thumbnails (3+ participants) */}
+      {remoteTracks.length > 1 && (
+        <div className="absolute top-3 left-3 flex flex-col gap-2">
+          {remoteTracks.slice(1).map(trackRef => (
+            <div
+              key={trackRef.publication?.trackSid ?? trackRef.participant.identity}
+              className="w-24 h-16 rounded-lg overflow-hidden border border-[hsl(165,25%,18%)] bg-black shadow-lg"
             >
               <VideoTrack
                 participant={trackRef.participant}
@@ -206,36 +196,22 @@ const CallStage = ({
                 source={trackRef.source}
                 className="h-full w-full object-cover"
               />
-            </button>
+            </div>
           ))}
         </div>
-      </div>
-    );
-  }
+      )}
 
-  return (
-    <div className="h-full w-full p-4">
-      <div className="grid h-full w-full grid-cols-1 md:grid-cols-2 gap-4">
-        {trackRefs.length === 0 && (
-          <div className="col-span-full flex items-center justify-center text-emerald-100/60">
-            Waiting for video streams...
-          </div>
-        )}
-        {trackRefs.map((trackRef) => (
-          <div
-            key={trackRef.publication?.trackSid ?? `${trackRef.participant.identity}-${trackRef.source}`}
-            className="relative w-full h-full rounded-2xl overflow-hidden bg-black/80"
-            onClick={() => setFeaturedTrack(trackRef)}
-          >
-            <VideoTrack
-              participant={trackRef.participant}
-              publication={trackRef.publication}
-              source={trackRef.source}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        ))}
-      </div>
+      {/* Local user — PiP overlay, bottom-right */}
+      {localTrack && (
+        <div className="absolute bottom-20 right-4 w-28 h-20 sm:w-36 sm:h-24 rounded-xl overflow-hidden border-2 border-[hsl(165,25%,22%)] shadow-xl bg-black">
+          <VideoTrack
+            participant={localTrack.participant}
+            publication={localTrack.publication}
+            source={localTrack.source}
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
     </div>
   );
 };
@@ -2351,10 +2327,13 @@ export default function MemosPage() {
             {isCallOpen && selectedConversation && (
               <div
                 className={clsx(
-                  'bg-[hsl(165,25%,6%)] border border-[hsl(165,25%,18%)] flex flex-col',
+                  'bg-[hsl(165,25%,6%)] border border-[hsl(165,25%,18%)] flex flex-col overflow-hidden shadow-2xl',
+                  // Mobile: always fullscreen
+                  'fixed inset-0 z-50 rounded-none',
+                  // Desktop: sized modal (shorter, wider) or fullscreen
                   isCallFullscreen
-                    ? 'fixed inset-0 z-50'
-                    : 'absolute inset-0 z-30 m-4 rounded-2xl overflow-hidden'
+                    ? 'md:inset-0 md:rounded-none'
+                    : 'md:inset-auto md:top-[12%] md:left-1/2 md:-translate-x-1/2 md:w-[72vw] md:h-[72vh] md:rounded-2xl'
                 )}
               >
                 {/* ── Mobile top bar ── */}
