@@ -57,7 +57,7 @@ export default function FeedPage() {
 
   const handleCreatePost = async () => {
     const text = postDraft.trim();
-    if (!text) return;
+    if (!text && !pastedMedia) return;
 
     if (!isAuthenticatedRef.current) {
       router.push('/auth/login');
@@ -540,7 +540,7 @@ export default function FeedPage() {
               />
               <button
                 type="submit"
-                disabled={!postDraft.trim() || isPosting}
+                disabled={(!postDraft.trim() && !pastedMedia) || isPosting}
                 className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
               >
                 {isPosting ? 'Posting...' : 'Post'}
