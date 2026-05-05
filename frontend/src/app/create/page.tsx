@@ -126,6 +126,7 @@ export default function CreatePage() {
   const [linkUrl, setLinkUrl] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [allowTextResponse, setAllowTextResponse] = useState(false);
+  const [votingPeriodDays, setVotingPeriodDays] = useState(42);
   const [notificationScope, setNotificationScope] = useState<'all' | 'single' | 'multiple'>('single');
   const [notificationTargets, setNotificationTargets] = useState('');
   const [memoRecipient, setMemoRecipient] = useState('');
@@ -762,6 +763,7 @@ export default function CreatePage() {
           options: validOptions,
           isAnonymous,
           allowTextResponse,
+          votingPeriodDays,
         };
         const editingId = contentType === 'draft' ? editingDraftId : editingPrimerId;
         const result = editingId
@@ -1342,6 +1344,29 @@ export default function CreatePage() {
                 <p className="text-xs text-muted-foreground self-center">
                   When on, voters can add a short written response.
                 </p>
+              </div>
+            )}
+
+            {(contentType === 'primer' || contentType === 'draft') && (
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-foreground">
+                  Voting duration
+                  <span className="ml-2 text-xs text-muted-foreground font-normal">
+                    How long voting runs once this is promoted to a proposition
+                  </span>
+                </label>
+                <select
+                  value={votingPeriodDays}
+                  onChange={e => setVotingPeriodDays(Number(e.target.value))}
+                  className="w-full sm:w-auto bg-muted border border-border rounded-xl px-4 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                >
+                  <option value={14}>2 weeks (14 days)</option>
+                  <option value={21}>3 weeks (21 days)</option>
+                  <option value={28}>4 weeks (28 days)</option>
+                  <option value={42}>6 weeks (42 days)</option>
+                  <option value={56}>8 weeks (56 days)</option>
+                  <option value={84}>12 weeks (84 days)</option>
+                </select>
               </div>
             )}
 

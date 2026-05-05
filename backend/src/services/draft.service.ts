@@ -47,6 +47,7 @@ export class DraftService {
         visibility: (data.visibility as any) || "PUBLIC",
         isAnonymous: data.isAnonymous || false,
         allowTextResponse: data.allowTextResponse || false,
+        votingPeriodDays: data.votingPeriodDays ?? 42,
       },
       include: {
         author: true,
@@ -470,8 +471,9 @@ export class DraftService {
   }
 
   private async createPropositionFromPrimerTx(tx: any, primer: any) {
+    const days = primer.votingPeriodDays ?? config.voting.propositionVotingPeriodDays;
     const votingEndsAt = new Date();
-    votingEndsAt.setDate(votingEndsAt.getDate() + config.voting.propositionVotingPeriodDays);
+    votingEndsAt.setDate(votingEndsAt.getDate() + days);
     const primerOptions =
       Array.isArray(primer.options) && primer.options.length >= 2
         ? primer.options
