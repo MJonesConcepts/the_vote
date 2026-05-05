@@ -13,7 +13,8 @@ router.get("/:id",        optionalAuth, communityController.getById);
 // CRUD
 router.post("/",          authenticate, communityController.create);
 router.patch("/:id",      authenticate, communityController.update);
-router.post("/:id/cover", authenticate, upload.single('coverImage'), communityController.uploadCover);
+router.post("/:id/cover",   authenticate, upload.single('coverImage'), communityController.uploadCover);
+router.post("/:id/invite", authenticate, communityController.inviteUsers);
 router.delete("/:id",     authenticate, communityController.deleteCommunity);
 
 // Membership

@@ -63,6 +63,16 @@ export const communityController = {
     } catch (e) { console.error('[community.uploadCover]', e); next(e); }
   },
 
+  async inviteUsers(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { userIds } = req.body;
+      if (!Array.isArray(userIds) || userIds.length === 0)
+        throw new AppError('userIds array is required', 400);
+      const result = await communityService.inviteUsers(req.params.id, req.user!.userId, userIds);
+      res.json(ApiResponse.success(result, 'Invites sent'));
+    } catch (e) { next(e); }
+  },
+
   async deleteCommunity(req: Request, res: Response, next: NextFunction) {
     try {
       await communityService.delete(req.params.id, req.user!.userId);

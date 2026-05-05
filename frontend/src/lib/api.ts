@@ -779,6 +779,12 @@ export const communities = {
       body: JSON.stringify(data),
     }),
 
+  inviteUsers: (id: string, userIds: string[]) =>
+    fetchAPI<ApiResponse<{ invited: number }>>(`/communities/${encodeURIComponent(id)}/invite`, {
+      method: 'POST',
+      body: JSON.stringify({ userIds }),
+    }),
+
   uploadCover: (id: string, file: File) => {
     const form = new FormData();
     form.append('coverImage', file);

@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { Card, Button, Avatar, Input } from '@/components/ui';
 import { CommunityRightSidebar } from '@/components/layout/CommunityRightSidebar';
+import CommunityInviteModal from '@/components/community/CommunityInviteModal';
+import ShareDialog from '@/components/share/ShareDialog';
 import {
   communities,
   type Community,
@@ -453,6 +455,8 @@ export default function CommunityPage() {
   const [error, setError] = useState('');
   const [coverUploading, setCoverUploading] = useState(false);
   const [coverError, setCoverError] = useState('');
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const identityRef = useRef<HTMLDivElement>(null);
 
@@ -614,7 +618,7 @@ export default function CommunityPage() {
             {isAuthenticated && !isMember && (
               <Button size="sm" onClick={handleJoin} isLoading={joining} className="text-xs h-7 px-3">Join</Button>
             )}
-            <Button variant="outline" size="sm" className="text-xs h-7 px-3">
+            <Button variant="outline" size="sm" className="text-xs h-7 px-3" onClick={() => setShowShareDialog(true)}>
               <Share2 className="w-3 h-3 mr-1" /> Share
             </Button>
           </div>
@@ -652,15 +656,21 @@ export default function CommunityPage() {
           {/* Action buttons */}
           <div className="flex items-center gap-2 mt-3 flex-wrap pb-3">
             {isAuthenticated && isMember && (
-              <Button size="sm"><UserPlus className="w-4 h-4 mr-1.5" /> Invite</Button>
+              <Button size="sm" onClick={() => setShowInviteModal(true)}>
+                <UserPlus className="w-4 h-4 mr-1.5" /> Invite
+              </Button>
             )}
-            <Button variant="outline" size="sm"><Share2 className="w-4 h-4 mr-1.5" /> Share</Button>
+            <Button variant="outline" size="sm" onClick={() => setShowShareDialog(true)}>
+              <Share2 className="w-4 h-4 mr-1.5" /> Share
+            </Button>
             {isAuthenticated && !isMember && (
-              <Button size="sm" onClick={handleJoin} isLoading={joining}>Join group</Button>
+              <Button size="sm" onClick={handleJoin} isLoading={joining}>
+                Join group
+              </Button>
             )}
             {isAuthenticated && isMember && role !== 'ADMIN' && (
-              <Button variant="ghost" size="sm" onClick={handleLeave} className="flex items-center gap-1">
-                Joined <ChevronDown className="w-3.5 h-3.5" />
+              <Button variant="ghost" size="sm" onClick={handleLeave} isLoading={joining} className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                Leave group
               </Button>
             )}
           </div>
@@ -728,6 +738,22 @@ export default function CommunityPage() {
 
     {/* ── Right sidebar ── */}
     <CommunityRightSidebar communityId={community.id} memberIds={memberIds} />
+
+    {/* ── Modals ── */}
+    <CommunityInviteModal
+      communityId={community.id}
+      communityName={community.name}
+      open={showInviteModal}
+      onClose={() => setShowInviteModal(false)}
+    />
+    <ShareDialog
+      open={showShareDialog}
+      onClose={() => setShowShareDialog(false)}
+      itemTitle={community.name}
+      itemUrl={typeof window !== 'undefined' ? window.location.href : `https://home.iswi.co.za/communities/${community.id}`}
+      enableExternal
+      enableMemo
+    />
 
     </div>
   );
