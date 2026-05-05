@@ -153,7 +153,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
 
   async function handlePost(e: React.FormEvent) {
     e.preventDefault();
-    if (!content.trim()) return;
+    if (!content.trim() && !pastedMedia) return;
     setPosting(true);
     try {
       const res = await communities.createPost(communityId, {
@@ -192,7 +192,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                   <MediaPastePreview media={pastedMedia} onRemove={() => setPastedMedia(null)} />
                 )}
                 <div className="flex justify-end mt-2">
-                  <Button type="submit" size="sm" isLoading={posting} disabled={!content.trim()}>
+                  <Button type="submit" size="sm" isLoading={posting} disabled={!content.trim() && !pastedMedia}>
                     <Send className="w-3.5 h-3.5 mr-1" /> Post
                   </Button>
                 </div>
@@ -221,7 +221,21 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                     <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="font-medium text-sm text-foreground hover:underline">{post.author.displayName ?? post.author.username}</Link>
                     <span className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</span>
                   </div>
-                  <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>
+                  {post.content && <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>}
+                  {post.mediaUrls?.length > 0 && post.mediaUrls.map((url, i) => {
+                    const type = post.mediaTypes?.[i] ?? '';
+                    const isImg = type.startsWith('image') || /\.(jpe?g|png|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url);
+                    const isVid = type.startsWith('video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+                    const ytMatch = url.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/)([^&?/]+)/);
+                    return (
+                      <div key={i} className="mt-2 rounded-xl overflow-hidden border border-border">
+                        {isImg && <img src={url} alt="" className="w-full max-h-72 object-contain bg-black/10" loading="lazy" />}
+                        {isVid && !isImg && <video src={url} controls muted playsInline className="w-full max-h-72" />}
+                        {ytMatch && <div className="relative w-full" style={{paddingBottom:'56.25%'}}><iframe src={`https://www.youtube.com/embed/${ytMatch[1]}`} className="absolute inset-0 w-full h-full" allowFullScreen title="video" /></div>}
+                        {!isImg && !isVid && !ytMatch && <a href={url} target="_blank" rel="noreferrer" className="block px-3 py-2 text-xs text-primary hover:underline truncate">{url}</a>}
+                      </div>
+                    );
+                  })}
                   <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
                     <span>{post._count.yays} yays</span>
                     <span>{post._count.comments} comments</span>
@@ -271,7 +285,7 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
 
   async function submitDraft(e: React.FormEvent) {
     e.preventDefault();
-    if (!draftForm.content.trim()) return;
+    if (!draftForm.content.trim() && !draftPastedMedia) return;
     setSubmitting(true);
     try {
       const options = draftForm.options.split('\n').map((s) => s.trim()).filter(Boolean);
