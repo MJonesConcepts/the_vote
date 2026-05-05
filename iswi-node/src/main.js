@@ -11,8 +11,9 @@ const { autoUpdater } = pkg;
 
 const __dirname  = path.dirname(fileURLToPath(import.meta.url));
 const isDev      = process.argv.includes('--dev');
-const API_URL    = isDev ? 'http://localhost:3001/api/v1' : 'https://api.iswi.co.za/api/v1';
-const CHAIN_URL  = isDev ? 'http://localhost:4444'        : 'https://chain.iswi.co.za';
+const API_URL      = isDev ? 'http://localhost:3001/api/v1'       : 'https://api.iswi.co.za/api/v1';
+const CHAIN_URL    = isDev ? 'http://localhost:4444'               : 'https://api.iswi.co.za/blockchain';
+const EXPLORER_URL = isDev ? 'http://localhost:3002'               : 'https://chain.iswi.co.za';
 
 // ── Singletons ────────────────────────────────────────────────────────────────
 const chainStore  = new ChainStore(path.join(app.getPath('userData'), 'chain.db'));
@@ -30,10 +31,10 @@ function createWindow() {
     height: 750,
     minWidth:  800,
     minHeight: 600,
-    title: 'Iswi',
+    title: 'Iswi-linc',
     backgroundColor: '#f9fafb',
     webPreferences: {
-      preload:         path.join(__dirname, 'preload.js'),
+      preload:         path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration:  false,
     },
@@ -53,13 +54,13 @@ function createWindow() {
 
 // ── Tray ──────────────────────────────────────────────────────────────────────
 function createTray() {
-  const trayIconPath = path.join(__dirname, '..', 'assets', 'tray.png');
+  const trayIconPath = path.join(__dirname, '..', 'assets', 'iswi-linc-icon.png');
   const icon = nativeImage.createFromPath(trayIconPath);
   if (icon.isEmpty()) return; // no tray icon asset yet — skip silently
   tray = new Tray(icon);
-  tray.setToolTip('Iswi — verification node active');
+  tray.setToolTip('Iswi-linc — verification node active');
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open Iswi', click: () => { if (mainWindow) mainWindow.focus(); else createWindow(); } },
+    { label: 'Open Iswi-linc', click: () => { if (mainWindow) mainWindow.focus(); else createWindow(); } },
     { type: 'separator' },
     { label: 'Quit',      click: () => app.quit() },
   ]));
@@ -144,7 +145,7 @@ ipcMain.handle('chain:verifyAll', () => {
 
 // Open chain explorer in browser
 ipcMain.handle('explorer:open', (_e, path_) => {
-  shell.openExternal(`${CHAIN_URL}${path_ ?? ''}`);
+  shell.openExternal(`${EXPLORER_URL}${path_ ?? ''}`);
 });
 
 // Force sync now
