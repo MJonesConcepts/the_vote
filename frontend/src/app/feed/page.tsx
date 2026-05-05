@@ -13,6 +13,8 @@ import { FeedItem } from '@/components/feed';
 import GuestAuthTabsCard from '@/components/auth/GuestAuthTabsCard';
 import { useAuthStore } from '@/store/auth';
 import { feed, posts, propositions, type FeedItem as FeedItemType } from '@/lib/api';
+import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
+import MediaPastePreview from '@/components/media/MediaPastePreview';
 
 const carouselThumbs = [
   '/thumbnails/prop_thumb_1.png',
@@ -46,6 +48,7 @@ export default function FeedPage() {
   const [postDraft, setPostDraft] = useState('');
   const [postError, setPostError] = useState('');
   const [isPosting, setIsPosting] = useState(false);
+  const [pastedMedia, setPastedMedia] = useState<PastedMedia | null>(null);
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
@@ -65,7 +68,11 @@ export default function FeedPage() {
     setPostError('');
 
     try {
-      const result = await posts.create({ content: text, visibility: 'PUBLIC' });
+      const result = await posts.create({
+        content: text,
+        visibility: 'PUBLIC',
+        ...(pastedMedia ? { mediaUrls: [pastedMedia.url], mediaTypes: [pastedMedia.type === 'image' ? 'image/url' : pastedMedia.type === 'video' ? 'video/url' : 'embed/url'] } : {}),
+      });
       const created = result.data;
       const author = created.author ?? user;
       const createdAt = created.createdAt ?? new Date().toISOString();
@@ -91,6 +98,7 @@ export default function FeedPage() {
 
       setFeedItems((prev) => [newItem, ...prev]);
       setPostDraft('');
+      setPastedMedia(null);
     } catch (error: any) {
       setPostError(error?.message || 'Failed to create post');
     } finally {
@@ -520,6 +528,14 @@ export default function FeedPage() {
                     handleCreatePost();
                   }
                 }}
+                onPaste={(e) => {
+                  const text = e.clipboardData.getData('text/plain').trim();
+                  const media = detectMedia(text);
+                  if (media) {
+                    e.preventDefault();
+                    setPastedMedia(media);
+                  }
+                }}
                 className="h-11 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
               />
               <button
@@ -531,6 +547,9 @@ export default function FeedPage() {
               </button>
             </form>
 
+            {pastedMedia && (
+              <MediaPastePreview media={pastedMedia} onRemove={() => setPastedMedia(null)} />
+            )}
             {postError && (
               <div className="text-xs text-destructive">{postError}</div>
             )}
