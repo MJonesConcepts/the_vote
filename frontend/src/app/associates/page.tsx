@@ -22,6 +22,7 @@ export default function AssociatesPage() {
   const [isLoadingAssociates, setIsLoadingAssociates] = useState(false);
   const [isLoadingSuggested, setIsLoadingSuggested] = useState(false);
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
+  const [sentRequestIds, setSentRequestIds] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState<'current' | 'suggested'>('current');
   const [time, setTime] = useState('');
   const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
@@ -92,6 +93,12 @@ export default function AssociatesPage() {
     if (!isAuthenticated || !user?.id) return;
     loadAssociates();
     loadSuggested();
+    users.getSentAssociateRequests()
+      .then(res => {
+        const rows = Array.isArray(res.data) ? res.data : [];
+        setSentRequestIds(new Set(rows.map((r: any) => String(r.user?.id ?? ''))));
+      })
+      .catch(() => {});
   }, [isAuthenticated, user?.id, loadAssociates, loadSuggested]);
 
   useEffect(() => {
@@ -134,7 +141,7 @@ export default function AssociatesPage() {
       setPendingUserId(targetId);
       await users.sendAssociateRequest(targetId);
       showToast('Associate request sent');
-      setSuggestedAll((prev) => prev.filter((u) => getUserId(u) !== String(targetId)));
+      setSentRequestIds(prev => new Set([...prev, targetId]));
     } catch (error) {
       console.error('Failed to send associate request:', error);
       showToast('Unable to send associate request');
@@ -311,6 +318,8 @@ export default function AssociatesPage() {
               suggested.map((suggestion) => {
                 const suggestionId = getUserId(suggestion);
                 const isAssociate = associateIds.has(suggestionId);
+                const isSent = sentRequestIds.has(suggestionId);
+                const isSending = pendingUserId === suggestionId;
                 return (
                   <Card key={suggestionId} className="p-4">
                     <div className="flex items-center gap-3">
@@ -323,12 +332,12 @@ export default function AssociatesPage() {
                       </div>
                       <Button
                         size="sm"
-                        variant={isAssociate ? 'secondary' : 'primary'}
-                        disabled={isAssociate || pendingUserId === suggestionId}
-                        onClick={() => handleAssociate(suggestionId)}
+                        variant={isAssociate ? 'secondary' : isSent ? 'outline' : 'primary'}
+                        disabled={isAssociate || isSent || isSending}
+                        onClick={() => !isAssociate && !isSent && handleAssociate(suggestionId)}
                       >
                         <UserPlus className="h-4 w-4 mr-1" />
-                        {isAssociate ? 'Associated' : 'Associate'}
+                        {isAssociate ? 'Associated' : isSent ? 'Pending' : isSending ? 'Sending…' : 'Associate'}
                       </Button>
                     </div>
                   </Card>

@@ -77,7 +77,7 @@ export const config = {
   // Voting System
   voting: {
     primerYayThreshold: parseInt(process.env.PRIMER_YAY_THRESHOLD || '10', 10),
-    propositionVotingPeriodDays: parseInt(process.env.PROPOSITION_VOTING_PERIOD_DAYS || '14', 10),
+    propositionVotingPeriodDays: parseInt(process.env.PROPOSITION_VOTING_PERIOD_DAYS || '42', 10),
   },
 
   // CORS

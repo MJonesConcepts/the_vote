@@ -385,6 +385,19 @@ export class UserService {
     }));
   }
 
+  async getSentPendingRequests(userId: string) {
+    const requests = await prisma.associate.findMany({
+      where: { initiatorId: userId, status: "PENDING" },
+      include: { receiver: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return requests.map((r) => ({
+      id: r.id,
+      user: sanitizeUser(r.receiver),
+      createdAt: r.createdAt,
+    }));
+  }
+
   async blockUser(blockerId: string, blockedId: string): Promise<void> {
     if (blockerId === blockedId) throw new AppError("Cannot block yourself", 400);
 
@@ -466,7 +479,7 @@ export class UserService {
     const [associations, blocks, following] = await Promise.all([
       prisma.associate.findMany({
         where: {
-          status: { in: ["ACCEPTED", "PENDING"] },
+          status: { in: ["ACCEPTED", "PENDING", "REJECTED"] },
           OR: [{ initiatorId: userId }, { receiverId: userId }],
         },
         select: { initiatorId: true, receiverId: true },

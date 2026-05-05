@@ -217,6 +217,16 @@ router.get(
   })
 );
 
+// Get sent (outgoing) pending associate requests
+router.get(
+  '/associate/sent',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const requests = await userService.getSentPendingRequests(req.user!.userId);
+    res.json(ApiResponse.success(requests));
+  })
+);
+
 // Block user
 router.post(
   '/:id/block',
