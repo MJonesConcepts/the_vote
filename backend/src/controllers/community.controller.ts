@@ -2,6 +2,13 @@ import { Request, Response, NextFunction } from "express";
 import { v2 as cloudinary } from 'cloudinary';
 import { communityService } from "../services/community.service.js";
 import { ApiResponse, AppError } from "../utils/helpers.js";
+import config from "../config/index.js";
+
+cloudinary.config({
+  cloud_name: config.cloudinary.cloudName,
+  api_key:    config.cloudinary.apiKey,
+  api_secret: config.cloudinary.apiSecret,
+});
 
 const p = (n: unknown, def = 1) => Math.max(1, parseInt(String(n ?? def), 10) || def);
 
