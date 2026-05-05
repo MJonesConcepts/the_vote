@@ -48,6 +48,7 @@ export class DraftService {
         isAnonymous: data.isAnonymous || false,
         allowTextResponse: data.allowTextResponse || false,
         votingPeriodDays: data.votingPeriodDays ?? 42,
+        ...(data.communityId ? { communityId: data.communityId } : {}),
       },
       include: {
         author: true,
@@ -112,7 +113,12 @@ export class DraftService {
       }
     }
 
-    blockchain.draftCreated(draft.id, userId, data.title || draft.id);
+    let communityInfo: { id: string; name: string } | undefined;
+    if (data.communityId) {
+      const c = await prisma.community.findUnique({ where: { id: data.communityId }, select: { id: true, name: true } });
+      if (c) communityInfo = c;
+    }
+    blockchain.draftCreated(draft.id, userId, data.title || draft.id, communityInfo);
     return this.formatDraft(draft, userId);
   }
 
@@ -327,7 +333,8 @@ export class DraftService {
 
     await prisma.nay.deleteMany({ where: { userId, draftId } });
     await prisma.yay.create({ data: { userId, draftId } });
-    blockchain.yay(userId, draftId, 'draft');
+    const draftForYay = await prisma.draft.findUnique({ where: { id: draftId }, select: { community: { select: { id: true, name: true } } } });
+    blockchain.yay(userId, draftId, 'draft', draftForYay?.community ?? undefined);
 
     const yayCount = await prisma.yay.count({ where: { draftId } });
 
@@ -371,7 +378,8 @@ export class DraftService {
     if (existingNay) throw new AppError("Already nayed", 400);
 
     await prisma.nay.create({ data: { userId, draftId } });
-    blockchain.nay(userId, draftId, 'draft');
+    const draftForNay = await prisma.draft.findUnique({ where: { id: draftId }, select: { community: { select: { id: true, name: true } } } });
+    blockchain.nay(userId, draftId, 'draft', draftForNay?.community ?? undefined);
 
     const nayCount = await prisma.nay.count({ where: { draftId } });
     return { nayed: true, nayCount };

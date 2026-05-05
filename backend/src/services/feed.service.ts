@@ -251,6 +251,7 @@ export class FeedService {
       prisma.post.findMany({
         where: {
           isArchived: false,
+          communityId: null,
           OR: postOr,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -271,6 +272,7 @@ export class FeedService {
         where: {
           status: "ACTIVE" as any,
           isArchived: false,
+          communityId: null,
           OR: postOr,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
