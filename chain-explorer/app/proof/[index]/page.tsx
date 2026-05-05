@@ -28,10 +28,13 @@ export default async function ProofPage({ params }: { params: Promise<{ index: s
 
   try {
     const res = await fetch(`${CHAIN_URL}/proof/${index}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error('not found');
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`HTTP ${res.status} from ${CHAIN_URL} — ${body.slice(0, 200)}`);
+    }
     result = await res.json();
-  } catch {
-    error = 'Block not found or node offline.';
+  } catch (e) {
+    error = e instanceof Error ? e.message : String(e);
   }
 
   return (
