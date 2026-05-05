@@ -2,6 +2,9 @@
  * Blockchain client — fires-and-forgets events to the tamper-evident audit node.
  * The node runs on port 4444 (outside this app).  All failures are silent so
  * that a down audit node never breaks the main app.
+ *
+ * Community-originated items include communityId and communityName so they are
+ * traceable and searchable on the chain.
  */
 
 const getChainUrl = () => process.env.BLOCKCHAIN_URL || 'http://localhost:4444';
@@ -36,27 +39,34 @@ async function record(type: BlockType, data: Record<string, unknown>): Promise<v
   }
 }
 
+type Community = { id: string; name: string } | undefined;
+
+function withCommunity(data: Record<string, unknown>, community: Community): Record<string, unknown> {
+  if (!community) return data;
+  return { ...data, communityId: community.id, communityName: community.name };
+}
+
 export const blockchain = {
-  postCreated: (postId: string, authorId: string, title: string, hashtags?: string[]) =>
-    record('POST_CREATED', { postId, authorId, title, hashtags }),
+  postCreated: (postId: string, authorId: string, title: string, hashtags?: string[], community?: Community) =>
+    record('POST_CREATED', withCommunity({ postId, authorId, title, hashtags }, community)),
 
-  draftCreated: (draftId: string, authorId: string, title: string) =>
-    record('DRAFT_CREATED', { draftId, authorId, title }),
+  draftCreated: (draftId: string, authorId: string, title: string, community?: Community) =>
+    record('DRAFT_CREATED', withCommunity({ draftId, authorId, title }, community)),
 
-  primerCreated: (primerId: string, authorId: string, title: string) =>
-    record('PRIMER_CREATED', { primerId, authorId, title }),
+  primerCreated: (primerId: string, authorId: string, title: string, community?: Community) =>
+    record('PRIMER_CREATED', withCommunity({ primerId, authorId, title }, community)),
 
-  propositionCreated: (propositionId: string, authorId: string, title: string) =>
-    record('PROPOSITION_CREATED', { propositionId, authorId, title }),
+  propositionCreated: (propositionId: string, authorId: string, title: string, community?: Community) =>
+    record('PROPOSITION_CREATED', withCommunity({ propositionId, authorId, title }, community)),
 
-  comment: (commentId: string, authorId: string, targetId: string, targetType: string, parentId?: string) =>
-    record('COMMENT', { commentId, authorId, targetId, targetType, parentId }),
+  comment: (commentId: string, authorId: string, targetId: string, targetType: string, parentId?: string, community?: Community) =>
+    record('COMMENT', withCommunity({ commentId, authorId, targetId, targetType, parentId }, community)),
 
-  yay: (userId: string, targetId: string, targetType: string) =>
-    record('YAY', { userId, targetId, targetType }),
+  yay: (userId: string, targetId: string, targetType: string, community?: Community) =>
+    record('YAY', withCommunity({ userId, targetId, targetType }, community)),
 
-  nay: (userId: string, targetId: string, targetType: string) =>
-    record('NAY', { userId, targetId, targetType }),
+  nay: (userId: string, targetId: string, targetType: string, community?: Community) =>
+    record('NAY', withCommunity({ userId, targetId, targetType }, community)),
 
   vote: (userId: string, propositionId: string, optionId: string, optionText?: string) =>
     record('VOTE', { userId, propositionId, optionId, choice: optionText ?? optionId }),

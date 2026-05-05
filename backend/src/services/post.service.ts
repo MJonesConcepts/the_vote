@@ -35,6 +35,13 @@ export class PostService {
     const mentions = extractMentions(data.content);
     const postType = isAdmin ? (data.postType || "STANDARD") : "STANDARD";
 
+    // Look up community name if this is a community post
+    let communityInfo: { id: string; name: string } | undefined;
+    if (data.communityId) {
+      const c = await prisma.community.findUnique({ where: { id: data.communityId }, select: { id: true, name: true } });
+      if (c) communityInfo = c;
+    }
+
     const post = await prisma.post.create({
       data: {
         authorId: userId,
@@ -44,6 +51,7 @@ export class PostService {
         mediaTypes: data.mediaTypes || [],
         visibility: data.visibility || "PUBLIC",
         isAnonymous: data.isAnonymous || false,
+        ...(data.communityId ? { communityId: data.communityId } : {}),
       },
       include: {
         author: true,
@@ -116,7 +124,7 @@ export class PostService {
       }
     }
 
-    blockchain.postCreated(post.id, userId, post.content.slice(0, 80), hashtags);
+    blockchain.postCreated(post.id, userId, post.content.slice(0, 80), hashtags, communityInfo);
     return this.formatPost(post, userId);
   }
 
@@ -420,12 +428,12 @@ export class PostService {
     if (existingYay) throw new AppError("Already yayed", 400);
 
     await prisma.yay.create({ data: { userId, postId } });
-    blockchain.yay(userId, postId, 'post');
 
     const post = await prisma.post.findUnique({
       where: { id: postId },
-      select: { authorId: true },
+      select: { authorId: true, communityId: true, community: { select: { id: true, name: true } } },
     });
+    blockchain.yay(userId, postId, 'post', post?.community ?? undefined);
 
     if (post && post.authorId !== userId) {
       await prisma.notification.create({
@@ -468,7 +476,8 @@ export class PostService {
     if (existingNay) throw new AppError("Already nayed", 400);
 
     await prisma.nay.create({ data: { userId, postId } });
-    blockchain.nay(userId, postId, 'post');
+    const postForNay = await prisma.post.findUnique({ where: { id: postId }, select: { community: { select: { id: true, name: true } } } });
+    blockchain.nay(userId, postId, 'post', postForNay?.community ?? undefined);
 
     const count = await prisma.nay.count({ where: { postId } });
     return { nayCount: count };

@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { AppError } from "../utils/helpers.js";
 import config from "../config/index.js";
+import { blockchain } from "./blockchain.service.js";
 
 const prisma = new PrismaClient();
 
@@ -329,7 +330,8 @@ export class CommunityService {
 
   async createPost(communityId: string, userId: string, data: { content: string; mediaUrls?: string[]; mediaTypes?: string[] }) {
     await this.assertMember(communityId, userId);
-    return prisma.post.create({
+    const community = await prisma.community.findUnique({ where: { id: communityId }, select: { id: true, name: true } });
+    const post = await prisma.post.create({
       data: {
         authorId: userId,
         communityId,
@@ -343,6 +345,8 @@ export class CommunityService {
         _count: { select: { yays: true, nays: true, comments: true } },
       },
     });
+    if (community) blockchain.postCreated(post.id, userId, post.content.slice(0, 80), [], community);
+    return post;
   }
 
   async getDrafts(communityId: string, userId: string, page = 1, limit = 20) {

@@ -24,6 +24,7 @@ export interface CreatePostRequest {
   visibility?: 'PUBLIC' | 'ASSOCIATES_ONLY' | 'FOLLOWERS_ONLY' | 'PRIVATE';
   isAnonymous?: boolean;
   postType?: 'STANDARD' | 'PUBLIC_SERVICE' | 'SPONSORED';
+  communityId?: string;
 }
 
 export interface CreatePrimerRequest {

@@ -162,15 +162,15 @@ export class CommentService {
       });
     }
 
-    blockchain.comment(comment.id, userId, target.id, target.kind, data.parentId ?? undefined);
+    blockchain.comment(comment.id, userId, target.id, target.kind, data.parentId ?? undefined, targetRow.community ?? undefined);
     return this.formatComment(comment, userId);
   }
 
-  private async getTargetOrThrow(target: CommentTarget): Promise<{ id: string; authorId: string }> {
+  private async getTargetOrThrow(target: CommentTarget): Promise<{ id: string; authorId: string; community?: { id: string; name: string } | null }> {
     if (target.kind === "post") {
       const post = await prisma.post.findFirst({
         where: { id: target.id },
-        select: { id: true, authorId: true },
+        select: { id: true, authorId: true, community: { select: { id: true, name: true } } },
       });
       if (!post) throw new AppError("Post not found", 404);
       return post;
@@ -188,7 +188,7 @@ export class CommentService {
     if (target.kind === "draft") {
       const draft = await prisma.draft.findFirst({
         where: { id: target.id },
-        select: { id: true, authorId: true },
+        select: { id: true, authorId: true, community: { select: { id: true, name: true } } },
       });
       if (!draft) throw new AppError("Draft not found", 404);
       return draft;
