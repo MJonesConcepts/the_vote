@@ -2,26 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ── Iswi dark theme ───────────────────────────────────────────────────────── */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --bg:     hsl(165, 25%, 6%);
+  --surface:hsl(164, 27%, 8%);
+  --lift:   hsl(165, 25%, 12%);
+  --border: hsl(165, 25%, 18%);
+  --text:   hsl(152, 81%, 96%);
+  --muted:  hsl(149, 45%, 60%);
+  --orange: hsl(25, 95%, 53%);
+  --green:  hsl(142, 72%, 45%);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+  .text-balance { text-wrap: balance; }
 }
+
+/* ── Background overrides ──────────────────────────────────────────────────── */
+.bg-gray-50  { background-color: var(--bg)     !important; }
+.bg-white    { background-color: var(--surface) !important; }
+.bg-gray-100 { background-color: var(--lift)    !important; }
+
+/* ── Text overrides ────────────────────────────────────────────────────────── */
+.text-gray-900 { color: var(--text)              !important; }
+.text-gray-700 { color: hsl(149, 60%, 85%)       !important; }
+.text-gray-600 { color: hsl(149, 50%, 74%)       !important; }
+.text-gray-500 { color: var(--muted)             !important; }
+.text-gray-400 { color: hsl(149, 35%, 50%)       !important; }
+
+/* ── Border overrides ──────────────────────────────────────────────────────── */
+.border-gray-100,
+.border-gray-200,
+.border-gray-300 { border-color: var(--border) !important; }
+
+/* ── Hover states ──────────────────────────────────────────────────────────── */
+.hover\:bg-gray-50:hover { background-color: var(--lift) !important; }
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+header {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+/* ── Inputs & selects ──────────────────────────────────────────────────────── */
+input, select {
+  background-color: var(--lift) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+input::placeholder { color: var(--muted) !important; }
+select option { background-color: var(--surface); }
+.focus\:ring-emerald-500:focus { box-shadow: 0 0 0 2px hsla(25,95%,53%,0.3) !important; }
+
+/* ── Code / pre ────────────────────────────────────────────────────────────── */
+pre  { background-color: var(--bg) !important; color: hsl(149, 45%, 68%) !important; }
+code { color: var(--orange) !important; }
+
+/* ── Emerald (valid / chain ok) ────────────────────────────────────────────── */
+.bg-emerald-50      { background-color: hsl(142, 40%, 9%)  !important; }
+.bg-emerald-100     { background-color: hsl(142, 40%, 11%) !important; }
+.border-emerald-200 { border-color:     hsl(142, 40%, 22%) !important; }
+.text-emerald-800   { color: hsl(142, 60%, 62%)            !important; }
+.text-emerald-700   { color: hsl(142, 55%, 58%)            !important; }
+
+/* ── Red (invalid / tampered) ──────────────────────────────────────────────── */
+.bg-red-50      { background-color: hsl(0, 40%, 9%)  !important; }
+.bg-red-100     { background-color: hsl(0, 40%, 11%) !important; }
+.border-red-200 { border-color:     hsl(0, 40%, 22%) !important; }
+.text-red-500   { color: hsl(0, 70%, 62%) !important; }
+.text-red-700   { color: hsl(0, 60%, 65%) !important; }
+.text-red-800   { color: hsl(0, 60%, 65%) !important; }
+
+/* ── Block type badge colours ──────────────────────────────────────────────── */
+.bg-purple-100  { background-color: hsl(270, 40%, 12%) !important; }
+.text-purple-800{ color: hsl(270, 55%, 72%)            !important; }
+.text-purple-700{ color: hsl(270, 55%, 72%)            !important; }
+.bg-green-100   { background-color: hsl(120, 35%, 11%) !important; }
+.text-green-800 { color: hsl(120, 55%, 58%)            !important; }
+.bg-blue-100    { background-color: hsl(210, 40%, 12%) !important; }
+.text-blue-700  { color: hsl(210, 65%, 65%)            !important; }
+.text-blue-800  { color: hsl(210, 65%, 65%)            !important; }
+.bg-yellow-100  { background-color: hsl(45, 40%, 12%)  !important; }
+.text-yellow-800{ color: hsl(45, 70%, 65%)             !important; }
+.bg-orange-100  { background-color: hsl(25, 40%, 12%)  !important; }
+.text-orange-800{ color: hsl(25, 70%, 65%)             !important; }
+.bg-rose-100    { background-color: hsl(350, 40%, 12%) !important; }
+.text-rose-800  { color: hsl(350, 60%, 68%)            !important; }
+.bg-indigo-100  { background-color: hsl(240, 40%, 13%) !important; }
+.text-indigo-800{ color: hsl(240, 60%, 72%)            !important; }
+.bg-gray-100.text-gray-800 { color: hsl(149, 40%, 62%) !important; }
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+footer { border-color: var(--border) !important; }
+.text-gray-400 a { color: hsl(149, 35%, 50%) !important; }
+
+/* ── Scrollbar ─────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(165, 25%, 26%); }
