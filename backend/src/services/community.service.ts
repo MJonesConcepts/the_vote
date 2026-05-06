@@ -415,11 +415,11 @@ export class CommunityService {
           : ["Yes", "No", "Unsure"];
 
       const counter = await tx.propositionCounter.upsert({
-        where: { id: "proposition-counter" },
+        where: { id: "community-proposition-counter" },
         update: { lastNumber: { increment: 1 } },
-        create: { id: "proposition-counter", lastNumber: 1 },
+        create: { id: "community-proposition-counter", lastNumber: 1 },
       });
-      const propositionCode = `P-${String(counter.lastNumber).padStart(4, "0")}`;
+      const propositionCode = `MP#${String(counter.lastNumber).padStart(7, "0")}`;
 
       const proposition = await tx.proposition.create({
         data: {
