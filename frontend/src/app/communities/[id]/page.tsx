@@ -393,13 +393,6 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
   useEffect(() => { loadDrafts(); loadProps(); }, [loadDrafts, loadProps]);
 
 
-  async function promote(draftId: string) {
-    try {
-      const res = await communities.promoteDraft(communityId, draftId);
-      setDrafts((d) => d.filter((dr) => dr.id !== draftId));
-      setProps((p) => [res.data, ...p]);
-    } catch { /* */ }
-  }
 
   return (
     <div>
@@ -428,13 +421,6 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
           ) : (
             drafts.map((draft) => (
               <div key={draft.id}>
-                {canModerate && (
-                  <div className="flex justify-end mb-1">
-                    <Button size="sm" variant="ghost" onClick={() => promote(draft.id)} className="text-primary border border-primary/30 hover:bg-primary/5 text-xs h-7">
-                      <ChevronRight className="w-3.5 h-3.5 mr-1" /> Promote to Proposition
-                    </Button>
-                  </div>
-                )}
                 <DraftCard
                   draft={asDraft(draft)}
                   onUpdate={(updated) => setDrafts(prev =>
