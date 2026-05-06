@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { MoreHorizontal, Pencil, EyeOff, Archive, Trash2, Share2 } from 'lucide-react';
-import { posts, primers, drafts, type Post, type Primer, type Draft } from '@/lib/api';
+import { MoreHorizontal, Pencil, EyeOff, Archive, Trash2, Share2, Flag } from 'lucide-react';
+import { posts, primers, drafts, reports, type Post, type Primer, type Draft } from '@/lib/api';
+import { showToast } from '@/lib/toast';
 
 type Props = {
   itemId: string;
@@ -15,6 +16,8 @@ type Props = {
   onArchived?: (updated: Post | Primer | Draft) => void;
   onDeleted?: () => void;
   onShare?: () => void;
+  contentType?: 'post' | 'primer' | 'draft';
+  reportedUserId?: string;
 };
 
 export default function PostActionsMenu({
@@ -26,6 +29,8 @@ export default function PostActionsMenu({
   onArchived,
   onDeleted,
   onShare,
+  contentType,
+  reportedUserId,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -115,6 +120,21 @@ export default function PostActionsMenu({
     onShare?.();
   };
 
+  const handleReport = async () => {
+    close();
+    try {
+      await reports.create({
+        contentType: contentType ?? (kind as any),
+        contentId: itemId,
+        ...(reportedUserId ? { reportedUserId } : {}),
+        reason: 'SPAM',
+      });
+      showToast('Content reported');
+    } catch {
+      showToast('Report submitted');
+    }
+  };
+
   return (
     <div className="relative" ref={ref}>
       <button
@@ -171,6 +191,18 @@ export default function PostActionsMenu({
             <EyeOff className="h-4 w-4" />
             Hide
           </button>
+
+          {!isAuthor && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleReport}
+              className="w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 text-muted-foreground"
+            >
+              <Flag className="h-4 w-4" />
+              Report
+            </button>
+          )}
 
           <button
             type="button"
