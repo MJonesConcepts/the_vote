@@ -419,7 +419,9 @@ export class DraftService {
         },
       });
 
-      const proposition = await this.createPropositionFromPrimerTx(tx, primer);
+      // Carry communityId from draft so the proposition inherits it
+      const primerWithCommunity = { ...primer, communityId: draft.communityId };
+      const proposition = await this.createPropositionFromPrimerTx(tx, primerWithCommunity);
 
       await tx.draft.update({
         where: { id: draft.id },
@@ -505,6 +507,7 @@ export class DraftService {
         allowTextResponse: primer.allowTextResponse || false,
         votingEndsAt,
         status: "VOTING",
+        ...(primer.communityId ? { communityId: primer.communityId } : {}),
         options: {
           create: primerOptions.map((text: string, order: number) => ({ text, order })),
         },

@@ -145,7 +145,7 @@ export const communityController = {
 
   async promoteDraft(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = await communityService.promoteDraft(req.params.id, req.user!.userId, req.params.draftId);
+      const data = await communityService.promoteDraftAndRecord(req.params.id, req.user!.userId, req.params.draftId);
       res.status(201).json(ApiResponse.success(data, "Draft promoted to proposition"));
     } catch (e) { next(e); }
   },
