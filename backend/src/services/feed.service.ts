@@ -252,6 +252,7 @@ export class FeedService {
         where: {
           isArchived: false,
           communityId: null,
+          visibility: { not: "COMMUNITY" as any },
           OR: postOr,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -273,6 +274,7 @@ export class FeedService {
           status: "ACTIVE" as any,
           isArchived: false,
           communityId: null,
+          visibility: { not: "COMMUNITY" as any },
           OR: postOr,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -282,6 +284,8 @@ export class FeedService {
       prisma.proposition.findMany({
         where: {
           status: "VOTING" as any,
+          communityId: null,
+          visibility: { not: "COMMUNITY" as any },
           OR: postOr,
         },
         include: {
