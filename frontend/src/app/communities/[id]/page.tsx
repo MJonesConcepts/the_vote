@@ -13,6 +13,7 @@ import { Card, Button, Avatar, Input } from '@/components/ui';
 import { CommunityRightSidebar } from '@/components/layout/CommunityRightSidebar';
 import CommunityInviteModal from '@/components/community/CommunityInviteModal';
 import ShareDialog from '@/components/share/ShareDialog';
+import PostActionsMenu from '@/components/feed/PostActionsMenu';
 import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
 import MediaPastePreview from '@/components/media/MediaPastePreview';
 import {
@@ -217,28 +218,41 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                   <Avatar src={post.author.avatar ?? undefined} name={post.author.displayName ?? post.author.username} size="sm" />
                 </Link>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline gap-2 flex-wrap">
-                    <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="font-medium text-sm text-foreground hover:underline">{post.author.displayName ?? post.author.username}</Link>
-                    <span className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</span>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-baseline gap-2 flex-wrap min-w-0">
+                      <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="font-medium text-sm text-foreground hover:underline">{post.author.displayName ?? post.author.username}</Link>
+                      <span className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</span>
+                    </div>
+                    <PostActionsMenu
+                      itemId={post.id}
+                      kind="post"
+                      contentType="post"
+                      isAuthor={user?.id === post.author.id}
+                      reportedUserId={post.author.id}
+                      onHide={() => setPosts(p => p.filter(x => x.id !== post.id))}
+                      onDeleted={() => setPosts(p => p.filter(x => x.id !== post.id))}
+                    />
                   </div>
-                  {post.content && <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>}
-                  {post.mediaUrls?.length > 0 && post.mediaUrls.map((url, i) => {
-                    const type = post.mediaTypes?.[i] ?? '';
-                    const isImg = type.startsWith('image') || /\.(jpe?g|png|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url);
-                    const isVid = type.startsWith('video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
-                    const ytMatch = url.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/)([^&?/]+)/);
-                    return (
-                      <div key={i} className="mt-2 rounded-xl overflow-hidden border border-border">
-                        {isImg && <img src={url} alt="" className="w-full max-h-72 object-contain bg-black/10" loading="lazy" />}
-                        {isVid && !isImg && <video src={url} controls muted playsInline className="w-full max-h-72" />}
-                        {ytMatch && <div className="relative w-full" style={{paddingBottom:'56.25%'}}><iframe src={`https://www.youtube.com/embed/${ytMatch[1]}`} className="absolute inset-0 w-full h-full" allowFullScreen title="video" /></div>}
-                        {!isImg && !isVid && !ytMatch && <a href={url} target="_blank" rel="noreferrer" className="block px-3 py-2 text-xs text-primary hover:underline truncate">{url}</a>}
-                      </div>
-                    );
-                  })}
+                  <Link href={`/posts/${post.id}`} className="block hover:opacity-90 transition-opacity">
+                    {post.content && <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>}
+                    {post.mediaUrls?.length > 0 && post.mediaUrls.map((url, i) => {
+                      const type = post.mediaTypes?.[i] ?? '';
+                      const isImg = type.startsWith('image') || /\.(jpe?g|png|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url);
+                      const isVid = type.startsWith('video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+                      const ytMatch = url.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/)([^&?/]+)/);
+                      return (
+                        <div key={i} className="mt-2 rounded-xl overflow-hidden border border-border" onClick={e => e.preventDefault()}>
+                          {isImg && <img src={url} alt="" className="w-full max-h-72 object-contain bg-black/10" loading="lazy" />}
+                          {isVid && !isImg && <video src={url} controls muted playsInline className="w-full max-h-72" onClick={e => e.stopPropagation()} />}
+                          {ytMatch && <div className="relative w-full" style={{paddingBottom:'56.25%'}}><iframe src={`https://www.youtube.com/embed/${ytMatch[1]}`} className="absolute inset-0 w-full h-full" allowFullScreen title="video" /></div>}
+                          {!isImg && !isVid && !ytMatch && <a href={url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="block px-3 py-2 text-xs text-primary hover:underline truncate">{url}</a>}
+                        </div>
+                      );
+                    })}
+                  </Link>
                   <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
                     <span>{post._count.yays} yays</span>
-                    <span>{post._count.comments} comments</span>
+                    <Link href={`/posts/${post.id}`} className="hover:text-foreground">{post._count.comments} comments</Link>
                   </div>
                 </div>
               </div>
@@ -326,20 +340,32 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
             drafts.map((draft) => (
               <Card key={draft.id} className="p-4">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
+                  <Link href={`/drafts/${draft.id}`} className="flex-1 min-w-0 hover:opacity-90 transition-opacity block">
                     {draft.title && <h4 className="font-medium text-foreground text-sm mb-1">{draft.title}</h4>}
                     <p className="text-sm text-muted-foreground line-clamp-2">{draft.content}</p>
                     <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                      <Link href={`/profile/${encodeURIComponent(draft.author.username)}`} className="hover:underline">{draft.author.displayName ?? draft.author.username}</Link>
+                      <Link href={`/profile/${encodeURIComponent(draft.author.username)}`} onClick={e => e.stopPropagation()} className="hover:underline">{draft.author.displayName ?? draft.author.username}</Link>
                       <span>{timeAgo(draft.createdAt)}</span>
                       <span>{draft._count.yays} yays</span>
                     </div>
+                  </Link>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {canModerate && (
+                      <Button size="sm" variant="ghost" onClick={() => promote(draft.id)} className="text-primary border border-primary/30 hover:bg-primary/5">
+                        <ChevronRight className="w-4 h-4 mr-1" /> Promote
+                      </Button>
+                    )}
+                    <PostActionsMenu
+                      itemId={draft.id}
+                      kind="draft"
+                      contentType="draft"
+                      isAuthor={useAuthStore.getState().user?.id === draft.author.id}
+                      reportedUserId={draft.author.id}
+                      onEdit={() => { window.location.href = `/create?type=draft&edit=${draft.id}&community=${communityId}`; }}
+                      onHide={() => setDrafts(d => d.filter(x => x.id !== draft.id))}
+                      onDeleted={() => setDrafts(d => d.filter(x => x.id !== draft.id))}
+                    />
                   </div>
-                  {canModerate && (
-                    <Button size="sm" variant="ghost" onClick={() => promote(draft.id)} className="shrink-0 text-primary border border-primary/30 hover:bg-primary/5">
-                      <ChevronRight className="w-4 h-4 mr-1" /> Promote
-                    </Button>
-                  )}
                 </div>
               </Card>
             ))
@@ -361,15 +387,27 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
               return (
                 <Card key={prop.id} className="p-4">
                   <div className="flex items-start justify-between gap-2 mb-3">
-                    <div>
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         {isActive ? <Clock className="w-3.5 h-3.5 text-green-400" /> : <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground" />}
                         {prop.propositionCode && <span className="text-xs text-muted-foreground font-mono">{prop.propositionCode}</span>}
                       </div>
-                      <h4 className="font-medium text-foreground">{prop.title}</h4>
+                      <Link href={`/propositions/${prop.id}`} className="hover:underline">
+                        <h4 className="font-medium text-foreground">{prop.title}</h4>
+                      </Link>
                       <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{prop.content}</p>
                     </div>
-                    <BarChart2 className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />
+                    <div className="flex items-center gap-1 shrink-0">
+                      <BarChart2 className="w-4 h-4 text-muted-foreground" />
+                      <PostActionsMenu
+                        itemId={prop.id}
+                        kind="post"
+                        contentType="proposition"
+                        isAuthor={useAuthStore.getState().user?.id === prop.author.id}
+                        reportedUserId={prop.author.id}
+                        onHide={() => setProps(p => p.filter(x => x.id !== prop.id))}
+                      />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     {prop.options.map((opt) => {
