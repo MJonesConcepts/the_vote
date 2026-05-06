@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -15,7 +15,8 @@ import CommunityInviteModal from '@/components/community/CommunityInviteModal';
 import ShareDialog from '@/components/share/ShareDialog';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 import { DraftCard } from '@/components/feed/DraftCard';
-import type { Draft } from '@/lib/api';
+import { PropositionCard } from '@/components/feed/PropositionCard';
+import type { Draft, Proposition } from '@/lib/api';
 import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
 import MediaPastePreview from '@/components/media/MediaPastePreview';
 import {
@@ -159,6 +160,31 @@ function asDraft(d: CommunityDraft): Draft {
   } as Draft;
 }
 
+function asProposition(p: CommunityProposition): Proposition {
+  return {
+    id: p.id,
+    title: p.title,
+    content: p.content,
+    category: (p as any).category ?? '',
+    propositionCode: p.propositionCode ?? null,
+    status: p.status as any,
+    votingEndsAt: p.votingEndsAt ?? undefined,
+    createdAt: p.createdAt,
+    author: p.author as any,
+    options: p.options.map(o => ({ id: o.id, text: o.text, order: o.order, voteCount: o.voteCount, percentage: o.percentage })) as any,
+    totalVotes: p._count.votes,
+    tags: (p as any).tags ?? [],
+    mediaUrls: (p as any).mediaUrls ?? [],
+    mediaTypes: (p as any).mediaTypes ?? [],
+    allowTextResponse: (p as any).allowTextResponse ?? false,
+    isAnonymous: (p as any).isAnonymous ?? false,
+    hasVoted: false,
+    yayCount: 0,
+    nayCount: 0,
+    commentCount: p._count.comments,
+  } as Proposition;
+}
+
 // ─── Discussion Tab ───────────────────────────────────────────────────────────
 function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: {
   communityId: string;
@@ -169,16 +195,36 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
 }) {
   const { user } = useAuthStore();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [cDrafts, setCDrafts] = useState<CommunityDraft[]>([]);
+  const [cProps, setCProps] = useState<CommunityProposition[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [content, setContent] = useState('');
   const [posting, setPosting] = useState(false);
   const [pastedMedia, setPastedMedia] = useState<PastedMedia | null>(null);
 
+  // Unified feed sorted by date
+  const feedItems = useMemo(() => {
+    const items = [
+      ...posts.map(p => ({ kind: 'post' as const, data: p, createdAt: p.createdAt })),
+      ...cDrafts.map(d => ({ kind: 'draft' as const, data: d, createdAt: d.createdAt })),
+      ...cProps.map(p => ({ kind: 'proposition' as const, data: p, createdAt: p.createdAt })),
+    ];
+    return items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [posts, cDrafts, cProps]);
+
   const load = useCallback(async () => {
-    try { const res = await communities.getPosts(communityId); setPosts(res.data); }
-    catch { /* */ }
+    try {
+      const [postsRes, draftsRes, propsRes] = await Promise.all([
+        communities.getPosts(communityId),
+        isMember ? communities.getDrafts(communityId) : Promise.resolve({ data: [] }),
+        isMember ? communities.getPropositions(communityId) : Promise.resolve({ data: [] }),
+      ]);
+      setPosts(Array.isArray(postsRes.data) ? postsRes.data : []);
+      setCDrafts(Array.isArray((draftsRes as any).data) ? (draftsRes as any).data : []);
+      setCProps(Array.isArray((propsRes as any).data) ? (propsRes as any).data : []);
+    } catch { /* */ }
     finally { setIsLoading(false); }
-  }, [communityId]);
+  }, [communityId, isMember]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -236,58 +282,81 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
           <div className="space-y-3">
             {[1, 2, 3].map((i) => <div key={i} className="h-24 bg-muted/40 rounded-xl animate-pulse" />)}
           </div>
-        ) : posts.length === 0 ? (
+        ) : feedItems.length === 0 ? (
           <Card className="p-8 text-center text-muted-foreground">
             <p>{isMember ? 'Be the first to start a discussion.' : 'Join to see and post discussions.'}</p>
           </Card>
         ) : (
-          posts.map((post) => (
-            <Card key={post.id} className="p-4">
-              <div className="flex gap-3">
-                <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="shrink-0 hover:opacity-80 transition-opacity">
-                  <Avatar src={post.author.avatar ?? undefined} name={post.author.displayName ?? post.author.username} size="sm" />
-                </Link>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-baseline gap-2 flex-wrap min-w-0">
-                      <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="font-medium text-sm text-foreground hover:underline">{post.author.displayName ?? post.author.username}</Link>
-                      <span className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</span>
-                    </div>
-                    <PostActionsMenu
-                      itemId={post.id}
-                      kind="post"
-                      contentType="post"
-                      isAuthor={user?.id === post.author.id}
-                      reportedUserId={post.author.id}
-                      onHide={() => setPosts(p => p.filter(x => x.id !== post.id))}
-                      onDeleted={() => setPosts(p => p.filter(x => x.id !== post.id))}
-                    />
-                  </div>
-                  <Link href={`/posts/${post.id}`} className="block hover:opacity-90 transition-opacity">
-                    {post.content && <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>}
-                    {post.mediaUrls?.length > 0 && post.mediaUrls.map((url, i) => {
-                      const type = post.mediaTypes?.[i] ?? '';
-                      const isImg = type.startsWith('image') || /\.(jpe?g|png|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url);
-                      const isVid = type.startsWith('video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
-                      const ytMatch = url.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/)([^&?/]+)/);
-                      return (
-                        <div key={i} className="mt-2 rounded-xl overflow-hidden border border-border" onClick={e => e.preventDefault()}>
-                          {isImg && <img src={url} alt="" className="w-full max-h-72 object-contain bg-black/10" loading="lazy" />}
-                          {isVid && !isImg && <video src={url} controls muted playsInline className="w-full max-h-72" onClick={e => e.stopPropagation()} />}
-                          {ytMatch && <div className="relative w-full" style={{paddingBottom:'56.25%'}}><iframe src={`https://www.youtube.com/embed/${ytMatch[1]}`} className="absolute inset-0 w-full h-full" allowFullScreen title="video" /></div>}
-                          {!isImg && !isVid && !ytMatch && <a href={url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="block px-3 py-2 text-xs text-primary hover:underline truncate">{url}</a>}
-                        </div>
-                      );
-                    })}
+          feedItems.map((item) => {
+            if (item.kind === 'draft') {
+              return (
+                <DraftCard
+                  key={`draft-${item.data.id}`}
+                  draft={asDraft(item.data)}
+                  onUpdate={(updated) => setCDrafts(prev =>
+                    prev.map(d => d.id === updated.id ? { ...d, _count: { ...d._count, yays: updated.yayCount ?? d._count.yays, nays: updated.nayCount ?? d._count.nays } } : d)
+                  )}
+                />
+              );
+            }
+            if (item.kind === 'proposition') {
+              return (
+                <PropositionCard
+                  key={`prop-${item.data.id}`}
+                  proposition={asProposition(item.data)}
+                />
+              );
+            }
+            // post
+            const post = item.data as CommunityPost;
+            return (
+              <Card key={`post-${post.id}`} className="p-4">
+                <div className="flex gap-3">
+                  <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="shrink-0 hover:opacity-80 transition-opacity">
+                    <Avatar src={post.author.avatar ?? undefined} name={post.author.displayName ?? post.author.username} size="sm" />
                   </Link>
-                  <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
-                    <span>{post._count.yays} yays</span>
-                    <Link href={`/posts/${post.id}`} className="hover:text-foreground">{post._count.comments} comments</Link>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-baseline gap-2 flex-wrap min-w-0">
+                        <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="font-medium text-sm text-foreground hover:underline">{post.author.displayName ?? post.author.username}</Link>
+                        <span className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</span>
+                      </div>
+                      <PostActionsMenu
+                        itemId={post.id}
+                        kind="post"
+                        contentType="post"
+                        isAuthor={user?.id === post.author.id}
+                        reportedUserId={post.author.id}
+                        onHide={() => setPosts(p => p.filter(x => x.id !== post.id))}
+                        onDeleted={() => setPosts(p => p.filter(x => x.id !== post.id))}
+                      />
+                    </div>
+                    <Link href={`/posts/${post.id}`} className="block hover:opacity-90 transition-opacity">
+                      {post.content && <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>}
+                      {post.mediaUrls?.length > 0 && post.mediaUrls.map((url, i) => {
+                        const type = post.mediaTypes?.[i] ?? '';
+                        const isImg = type.startsWith('image') || /\.(jpe?g|png|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url);
+                        const isVid = type.startsWith('video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+                        const ytMatch = url.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/)([^&?/]+)/);
+                        return (
+                          <div key={i} className="mt-2 rounded-xl overflow-hidden border border-border" onClick={e => e.preventDefault()}>
+                            {isImg && <img src={url} alt="" className="w-full max-h-72 object-contain bg-black/10" loading="lazy" />}
+                            {isVid && !isImg && <video src={url} controls muted playsInline className="w-full max-h-72" onClick={e => e.stopPropagation()} />}
+                            {ytMatch && <div className="relative w-full" style={{paddingBottom:'56.25%'}}><iframe src={`https://www.youtube.com/embed/${ytMatch[1]}`} className="absolute inset-0 w-full h-full" allowFullScreen title="video" /></div>}
+                            {!isImg && !isVid && !ytMatch && <a href={url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="block px-3 py-2 text-xs text-primary hover:underline truncate">{url}</a>}
+                          </div>
+                        );
+                      })}
+                    </Link>
+                    <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
+                      <span>{post._count.yays} yays</span>
+                      <Link href={`/posts/${post.id}`} className="hover:text-foreground">{post._count.comments} comments</Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Card>
-          ))
+              </Card>
+            );
+          })
         )}
       </div>
 
@@ -308,7 +377,6 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
   const [loadingDrafts, setLoadingDrafts] = useState(true);
   const [loadingProps, setLoadingProps] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
 
   const loadDrafts = useCallback(async () => {
     try { const r = await communities.getDrafts(communityId); setDrafts(r.data); }
@@ -330,15 +398,6 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
       const res = await communities.promoteDraft(communityId, draftId);
       setDrafts((d) => d.filter((dr) => dr.id !== draftId));
       setProps((p) => [res.data, ...p]);
-    } catch { /* */ }
-  }
-
-  async function castVote(propositionId: string, optionId: string) {
-    if (votedIds.has(propositionId)) return;
-    try {
-      await propositionApi.vote(propositionId, optionId);
-      setVotedIds((s) => new Set(s).add(propositionId));
-      loadProps();
     } catch { /* */ }
   }
 
@@ -395,63 +454,11 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
           ) : props.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">No active votes yet. Promote a draft to start one.</p>
           ) : (
-            props.map((prop) => {
-              const hasVoted = votedIds.has(prop.id);
-              const isActive = prop.status === 'VOTING';
-              const totalVotes = prop.options.reduce((s, o) => s + o.voteCount, 0);
-              return (
-                <Card key={prop.id} className="p-4">
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        {isActive ? <Clock className="w-3.5 h-3.5 text-green-400" /> : <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground" />}
-                        {prop.propositionCode && <span className="text-xs text-muted-foreground font-mono">{prop.propositionCode}</span>}
-                      </div>
-                      <Link href={`/propositions/${prop.id}`} className="hover:underline">
-                        <h4 className="font-medium text-foreground">{prop.title}</h4>
-                      </Link>
-                      <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{prop.content}</p>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <BarChart2 className="w-4 h-4 text-muted-foreground" />
-                      <PostActionsMenu
-                        itemId={prop.id}
-                        kind="post"
-                        contentType="proposition"
-                        isAuthor={useAuthStore.getState().user?.id === prop.author.id}
-                        reportedUserId={prop.author.id}
-                        onHide={() => setProps(p => p.filter(x => x.id !== prop.id))}
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    {prop.options.map((opt) => {
-                      const pct = totalVotes > 0 ? Math.round((opt.voteCount / totalVotes) * 100) : 0;
-                      return (
-                        <div key={opt.id}>
-                          <button disabled={hasVoted || !isActive || !isMember} onClick={() => castVote(prop.id, opt.id)} className="w-full text-left">
-                            <div className="flex items-center justify-between text-sm mb-1">
-                              <span>{opt.text}</span>
-                              {(hasVoted || !isActive) && <span className="text-xs text-muted-foreground">{pct}% · {opt.voteCount}</span>}
-                            </div>
-                            {(hasVoted || !isActive) && (
-                              <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                                <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${pct}%` }} />
-                              </div>
-                            )}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
-                    <span>{totalVotes} votes</span>
-                    {prop.votingEndsAt && isActive && <span>Ends {new Date(prop.votingEndsAt).toLocaleDateString()}</span>}
-                    {!isMember && isActive && <span className="text-yellow-400">Join to vote</span>}
-                  </div>
-                </Card>
-              );
-            })
+            props.map((prop) => (
+              <PropositionCard
+                key={prop.id}
+                proposition={asProposition(prop)}
+              />
           )}
         </div>
       )}
