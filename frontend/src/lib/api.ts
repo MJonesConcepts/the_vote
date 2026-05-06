@@ -734,13 +734,19 @@ export interface CommunityDraft {
   id: string;
   title?: string | null;
   content: string;
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+  category?: string | null;
+  tags?: string[];
   options: unknown;
   allowTextResponse: boolean;
+  isAnonymous?: boolean;
   status: string;
+  isArchived?: boolean;
   communityId: string;
   createdAt: string;
-  author: { id: string; username: string; displayName?: string | null; avatar?: string | null };
-  _count: { yays: number; nays: number };
+  author: { id: string; username: string; displayName?: string | null; avatar?: string | null; isVerified?: boolean };
+  _count: { yays: number; nays: number; comments?: number };
 }
 
 export interface CommunityProposition {
