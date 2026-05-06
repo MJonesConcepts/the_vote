@@ -14,6 +14,8 @@ import { CommunityRightSidebar } from '@/components/layout/CommunityRightSidebar
 import CommunityInviteModal from '@/components/community/CommunityInviteModal';
 import ShareDialog from '@/components/share/ShareDialog';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
+import { DraftCard } from '@/components/feed/DraftCard';
+import type { Draft } from '@/lib/api';
 import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
 import MediaPastePreview from '@/components/media/MediaPastePreview';
 import {
@@ -127,6 +129,34 @@ function AboutPanel({
       </Card>
     </div>
   );
+}
+
+// Adapt CommunityDraft → Draft so DraftCard can render it identically to the home feed
+function asDraft(d: CommunityDraft): Draft {
+  return {
+    id: d.id,
+    type: 'draft',
+    title: d.title ?? '',
+    content: d.content,
+    mediaUrls: d.mediaUrls ?? [],
+    mediaTypes: d.mediaTypes ?? [],
+    category: d.category ?? null,
+    tags: d.tags ?? [],
+    visibility: 'COMMUNITY' as any,
+    isAnonymous: d.isAnonymous ?? false,
+    allowTextResponse: d.allowTextResponse,
+    yayCount: d._count.yays,
+    nayCount: d._count.nays,
+    commentCount: d._count.comments ?? 0,
+    shareCount: 0,
+    hasYayed: false,
+    hasNayed: false,
+    hasBookmarked: false,
+    author: d.author as any,
+    createdAt: d.createdAt,
+    status: d.status,
+    isArchived: d.isArchived ?? false,
+  } as Draft;
 }
 
 // ─── Discussion Tab ───────────────────────────────────────────────────────────
@@ -338,36 +368,21 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
             <p className="text-center text-muted-foreground py-8">No drafts yet.</p>
           ) : (
             drafts.map((draft) => (
-              <Card key={draft.id} className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <Link href={`/drafts/${draft.id}`} className="flex-1 min-w-0 hover:opacity-90 transition-opacity block">
-                    {draft.title && <h4 className="font-medium text-foreground text-sm mb-1">{draft.title}</h4>}
-                    <p className="text-sm text-muted-foreground line-clamp-2">{draft.content}</p>
-                    <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                      <Link href={`/profile/${encodeURIComponent(draft.author.username)}`} onClick={e => e.stopPropagation()} className="hover:underline">{draft.author.displayName ?? draft.author.username}</Link>
-                      <span>{timeAgo(draft.createdAt)}</span>
-                      <span>{draft._count.yays} yays</span>
-                    </div>
-                  </Link>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {canModerate && (
-                      <Button size="sm" variant="ghost" onClick={() => promote(draft.id)} className="text-primary border border-primary/30 hover:bg-primary/5">
-                        <ChevronRight className="w-4 h-4 mr-1" /> Promote
-                      </Button>
-                    )}
-                    <PostActionsMenu
-                      itemId={draft.id}
-                      kind="draft"
-                      contentType="draft"
-                      isAuthor={useAuthStore.getState().user?.id === draft.author.id}
-                      reportedUserId={draft.author.id}
-                      onEdit={() => { window.location.href = `/create?type=draft&edit=${draft.id}&community=${communityId}`; }}
-                      onHide={() => setDrafts(d => d.filter(x => x.id !== draft.id))}
-                      onDeleted={() => setDrafts(d => d.filter(x => x.id !== draft.id))}
-                    />
+              <div key={draft.id}>
+                {canModerate && (
+                  <div className="flex justify-end mb-1">
+                    <Button size="sm" variant="ghost" onClick={() => promote(draft.id)} className="text-primary border border-primary/30 hover:bg-primary/5 text-xs h-7">
+                      <ChevronRight className="w-3.5 h-3.5 mr-1" /> Promote to Proposition
+                    </Button>
                   </div>
-                </div>
-              </Card>
+                )}
+                <DraftCard
+                  draft={asDraft(draft)}
+                  onUpdate={(updated) => setDrafts(prev =>
+                    prev.map(d => d.id === updated.id ? { ...draft, _count: { ...draft._count, yays: updated.yayCount ?? draft._count.yays, nays: updated.nayCount ?? draft._count.nays } } : d)
+                  )}
+                />
+              </div>
             ))
           )}
         </div>
