@@ -411,10 +411,10 @@ export class FeedService {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
     const [postsTotal, primersTotal, draftsTotal, propositionsTotal, adpostsTotal] = await Promise.all([
-      prisma.post.count({ where: { visibility: "PUBLIC" as any, isArchived: false } }),
+      prisma.post.count({ where: { visibility: "PUBLIC" as any, isArchived: false, communityId: null } }),
       prisma.primer.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
-      prisma.draft.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false } }),
-      prisma.proposition.count({ where: { visibility: "PUBLIC" as any } as any }),
+      prisma.draft.count({ where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false, communityId: null } }),
+      prisma.proposition.count({ where: { visibility: "PUBLIC" as any, communityId: null } as any }),
       prisma.adPost.count({ where: { visibility: "PUBLIC" as any, status: "APPROVED" as any } }),
     ]);
 
@@ -423,7 +423,7 @@ export class FeedService {
 
     const [posts, primers, drafts, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
-        where: { visibility: "PUBLIC" as any, isArchived: false },
+        where: { visibility: "PUBLIC" as any, isArchived: false, communityId: null },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
         take: fetchTake,
@@ -435,13 +435,13 @@ export class FeedService {
         take: fetchTake,
       }),
       prisma.draft.findMany({
-        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
+        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false, communityId: null },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
         take: fetchTake,
       }),
       prisma.proposition.findMany({
-        where: { visibility: "PUBLIC" as any } as any,
+        where: { visibility: "PUBLIC" as any, communityId: null } as any,
         include: {
           author: true,
           options: { orderBy: { order: "asc" } },
@@ -496,7 +496,7 @@ export class FeedService {
 
     const [posts, primers, drafts, propositions, adposts] = await Promise.all([
       prisma.post.findMany({
-        where: { visibility: "PUBLIC" as any, isArchived: false },
+        where: { visibility: "PUBLIC" as any, isArchived: false, communityId: null },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
         take: WINDOW,
@@ -508,13 +508,13 @@ export class FeedService {
         take: WINDOW,
       }),
       prisma.draft.findMany({
-        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false },
+        where: { visibility: "PUBLIC" as any, status: "ACTIVE" as any, isArchived: false, communityId: null },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
         take: WINDOW,
       }),
       prisma.proposition.findMany({
-        where: { visibility: "PUBLIC" as any } as any,
+        where: { visibility: "PUBLIC" as any, communityId: null } as any,
         include: {
           author: true,
           options: { orderBy: { order: "asc" } },
