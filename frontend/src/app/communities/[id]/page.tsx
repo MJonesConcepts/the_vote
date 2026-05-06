@@ -459,6 +459,7 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
                 key={prop.id}
                 proposition={asProposition(prop)}
               />
+            ))
           )}
         </div>
       )}
