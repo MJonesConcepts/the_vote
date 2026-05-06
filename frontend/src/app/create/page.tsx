@@ -132,6 +132,7 @@ export default function CreatePage() {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [allowTextResponse, setAllowTextResponse] = useState(false);
   const [votingPeriodDays, setVotingPeriodDays] = useState(42);
+  const [yayThreshold, setYayThreshold] = useState(10);
   const [pastedMedia, setPastedMedia] = useState<PastedMedia | null>(null);
   const [notificationScope, setNotificationScope] = useState<'all' | 'single' | 'multiple'>('single');
   const [notificationTargets, setNotificationTargets] = useState('');
@@ -770,7 +771,7 @@ export default function CreatePage() {
           isAnonymous,
           allowTextResponse,
           votingPeriodDays,
-          ...(communityParam ? { communityId: communityParam } : {}),
+          ...(communityParam ? { communityId: communityParam, yayThreshold } : {}),
         };
         const editingId = contentType === 'draft' ? editingDraftId : editingPrimerId;
         const result = editingId
@@ -1398,7 +1399,7 @@ export default function CreatePage() {
                 <label className="block text-sm font-medium text-foreground">
                   Voting duration
                   <span className="ml-2 text-xs text-muted-foreground font-normal">
-                    How long voting runs once this is promoted to a proposition
+                    How long voting runs once this becomes a proposition
                   </span>
                 </label>
                 <select
@@ -1413,6 +1414,28 @@ export default function CreatePage() {
                   <option value={56}>8 weeks (56 days)</option>
                   <option value={84}>12 weeks (84 days)</option>
                 </select>
+              </div>
+            )}
+
+            {communityParam && (contentType === 'primer' || contentType === 'draft') && (
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-foreground">
+                  Yays needed to become a proposition
+                  <span className="ml-2 text-xs text-muted-foreground font-normal">
+                    How many community yays auto-convert this draft
+                  </span>
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="number"
+                    min={2}
+                    max={500}
+                    value={yayThreshold}
+                    onChange={e => setYayThreshold(Math.max(2, Math.min(500, Number(e.target.value))))}
+                    className="w-28 bg-muted border border-border rounded-xl px-4 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  />
+                  <span className="text-xs text-muted-foreground">yays (min 2, max 500)</span>
+                </div>
               </div>
             )}
 

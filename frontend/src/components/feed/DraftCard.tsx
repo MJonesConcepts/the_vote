@@ -100,7 +100,7 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
     setShareOpen(true);
   };
 
-  const yaysToConvert = 10;
+  const yaysToConvert = localDraft.yayThreshold ?? 10;
 
   const yayCount = safeNum(localDraft.yayCount);
   const nayCount = safeNum(localDraft.nayCount);

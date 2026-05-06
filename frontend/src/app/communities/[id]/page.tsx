@@ -146,6 +146,7 @@ function asDraft(d: CommunityDraft): Draft {
     visibility: 'COMMUNITY' as any,
     isAnonymous: d.isAnonymous ?? false,
     allowTextResponse: d.allowTextResponse,
+    yayThreshold: (d as any).yayThreshold ?? 10,
     yayCount: d._count.yays,
     nayCount: d._count.nays,
     commentCount: d._count.comments ?? 0,

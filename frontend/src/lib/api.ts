@@ -459,6 +459,7 @@ export interface Primer {
   createdAt: string;
   updatedAt?: string;
   allowTextResponse?: boolean;
+  yayThreshold?: number;
 
   author?: User;
   isAnonymous?: boolean;

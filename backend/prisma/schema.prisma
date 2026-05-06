@@ -134,6 +134,7 @@ model Draft {
   isAnonymous       Boolean  @default(false)
   allowTextResponse Boolean  @default(false)
   votingPeriodDays  Int?     @default(42)
+  yayThreshold      Int?     @default(10)
   viewCount         Int      @default(0)
   status            String    @default("ACTIVE")
   isArchived        Boolean   @default(false)

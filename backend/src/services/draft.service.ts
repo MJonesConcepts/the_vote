@@ -48,6 +48,7 @@ export class DraftService {
         isAnonymous: data.isAnonymous || false,
         allowTextResponse: data.allowTextResponse || false,
         votingPeriodDays: data.votingPeriodDays ?? 42,
+        yayThreshold: data.yayThreshold ?? 10,
         ...(data.communityId ? { communityId: data.communityId } : {}),
       },
       include: {
@@ -333,12 +334,13 @@ export class DraftService {
 
     await prisma.nay.deleteMany({ where: { userId, draftId } });
     await prisma.yay.create({ data: { userId, draftId } });
-    const draftForYay = await prisma.draft.findUnique({ where: { id: draftId }, select: { community: { select: { id: true, name: true } } } });
+    const draftForYay = await prisma.draft.findUnique({ where: { id: draftId }, select: { yayThreshold: true, community: { select: { id: true, name: true } } } });
     blockchain.yay(userId, draftId, 'draft', draftForYay?.community ?? undefined);
 
     const yayCount = await prisma.yay.count({ where: { draftId } });
+    const threshold = draftForYay?.yayThreshold ?? config.voting.primerYayThreshold;
 
-    if (yayCount >= config.voting.primerYayThreshold) {
+    if (yayCount >= threshold) {
       const proposition = await this.convertDraftToProposition(draftId);
       return {
         yayed: true,
@@ -352,10 +354,12 @@ export class DraftService {
   }
 
   async convertToProposition(draftId: string): Promise<{ converted: true; propositionId: string }> {
+    const draft = await prisma.draft.findUnique({ where: { id: draftId }, select: { yayThreshold: true } });
+    const threshold = draft?.yayThreshold ?? config.voting.primerYayThreshold;
     const yayCount = await prisma.yay.count({ where: { draftId } });
-    if (yayCount < config.voting.primerYayThreshold) {
+    if (yayCount < threshold) {
       throw new AppError(
-        `Draft needs at least ${config.voting.primerYayThreshold} yays before conversion`,
+        `Draft needs at least ${threshold} yays before conversion`,
         400
       );
     }
