@@ -263,10 +263,7 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
   const [props, setProps] = useState<CommunityProposition[]>([]);
   const [loadingDrafts, setLoadingDrafts] = useState(true);
   const [loadingProps, setLoadingProps] = useState(true);
-  const [showDraftForm, setShowDraftForm] = useState(false);
-  const [draftForm, setDraftForm] = useState({ title: '', content: '', options: 'Yes\nNo\nUnsure' });
   const [submitting, setSubmitting] = useState(false);
-  const [draftPastedMedia, setDraftPastedMedia] = useState<PastedMedia | null>(null);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
 
   const loadDrafts = useCallback(async () => {
@@ -283,25 +280,6 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
 
   useEffect(() => { loadDrafts(); loadProps(); }, [loadDrafts, loadProps]);
 
-  async function submitDraft(e: React.FormEvent) {
-    e.preventDefault();
-    if (!draftForm.content.trim() && !draftPastedMedia) return;
-    setSubmitting(true);
-    try {
-      const options = draftForm.options.split('\n').map((s) => s.trim()).filter(Boolean);
-      const res = await communities.createDraft(communityId, {
-        title: draftForm.title.trim() || undefined,
-        content: draftForm.content.trim(),
-        options: options.length >= 2 ? options : undefined,
-        ...(draftPastedMedia ? { mediaUrls: [draftPastedMedia.url], mediaTypes: [draftPastedMedia.type === 'image' ? 'image/url' : draftPastedMedia.type === 'video' ? 'video/url' : 'embed/url'] } : {}),
-      });
-      setDrafts((d) => [res.data, ...d]);
-      setDraftForm({ title: '', content: '', options: 'Yes\nNo\nUnsure' });
-      setDraftPastedMedia(null);
-      setShowDraftForm(false);
-    } catch { /* */ }
-    finally { setSubmitting(false); }
-  }
 
   async function promote(draftId: string) {
     try {
@@ -334,37 +312,11 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
       {draftTab === 'drafts' && (
         <div className="space-y-4">
           {isMember && (
-            showDraftForm ? (
-              <Card className="p-4">
-                <form onSubmit={submitDraft} className="space-y-3">
-                  <Input placeholder="Title (optional)" value={draftForm.title} onChange={(e) => setDraftForm((f) => ({ ...f, title: e.target.value }))} />
-                  <textarea required placeholder="Describe the issue or proposal..." rows={3} value={draftForm.content}
-                    onChange={(e) => setDraftForm((f) => ({ ...f, content: e.target.value }))}
-                    onPaste={(e) => {
-                      const text = e.clipboardData.getData('text/plain').trim();
-                      const media = detectMedia(text);
-                      if (media) { e.preventDefault(); setDraftPastedMedia(media); }
-                    }}
-                    className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none" />
-                  {draftPastedMedia && (
-                    <MediaPastePreview media={draftPastedMedia} onRemove={() => setDraftPastedMedia(null)} />
-                  )}
-                  <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Vote options (one per line)</label>
-                    <textarea rows={3} value={draftForm.options} onChange={(e) => setDraftForm((f) => ({ ...f, options: e.target.value }))}
-                      className="w-full rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none" />
-                  </div>
-                  <div className="flex gap-2 justify-end">
-                    <Button type="button" variant="ghost" size="sm" onClick={() => setShowDraftForm(false)}>Cancel</Button>
-                    <Button type="submit" size="sm" isLoading={submitting}>Submit Draft</Button>
-                  </div>
-                </form>
-              </Card>
-            ) : (
-              <Button variant="ghost" size="sm" onClick={() => setShowDraftForm(true)} className="w-full border border-dashed border-border">
+            <Link href={`/create?type=draft&community=${communityId}`}>
+              <Button variant="ghost" size="sm" className="w-full border border-dashed border-border">
                 <Plus className="w-4 h-4 mr-1" /> Propose an issue
               </Button>
-            )
+            </Link>
           )}
           {loadingDrafts ? (
             <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-24 bg-muted/40 rounded-xl animate-pulse" />)}</div>

@@ -375,7 +375,8 @@ export class CommunityService {
     allowTextResponse?: boolean;
   }) {
     await this.assertMember(communityId, userId);
-    return prisma.draft.create({
+    const community = await prisma.community.findUnique({ where: { id: communityId }, select: { id: true, name: true } });
+    const draft = await prisma.draft.create({
       data: {
         authorId: userId,
         communityId,
@@ -390,6 +391,8 @@ export class CommunityService {
         _count: { select: { yays: true, nays: true } },
       },
     });
+    if (community) blockchain.draftCreated(draft.id, userId, draft.title || draft.id, community);
+    return draft;
   }
 
   async promoteDraft(communityId: string, userId: string, draftId: string) {
@@ -448,6 +451,14 @@ export class CommunityService {
 
       return proposition;
     });
+  }
+
+  // Called after transaction to record blockchain (can't call inside tx)
+  async promoteDraftAndRecord(communityId: string, userId: string, draftId: string) {
+    const proposition = await this.promoteDraft(communityId, userId, draftId);
+    const community = await prisma.community.findUnique({ where: { id: communityId }, select: { id: true, name: true } });
+    if (community) blockchain.propositionCreated(proposition.id, proposition.authorId, proposition.title, community);
+    return proposition;
   }
 
   async getPropositions(communityId: string, userId: string, page = 1, limit = 20) {

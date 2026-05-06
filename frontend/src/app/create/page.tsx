@@ -75,6 +75,7 @@ export default function CreatePage() {
   const [typeParam, setTypeParam] = useState<string | null>(null);
   const [mediaLinkParam, setMediaLinkParam] = useState<string | null>(null);
   const [editParam, setEditParam] = useState<string | null>(null);
+  const [communityParam, setCommunityParam] = useState<string | null>(null);
   const [paramsReady, setParamsReady] = useState(false);
 
   // Read URL params on the client to avoid static export failures.
@@ -84,6 +85,7 @@ export default function CreatePage() {
     setTypeParam(sp.get('type'));
     setMediaLinkParam(sp.get('mediaLink'));
     setEditParam(sp.get('edit'));
+    setCommunityParam(sp.get('community'));
     setParamsReady(true);
   }, []);
 
@@ -110,7 +112,8 @@ export default function CreatePage() {
     return 'post';
   };
 
-  const initialType = normalizeType(typeParam, isSuperuser);
+  // Community mode forces draft type
+  const initialType = communityParam ? 'draft' : normalizeType(typeParam, isSuperuser);
 
   const [contentType, setContentType] = useState<ContentType>(initialType);
   const [title, setTitle] = useState('');
@@ -767,13 +770,18 @@ export default function CreatePage() {
           isAnonymous,
           allowTextResponse,
           votingPeriodDays,
+          ...(communityParam ? { communityId: communityParam } : {}),
         };
         const editingId = contentType === 'draft' ? editingDraftId : editingPrimerId;
         const result = editingId
           ? await service.update(editingId, payload as any)
           : await service.create(payload as any);
 
-        router.push(contentType === 'draft' ? `/drafts/${result.data.id}` : `/primers/${result.data.id}`);
+        if (communityParam) {
+          router.push(`/communities/${communityParam}?tab=votes`);
+        } else {
+          router.push(contentType === 'draft' ? `/drafts/${result.data.id}` : `/primers/${result.data.id}`);
+        }
         return;
       }
 
@@ -879,7 +887,15 @@ export default function CreatePage() {
               ? 'Write the memo...'
               : 'Explain what the community should vote on...';
 
-  const typeOptions = isSuperuser
+  // Community mode: only allow draft, no adpost
+  const typeOptions = communityParam ? [
+    {
+      value: 'draft' as ContentType,
+      label: 'Community Draft',
+      icon: Lightbulb,
+      desc: 'Propose an issue for the community to vote on.',
+    },
+  ] : isSuperuser
       ? [
         {
           value: 'public_service' as ContentType,
@@ -946,8 +962,15 @@ export default function CreatePage() {
     <div className="h-full overflow-y-auto py-4">
       <div className="max-w-2xl mx-auto">
         <Card className="p-8">
-          {/* Type selector */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-1 bg-muted/50 rounded-xl mb-8">
+          {/* Community context banner */}
+          {communityParam && (
+            <div className="mb-6 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-sm text-primary font-medium">
+              Creating a draft for this community — it will appear in the community's Vote System, not your home feed.
+            </div>
+          )}
+
+          {/* Type selector — hidden in community mode (only one option) */}
+          <div className={`grid grid-cols-2 md:grid-cols-3 gap-2 p-1 bg-muted/50 rounded-xl mb-8 ${communityParam ? 'hidden' : ''}`}>
             {typeOptions.map((option) => {
               const Icon = option.icon;
               return (
