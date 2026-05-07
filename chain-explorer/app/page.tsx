@@ -126,7 +126,7 @@ export default function ChainExplorer() {
             {nodeCount && (
               <Link href="/nodes" className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">
                 <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-                {nodeCount.online} node{nodeCount.online !== 1 ? 's' : ''} online · {nodeCount.total} total
+                {nodeCount.online} node{nodeCount.online !== 1 ? 's' : ''} healthy · {nodeCount.total} total
               </Link>
             )}
             {verify && (
@@ -160,7 +160,7 @@ export default function ChainExplorer() {
               <p className="text-xs text-gray-500 mb-1">Verification Nodes</p>
               <p className="text-2xl font-bold text-blue-600">
                 {nodeCount ? nodeCount.online : '—'}
-                <span className="text-sm font-normal text-gray-400 ml-1">online</span>
+                <span className="text-sm font-normal text-gray-400 ml-1">healthy</span>
               </p>
               <p className="text-xs text-blue-500 group-hover:underline mt-1">
                 {nodeCount ? `${nodeCount.total} total →` : ''}
