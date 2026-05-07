@@ -21,7 +21,7 @@ export async function generateMetadata(
       title,
       description: excerpt || `${author} shared a post on Iswi, Africa's civic engagement platform.`,
       openGraph: {
-        title: `${title} — Iswi`,
+        title: `${title} | Iswi`,
         description: excerpt,
         url: `https://home.iswi.co.za/posts/${params.id}`,
         type: 'article',
