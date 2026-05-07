@@ -11,7 +11,7 @@ const HEALTHY_MS: Record<string, number> = {
 
 type NodeRow = {
   id: string; nodeId: string; computeType: string; region: string;
-  ipPrefix: string; version: string; lastSeen: Date; firstSeen: Date;
+  ipPrefix: string; ipAddress: string; version: string; lastSeen: Date; firstSeen: Date;
 };
 
 function isHealthy(lastSeen: Date, computeType: string): boolean {
@@ -87,8 +87,8 @@ router.post('/heartbeat', async (req: Request, res: Response) => {
 
   await prisma.node.upsert({
     where:  { nodeId },
-    update: { lastSeen: new Date(), ipPrefix: prefix, region, version: version ?? '1.0.0' },
-    create: { nodeId, computeType, region, ipPrefix: prefix, version: version ?? '1.0.0' },
+    update: { lastSeen: new Date(), ipPrefix: prefix, ipAddress: ip, region, version: version ?? '1.0.0' },
+    create: { nodeId, computeType, region, ipPrefix: prefix, ipAddress: ip, version: version ?? '1.0.0' },
   });
 
   res.json({ success: true, data: { ok: true } });
@@ -112,6 +112,7 @@ router.get('/', async (_req: Request, res: Response) => {
       computeType: n.computeType,
       region:      n.region,
       ipPrefix:    n.ipPrefix,
+      ipAddress:   n.ipAddress,
       version:     n.version,
       healthy:     isHealthy(n.lastSeen, n.computeType),
       firstSeen:   n.firstSeen,

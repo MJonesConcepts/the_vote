@@ -11,6 +11,7 @@ type Node = {
   computeType: 'mobile' | 'desktop' | 'datacenter';
   region: string;
   ipPrefix: string;
+  ipAddress: string;
   version: string;
   healthy: boolean;
   firstSeen: string;
@@ -141,11 +142,13 @@ export default function NodesPage() {
                     <td className="px-4 py-3 max-w-[110px]">
                       <div className="group relative">
                         <span className="font-mono text-xs text-gray-500 block truncate cursor-default">
-                          {n.ipPrefix.slice(0, 8)}…
-                        </span>
-                        <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden group-hover:block z-20 bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg">
                           {n.ipPrefix}
-                        </div>
+                        </span>
+                        {n.ipAddress && (
+                          <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden group-hover:block z-20 bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg">
+                            {n.ipAddress}
+                          </div>
+                        )}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-gray-500">{n.version}</td>
