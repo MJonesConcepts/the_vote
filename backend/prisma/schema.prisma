@@ -882,3 +882,14 @@ model CommunityMember {
 
   @@unique([communityId, userId])
 }
+
+model Node {
+  id          String   @id @default(cuid())
+  nodeId      String   @unique
+  computeType String   // "mobile" | "desktop" | "datacenter"
+  region      String   @default("Unknown")
+  ipPrefix    String   @default("")
+  lastSeen    DateTime @default(now())
+  firstSeen   DateTime @default(now())
+  version     String   @default("1.0.0")
+}

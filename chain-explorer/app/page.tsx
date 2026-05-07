@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 
 const CHAIN_URL = process.env.NEXT_PUBLIC_CHAIN_URL || 'http://localhost:4444';
+const API_URL   = process.env.NEXT_PUBLIC_API_URL   || 'http://localhost:3001/api/v1';
 
 type Block = {
   index: number;
@@ -56,6 +57,7 @@ export default function ChainExplorer() {
   const [blocks, setBlocks]         = useState<Block[]>([]);
   const [stats, setStats]           = useState<Stats | null>(null);
   const [verify, setVerify]         = useState<VerifyResult | null>(null);
+  const [nodeCount, setNodeCount]   = useState<{ total: number; online: number } | null>(null);
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState<string | null>(null);
   const [page, setPage]             = useState(1);
@@ -73,10 +75,11 @@ export default function ChainExplorer() {
       const params = new URLSearchParams({ page: String(page), limit: '20' });
       if (search) params.set('search', search);
       if (typeFilter !== 'ALL') params.set('type', typeFilter);
-      const [chainRes, statsRes, verifyRes] = await Promise.all([
+      const [chainRes, statsRes, verifyRes, nodeRes] = await Promise.all([
         fetch(`${CHAIN_URL}/chain?${params}`),
         fetch(`${CHAIN_URL}/stats`),
         fetch(`${CHAIN_URL}/verify`),
+        fetch(`${API_URL}/nodes/count`),
       ]);
       if (!chainRes.ok) throw new Error('unreachable');
       const chain = await chainRes.json();
@@ -84,6 +87,7 @@ export default function ChainExplorer() {
       setTotalPages(chain.totalPages);
       if (statsRes.ok)  setStats(await statsRes.json());
       if (verifyRes.ok) setVerify(await verifyRes.json());
+      if (nodeRes.ok) { const nj = await nodeRes.json(); setNodeCount(nj.data); }
       setError(null);
     } catch {
       setError('Cannot reach blockchain node — it may be offline.');
@@ -118,12 +122,20 @@ export default function ChainExplorer() {
               <p className="text-xs text-gray-500">chain.iswi.co.za — public audit ledger</p>
             </div>
           </div>
-          {verify && (
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium shrink-0 ${verify.valid ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
-              <span className={`w-2 h-2 rounded-full shrink-0 ${verify.valid ? 'bg-emerald-500' : 'bg-red-500'}`} />
-              {verify.valid ? `Chain valid · ${verify.length} blocks` : `TAMPERED at block ${verify.tampered}`}
-            </div>
-          )}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+            {nodeCount && (
+              <Link href="/nodes" className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">
+                <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                {nodeCount.online} node{nodeCount.online !== 1 ? 's' : ''} online · {nodeCount.total} total
+              </Link>
+            )}
+            {verify && (
+              <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${verify.valid ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+                <span className={`w-2 h-2 rounded-full shrink-0 ${verify.valid ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                {verify.valid ? `Chain valid · ${verify.length} blocks` : `TAMPERED at block ${verify.tampered}`}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -131,7 +143,7 @@ export default function ChainExplorer() {
 
         {/* Stats */}
         {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
             {[
               { label: 'Total Blocks',  value: stats.totalBlocks.toLocaleString() },
               { label: 'Total Votes',   value: (stats.byType.find(b => b.type === 'VOTE')?.count ?? 0).toLocaleString() },
@@ -143,6 +155,17 @@ export default function ChainExplorer() {
                 <p className="text-2xl font-bold text-emerald-600">{value}</p>
               </div>
             ))}
+            {/* Node count — links to full node list */}
+            <Link href="/nodes" className="bg-white border border-blue-200 rounded-xl p-4 hover:border-blue-400 transition-colors group">
+              <p className="text-xs text-gray-500 mb-1">Verification Nodes</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {nodeCount ? nodeCount.online : '—'}
+                <span className="text-sm font-normal text-gray-400 ml-1">online</span>
+              </p>
+              <p className="text-xs text-blue-500 group-hover:underline mt-1">
+                {nodeCount ? `${nodeCount.total} total →` : ''}
+              </p>
+            </Link>
           </div>
         )}
 

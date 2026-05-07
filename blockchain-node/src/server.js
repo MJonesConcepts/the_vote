@@ -368,4 +368,16 @@ app.listen(PORT, () => {
   console.log(`   DB      : ${DB_PATH}`);
   console.log(`   Chain   : ${db.prepare('SELECT COUNT(*) as n FROM blocks').get().n} blocks`);
   console.log(`   Merkle  : enabled\n`);
+
+  // Register this server node and keep it alive
+  const API_URL = process.env.API_URL || 'http://localhost:3001/api/v1';
+  const NODE_ID = `datacenter-${require('os').hostname()}`;
+  const tz      = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const heartbeat = () => fetch(`${API_URL}/nodes/heartbeat`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nodeId: NODE_ID, computeType: 'datacenter', version: '2.0.0', timezone: tz }),
+  }).catch(() => {});
+  heartbeat();
+  setInterval(heartbeat, 5 * 60 * 1000);
 });

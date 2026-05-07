@@ -22,7 +22,12 @@ export class SyncManager {
     this._lastError = null;
   }
 
-  setUserId(id) { this._userId = id; }
+  setUserId(id) {
+    this._userId = id;
+    // If a sync is already running it will pick up the new userId when it checks
+    // _syncMyRecords; if not, schedule an immediate sync so records load right away.
+    if (!this._syncing) this.syncNow();
+  }
   isSyncing()   { return this._syncing; }
   getLastError() { return this._lastError; }
 

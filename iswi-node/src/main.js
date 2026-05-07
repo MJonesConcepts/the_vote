@@ -1,5 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage } from 'electron';
 import path from 'path';
+import fs from 'fs';
+import { randomUUID } from 'crypto';
 import { fileURLToPath } from 'url';
 import { ChainStore }    from './chain-store.js';
 import { Verifier }      from './verifier.js';
@@ -14,6 +16,30 @@ const isDev      = process.argv.includes('--dev');
 const API_URL      = isDev ? 'http://localhost:3001/api/v1'       : 'https://api.iswi.co.za/api/v1';
 const CHAIN_URL    = isDev ? 'http://localhost:4444'               : 'https://api.iswi.co.za/blockchain';
 const EXPLORER_URL = isDev ? 'http://localhost:3002'               : 'https://chain.iswi.co.za';
+
+// ── Node identity ─────────────────────────────────────────────────────────────
+function getOrCreateNodeId() {
+  const file = path.join(app.getPath('userData'), 'node-id.json');
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')).nodeId; } catch { /* new node */ }
+  const nodeId = randomUUID();
+  fs.writeFileSync(file, JSON.stringify({ nodeId }));
+  return nodeId;
+}
+
+async function sendNodeHeartbeat() {
+  try {
+    await fetch(`${API_URL}/nodes/heartbeat`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nodeId:      getOrCreateNodeId(),
+        computeType: 'desktop',
+        version:     app.getVersion(),
+        timezone:    Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
+    });
+  } catch { /* silent — server may be unreachable */ }
+}
 
 // ── Singletons ────────────────────────────────────────────────────────────────
 const chainStore  = new ChainStore(path.join(app.getPath('userData'), 'chain.db'));
@@ -74,8 +100,16 @@ app.whenReady().then(async () => {
   createWindow();
   createTray();
 
+  // Restore persisted userId so the first sync fetches user records
+  const persistedUser = authStore.getUser();
+  if (persistedUser) syncManager.setUserId(persistedUser.id);
+
   // Start background sync
   await syncManager.start();
+
+  // Register this node and keep heartbeat alive
+  sendNodeHeartbeat();
+  setInterval(sendNodeHeartbeat, 5 * 60 * 1000);
 
   // Auto-update check (production only)
   if (!isDev) autoUpdater.checkForUpdatesAndNotify();
