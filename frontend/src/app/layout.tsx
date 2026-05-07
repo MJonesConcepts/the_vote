@@ -46,16 +46,83 @@ const robotoMono = localFont({
   display: 'swap',
 });
 
+const BASE_URL = 'https://home.iswi.co.za';
+
 export const metadata: Metadata = {
-  title: 'Iswi',
-  description: 'A social platform for civic engagement, voting, and meaningful discourse.',
-  keywords: ['voting', 'democracy', 'social media', 'civic engagement', 'polls'],
-  icons: {
-    icon: [
-      { url: '/icons/iswi_icon_50.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icons/iswi_icon_50.png', media: '(prefers-color-scheme: dark)' },
+  metadataBase: new URL(BASE_URL),
+
+  title: {
+    default: 'Iswi — Your Voice, On the Record',
+    template: '%s | Iswi',
+  },
+  description:
+    'Iswi is Africa\'s civic engagement platform. Debate issues, vote on propositions, and hold decisions accountable — every vote cryptographically anchored to a transparent public blockchain.',
+  keywords: [
+    'civic engagement', 'voting', 'democracy', 'South Africa', 'Africa',
+    'propositions', 'community', 'transparent governance', 'blockchain voting',
+    'civic tech', 'social platform', 'public discourse', 'iswi', 'isiZulu',
+    'online voting', 'civic participation', 'accountability', 'public policy',
+  ],
+  authors: [{ name: 'Iswi', url: BASE_URL }],
+  creator: 'Iswi',
+  publisher: 'Iswi',
+
+  openGraph: {
+    type: 'website',
+    locale: 'en_ZA',
+    url: BASE_URL,
+    siteName: 'Iswi',
+    title: 'Iswi — Your Voice, On the Record',
+    description:
+      'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable — every action recorded on a transparent public blockchain.',
+    images: [
+      {
+        url: '/share/desktop_ui.png',
+        width: 1280,
+        height: 800,
+        alt: 'Iswi — civic engagement platform',
+      },
     ],
   },
+
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Iswi — Your Voice, On the Record',
+    description: 'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable on-chain.',
+    images: ['/share/desktop_ui.png'],
+    creator: '@iswiplatform',
+    site: '@iswiplatform',
+  },
+
+  icons: {
+    icon: '/icons/iswi_icon_50.png',
+    shortcut: '/icons/iswi_icon_50.png',
+    apple: '/icons/iswi_icon_50.png',
+  },
+
+  manifest: '/manifest.json',
+
+  alternates: {
+    canonical: BASE_URL,
+    languages: {
+      'en-ZA': BASE_URL,
+      'en': BASE_URL,
+    },
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+
+  category: 'civic technology',
 };
 
 export default function RootLayout({
@@ -63,9 +130,34 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Iswi',
+    alternateName: ['Iswi Platform', 'iswi.co.za'],
+    url: BASE_URL,
+    description: 'Africa\'s civic engagement platform for transparent voting and public discourse.',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/search?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Iswi',
+      url: BASE_URL,
+      logo: { '@type': 'ImageObject', url: `${BASE_URL}/icons/iswi_logo.png` },
+      sameAs: ['https://iswi.africa', 'https://iswi.co.za'],
+    },
+  };
+
   return (
     <html lang="en">
       <body className={`${roboto.variable} ${robotoMono.variable} bg-background text-foreground`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         {/* Wrap everything with QueryProvider */}
         <QueryProvider>
           <GlobalCallListener />
