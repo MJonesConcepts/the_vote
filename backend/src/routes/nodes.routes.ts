@@ -3,38 +3,63 @@ import prisma from '../config/database.js';
 
 const router = Router();
 
-const ONLINE_MS = 6 * 60 * 1000; // 6 minutes — heartbeat is every 5 min
+const ONLINE_MS = 6 * 60 * 1000;
+
+type NodeRow = {
+  id: string; nodeId: string; computeType: string; region: string;
+  ipPrefix: string; version: string; lastSeen: Date; firstSeen: Date;
+};
 
 function isOnline(lastSeen: Date): boolean {
   return Date.now() - new Date(lastSeen).getTime() < ONLINE_MS;
 }
 
-function regionFromTimezone(tz: string): string {
-  const continent = (tz ?? '').split('/')[0];
-  const map: Record<string, string> = {
-    Africa: 'Africa', America: 'Americas', Antarctica: 'Antarctica',
-    Asia: 'Asia', Atlantic: 'Atlantic', Australia: 'Oceania',
-    Europe: 'Europe', Indian: 'Indian Ocean', Pacific: 'Oceania',
-    US: 'Americas', Canada: 'Americas', Arctic: 'Arctic',
-  };
-  return map[continent] ?? 'Unknown';
+function extractIp(raw: string): string {
+  return raw.replace(/^::ffff:/, '').split(',')[0].trim();
 }
 
 function ipPrefix(raw: string): string {
-  const ip = raw.replace(/^::ffff:/, '').split(',')[0].trim();
+  const ip = extractIp(raw);
   const parts = ip.split('.');
   if (parts.length >= 4) return `${parts[0]}.${parts[1]}.*.*`;
-  // IPv6 — show first group only
   return ip.split(':').slice(0, 2).join(':') + ':…';
+}
+
+function isPrivateIp(ip: string): boolean {
+  return (
+    ip === '127.0.0.1' || ip === '::1' || ip === 'localhost' ||
+    ip.startsWith('10.') || ip.startsWith('192.168.') ||
+    ip.startsWith('172.16.') || ip.startsWith('172.17.') ||
+    ip.startsWith('172.18.') || ip.startsWith('172.31.')
+  );
+}
+
+async function geolocateIp(ip: string): Promise<string> {
+  if (!ip || isPrivateIp(ip)) return 'Unknown';
+  try {
+    const res = await fetch(
+      `http://ip-api.com/json/${ip}?fields=status,country,regionName,countryCode`,
+      { signal: AbortSignal.timeout(3000) }
+    );
+    const data = await res.json() as {
+      status: string; country: string; regionName: string; countryCode: string;
+    };
+    if (data.status !== 'success') return 'Unknown';
+    if (data.countryCode === 'US') return `${data.regionName}, USA`;
+    if (data.countryCode === 'CA') return `${data.regionName}, Canada`;
+    return data.country || 'Unknown';
+  } catch {
+    return 'Unknown';
+  }
 }
 
 // POST /api/v1/nodes/heartbeat  (no auth — open to all linc nodes)
 router.post('/heartbeat', async (req: Request, res: Response) => {
-  const { nodeId, computeType, version, timezone } = req.body as {
+  const { nodeId, computeType, version, region: explicitRegion } = req.body as {
     nodeId: string;
     computeType: string;
     version?: string;
-    timezone?: string;
+    region?: string;
   };
 
   if (!nodeId || !computeType) {
@@ -48,9 +73,12 @@ router.post('/heartbeat', async (req: Request, res: Response) => {
     return;
   }
 
-  const rawIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '';
+  const rawIp  = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '';
+  const ip     = extractIp(rawIp);
   const prefix = ipPrefix(rawIp);
-  const region = timezone ? regionFromTimezone(timezone) : 'Unknown';
+
+  // Use explicit region if provided (e.g. datacenter nodes), otherwise geolocate
+  const region = explicitRegion ?? await geolocateIp(ip);
 
   await prisma.node.upsert({
     where:  { nodeId },
@@ -64,7 +92,7 @@ router.post('/heartbeat', async (req: Request, res: Response) => {
 // GET /api/v1/nodes/count
 router.get('/count', async (_req: Request, res: Response) => {
   const nodes = await prisma.node.findMany({ select: { lastSeen: true } });
-  const online  = nodes.filter((n: { lastSeen: Date }) => isOnline(n.lastSeen)).length;
+  const online = nodes.filter((n: { lastSeen: Date }) => isOnline(n.lastSeen)).length;
   res.json({ success: true, data: { total: nodes.length, online, offline: nodes.length - online } });
 });
 
@@ -73,9 +101,9 @@ router.get('/', async (_req: Request, res: Response) => {
   const nodes = await prisma.node.findMany({ orderBy: { lastSeen: 'desc' } });
   res.json({
     success: true,
-    data: nodes.map((n: { id: string; nodeId: string; computeType: string; region: string; ipPrefix: string; version: string; lastSeen: Date; firstSeen: Date }) => ({
+    data: nodes.map((n: NodeRow) => ({
       id:          n.id,
-      nodeId:      n.nodeId.slice(0, 8) + '…',  // truncate for privacy
+      nodeId:      n.nodeId.slice(0, 8) + '…',
       computeType: n.computeType,
       region:      n.region,
       ipPrefix:    n.ipPrefix,
