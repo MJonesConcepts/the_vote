@@ -372,7 +372,7 @@ app.listen(PORT, () => {
 
   // Register this server node and keep it alive
   const API_URL = process.env.API_URL || 'http://localhost:3001/api/v1';
-  const NODE_ID = `datacenter-${os.hostname()}`;
+  const NODE_ID = 'datacenter-iswi-vps';
   const heartbeat = () => fetch(`${API_URL}/nodes/heartbeat`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
