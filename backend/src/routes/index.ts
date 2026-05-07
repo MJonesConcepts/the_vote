@@ -19,6 +19,7 @@ import adPostRoutes from './adpost.routes.js';
 import reportRoutes from './report.routes.js';
 import presenceRoutes from './presence.routes.js';
 import communityRoutes from './community.routes.js';
+import nodeRoutes from './nodes.routes.js';
 
 const router = Router();
 
@@ -52,5 +53,6 @@ router.use('/adposts', adPostRoutes);
 router.use('/reports', reportRoutes);
 router.use('/presence', presenceRoutes);
 router.use('/communities', communityRoutes);
+router.use('/nodes', nodeRoutes);
 
 export default router;

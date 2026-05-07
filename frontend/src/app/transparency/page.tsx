@@ -210,6 +210,7 @@ export default function TransparencyPage() {
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [verify, setVerify] = useState<VerifyResult | null>(null);
+  const [nodeCount, setNodeCount] = useState<{ total: number; online: number } | null>(null);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [showMine, setShowMine] = useState(false);
@@ -289,12 +290,14 @@ export default function TransparencyPage() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const [sRes, vRes] = await Promise.all([
+      const [sRes, vRes, nRes] = await Promise.all([
         fetch(`${CHAIN_URL}/stats`),
         fetch(`${CHAIN_URL}/verify`),
+        fetch(`${API_URL}/nodes/count`),
       ]);
       if (sRes.ok) setStats(await sRes.json());
       if (vRes.ok) setVerify(await vRes.json());
+      if (nRes.ok) { const nj = await nRes.json(); setNodeCount(nj.data); }
     } catch { /* offline */ }
   }, []);
 
@@ -397,6 +400,17 @@ export default function TransparencyPage() {
               <strong className="text-foreground">{b.count}</strong> {TYPE_LABELS[b.type] ?? b.type}s
             </span>
           ))}
+          {nodeCount && (
+            <a
+              href="https://chain.iswi.co.za/nodes"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-medium"
+            >
+              <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
+              {nodeCount.online} node{nodeCount.online !== 1 ? 's' : ''} online
+            </a>
+          )}
           {verify && (
             <span className={`ml-auto flex items-center gap-1 font-medium ${verify.valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               {verify.valid
