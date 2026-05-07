@@ -57,7 +57,7 @@ export default function NodesPage() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="border-b border-gray-200 bg-white sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
           <Link href="/" className="text-gray-500 hover:text-gray-900 text-sm">← Explorer</Link>
           <div>
             <h1 className="font-bold text-lg leading-none">Verification Nodes</h1>
@@ -77,7 +77,7 @@ export default function NodesPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-8">
+      <main className="max-w-7xl mx-auto px-4 py-8">
         <p className="text-sm text-gray-600 mb-6">
           Each node independently downloads and cryptographically verifies the full block header chain.
           The more nodes there are, the harder it becomes to tamper with any historical record undetected.
@@ -122,14 +122,32 @@ export default function NodesPage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-gray-600">{n.nodeId}</td>
+                    <td className="px-4 py-3 max-w-[120px]">
+                      <div className="group relative">
+                        <span className="font-mono text-xs text-gray-600 block truncate cursor-default" title={n.nodeId}>
+                          {n.nodeId}
+                        </span>
+                        <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden group-hover:block z-20 bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg">
+                          {n.nodeId}
+                        </div>
+                      </div>
+                    </td>
                     <td className="px-4 py-3">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TYPE_COLOURS[n.computeType] ?? 'bg-gray-100 text-gray-700'}`}>
                         {TYPE_LABELS[n.computeType] ?? n.computeType}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-gray-700">{n.region}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-gray-500">{n.ipPrefix}</td>
+                    <td className="px-4 py-3 max-w-[110px]">
+                      <div className="group relative">
+                        <span className="font-mono text-xs text-gray-500 block truncate cursor-default" title={n.ipPrefix}>
+                          {n.ipPrefix}
+                        </span>
+                        <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden group-hover:block z-20 bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg">
+                          {n.ipPrefix}
+                        </div>
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-gray-500">{n.version}</td>
                     <td className="px-4 py-3 text-gray-400">{new Date(n.firstSeen).toLocaleDateString()}</td>
                   </tr>
