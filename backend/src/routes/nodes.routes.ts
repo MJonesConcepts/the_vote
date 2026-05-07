@@ -3,7 +3,7 @@ import prisma from '../config/database.js';
 
 const router = Router();
 
-const ONLINE_MS = 6 * 60 * 1000;
+const ONLINE_MS = 10 * 60 * 1000; // 10 min threshold — heartbeat is every 6 min
 
 type NodeRow = {
   id: string; nodeId: string; computeType: string; region: string;
