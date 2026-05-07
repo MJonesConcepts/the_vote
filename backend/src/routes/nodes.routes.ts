@@ -3,15 +3,20 @@ import prisma from '../config/database.js';
 
 const router = Router();
 
-const ONLINE_MS = 10 * 60 * 1000; // 10 min threshold — heartbeat is every 6 min
+const HEALTHY_MS: Record<string, number> = {
+  datacenter: 15 * 60 * 1000,      // 15 min  — server should always be up
+  desktop:    3 * 60 * 60 * 1000,  // 3 hours — user may close laptop
+  mobile:     3 * 60 * 60 * 1000,  // 3 hours — same as desktop
+};
 
 type NodeRow = {
   id: string; nodeId: string; computeType: string; region: string;
   ipPrefix: string; version: string; lastSeen: Date; firstSeen: Date;
 };
 
-function isOnline(lastSeen: Date): boolean {
-  return Date.now() - new Date(lastSeen).getTime() < ONLINE_MS;
+function isHealthy(lastSeen: Date, computeType: string): boolean {
+  const threshold = HEALTHY_MS[computeType] ?? HEALTHY_MS.desktop;
+  return Date.now() - new Date(lastSeen).getTime() < threshold;
 }
 
 function extractIp(raw: string): string {
@@ -91,9 +96,9 @@ router.post('/heartbeat', async (req: Request, res: Response) => {
 
 // GET /api/v1/nodes/count
 router.get('/count', async (_req: Request, res: Response) => {
-  const nodes = await prisma.node.findMany({ select: { lastSeen: true } });
-  const online = nodes.filter((n: { lastSeen: Date }) => isOnline(n.lastSeen)).length;
-  res.json({ success: true, data: { total: nodes.length, online, offline: nodes.length - online } });
+  const nodes = await prisma.node.findMany({ select: { lastSeen: true, computeType: true } });
+  const healthy = nodes.filter((n: { lastSeen: Date; computeType: string }) => isHealthy(n.lastSeen, n.computeType)).length;
+  res.json({ success: true, data: { total: nodes.length, online: healthy, offline: nodes.length - healthy } });
 });
 
 // GET /api/v1/nodes
@@ -108,7 +113,7 @@ router.get('/', async (_req: Request, res: Response) => {
       region:      n.region,
       ipPrefix:    n.ipPrefix,
       version:     n.version,
-      online:      isOnline(n.lastSeen),
+      healthy:     isHealthy(n.lastSeen, n.computeType),
       firstSeen:   n.firstSeen,
       lastSeen:    n.lastSeen,
     })),

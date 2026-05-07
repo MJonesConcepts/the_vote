@@ -12,7 +12,7 @@ type Node = {
   region: string;
   ipPrefix: string;
   version: string;
-  online: boolean;
+  healthy: boolean;
   firstSeen: string;
   lastSeen: string;
 };
@@ -51,8 +51,8 @@ export default function NodesPage() {
       .catch(() => { setError('Could not load node list.'); setLoading(false); });
   }, []);
 
-  const online  = nodes.filter(n => n.online).length;
-  const offline = nodes.length - online;
+  const healthy  = nodes.filter(n => n.healthy).length;
+  const inactive = nodes.length - healthy;
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
@@ -66,10 +66,10 @@ export default function NodesPage() {
           {!loading && (
             <div className="ml-auto flex items-center gap-2 text-sm">
               <span className="flex items-center gap-1.5 text-emerald-700 font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />{online} online
+                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />{healthy} healthy
               </span>
               <span className="text-gray-400">·</span>
-              <span className="text-gray-500">{offline} offline</span>
+              <span className="text-gray-500">{inactive} inactive</span>
               <span className="text-gray-400">·</span>
               <span className="text-gray-500">{nodes.length} total</span>
             </div>
@@ -81,7 +81,8 @@ export default function NodesPage() {
         <p className="text-sm text-gray-600 mb-6">
           Each node independently downloads and cryptographically verifies the full block header chain.
           The more nodes there are, the harder it becomes to tamper with any historical record undetected.
-          A node is considered <strong>online</strong> if it has sent a heartbeat in the last 6 minutes.
+          A node is <strong>healthy</strong> if it has verified the chain within the last 3 hours
+          (15 minutes for data centre nodes).
         </p>
 
         {loading && <p className="text-gray-400 text-sm">Loading…</p>}
@@ -102,7 +103,6 @@ export default function NodesPage() {
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Region</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">IP</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Version</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Last seen</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">First seen</th>
                 </tr>
               </thead>
@@ -110,10 +110,17 @@ export default function NodesPage() {
                 {nodes.map(n => (
                   <tr key={n.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${n.online ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${n.online ? 'bg-emerald-500' : 'bg-gray-400'}`} />
-                        {n.online ? 'Online' : 'Offline'}
-                      </span>
+                      {n.healthy ? (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Healthy as of {timeAgo(n.lastSeen)}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">
+                          <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+                          Last seen {timeAgo(n.lastSeen)}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-gray-600">{n.nodeId}</td>
                     <td className="px-4 py-3">
@@ -124,7 +131,6 @@ export default function NodesPage() {
                     <td className="px-4 py-3 text-gray-700">{n.region}</td>
                     <td className="px-4 py-3 font-mono text-xs text-gray-500">{n.ipPrefix}</td>
                     <td className="px-4 py-3 text-gray-500">{n.version}</td>
-                    <td className="px-4 py-3 text-gray-500">{timeAgo(n.lastSeen)}</td>
                     <td className="px-4 py-3 text-gray-400">{new Date(n.firstSeen).toLocaleDateString()}</td>
                   </tr>
                 ))}
