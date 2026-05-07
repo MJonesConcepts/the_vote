@@ -1,0 +1,18 @@
+{
+  "name": "Iswi",
+  "short_name": "Iswi",
+  "description": "Africa's civic engagement platform — debate, vote, and hold decisions accountable on-chain.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#059669",
+  "icons": [
+    { "src": "/icons/iswi_icon_50.png", "sizes": "50x50",   "type": "image/png" },
+    { "src": "/icons/iswi_icon_n.png",  "sizes": "any",     "type": "image/png" }
+  ],
+  "categories": ["social", "news", "politics"],
+  "lang": "en-ZA",
+  "dir": "ltr",
+  "related_applications": [],
+  "prefer_related_applications": false
+}
