@@ -108,7 +108,7 @@ router.get('/', async (_req: Request, res: Response) => {
     success: true,
     data: nodes.map((n: NodeRow) => ({
       id:          n.id,
-      nodeId:      n.nodeId.slice(0, 8) + '…',
+      nodeId:      n.nodeId,
       computeType: n.computeType,
       region:      n.region,
       ipPrefix:    n.ipPrefix,
