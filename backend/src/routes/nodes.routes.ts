@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { prisma } from '../lib/prisma.js';
+import prisma from '../config/database.js';
 
 const router = Router();
 
@@ -64,7 +64,7 @@ router.post('/heartbeat', async (req: Request, res: Response) => {
 // GET /api/v1/nodes/count
 router.get('/count', async (_req: Request, res: Response) => {
   const nodes = await prisma.node.findMany({ select: { lastSeen: true } });
-  const online  = nodes.filter(n => isOnline(n.lastSeen)).length;
+  const online  = nodes.filter((n: { lastSeen: Date }) => isOnline(n.lastSeen)).length;
   res.json({ success: true, data: { total: nodes.length, online, offline: nodes.length - online } });
 });
 
@@ -73,7 +73,7 @@ router.get('/', async (_req: Request, res: Response) => {
   const nodes = await prisma.node.findMany({ orderBy: { lastSeen: 'desc' } });
   res.json({
     success: true,
-    data: nodes.map(n => ({
+    data: nodes.map((n: { id: string; nodeId: string; computeType: string; region: string; ipPrefix: string; version: string; lastSeen: Date; firstSeen: Date }) => ({
       id:          n.id,
       nodeId:      n.nodeId.slice(0, 8) + '…',  // truncate for privacy
       computeType: n.computeType,
