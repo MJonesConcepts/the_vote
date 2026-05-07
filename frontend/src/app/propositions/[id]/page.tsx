@@ -18,10 +18,10 @@ export async function generateMetadata(
 
     return {
       title,
-      description: excerpt || `Vote on "${title}" — a civic proposition on Iswi, Africa's transparent voting platform.`,
+      description: excerpt || `Vote on "${title}" | A civic proposition on Iswi, Africa's transparent voting platform.`,
       openGraph: {
-        title: `${title}${status} — Iswi`,
-        description: excerpt || `Cast your vote on this proposition. Every vote is recorded on-chain and publicly verifiable.`,
+        title: `${title}${status} | Iswi`,
+        description: excerpt || `Exercise your Power | Vote On-Chain. Every vote is publicly verifiable.`,
         url: `https://home.iswi.co.za/propositions/${params.id}`,
         type: 'article',
         publishedTime: prop.createdAt,
@@ -30,7 +30,7 @@ export async function generateMetadata(
       twitter: {
         card: 'summary_large_image',
         title: `${title} | Iswi`,
-        description: excerpt || 'Cast your vote — recorded on-chain.',
+        description: excerpt || 'Exercise your Power | Vote On-Chain.',
         images: ['/share/desktop_ui.png'],
       },
       alternates: { canonical: `https://home.iswi.co.za/propositions/${params.id}` },

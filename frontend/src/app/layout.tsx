@@ -52,11 +52,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
 
   title: {
-    default: 'Iswi — Your Voice, On the Record',
+    default: 'Iswi | A Safe Place to use your Voice',
     template: '%s | Iswi',
   },
   description:
-    'Iswi is Africa\'s civic engagement platform. Debate issues, vote on propositions, and hold decisions accountable — every vote cryptographically anchored to a transparent public blockchain.',
+    'Iswi is Africa\'s civic engagement platform. Debate issues, vote on propositions, and hold decisions accountable; every vote cryptographically anchored to a transparent public blockchain.',
   keywords: [
     'civic engagement', 'voting', 'democracy', 'South Africa', 'Africa',
     'propositions', 'community', 'transparent governance', 'blockchain voting',
@@ -72,22 +72,22 @@ export const metadata: Metadata = {
     locale: 'en_ZA',
     url: BASE_URL,
     siteName: 'Iswi',
-    title: 'Iswi — Your Voice, On the Record',
+    title: 'Iswi | A Safe Place to use your Voice',
     description:
-      'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable — every action recorded on a transparent public blockchain.',
+      'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable; every action recorded on a transparent public blockchain.',
     images: [
       {
         url: '/share/desktop_ui.png',
         width: 1280,
         height: 800,
-        alt: 'Iswi — civic engagement platform',
+        alt: 'Iswi | A Safe Place to use your Voice',
       },
     ],
   },
 
   twitter: {
     card: 'summary_large_image',
-    title: 'Iswi — Your Voice, On the Record',
+    title: 'Iswi | A Safe Place to use your Voice',
     description: 'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable on-chain.',
     images: ['/share/desktop_ui.png'],
     creator: '@iswiplatform',
@@ -136,7 +136,7 @@ export default function RootLayout({
     name: 'Iswi',
     alternateName: ['Iswi Platform', 'iswi.co.za'],
     url: BASE_URL,
-    description: 'Africa\'s civic engagement platform for transparent voting and public discourse.',
+    description: 'Africa\'s civic engagement platform | A safe place to use your voice.',
     potentialAction: {
       '@type': 'SearchAction',
       target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/search?q={search_term_string}` },
