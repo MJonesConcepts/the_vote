@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import crypto from 'crypto';
+import os from 'os';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -371,7 +372,7 @@ app.listen(PORT, () => {
 
   // Register this server node and keep it alive
   const API_URL = process.env.API_URL || 'http://localhost:3001/api/v1';
-  const NODE_ID = `datacenter-${require('os').hostname()}`;
+  const NODE_ID = `datacenter-${os.hostname()}`;
   const tz      = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const heartbeat = () => fetch(`${API_URL}/nodes/heartbeat`, {
     method:  'POST',

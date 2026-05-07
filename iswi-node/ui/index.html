@@ -139,7 +139,7 @@
     /* ── Stats grid ──────────────────────────────────────────── */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -325,6 +325,11 @@
           <div class="stat-card"><div class="stat-label">Headers stored</div><div class="stat-value" id="stat-count">—</div></div>
           <div class="stat-card"><div class="stat-label">Chain tip</div><div class="stat-value" id="stat-tip">—</div></div>
           <div class="stat-card"><div class="stat-label">My records</div><div class="stat-value" id="stat-records">—</div></div>
+          <div class="stat-card" id="stat-nodes-card" style="cursor:pointer" onclick="window.iswi.openExplorer('/nodes')">
+            <div class="stat-label">Nodes online</div>
+            <div class="stat-value" id="stat-nodes">—</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px">view all →</div>
+          </div>
         </div>
         <div class="card">
           <div class="card-title">How this works</div>
@@ -427,6 +432,16 @@
       document.getElementById('stat-count').textContent   = status.count?.toLocaleString() ?? '—';
       document.getElementById('stat-tip').textContent     = status.tip ? `#${status.tip.idx}` : '—';
       document.getElementById('stat-records').textContent = (await api.myRecords()).length;
+
+      // Node count (public endpoint — no auth needed)
+      fetch(`${api.apiUrl}/nodes/count`)
+        .then(r => r.json())
+        .then(j => {
+          const d = j.data;
+          document.getElementById('stat-nodes').textContent = d.online ?? '—';
+          document.getElementById('stat-nodes').style.color = d.online > 0 ? 'var(--accent)' : 'var(--muted)';
+        })
+        .catch(() => {});
 
       if (status.verified?.valid === true) {
         dot.className = 'synced';

@@ -400,17 +400,15 @@ export default function TransparencyPage() {
               <strong className="text-foreground">{b.count}</strong> {TYPE_LABELS[b.type] ?? b.type}s
             </span>
           ))}
-          {nodeCount && (
-            <a
-              href="https://chain.iswi.co.za/nodes"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-medium"
-            >
-              <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
-              {nodeCount.online} node{nodeCount.online !== 1 ? 's' : ''} online
-            </a>
-          )}
+          <a
+            href="https://chain.iswi.co.za/nodes"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-medium"
+          >
+            <span className={`w-2 h-2 rounded-full inline-block ${nodeCount && nodeCount.online > 0 ? 'bg-blue-500' : 'bg-gray-400'}`} />
+            {nodeCount ? `${nodeCount.online} node${nodeCount.online !== 1 ? 's' : ''} online` : 'Nodes'}
+          </a>
           {verify && (
             <span className={`ml-auto flex items-center gap-1 font-medium ${verify.valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               {verify.valid

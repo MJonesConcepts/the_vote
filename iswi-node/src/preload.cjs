@@ -1,6 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+const isDev = process.argv.includes('--dev');
+
 contextBridge.exposeInMainWorld('iswi', {
+  apiUrl: isDev ? 'http://localhost:3001/api/v1' : 'https://api.iswi.co.za/api/v1',
+
   login:     (creds)  => ipcRenderer.invoke('auth:login', creds),
   logout:    ()       => ipcRenderer.invoke('auth:logout'),
   getUser:   ()       => ipcRenderer.invoke('auth:getUser'),
