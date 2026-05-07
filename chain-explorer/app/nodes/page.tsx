@@ -124,8 +124,8 @@ export default function NodesPage() {
                     </td>
                     <td className="px-4 py-3 max-w-[120px]">
                       <div className="group relative">
-                        <span className="font-mono text-xs text-gray-600 block truncate cursor-default" title={n.nodeId}>
-                          {n.nodeId}
+                        <span className="font-mono text-xs text-gray-600 block truncate cursor-default">
+                          {n.nodeId.slice(0, 10)}…
                         </span>
                         <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden group-hover:block z-20 bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg">
                           {n.nodeId}
@@ -140,8 +140,8 @@ export default function NodesPage() {
                     <td className="px-4 py-3 text-gray-700">{n.region}</td>
                     <td className="px-4 py-3 max-w-[110px]">
                       <div className="group relative">
-                        <span className="font-mono text-xs text-gray-500 block truncate cursor-default" title={n.ipPrefix}>
-                          {n.ipPrefix}
+                        <span className="font-mono text-xs text-gray-500 block truncate cursor-default">
+                          {n.ipPrefix.slice(0, 8)}…
                         </span>
                         <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden group-hover:block z-20 bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap shadow-lg">
                           {n.ipPrefix}
