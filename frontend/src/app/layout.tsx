@@ -77,7 +77,7 @@ export const metadata: Metadata = {
       'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable; every action recorded on a transparent public blockchain.',
     images: [
       {
-        url: '/share/share_thumb.png',
+        url: '/share/iswi-og.png',
         width: 1280,
         height: 800,
         alt: 'Iswi | A Safe Place to use your Voice',
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Iswi | A Safe Place to use your Voice',
     description: 'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable on-chain.',
-    images: ['/share/share_thumb.png'],
+    images: ['/share/iswi-og.png'],
     creator: '@iswiplatform',
     site: '@iswiplatform',
   },

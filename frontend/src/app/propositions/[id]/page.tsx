@@ -25,13 +25,13 @@ export async function generateMetadata(
         url: `https://home.iswi.co.za/propositions/${params.id}`,
         type: 'article',
         publishedTime: prop.createdAt,
-        images: [{ url: '/share/share_thumb.png', alt: title }],
+        images: [{ url: '/share/iswi-og.png', alt: title }],
       },
       twitter: {
         card: 'summary_large_image',
         title: `${title} | Iswi`,
         description: excerpt || 'Exercise your Power | Vote On-Chain.',
-        images: ['/share/share_thumb.png'],
+        images: ['/share/iswi-og.png'],
       },
       alternates: { canonical: `https://home.iswi.co.za/propositions/${params.id}` },
     };
