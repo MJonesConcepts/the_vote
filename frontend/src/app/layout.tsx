@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import { QueryProvider } from './providers';
 import './globals.css';
 import ToastHost from '@/components/ui/ToastHost';
@@ -157,6 +158,12 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <Script
+          defer
+          src="https://analytics.mariosonline.site/script.js"
+          data-website-id="d06ad6ce-2fde-4d89-a883-8ff0b318706c"
+          strategy="afterInteractive"
         />
         {/* Wrap everything with QueryProvider */}
         <QueryProvider>
