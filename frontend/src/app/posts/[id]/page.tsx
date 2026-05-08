@@ -43,6 +43,44 @@ export async function generateMetadata(
   }
 }
 
-export default function PostDetailPage() {
-  return <PostDetailClient />;
+export default async function PostDetailPage({ params }: { params: { id: string } }) {
+  let jsonLd = null;
+  try {
+    const res  = await fetch(`${API}/posts/${params.id}`, { next: { revalidate: 3600 } });
+    if (res.ok) {
+      const json = await res.json();
+      const post = json.data ?? json;
+      const author = post.author?.displayName ?? post.author?.username ?? 'Iswi member';
+      jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: post.title ?? 'Post on Iswi',
+        description: (post.content ?? '').replace(/<[^>]+>/g, '').slice(0, 200),
+        url: `https://home.iswi.co.za/posts/${params.id}`,
+        datePublished: post.createdAt,
+        dateModified: post.updatedAt ?? post.createdAt,
+        author: { '@type': 'Person', name: author },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Iswi',
+          url: 'https://home.iswi.co.za',
+          logo: { '@type': 'ImageObject', url: 'https://home.iswi.co.za/icons/iswi_logo.png' },
+        },
+        image: post.coverImage ?? 'https://home.iswi.co.za/share/iswi-og.png',
+        mainEntityOfPage: { '@type': 'WebPage', '@id': `https://home.iswi.co.za/posts/${params.id}` },
+      };
+    }
+  } catch { /* non-critical */ }
+
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      <PostDetailClient />
+    </>
+  );
 }
