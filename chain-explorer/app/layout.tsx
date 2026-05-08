@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from 'next/script';
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -30,6 +31,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <Script
+          defer
+          src="https://analytics.mariosonline.site/script.js"
+          data-website-id="4ff7a055-ceee-4987-816a-3c8ffc64b584"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
