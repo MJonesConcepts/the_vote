@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     title: 'The Chain | Iswi | Transparent Civic Blockchain',
     description: 'Publicly verifiable record of all civic actions on Iswi. Every vote anchored on-chain; browse and verify independently.',
     url: 'https://home.iswi.co.za/transparency',
-    images: [{ url: '/share/desktop_ui.png', alt: 'Iswi blockchain transparency ledger' }],
+    images: [{ url: '/share/share_thumb.png', alt: 'Iswi blockchain transparency ledger' }],
   },
   twitter: {
     card: 'summary_large_image',

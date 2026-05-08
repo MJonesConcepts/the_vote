@@ -15,7 +15,7 @@ export async function generateMetadata(
     const author  = post.author?.displayName ?? post.author?.username ?? 'Iswi member';
     const title   = post.title ?? 'Post on Iswi';
     const excerpt = (post.content ?? '').replace(/<[^>]+>/g, '').slice(0, 160);
-    const image   = post.coverImage ?? '/share/desktop_ui.png';
+    const image   = post.coverImage ?? '/share/share_thumb.png';
 
     return {
       title,
