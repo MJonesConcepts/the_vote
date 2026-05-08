@@ -14,7 +14,7 @@ export async function generateMetadata(
 
     const name   = user.displayName ?? user.username ?? params.username;
     const bio    = (user.bio ?? '').slice(0, 160);
-    const avatar = user.avatar ?? '/share/desktop_ui.png';
+    const avatar = user.avatar ?? '/share/share_thumb.png';
 
     return {
       title: `${name} (@${params.username})`,
