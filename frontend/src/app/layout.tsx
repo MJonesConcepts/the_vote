@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     template: '%s | Iswi',
   },
   description:
-    'Iswi is Africa\'s civic engagement platform. Debate issues, vote on propositions, and hold decisions accountable; every vote cryptographically anchored to a transparent public blockchain.',
+    'Iswi is a 100% transparent social-civic platform for adults who want a platform that works for them and not against them. No billionaire algorithms; your data stays yours. Debate, vote, and hold civic decisions accountable on-chain.',
   keywords: [
     'civic engagement', 'voting', 'democracy', 'South Africa', 'Africa',
     'propositions', 'community', 'transparent governance', 'blockchain voting',
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
     siteName: 'Iswi',
     title: 'Iswi | A Safe Place to use your Voice',
     description:
-      'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable; every action recorded on a transparent public blockchain.',
+      'A 100% transparent social-civic platform that works for you, not against you. An alternative to handing your data to billionaires; debate, vote, and hold civic decisions accountable on-chain.',
     images: [
       {
         url: '/share/iswi-og.png',
@@ -136,7 +136,7 @@ export default function RootLayout({
     name: 'Iswi',
     alternateName: ['Iswi Platform', 'iswi.co.za'],
     url: BASE_URL,
-    description: 'Africa\'s civic engagement platform | A safe place to use your voice.',
+    description: 'A 100% transparent social-civic platform | A safe place to use your voice.',
     potentialAction: {
       '@type': 'SearchAction',
       target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/search?q={search_term_string}` },

@@ -40,6 +40,48 @@ export async function generateMetadata(
   }
 }
 
-export default function PropositionDetailPage() {
-  return <PropositionDetailClient />;
+export default async function PropositionDetailPage({ params }: { params: { id: string } }) {
+  let jsonLd = null;
+  try {
+    const res  = await fetch(`${API}/propositions/${params.id}`, { next: { revalidate: 1800 } });
+    if (res.ok) {
+      const json = await res.json();
+      const prop = json.data ?? json;
+      jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'DiscussionForumPosting',
+        headline: prop.title,
+        text: (prop.description ?? '').replace(/<[^>]+>/g, '').slice(0, 500),
+        url: `https://home.iswi.co.za/propositions/${params.id}`,
+        datePublished: prop.createdAt,
+        dateModified: prop.updatedAt ?? prop.createdAt,
+        author: {
+          '@type': 'Person',
+          name: prop.author?.displayName ?? prop.author?.username ?? 'Iswi member',
+        },
+        interactionStatistic: {
+          '@type': 'InteractionCounter',
+          interactionType: 'https://schema.org/VoteAction',
+          userInteractionCount: prop.voteCount ?? 0,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Iswi',
+          url: 'https://home.iswi.co.za',
+        },
+      };
+    }
+  } catch { /* non-critical */ }
+
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      <PropositionDetailClient />
+    </>
+  );
 }
