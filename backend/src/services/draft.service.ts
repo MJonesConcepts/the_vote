@@ -44,7 +44,7 @@ export class DraftService {
         tags: data.tags || [],
         options: Array.isArray(data.options) ? data.options : [],
         status: "ACTIVE",
-        visibility: (data.visibility as any) || "PUBLIC",
+        visibility: data.communityId ? "COMMUNITY" : ((data.visibility as any) || "PUBLIC"),
         isAnonymous: data.isAnonymous || false,
         allowTextResponse: data.allowTextResponse || false,
         votingPeriodDays: data.votingPeriodDays ?? 42,
@@ -473,15 +473,22 @@ export class DraftService {
     });
   }
 
-  private async generatePropositionCodeTx(tx: any): Promise<string> {
+  private async generatePropositionCodeTx(tx: any, communityId?: string): Promise<string> {
+    if (communityId) {
+      const counter = await tx.propositionCounter.upsert({
+        where: { id: "community-proposition-counter" },
+        update: { lastNumber: { increment: 1 } },
+        create: { id: "community-proposition-counter", lastNumber: 1 },
+      });
+      return `MP#${counter.lastNumber.toString().padStart(7, "0")}`;
+    }
+
     const counter = await tx.propositionCounter.upsert({
       where: { id: "proposition-counter" },
       update: { lastNumber: { increment: 1 } },
       create: { id: "proposition-counter", lastNumber: 1 },
     });
-
-    const number = counter.lastNumber.toString().padStart(7, "0");
-    return `AP#${number}`;
+    return `AP#${counter.lastNumber.toString().padStart(7, "0")}`;
   }
 
   private async createPropositionFromPrimerTx(tx: any, primer: any) {
@@ -493,7 +500,7 @@ export class DraftService {
         ? primer.options
         : ["Yes", "No", "Unsure"];
 
-    const propositionCode = await this.generatePropositionCodeTx(tx);
+    const propositionCode = await this.generatePropositionCodeTx(tx, primer.communityId);
 
     const proposition = await tx.proposition.create({
       data: {

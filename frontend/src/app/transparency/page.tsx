@@ -118,11 +118,13 @@ function actorId(block: Block): string | null {
   return String(block.data.userId ?? block.data.authorId ?? '') || null;
 }
 
-function BlockRow({ block, userMap }: { block: Block; userMap: Map<string, string> }) {
+function BlockRow({ block, userMap, isAuthenticated }: { block: Block; userMap: Map<string, string>; isAuthenticated: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const { action, href } = describeBlock(block);
   const actor = actorId(block);
-  const actorName = actor ? (userMap.get(actor) ?? `…${actor.slice(-6)}`) : 'System';
+  const actorName = isAuthenticated
+    ? (actor ? (userMap.get(actor) ?? `…${actor.slice(-6)}`) : 'System')
+    : (actor ? 'Member' : 'System');
   const isSystem = block.type === 'SNAPSHOT' || block.type === 'GENESIS';
 
   return (
@@ -492,7 +494,7 @@ export default function TransparencyPage() {
               {showMine && <span className="text-accent font-medium">· My Activity</span>}
               <span className="ml-auto">newest first · auto-refreshes every 10s</span>
             </div>
-            {blocks.map(b => <BlockRow key={b.index} block={b} userMap={userMap} />)}
+            {blocks.map(b => <BlockRow key={b.index} block={b} userMap={userMap} isAuthenticated={isAuthenticated} />)}
           </>
         )}
 
