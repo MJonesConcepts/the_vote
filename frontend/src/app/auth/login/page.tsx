@@ -237,11 +237,6 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="mt-8 p-4 bg-muted/50 rounded-xl border border-border">
-        <p className="text-xs text-muted-foreground mb-2">Demo credentials:</p>
-        <p className="text-sm text-foreground">Email: mario@iswi.co.za</p>
-        <p className="text-sm text-foreground">Password: Password123!</p>
-      </div>
     </Card>
     </div>
   );
