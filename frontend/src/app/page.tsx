@@ -72,7 +72,7 @@ export default function HomePage() {
             </h1>
 
             <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              Iswi is a social-civic platform that works for you — not against you.
+              Iswi is a social-civic platform that works for you; not against you.
               Every vote, every decision, every debate is recorded on a transparent
               public blockchain. No billionaire algorithms. No data harvesting.
               No opaque moderation.
@@ -113,7 +113,7 @@ export default function HomePage() {
                   <p className="text-foreground font-semibold">Real Civic Governance</p>
                   <p className="text-muted-foreground text-sm mt-0.5">
                     Drafts become Propositions. Propositions go to a public vote.
-                    Communities make real decisions — openly.
+                    Communities make real decisions | in public.
                   </p>
                 </div>
               </div>
