@@ -8,6 +8,7 @@ import { Mail, Lock, User, AtSign, Eye, EyeOff, Camera } from 'lucide-react';
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { useAuthStore } from '@/store/auth';
 import { ApiError } from '@/lib/api';
+import { TermsModal } from '@/components/auth/TermsModal';
 
 const PENDING_AVATAR_KEY = 'iswi_pending_avatar';
 const PENDING_AVATAR_TYPE_KEY = 'iswi_pending_avatar_type';
@@ -68,6 +69,7 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
 
   useEffect(() => {
     try {
@@ -103,44 +105,45 @@ export default function RegisterPage() {
     setFieldErrors((prev) => ({ ...prev, avatar: undefined }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateFields = (): boolean => {
     setError('');
     setFieldErrors({});
 
-    // Validation
     if (formData.password !== formData.confirmPassword) {
       setFieldErrors({ confirmPassword: 'Passwords do not match.' });
       setError('Please fix the highlighted field.');
-      return;
+      return false;
     }
-
     if (formData.password.length < 8) {
       setFieldErrors({ password: 'Password must be at least 8 characters.' });
       setError('Please fix the highlighted field.');
-      return;
+      return false;
     }
-
     if (formData.username.length < 3) {
       setFieldErrors({ username: 'Username must be at least 3 characters.' });
       setError('Please fix the highlighted field.');
-      return;
+      return false;
     }
-
     if (!formData.location.trim()) {
       setFieldErrors({ location: 'Location is required.' });
       setError('Please fix the highlighted field.');
-      return;
+      return false;
     }
-
     if (!formData.timeZone.trim()) {
       setFieldErrors({ timeZone: 'Time zone is required.' });
       setError('Please fix the highlighted field.');
-      return;
+      return false;
     }
+    return true;
+  };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (validateFields()) setShowTerms(true);
+  };
+
+  const handleAgree = async () => {
     setIsLoading(true);
-
     try {
       await register(
         formData.email,
@@ -151,7 +154,6 @@ export default function RegisterPage() {
         formData.password
       );
 
-      // Save avatar to localStorage so it can be uploaded after email verification + login
       if (avatarFile) {
         const reader = new FileReader();
         reader.onload = () => {
@@ -165,8 +167,10 @@ export default function RegisterPage() {
         reader.readAsDataURL(avatarFile);
       }
 
+      setShowTerms(false);
       router.push(`/auth/verify?sent=1&email=${encodeURIComponent(formData.email)}`);
     } catch (err) {
+      setShowTerms(false);
       if (err instanceof ApiError) {
         if (Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
           const nextErrors: Partial<Record<RegisterField, string>> = {};
@@ -399,6 +403,12 @@ export default function RegisterPage() {
           </p>
         </Card>
 
+      <TermsModal
+        open={showTerms}
+        onAgree={handleAgree}
+        onDecline={() => setShowTerms(false)}
+        isLoading={isLoading}
+      />
     </div>
   );
 }
