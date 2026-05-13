@@ -24,7 +24,7 @@ export default function HomePage() {
   if (isAuthenticated) return null;
 
   return (
-    <div className="flex flex-col w-full min-h-screen">
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
 
       {/* ── Header ── */}
       <header className="w-full border-b border-border bg-card/95 sticky top-0 z-10">
@@ -49,7 +49,7 @@ export default function HomePage() {
       </header>
 
       {/* ── Main ── */}
-      <main className="flex-1 flex flex-col lg:flex-row">
+      <main className="flex-1 flex flex-col lg:flex-row overflow-y-auto">
 
         {/* Left — Positioning */}
         <div className="lg:w-1/2 bg-gradient-to-br from-primary/10 via-transparent to-accent/10 relative overflow-hidden flex flex-col justify-center px-8 lg:px-16 py-12 lg:py-0">
