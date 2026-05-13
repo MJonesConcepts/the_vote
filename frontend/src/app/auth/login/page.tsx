@@ -102,8 +102,8 @@ export default function LoginPage() {
     <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
     <Card className="p-8 max-w-xl mx-auto">
       <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold text-foreground mb-2">Welcome back</h1>
-        <p className="text-muted-foreground">Sign in to continue to Iswi</p>
+        <h1 className="text-2xl font-bold text-foreground mb-2">Sign in to Iswi</h1>
+        <p className="text-muted-foreground">Your voice. Your data. Your platform.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

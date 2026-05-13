@@ -57,8 +57,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </h1>
 
             <p className="text-lg text-muted-foreground max-w-md mb-10">
-              Debate, decide, and hold civic decisions accountable on-chain.
-              Built for trust; not for profit.
+              Iswi is a 100% transparent social-civic platform that works for you; not against you.
+              No billionaire algorithms. No data harvesting.
             </p>
 
             <div className="space-y-5">
@@ -68,7 +68,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">On-Chain Verified</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">Every vote permanently recorded; publicly verifiable by anyone.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">Every vote cryptographically recorded and publicly verifiable. No one can alter the record.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -86,7 +86,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">Real Civic Governance</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">Drafts become Propositions. Propositions go to a public vote.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">Drafts become Propositions. Propositions go to a public vote. Communities decide; in public.</p>
                 </div>
               </div>
             </div>
