@@ -129,7 +129,7 @@ export default function HomePage() {
 
         {/* Right — Login form */}
         <div className="flex-1 flex items-center justify-center p-8 lg:p-12">
-          <div className="w-full max-w-md">
+          <div className="w-full max-w-md [&>div:first-child]:h-auto [&>div:first-child]:overflow-visible">
             <div className="lg:hidden flex justify-center mb-8">
               <img src={logoSrc} alt="Iswi" className="h-10 w-auto object-contain" />
             </div>
