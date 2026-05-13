@@ -11,6 +11,7 @@ const HEALTHY_MS: Record<string, number> = {
 
 type NodeRow = {
   id: string; nodeId: string; computeType: string; region: string;
+  lat: number; lon: number;
   ipPrefix: string; ipAddress: string; version: string; lastSeen: Date; firstSeen: Date;
 };
 
@@ -39,22 +40,27 @@ function isPrivateIp(ip: string): boolean {
   );
 }
 
-async function geolocateIp(ip: string): Promise<string> {
-  if (!ip || isPrivateIp(ip)) return 'Unknown';
+type GeoResult = { region: string; lat: number; lon: number };
+
+async function geolocateIp(ip: string): Promise<GeoResult> {
+  if (!ip || isPrivateIp(ip)) return { region: 'Unknown', lat: 0, lon: 0 };
   try {
     const res = await fetch(
-      `http://ip-api.com/json/${ip}?fields=status,country,regionName,countryCode`,
+      `http://ip-api.com/json/${ip}?fields=status,country,regionName,countryCode,lat,lon`,
       { signal: AbortSignal.timeout(3000) }
     );
     const data = await res.json() as {
-      status: string; country: string; regionName: string; countryCode: string;
+      status: string; country: string; regionName: string;
+      countryCode: string; lat: number; lon: number;
     };
-    if (data.status !== 'success') return 'Unknown';
-    if (data.countryCode === 'US') return `${data.regionName}, USA`;
-    if (data.countryCode === 'CA') return `${data.regionName}, Canada`;
-    return data.country || 'Unknown';
+    if (data.status !== 'success') return { region: 'Unknown', lat: 0, lon: 0 };
+    let region: string;
+    if (data.countryCode === 'US') region = `${data.regionName}, USA`;
+    else if (data.countryCode === 'CA') region = `${data.regionName}, Canada`;
+    else region = data.country || 'Unknown';
+    return { region, lat: data.lat ?? 0, lon: data.lon ?? 0 };
   } catch {
-    return 'Unknown';
+    return { region: 'Unknown', lat: 0, lon: 0 };
   }
 }
 
@@ -83,12 +89,16 @@ router.post('/heartbeat', async (req: Request, res: Response) => {
   const prefix = ipPrefix(rawIp);
 
   // Use explicit region if provided (e.g. datacenter nodes), otherwise geolocate
-  const region = explicitRegion ?? await geolocateIp(ip);
+  const geo = explicitRegion
+    ? { region: explicitRegion, lat: 0, lon: 0 }
+    : await geolocateIp(ip);
 
   await prisma.node.upsert({
     where:  { nodeId },
-    update: { lastSeen: new Date(), ipPrefix: prefix, ipAddress: ip, region, version: version ?? '1.0.0' },
-    create: { nodeId, computeType, region, ipPrefix: prefix, ipAddress: ip, version: version ?? '1.0.0' },
+    update: { lastSeen: new Date(), ipPrefix: prefix, ipAddress: ip,
+              region: geo.region, lat: geo.lat, lon: geo.lon, version: version ?? '1.0.0' },
+    create: { nodeId, computeType, ipPrefix: prefix, ipAddress: ip,
+              region: geo.region, lat: geo.lat, lon: geo.lon, version: version ?? '1.0.0' },
   });
 
   res.json({ success: true, data: { ok: true } });
@@ -111,6 +121,8 @@ router.get('/', async (_req: Request, res: Response) => {
       nodeId:      n.nodeId,
       computeType: n.computeType,
       region:      n.region,
+      lat:         n.lat,
+      lon:         n.lon,
       ipPrefix:    n.ipPrefix,
       ipAddress:   n.ipAddress,
       version:     n.version,

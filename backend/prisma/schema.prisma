@@ -888,6 +888,8 @@ model Node {
   nodeId      String   @unique
   computeType String   // "mobile" | "desktop" | "datacenter"
   region      String   @default("Unknown")
+  lat         Float    @default(0)
+  lon         Float    @default(0)
   ipPrefix    String   @default("")   // masked display: X.X.*.*
   ipAddress   String   @default("")   // full IP for tooltip
   lastSeen    DateTime @default(now())

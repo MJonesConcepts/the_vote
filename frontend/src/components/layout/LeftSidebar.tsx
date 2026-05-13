@@ -62,6 +62,7 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
   notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
   transparency: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
+  activity_map: { inactive: '/nav/ram_i.png', active: '/nav/ram_a.png', darkInactive: '/nav/ram_iw.png' },
 };
 
 const primaryNavItems = [
@@ -80,6 +81,7 @@ const secondaryNavItems = [
   { id: 'notifications', label: 'Notifications', href: '/notifications' },
   { id: 'primers', label: 'Primers', href: '/primers' },
   { id: 'transparency', label: 'The Chain', href: '/transparency' },
+  { id: 'activity_map', label: 'Activity Map', href: 'https://map.iswi.co.za', external: true },
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];
 
@@ -325,12 +327,14 @@ export function LeftSidebar({
                 iconSrc = isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
               }
             }
+            const isExternal = (item as any).external === true;
 
             return (
               <Link
                 key={item.id}
                 href={item.href}
                 onClick={() => onNavChange(item.id)}
+                {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors group"
               >
                 <Checkbox
