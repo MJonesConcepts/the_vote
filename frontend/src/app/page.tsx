@@ -46,11 +46,11 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* ── Main: two independent scroll columns on desktop, single column on mobile ── */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+      {/* ── Main: single scroll on mobile, two independent columns on desktop ── */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
 
-        {/* Left — Positioning: scrolls independently on desktop */}
-        <div className="lg:w-1/2 lg:h-full overflow-y-auto bg-gradient-to-br from-primary/10 via-transparent to-accent/10 relative flex flex-col justify-center px-8 lg:px-16 py-8 lg:py-12">
+        {/* Left — Positioning: natural height on mobile, independent scroll on desktop */}
+        <div className="lg:w-1/2 lg:h-full lg:overflow-y-auto bg-gradient-to-br from-primary/10 via-transparent to-accent/10 relative flex flex-col justify-center px-8 lg:px-16 py-8 lg:py-12">
           <div
             className="absolute inset-0 opacity-10 bg-repeat pointer-events-none"
             style={{ backgroundImage: "url('/patterns/people_pattern.png')", backgroundSize: '240px' }}
@@ -94,8 +94,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Right — Login: scrolls independently on desktop */}
-        <div className="flex-1 lg:h-full overflow-y-auto flex flex-col">
+        {/* Right — Login: natural height on mobile, independent scroll on desktop */}
+        <div className="flex-1 lg:h-full lg:overflow-y-auto flex flex-col">
           <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
             <div className="w-full max-w-md [&>div:first-child]:h-auto [&>div:first-child]:overflow-visible">
               <LoginPage />
