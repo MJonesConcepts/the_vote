@@ -10,9 +10,9 @@ fn main() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
-                window
-                    .navigate(ISWI_URL.parse().expect("invalid URL"))
-                    .expect("navigation failed");
+                if let Ok(url) = ISWI_URL.parse() {
+                    let _ = window.navigate(url);
+                }
             }
             Ok(())
         })
