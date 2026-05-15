@@ -1,15 +1,14 @@
-﻿Unicode true
+﻿; Iswi Custom NSIS Installer
+; Tauri prepends all !define variables before this file is compiled.
+; Do NOT redefine them here.
+
+Unicode true
 ManifestDPIAware true
-; Add in `dpiAwareness` `PerMonitorV2` to manifest for Windows 10 1607+ (note this should not affect lower versions since they should be able to ignore this and pick up `dpiAware` `true` set by `ManifestDPIAware true`)
-; Currently undocumented on NSIS's website but is in the Docs folder of source tree, see
-; https://github.com/kichik/nsis/blob/5fc0b87b819a9eec006df4967d08e522ddd651c9/Docs/src/attributes.but#L286-L300
-; https://github.com/tauri-apps/tauri/pull/10106
 ManifestDPIAwareness PerMonitorV2
 
 !if "lzma" == "none"
   SetCompress off
 !else
-  ; Set the compression algorithm. We default to LZMA.
   SetCompressor /SOLID "lzma"
 !endif
 
@@ -22,84 +21,58 @@ ManifestDPIAwareness PerMonitorV2
 !include "Win\COM.nsh"
 !include "Win\Propkey.nsh"
 !include "StrFunc.nsh"
+!include "nsDialogs.nsh"
+!include "LogicLib.nsh"
 ${StrCase}
 ${StrLoc}
 
-!include "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\installer-hooks.nsh"
-
-!define WEBVIEW2APPGUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-
-!define MANUFACTURER "iswi"
-!define PRODUCTNAME "Iswi"
-!define VERSION "0.1.0"
-!define VERSIONWITHBUILD "0.1.0.0"
-!define HOMEPAGE ""
-!define INSTALLMODE "currentUser"
-!define LICENSE ""
-!define INSTALLERICON "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\icons\icon.ico"
-!define SIDEBARIMAGE ""
-!define HEADERIMAGE ""
-!define MAINBINARYNAME "iswi-desktop"
-!define MAINBINARYSRCPATH "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\target\release\iswi-desktop.exe"
-!define BUNDLEID "app.iswi.desktop"
-!define COPYRIGHT ""
-!define OUTFILE "nsis-output.exe"
-!define ARCH "x64"
-!define ADDITIONALPLUGINSPATH "C:\Users\mjc\AppData\Local\tauri\NSIS\Plugins\x86-unicode\additional"
-!define ALLOWDOWNGRADES "true"
-!define DISPLAYLANGUAGESELECTOR "false"
-!define INSTALLWEBVIEW2MODE "downloadBootstrapper"
-!define WEBVIEW2INSTALLERARGS "/silent"
-!define WEBVIEW2BOOTSTRAPPERPATH ""
-!define WEBVIEW2INSTALLERPATH ""
-!define MINIMUMWEBVIEW2VERSION ""
-!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCTNAME}"
-!define MANUKEY "Software\${MANUFACTURER}"
-!define MANUPRODUCTKEY "${MANUKEY}\${PRODUCTNAME}"
-!define UNINSTALLERSIGNCOMMAND ""
-!define ESTIMATEDSIZE "216828"
-!define STARTMENUFOLDER ""
-
+; ── Installer variables ───────────────────────────────────────────────────────
 Var PassiveMode
 Var UpdateMode
 Var NoShortcutMode
 Var WixMode
 Var OldMainBinaryName
+Var ReinstallPageCheck
+Var AppStartMenuFolder
+Var DeleteAppDataCheckbox
+Var DeleteAppDataCheckboxState
+
+; Iswi custom page variables
+Var TC_hDlg
+Var TC_hText
+Var TC_hCheck
+Var TC_Agreed
+Var Node_hDlg
+Var Node_hText
+Var Node_hCheck
+Var Node_InstallLinc
 
 Name "${PRODUCTNAME}"
-BrandingText "${COPYRIGHT}"
+BrandingText "Iswi | A Safe Place to use your Voice"
 OutFile "${OUTFILE}"
 
-; We don't actually use this value as default install path,
-; it's just for nsis to append the product name folder in the directory selector
-; https://nsis.sourceforge.io/Reference/InstallDir
 !define PLACEHOLDER_INSTALL_DIR "placeholder\${PRODUCTNAME}"
 InstallDir "${PLACEHOLDER_INSTALL_DIR}"
 
 VIProductVersion "${VERSIONWITHBUILD}"
-VIAddVersionKey "ProductName" "${PRODUCTNAME}"
+VIAddVersionKey "ProductName"    "${PRODUCTNAME}"
 VIAddVersionKey "FileDescription" "${PRODUCTNAME}"
-VIAddVersionKey "LegalCopyright" "${COPYRIGHT}"
-VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "ProductVersion" "${VERSION}"
+VIAddVersionKey "LegalCopyright"  "${COPYRIGHT}"
+VIAddVersionKey "FileVersion"     "${VERSION}"
+VIAddVersionKey "ProductVersion"  "${VERSION}"
 
-# additional plugins
 !addplugindir "${ADDITIONALPLUGINSPATH}"
 
-; Uninstaller signing command
 !if "${UNINSTALLERSIGNCOMMAND}" != ""
   !uninstfinalize '${UNINSTALLERSIGNCOMMAND}'
 !endif
 
-; Handle install mode, `perUser`, `perMachine` or `both`
 !if "${INSTALLMODE}" == "perMachine"
   RequestExecutionLevel admin
 !endif
-
 !if "${INSTALLMODE}" == "currentUser"
   RequestExecutionLevel user
 !endif
-
 !if "${INSTALLMODE}" == "both"
   !define MULTIUSER_MUI
   !define MULTIUSER_INSTALLMODE_INSTDIR "${PRODUCTNAME}"
@@ -117,253 +90,51 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !include MultiUser.nsh
 !endif
 
-; Installer icon
+; ── Branding ──────────────────────────────────────────────────────────────────
 !if "${INSTALLERICON}" != ""
   !define MUI_ICON "${INSTALLERICON}"
+  !define MUI_UNICON "${INSTALLERICON}"
 !endif
-
-; Installer sidebar image
 !if "${SIDEBARIMAGE}" != ""
   !define MUI_WELCOMEFINISHPAGE_BITMAP "${SIDEBARIMAGE}"
 !endif
-
-; Installer header image
 !if "${HEADERIMAGE}" != ""
   !define MUI_HEADERIMAGE
-  !define MUI_HEADERIMAGE_BITMAP  "${HEADERIMAGE}"
+  !define MUI_HEADERIMAGE_BITMAP "${HEADERIMAGE}"
 !endif
 
-; Define registry key to store installer language
-!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
-!define MUI_LANGDLL_REGISTRY_KEY "${MANUPRODUCTKEY}"
+!define MUI_LANGDLL_REGISTRY_ROOT      "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY       "${MANUPRODUCTKEY}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
 
-; Installer pages, must be ordered as they appear
-; 1. Welcome Page
+; Larger window on init
+!define MUI_CUSTOMFUNCTION_GUIINIT IswiGUIInit
+
+; ── Installer pages ───────────────────────────────────────────────────────────
+; 1. Welcome
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
+!define MUI_WELCOMEPAGE_TITLE "Welcome to Iswi"
+!define MUI_WELCOMEPAGE_TEXT \
+  "Iswi is a 100% transparent social-civic platform.$\r$\n$\r$\n\
+Every vote, every proposal, every civic action is cryptographically recorded on a public blockchain; permanently verifiable by anyone.$\r$\n$\r$\n\
+Your data stays yours. No advertising algorithms. No opaque governance.$\r$\n$\r$\n\
+This installer will guide you through setup. You will be asked to read and accept the Terms of Use and to decide whether to install the Iswi-Linc verification node."
 !insertmacro MUI_PAGE_WELCOME
 
-; 2. License Page (if defined)
-!if "${LICENSE}" != ""
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-  !insertmacro MUI_PAGE_LICENSE "${LICENSE}"
-!endif
+; 2. Terms & Conditions (custom nsDialogs page)
+Page custom PageTermsAndConditions PageLeaveTermsAndConditions
 
-; 3. Install mode (if it is set to `both`)
-!if "${INSTALLMODE}" == "both"
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
-  !insertmacro MULTIUSER_PAGE_INSTALLMODE
-!endif
+; 3. Iswi-Linc Node Explanation (custom nsDialogs page)
+Page custom PageNodeExplanation PageLeaveNodeExplanation
 
-; 4. Custom page to ask user if he wants to reinstall/uninstall
-;    only if a previous installation was detected
-Var ReinstallPageCheck
+; 4. Reinstall check
 Page custom PageReinstall PageLeaveReinstall
-Function PageReinstall
-  ; Uninstall previous WiX installation if exists.
-  ;
-  ; A WiX installer stores the installation info in registry
-  ; using a UUID and so we have to loop through all keys under
-  ; `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall`
-  ; and check if `DisplayName` and `Publisher` keys match ${PRODUCTNAME} and ${MANUFACTURER}
-  ;
-  ; This has a potential issue that there maybe another installation that matches
-  ; our ${PRODUCTNAME} and ${MANUFACTURER} but wasn't installed by our WiX installer,
-  ; however, this should be fine since the user will have to confirm the uninstallation
-  ; and they can chose to abort it if doesn't make sense.
-  StrCpy $0 0
-  wix_loop:
-    EnumRegKey $1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" $0
-    StrCmp $1 "" wix_loop_done ; Exit loop if there is no more keys to loop on
-    IntOp $0 $0 + 1
-    ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "DisplayName"
-    ReadRegStr $R1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "Publisher"
-    StrCmp "$R0$R1" "${PRODUCTNAME}${MANUFACTURER}" 0 wix_loop
-    ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "UninstallString"
-    ${StrCase} $R1 $R0 "L"
-    ${StrLoc} $R0 $R1 "msiexec" ">"
-    StrCmp $R0 0 0 wix_loop_done
-    StrCpy $WixMode 1
-    StrCpy $R6 "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1"
-    Goto compare_version
-  wix_loop_done:
 
-  ; Check if there is an existing installation, if not, abort the reinstall page
-  ReadRegStr $R0 SHCTX "${UNINSTKEY}" ""
-  ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
-  ${IfThen} "$R0$R1" == "" ${|} Abort ${|}
-
-  ; Compare this installar version with the existing installation
-  ; and modify the messages presented to the user accordingly
-  compare_version:
-  StrCpy $R4 "$(older)"
-  ${If} $WixMode = 1
-    ReadRegStr $R0 HKLM "$R6" "DisplayVersion"
-  ${Else}
-    ReadRegStr $R0 SHCTX "${UNINSTKEY}" "DisplayVersion"
-  ${EndIf}
-  ${IfThen} $R0 == "" ${|} StrCpy $R4 "$(unknown)" ${|}
-
-  nsis_tauri_utils::SemverCompare "${VERSION}" $R0
-  Pop $R0
-  ; Reinstalling the same version
-  ${If} $R0 = 0
-    StrCpy $R1 "$(alreadyInstalledLong)"
-    StrCpy $R2 "$(addOrReinstall)"
-    StrCpy $R3 "$(uninstallApp)"
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(chooseMaintenanceOption)"
-  ; Upgrading
-  ${ElseIf} $R0 = 1
-    StrCpy $R1 "$(olderOrUnknownVersionInstalled)"
-    StrCpy $R2 "$(uninstallBeforeInstalling)"
-    StrCpy $R3 "$(dontUninstall)"
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(choowHowToInstall)"
-  ; Downgrading
-  ${ElseIf} $R0 = -1
-    StrCpy $R1 "$(newerVersionInstalled)"
-    StrCpy $R2 "$(uninstallBeforeInstalling)"
-    !if "${ALLOWDOWNGRADES}" == "true"
-      StrCpy $R3 "$(dontUninstall)"
-    !else
-      StrCpy $R3 "$(dontUninstallDowngrade)"
-    !endif
-    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(choowHowToInstall)"
-  ${Else}
-    Abort
-  ${EndIf}
-
-  ; Skip showing the page if passive
-  ;
-  ; Note that we don't call this earlier at the begining
-  ; of this function because we need to populate some variables
-  ; related to current installed version if detected and whether
-  ; we are downgrading or not.
-  ${If} $PassiveMode = 1
-    Call PageLeaveReinstall
-  ${Else}
-    nsDialogs::Create 1018
-    Pop $R4
-    ${IfThen} $(^RTL) = 1 ${|} nsDialogs::SetRTL $(^RTL) ${|}
-
-    ${NSD_CreateLabel} 0 0 100% 24u $R1
-    Pop $R1
-
-    ${NSD_CreateRadioButton} 30u 50u -30u 8u $R2
-    Pop $R2
-    ${NSD_OnClick} $R2 PageReinstallUpdateSelection
-
-    ${NSD_CreateRadioButton} 30u 70u -30u 8u $R3
-    Pop $R3
-    ; Disable this radio button if downgrading and downgrades are disabled
-    !if "${ALLOWDOWNGRADES}" == "false"
-      ${IfThen} $R0 = -1 ${|} EnableWindow $R3 0 ${|}
-    !endif
-    ${NSD_OnClick} $R3 PageReinstallUpdateSelection
-
-    ; Check the first radio button if this the first time
-    ; we enter this page or if the second button wasn't
-    ; selected the last time we were on this page
-    ${If} $ReinstallPageCheck <> 2
-      SendMessage $R2 ${BM_SETCHECK} ${BST_CHECKED} 0
-    ${Else}
-      SendMessage $R3 ${BM_SETCHECK} ${BST_CHECKED} 0
-    ${EndIf}
-
-    ${NSD_SetFocus} $R2
-    nsDialogs::Show
-  ${EndIf}
-FunctionEnd
-Function PageReinstallUpdateSelection
-  ${NSD_GetState} $R2 $R1
-  ${If} $R1 == ${BST_CHECKED}
-    StrCpy $ReinstallPageCheck 1
-  ${Else}
-    StrCpy $ReinstallPageCheck 2
-  ${EndIf}
-FunctionEnd
-Function PageLeaveReinstall
-  ${NSD_GetState} $R2 $R1
-
-  ; If migrating from Wix, always uninstall
-  ${If} $WixMode = 1
-    Goto reinst_uninstall
-  ${EndIf}
-
-  ; In update mode, always proceeds without uninstalling
-  ${If} $UpdateMode = 1
-    Goto reinst_done
-  ${EndIf}
-
-  ; $R0 holds whether same(0)/upgrading(1)/downgrading(-1) version
-  ; $R1 holds the radio buttons state:
-  ;   1 => first choice was selected
-  ;   0 => second choice was selected
-  ${If} $R0 = 0 ; Same version, proceed
-    ${If} $R1 = 1              ; User chose to add/reinstall
-      Goto reinst_done
-    ${Else}                    ; User chose to uninstall
-      Goto reinst_uninstall
-    ${EndIf}
-  ${ElseIf} $R0 = 1 ; Upgrading
-    ${If} $R1 = 1              ; User chose to uninstall
-      Goto reinst_uninstall
-    ${Else}
-      Goto reinst_done         ; User chose NOT to uninstall
-    ${EndIf}
-  ${ElseIf} $R0 = -1 ; Downgrading
-    ${If} $R1 = 1              ; User chose to uninstall
-      Goto reinst_uninstall
-    ${Else}
-      Goto reinst_done         ; User chose NOT to uninstall
-    ${EndIf}
-  ${EndIf}
-
-  reinst_uninstall:
-    HideWindow
-    ClearErrors
-
-    ${If} $WixMode = 1
-      ReadRegStr $R1 HKLM "$R6" "UninstallString"
-      ExecWait '$R1' $0
-    ${Else}
-      ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
-      ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
-      ${IfThen} $UpdateMode = 1 ${|} StrCpy $R1 "$R1 /UPDATE" ${|} ; append /UPDATE
-      ${IfThen} $PassiveMode = 1 ${|} StrCpy $R1 "$R1 /P" ${|} ; append /P
-      StrCpy $R1 "$R1 _?=$4" ; append uninstall directory
-      ExecWait '$R1' $0
-    ${EndIf}
-
-    BringToFront
-
-    ${IfThen} ${Errors} ${|} StrCpy $0 2 ${|} ; ExecWait failed, set fake exit code
-
-    ${If} $0 <> 0
-    ${OrIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
-      ; User cancelled wix uninstaller? return to select un/reinstall page
-      ${If} $WixMode = 1
-      ${AndIf} $0 = 1602
-        Abort
-      ${EndIf}
-
-      ; User cancelled NSIS uninstaller? return to select un/reinstall page
-      ${If} $0 = 1
-        Abort
-      ${EndIf}
-
-      ; Other erros? show generic error message and return to select un/reinstall page
-      MessageBox MB_ICONEXCLAMATION "$(unableToUninstall)"
-      Abort
-    ${EndIf}
-  reinst_done:
-FunctionEnd
-
-; 5. Choose install directory page
+; 5. Directory
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_DIRECTORY
 
-; 6. Start menu shortcut page
-Var AppStartMenuFolder
+; 6. Start menu
 !if "${STARTMENUFOLDER}" != ""
   !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
   !define MUI_STARTMENUPAGE_DEFAULTFOLDER "${STARTMENUFOLDER}"
@@ -372,43 +143,24 @@ Var AppStartMenuFolder
 !endif
 !insertmacro MUI_PAGE_STARTMENU Application $AppStartMenuFolder
 
-; 7. Installation page
+; 7. Installation progress
 !insertmacro MUI_PAGE_INSTFILES
 
-; 8. Finish page
-;
-; Don't auto jump to finish page after installation page,
-; because the installation page has useful info that can be used debug any issues with the installer.
+; 8. Finish
 !define MUI_FINISHPAGE_NOAUTOCLOSE
-; Use show readme button in the finish page as a button create a desktop shortcut
 !define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(createDesktop)"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT   "$(createDesktop)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION CreateOrUpdateDesktopShortcut
-; Show run app after installation.
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION RunMainBinary
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !insertmacro MUI_PAGE_FINISH
 
-Function RunMainBinary
-  nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
-FunctionEnd
-
-; Uninstaller Pages
-; 1. Confirm uninstall page
-Var DeleteAppDataCheckbox
-Var DeleteAppDataCheckboxState
-!define /ifndef WS_EX_LAYOUTRTL         0x00400000
+; Uninstaller pages
+!define /ifndef WS_EX_LAYOUTRTL 0x00400000
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ConfirmShow
-Function un.ConfirmShow ; Add add a `Delete app data` check box
-  ; $1 inner dialog HWND
-  ; $2 window DPI
-  ; $3 style
-  ; $4 x
-  ; $5 y
-  ; $6 width
-  ; $7 height
-  FindWindow $1 "#32770" "" $HWNDPARENT ; Find inner dialog
+Function un.ConfirmShow
+  FindWindow $1 "#32770" "" $HWNDPARENT
   System::Call "user32::GetDpiForWindow(p r1) i .r2"
   ${If} $(^RTL) = 1
     StrCpy $3 "${__NSD_CheckBox_EXSTYLE} | ${WS_EX_LAYOUTRTL}"
@@ -435,26 +187,28 @@ Function un.ConfirmLeave
 FunctionEnd
 !define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
 !insertmacro MUI_UNPAGE_CONFIRM
-
-; 2. Uninstalling Page
 !insertmacro MUI_UNPAGE_INSTFILES
 
-;Languages
+; ── Languages ─────────────────────────────────────────────────────────────────
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_RESERVEFILE_LANGDLL
-  !include "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\target\release\nsis\x64\English.nsh"
+!include "English.nsh"
 
+; ── GUI Init | Resize to 680x520 ─────────────────────────────────────────────
+Function IswiGUIInit
+  System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i 680, i 520, i 0x14)'
+FunctionEnd
+
+; ── onInit ────────────────────────────────────────────────────────────────────
 Function .onInit
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
     StrCpy $PassiveMode 1
   ${EndIf}
-
   ${GetOptions} $CMDLINE "/NS" $NoShortcutMode
   ${IfNot} ${Errors}
     StrCpy $NoShortcutMode 1
   ${EndIf}
-
   ${GetOptions} $CMDLINE "/UPDATE" $UpdateMode
   ${IfNot} ${Errors}
     StrCpy $UpdateMode 1
@@ -467,7 +221,6 @@ Function .onInit
   !insertmacro SetContext
 
   ${If} $INSTDIR == "${PLACEHOLDER_INSTALL_DIR}"
-    ; Set default install location
     !if "${INSTALLMODE}" == "perMachine"
       ${If} ${RunningX64}
         !if "${ARCH}" == "x64"
@@ -483,126 +236,437 @@ Function .onInit
     !else if "${INSTALLMODE}" == "currentUser"
       StrCpy $INSTDIR "$LOCALAPPDATA\${PRODUCTNAME}"
     !endif
-
     Call RestorePreviousInstallLocation
   ${EndIf}
-
 
   !if "${INSTALLMODE}" == "both"
     !insertmacro MULTIUSER_INIT
   !endif
+
+  ; Default node installation to opted-in
+  StrCpy $Node_InstallLinc ${BST_CHECKED}
+  StrCpy $TC_Agreed "0"
 FunctionEnd
 
+; ── TERMS AND CONDITIONS PAGE ─────────────────────────────────────────────────
+Function PageTermsAndConditions
+  ${If} $PassiveMode = 1
+    Abort
+  ${EndIf}
 
+  !insertmacro MUI_HEADER_TEXT \
+    "Iswi | Terms of Use" \
+    "Please read the full Terms of Use. You must agree to continue."
+
+  nsDialogs::Create 1018
+  Pop $TC_hDlg
+  ${If} $TC_hDlg == error
+    Abort
+  ${EndIf}
+
+  ${NSD_CreateText} 0 0u 100% 195u \
+    "ISWI | TERMS OF USE | ALPHA VERSION$\r$\n\
+$\r$\n\
+These Terms of Use govern your use of Iswi; a 100% transparent social-civic platform.$\r$\n\
+By checking the box below and proceeding with installation; you agree to all of the following.$\r$\n\
+$\r$\n\
+1. ACCEPTANCE OF AN ALPHA PRODUCT$\r$\n\
+   Iswi is in active alpha development. Features; data structures; and the blockchain itself$\r$\n\
+   may change without notice. All alpha data; including profiles; posts; votes; community$\r$\n\
+   content; and blockchain records; may be erased and reset at any time. This is necessary$\r$\n\
+   to improve the platform. You acknowledge this and accept the risk of data loss. You will$\r$\n\
+   be notified by email and given the opportunity to create a permanent account before the$\r$\n\
+   production launch.$\r$\n\
+$\r$\n\
+2. TRANSPARENCY AS A CORE PRINCIPLE$\r$\n\
+   Iswi is built on a principle of radical transparency. Every vote; every proposal; every$\r$\n\
+   comment and every civic action you take on the platform is permanently and publicly$\r$\n\
+   recorded on the Iswi blockchain. These records are cryptographically signed; immutable;$\r$\n\
+   and publicly auditable by any person with internet access. You accept that your civic$\r$\n\
+   participation on Iswi is; by design; a matter of public record. Do not post content you$\r$\n\
+   would not want permanently and publicly associated with your civic identity.$\r$\n\
+$\r$\n\
+3. YOUR DATA BELONGS TO YOU$\r$\n\
+   Iswi does not sell; rent; profile; or monetise your personal data. We do not use your$\r$\n\
+   data to serve advertising. We do not build behavioural profiles for commercial purposes.$\r$\n\
+   Your data is used solely to operate the Iswi platform for your benefit and the benefit$\r$\n\
+   of the community. You retain ownership of all content you create on Iswi.$\r$\n\
+$\r$\n\
+4. NO ALGORITHMIC MANIPULATION$\r$\n\
+   Iswi does not use engagement-maximising algorithms that prioritise outrage; division;$\r$\n\
+   addictive behaviour; or content designed to exploit psychological vulnerabilities.$\r$\n\
+   The Iswi feed is chronological and community-governed. What rises to prominence does$\r$\n\
+   so because the community chose it; not because an algorithm was paid to push it.$\r$\n\
+$\r$\n\
+5. CIVIC INTEGRITY AND COMMUNITY STANDARDS$\r$\n\
+   You agree to engage with the Iswi community in good faith; with respect; and with$\r$\n\
+   the intention of contributing positively to public discourse. You specifically agree$\r$\n\
+   that you will not use Iswi to:$\r$\n\
+     - Harass; threaten; or defame any individual or group$\r$\n\
+     - Spread deliberate and material misinformation$\r$\n\
+     - Incite hatred; violence; or discrimination$\r$\n\
+     - Undermine democratic processes or manipulate civic outcomes$\r$\n\
+     - Impersonate another person or organisation$\r$\n\
+     - Post content that is illegal in your jurisdiction$\r$\n\
+   Violations may result in account suspension. Because Iswi uses a public blockchain;$\r$\n\
+   your activity on the platform is auditable even after account suspension.$\r$\n\
+$\r$\n\
+6. ON-CHAIN PERMANENCE AND IMMUTABILITY$\r$\n\
+   You explicitly acknowledge and accept that votes; verified civic actions; and certain$\r$\n\
+   content published on Iswi are written to a public; immutable blockchain. These records$\r$\n\
+   cannot be deleted; altered; or removed; including by Iswi. This is not a flaw; it is$\r$\n\
+   the mechanism by which civic accountability is maintained. If you vote on a proposition$\r$\n\
+   or take a verifiable civic action; that action is permanent.$\r$\n\
+$\r$\n\
+7. PLATFORM GOVERNANCE AND EVOLUTION$\r$\n\
+   Iswi is a community-governed platform. Platform rules; features; and governance$\r$\n\
+   structures will evolve over time; with community input. All significant platform$\r$\n\
+   decisions will be published publicly. You accept that the platform may change during$\r$\n\
+   the alpha and beta periods as the governance model matures.$\r$\n\
+$\r$\n\
+8. ISWI-LINC AND NODE OPERATION$\r$\n\
+   If you choose to install the Iswi-Linc verification node; you accept that your device$\r$\n\
+   will periodically download and store blockchain header data; verify the chain; and send$\r$\n\
+   a heartbeat to the network confirming your node status. No personal data is transmitted$\r$\n\
+   beyond a randomly generated node identifier and a device type indicator. Node operation$\r$\n\
+   is entirely voluntary and can be stopped at any time by uninstalling Iswi-Linc.$\r$\n\
+$\r$\n\
+9. PRIVACY AND DATA PRACTICES$\r$\n\
+   Iswi collects the minimum data necessary to operate the platform. This includes your$\r$\n\
+   email address; username; display name; and the content and actions you take on the$\r$\n\
+   platform. We do not collect location data; browsing history; contact lists; or device$\r$\n\
+   information beyond what is necessary for security and functionality. You have the right$\r$\n\
+   to request a copy of your data and to request account deletion at any time.$\r$\n\
+$\r$\n\
+10. SECURITY RESPONSIBILITIES$\r$\n\
+    You are responsible for maintaining the security of your Iswi account credentials.$\r$\n\
+    Iswi uses industry-standard encryption and security practices. In the event of a$\r$\n\
+    security breach affecting your data; Iswi will notify you promptly and disclose$\r$\n\
+    the breach publicly; consistent with our transparency commitments.$\r$\n\
+$\r$\n\
+11. LIMITATION OF LIABILITY AND WARRANTIES$\r$\n\
+    Iswi is provided as-is. During the alpha period; Iswi makes no warranty regarding$\r$\n\
+    uptime; data preservation; feature availability; or suitability for any particular$\r$\n\
+    purpose. Iswi shall not be liable for any loss of data; opportunity; or other$\r$\n\
+    damages arising from use of the alpha platform. This limitation does not apply to$\r$\n\
+    cases of gross negligence or intentional misconduct.$\r$\n\
+$\r$\n\
+12. GOVERNING LAW$\r$\n\
+    These Terms are governed by the laws of the Republic of South Africa. Any disputes$\r$\n\
+    arising from your use of Iswi shall be subject to the jurisdiction of the South$\r$\n\
+    African courts.$\r$\n\
+$\r$\n\
+13. CHANGES TO THESE TERMS$\r$\n\
+    Iswi reserves the right to update these Terms of Use as the platform evolves.$\r$\n\
+    All changes will be published publicly on the platform and communicated to registered$\r$\n\
+    users by email. Continued use of Iswi after a Terms update constitutes acceptance.$\r$\n\
+$\r$\n\
+By checking the box below; you confirm that you have read; understood; and agree to$\r$\n\
+be bound by these Terms of Use in their entirety."
+  Pop $TC_hText
+  SendMessage $TC_hText ${EM_SETREADONLY} 1 0
+
+  ${NSD_CreateCheckbox} 0 200u 100% 14u \
+    "I have read and agree to the Iswi Terms of Use"
+  Pop $TC_hCheck
+  ${NSD_SetState} $TC_hCheck ${BST_UNCHECKED}
+
+  nsDialogs::Show
+FunctionEnd
+
+Function PageLeaveTermsAndConditions
+  ${NSD_GetState} $TC_hCheck $TC_Agreed
+  ${If} $TC_Agreed != ${BST_CHECKED}
+    MessageBox MB_ICONEXCLAMATION \
+      "You must read and agree to the Iswi Terms of Use before installing.$\r$\n$\r$\nPlease tick the checkbox to confirm you have read and agree to the terms."
+    Abort
+  ${EndIf}
+FunctionEnd
+
+; ── ISWI-LINC NODE EXPLANATION PAGE ──────────────────────────────────────────
+Function PageNodeExplanation
+  ${If} $PassiveMode = 1
+    Abort
+  ${EndIf}
+
+  !insertmacro MUI_HEADER_TEXT \
+    "Iswi-Linc | Verification Node" \
+    "Please read the following before deciding whether to install Iswi-Linc."
+
+  nsDialogs::Create 1018
+  Pop $Node_hDlg
+  ${If} $Node_hDlg == error
+    Abort
+  ${EndIf}
+
+  ${NSD_CreateText} 0 0u 100% 195u \
+    "ISWI-LINC | THE VERIFICATION NODE | WHY IT MATTERS$\r$\n\
+$\r$\n\
+Iswi is built on a transparent public blockchain. The blockchain records every vote;$\r$\n\
+proposal; and civic action on the platform. But a blockchain alone does not guarantee$\r$\n\
+transparency. What makes it trustworthy is the number of independent parties verifying it.$\r$\n\
+That is what Iswi-Linc is for.$\r$\n\
+$\r$\n\
+WHAT DOES A VERIFICATION NODE DO?$\r$\n\
+When you install Iswi-Linc; your device becomes an independent node on the Iswi network.$\r$\n\
+As a node; your device:$\r$\n\
+$\r$\n\
+  - Downloads and stores the Iswi blockchain header chain directly from the network$\r$\n\
+  - Independently verifies the cryptographic integrity of every block$\r$\n\
+  - Checks that no vote; proposal; or civic action has been altered or deleted$\r$\n\
+  - Detects any tampering immediately; without relying on Iswi or any central authority$\r$\n\
+  - Reports its health to the network so the community can see the strength of the network$\r$\n\
+$\r$\n\
+WHY NODES ARE ESSENTIAL TO BLOCKCHAIN SECURITY$\r$\n\
+A blockchain is only as tamper-resistant as the number of independent parties holding$\r$\n\
+verified copies of it. Consider the following:$\r$\n\
+$\r$\n\
+  If only ONE copy exists; the holder of that copy can alter it without detection.$\r$\n\
+$\r$\n\
+  If TWO copies exist; one party must collude with the other to alter the record$\r$\n\
+  undetected. Disagreement between the two copies reveals the tampering.$\r$\n\
+$\r$\n\
+  If ONE THOUSAND copies exist across independent devices; any attempt to alter even$\r$\n\
+  one record would require simultaneously compromising the majority of those devices.$\r$\n\
+  This is computationally; logistically; and practically impossible.$\r$\n\
+$\r$\n\
+The security model is simple: every node added to the network makes it exponentially$\r$\n\
+harder to tamper with civic records. Every member who runs a node is directly contributing$\r$\n\
+to the integrity of the entire platform for every other member.$\r$\n\
+$\r$\n\
+YOUR NODE IS YOUR PERSONAL PROOF$\r$\n\
+When you run Iswi-Linc; you are not trusting Iswi to tell you your vote was counted$\r$\n\
+correctly. You are verifying it yourself. Your device holds an independent copy of the$\r$\n\
+blockchain. If anyone; including Iswi itself; attempts to alter a vote or civic record;$\r$\n\
+your node will detect the discrepancy and flag it. This is how the transparency promise$\r$\n\
+is kept; not through trust; but through independent verification.$\r$\n\
+$\r$\n\
+THE COST TO YOU$\r$\n\
+Running a node is designed to be lightweight:$\r$\n\
+$\r$\n\
+  Storage: approximately 50-150 MB for blockchain headers; growing slowly over time$\r$\n\
+  CPU: negligible; verification runs briefly in the background every 6 minutes$\r$\n\
+  Network: small periodic syncs; no continuous connection; no streaming$\r$\n\
+  Battery (mobile): minimal; foreground service uses IMPORTANCE_LOW notification$\r$\n\
+$\r$\n\
+THE COMMUNITY ARGUMENT$\r$\n\
+Iswi's transparency is a collective responsibility. The more nodes the network has;$\r$\n\
+the stronger the guarantee for every member. A platform with 10 nodes is significantly$\r$\n\
+more vulnerable than one with 10;000. Running a node is the single most direct way$\r$\n\
+you can contribute to the security and integrity of Iswi for the entire community.$\r$\n\
+$\r$\n\
+Iswi-Linc is completely optional. You can uninstall it at any time from Windows Control$\r$\n\
+Panel without affecting your Iswi account or access.$\r$\n\
+$\r$\n\
+The Iswi community strongly encourages all members to run a node."
+  Pop $Node_hText
+  SendMessage $Node_hText ${EM_SETREADONLY} 1 0
+
+  ${NSD_CreateCheckbox} 0 200u 100% 14u \
+    "Install Iswi-Linc and help secure the blockchain (strongly recommended)"
+  Pop $Node_hCheck
+  ${NSD_SetState} $Node_hCheck ${BST_CHECKED}
+
+  nsDialogs::Show
+FunctionEnd
+
+Function PageLeaveNodeExplanation
+  ${NSD_GetState} $Node_hCheck $Node_InstallLinc
+FunctionEnd
+
+; ── Reinstall page ────────────────────────────────────────────────────────────
+Function PageReinstall
+  StrCpy $0 0
+  wix_loop:
+    EnumRegKey $1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" $0
+    StrCmp $1 "" wix_loop_done
+    IntOp $0 $0 + 1
+    ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "DisplayName"
+    ReadRegStr $R1 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "Publisher"
+    StrCmp "$R0$R1" "${PRODUCTNAME}${MANUFACTURER}" 0 wix_loop
+    ReadRegStr $R0 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1" "UninstallString"
+    ${StrCase} $R1 $R0 "L"
+    ${StrLoc} $R0 $R1 "msiexec" ">"
+    StrCmp $R0 0 0 wix_loop_done
+    StrCpy $WixMode 1
+    StrCpy $R6 "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$1"
+    Goto compare_version
+  wix_loop_done:
+  ReadRegStr $R0 SHCTX "${UNINSTKEY}" ""
+  ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
+  ${IfThen} "$R0$R1" == "" ${|} Abort ${|}
+  compare_version:
+  StrCpy $R4 "$(older)"
+  ${If} $WixMode = 1
+    ReadRegStr $R0 HKLM "$R6" "DisplayVersion"
+  ${Else}
+    ReadRegStr $R0 SHCTX "${UNINSTKEY}" "DisplayVersion"
+  ${EndIf}
+  ${IfThen} $R0 == "" ${|} StrCpy $R4 "$(unknown)" ${|}
+  nsis_tauri_utils::SemverCompare "${VERSION}" $R0
+  Pop $R0
+  ${If} $R0 = 0
+    StrCpy $R1 "$(alreadyInstalledLong)"
+    StrCpy $R2 "$(addOrReinstall)"
+    StrCpy $R3 "$(uninstallApp)"
+    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(chooseMaintenanceOption)"
+  ${ElseIf} $R0 = 1
+    StrCpy $R1 "$(olderOrUnknownVersionInstalled)"
+    StrCpy $R2 "$(uninstallBeforeInstalling)"
+    StrCpy $R3 "$(dontUninstall)"
+    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(choowHowToInstall)"
+  ${ElseIf} $R0 = -1
+    StrCpy $R1 "$(newerVersionInstalled)"
+    StrCpy $R2 "$(uninstallBeforeInstalling)"
+    !if "${ALLOWDOWNGRADES}" == "true"
+      StrCpy $R3 "$(dontUninstall)"
+    !else
+      StrCpy $R3 "$(dontUninstallDowngrade)"
+    !endif
+    !insertmacro MUI_HEADER_TEXT "$(alreadyInstalled)" "$(choowHowToInstall)"
+  ${Else}
+    Abort
+  ${EndIf}
+  ${If} $PassiveMode = 1
+    Call PageLeaveReinstall
+  ${Else}
+    nsDialogs::Create 1018
+    Pop $R4
+    ${IfThen} $(^RTL) = 1 ${|} nsDialogs::SetRTL $(^RTL) ${|}
+    ${NSD_CreateLabel} 0 0 100% 24u $R1
+    Pop $R1
+    ${NSD_CreateRadioButton} 30u 50u -30u 8u $R2
+    Pop $R2
+    ${NSD_OnClick} $R2 PageReinstallUpdateSelection
+    ${NSD_CreateRadioButton} 30u 70u -30u 8u $R3
+    Pop $R3
+    !if "${ALLOWDOWNGRADES}" == "false"
+      ${IfThen} $R0 = -1 ${|} EnableWindow $R3 0 ${|}
+    !endif
+    ${NSD_OnClick} $R3 PageReinstallUpdateSelection
+    ${If} $ReinstallPageCheck <> 2
+      SendMessage $R2 ${BM_SETCHECK} ${BST_CHECKED} 0
+    ${Else}
+      SendMessage $R3 ${BM_SETCHECK} ${BST_CHECKED} 0
+    ${EndIf}
+    ${NSD_SetFocus} $R2
+    nsDialogs::Show
+  ${EndIf}
+FunctionEnd
+
+Function PageReinstallUpdateSelection
+  ${NSD_GetState} $R2 $R1
+  ${If} $R1 == ${BST_CHECKED}
+    StrCpy $ReinstallPageCheck 1
+  ${Else}
+    StrCpy $ReinstallPageCheck 2
+  ${EndIf}
+FunctionEnd
+
+Function PageLeaveReinstall
+  ${NSD_GetState} $R2 $R1
+  ${If} $WixMode = 1
+    Goto reinst_uninstall
+  ${EndIf}
+  ${If} $UpdateMode = 1
+    Goto reinst_done
+  ${EndIf}
+  ${If} $R0 = 0
+    ${If} $R1 = 1
+      Goto reinst_done
+    ${Else}
+      Goto reinst_uninstall
+    ${EndIf}
+  ${ElseIf} $R0 = 1
+    ${If} $R1 = 1
+      Goto reinst_uninstall
+    ${Else}
+      Goto reinst_done
+    ${EndIf}
+  ${ElseIf} $R0 = -1
+    ${If} $R1 = 1
+      Goto reinst_uninstall
+    ${Else}
+      Goto reinst_done
+    ${EndIf}
+  ${EndIf}
+  reinst_uninstall:
+    HideWindow
+    ClearErrors
+    ${If} $WixMode = 1
+      ReadRegStr $R1 HKLM "$R6" "UninstallString"
+      ExecWait '$R1' $0
+    ${Else}
+      ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
+      ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
+      ${IfThen} $UpdateMode = 1 ${|} StrCpy $R1 "$R1 /UPDATE" ${|}
+      ${IfThen} $PassiveMode = 1 ${|} StrCpy $R1 "$R1 /P" ${|}
+      StrCpy $R1 "$R1 _?=$4"
+      ExecWait '$R1' $0
+    ${EndIf}
+    BringToFront
+    ${IfThen} ${Errors} ${|} StrCpy $0 2 ${|}
+    ${If} $0 <> 0
+    ${OrIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+      ${If} $WixMode = 1
+      ${AndIf} $0 = 1602
+        Abort
+      ${EndIf}
+      ${If} $0 = 1
+        Abort
+      ${EndIf}
+      MessageBox MB_ICONEXCLAMATION "$(unableToUninstall)"
+      Abort
+    ${EndIf}
+  reinst_done:
+FunctionEnd
+
+; ── Sections ──────────────────────────────────────────────────────────────────
 Section EarlyChecks
-  ; Abort silent installer if downgrades is disabled
   !if "${ALLOWDOWNGRADES}" == "false"
   ${If} ${Silent}
-    ; If downgrading
     ${If} $R0 = -1
       System::Call 'kernel32::AttachConsole(i -1)i.r0'
       ${If} $0 <> 0
         System::Call 'kernel32::GetStdHandle(i -11)i.r0'
-        System::call 'kernel32::SetConsoleTextAttribute(i r0, i 0x0004)' ; set red color
+        System::call 'kernel32::SetConsoleTextAttribute(i r0, i 0x0004)'
         FileWrite $0 "$(silentDowngrades)"
       ${EndIf}
       Abort
     ${EndIf}
   ${EndIf}
   !endif
-
 SectionEnd
 
 Section WebView2
-  ; Check if Webview2 is already installed and skip this section
   ${If} ${RunningX64}
     ReadRegStr $4 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\${WEBVIEW2APPGUID}" "pv"
   ${Else}
     ReadRegStr $4 HKLM "SOFTWARE\Microsoft\EdgeUpdate\Clients\${WEBVIEW2APPGUID}" "pv"
   ${EndIf}
-  ${If} $4 == ""
-    ReadRegStr $4 HKCU "SOFTWARE\Microsoft\EdgeUpdate\Clients\${WEBVIEW2APPGUID}" "pv"
-  ${EndIf}
-
-  ${If} $4 == ""
-    ; Webview2 installation
-    ;
-    ; Skip if updating
-    ${If} $UpdateMode <> 1
-      !if "${INSTALLWEBVIEW2MODE}" == "downloadBootstrapper"
-        Delete "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-        DetailPrint "$(webview2Downloading)"
-        NSISdl::download "https://go.microsoft.com/fwlink/p/?LinkId=2124703" "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-        Pop $0
-        ${If} $0 == "success"
-          DetailPrint "$(webview2DownloadSuccess)"
-        ${Else}
-          DetailPrint "$(webview2DownloadError)"
-          Abort "$(webview2AbortError)"
-        ${EndIf}
-        StrCpy $6 "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-        Goto install_webview2
-      !endif
-
-      !if "${INSTALLWEBVIEW2MODE}" == "embedBootstrapper"
-        Delete "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-        File "/oname=$TEMP\MicrosoftEdgeWebview2Setup.exe" "${WEBVIEW2BOOTSTRAPPERPATH}"
-        DetailPrint "$(installingWebview2)"
-        StrCpy $6 "$TEMP\MicrosoftEdgeWebview2Setup.exe"
-        Goto install_webview2
-      !endif
-
-      !if "${INSTALLWEBVIEW2MODE}" == "offlineInstaller"
-        Delete "$TEMP\MicrosoftEdgeWebView2RuntimeInstaller.exe"
-        File "/oname=$TEMP\MicrosoftEdgeWebView2RuntimeInstaller.exe" "${WEBVIEW2INSTALLERPATH}"
-        DetailPrint "$(installingWebview2)"
-        StrCpy $6 "$TEMP\MicrosoftEdgeWebView2RuntimeInstaller.exe"
-        Goto install_webview2
-      !endif
-
-      Goto webview2_done
-
-      install_webview2:
-        DetailPrint "$(installingWebview2)"
-        ; $6 holds the path to the webview2 installer
-        ExecWait "$6 ${WEBVIEW2INSTALLERARGS} /install" $1
-        ${If} $1 = 0
-          DetailPrint "$(webview2InstallSuccess)"
-        ${Else}
-          DetailPrint "$(webview2InstallError)"
-          Abort "$(webview2AbortError)"
-        ${EndIf}
-      webview2_done:
-    ${EndIf}
-  ${Else}
+  ${If} $4 != ""
+  ${AndIf} $4 != "0.0.0.0"
     !if "${MINIMUMWEBVIEW2VERSION}" != ""
-      ${VersionCompare} "${MINIMUMWEBVIEW2VERSION}" "$4" $R0
-      ${If} $R0 = 1
-        update_webview:
-          DetailPrint "$(installingWebview2)"
-          ${If} ${RunningX64}
-            ReadRegStr $R1 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate" "path"
-          ${Else}
-            ReadRegStr $R1 HKLM "SOFTWARE\Microsoft\EdgeUpdate" "path"
-          ${EndIf}
-          ${If} $R1 == ""
-            ReadRegStr $R1 HKCU "SOFTWARE\Microsoft\EdgeUpdate" "path"
-          ${EndIf}
-          ${If} $R1 != ""
-            ; Chromium updater docs: https://source.chromium.org/chromium/chromium/src/+/main:docs/updater/user_manual.md
-            ; Modified from "HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft EdgeWebView\ModifyPath"
-            ExecWait `"$R1" /install appguid=${WEBVIEW2APPGUID}&needsadmin=true` $1
-            ${If} $1 = 0
-              DetailPrint "$(webview2InstallSuccess)"
-            ${Else}
-              MessageBox MB_ICONEXCLAMATION|MB_ABORTRETRYIGNORE "$(webview2InstallError)" IDIGNORE ignore IDRETRY update_webview
-              Quit
-              ignore:
-            ${EndIf}
-          ${EndIf}
+      nsis_tauri_utils::SemverCompare "$4" "${MINIMUMWEBVIEW2VERSION}"
+      Pop $R0
+      ${If} $R0 >= 0
+        Goto webview2_ok
       ${EndIf}
+    !else
+      Goto webview2_ok
     !endif
   ${EndIf}
+  !if "${INSTALLWEBVIEW2MODE}" == "downloadBootstrapper"
+    !define WEBVIEW2DOWNLOADPATH "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
+    NSISdl::download "https://go.microsoft.com/fwlink/p/?LinkId=2124703" "${WEBVIEW2DOWNLOADPATH}"
+    Pop $0
+    ${If} $0 <> 0
+      MessageBox MB_ICONEXCLAMATION "WebView2 installation failed. Please install manually."
+      Abort
+    ${EndIf}
+    ExecWait '"${WEBVIEW2DOWNLOADPATH}" ${WEBVIEW2INSTALLERARGS}' $0
+  !endif
+  webview2_ok:
 SectionEnd
 
 Section Install
@@ -618,46 +682,30 @@ Section Install
   File "${MAINBINARYSRCPATH}"
 
   ; Copy resources
-    CreateDirectory "$INSTDIR\resources"
-    File /a "/oname=resources\iswi-linc-setup.exe" "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\resources\iswi-linc-setup.exe"
-
-  ; Copy external binaries
-
-  ; Create file associations
-
-  ; Register deep links
 
   ; Create uninstaller
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
-  ; Save $INSTDIR in registry for future installations
   WriteRegStr SHCTX "${MANUPRODUCTKEY}" "" $INSTDIR
-
   !if "${INSTALLMODE}" == "both"
-    ; Save install mode to be selected by default for the next installation such as updating
-    ; or when uninstalling
     WriteRegStr SHCTX "${UNINSTKEY}" $MultiUser.InstallMode 1
   !endif
 
-  ; Remove old main binary if it doesn't match new main binary name
   ReadRegStr $OldMainBinaryName SHCTX "${UNINSTKEY}" "MainBinaryName"
   ${If} $OldMainBinaryName != ""
   ${AndIf} $OldMainBinaryName != "${MAINBINARYNAME}.exe"
     Delete "$INSTDIR\$OldMainBinaryName"
   ${EndIf}
 
-  ; Save current MAINBINARYNAME for future updates
-  WriteRegStr SHCTX "${UNINSTKEY}" "MainBinaryName" "${MAINBINARYNAME}.exe"
-
-  ; Registry information for add/remove programs
-  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayName" "${PRODUCTNAME}"
-  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayIcon" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\""
-  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr SHCTX "${UNINSTKEY}" "Publisher" "${MANUFACTURER}"
-  WriteRegStr SHCTX "${UNINSTKEY}" "InstallLocation" "$\"$INSTDIR$\""
-  WriteRegStr SHCTX "${UNINSTKEY}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
-  WriteRegDWORD SHCTX "${UNINSTKEY}" "NoModify" "1"
-  WriteRegDWORD SHCTX "${UNINSTKEY}" "NoRepair" "1"
+  WriteRegStr SHCTX "${UNINSTKEY}" "MainBinaryName"    "${MAINBINARYNAME}.exe"
+  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayName"       "${PRODUCTNAME}"
+  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayIcon"       "$\"$INSTDIR\${MAINBINARYNAME}.exe$\""
+  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayVersion"    "${VERSION}"
+  WriteRegStr SHCTX "${UNINSTKEY}" "Publisher"         "${MANUFACTURER}"
+  WriteRegStr SHCTX "${UNINSTKEY}" "InstallLocation"   "$\"$INSTDIR$\""
+  WriteRegStr SHCTX "${UNINSTKEY}" "UninstallString"   "$\"$INSTDIR\uninstall.exe$\""
+  WriteRegDWORD SHCTX "${UNINSTKEY}" "NoModify"        "1"
+  WriteRegDWORD SHCTX "${UNINSTKEY}" "NoRepair"        "1"
 
   ${GetSize} "$INSTDIR" "/M=uninstall.exe /S=0K /G=0" $0 $1 $2
   IntOp $0 $0 + ${ESTIMATEDSIZE}
@@ -665,18 +713,15 @@ Section Install
   WriteRegDWORD SHCTX "${UNINSTKEY}" "EstimatedSize" "$0"
 
   !if "${HOMEPAGE}" != ""
-    WriteRegStr SHCTX "${UNINSTKEY}" "URLInfoAbout" "${HOMEPAGE}"
+    WriteRegStr SHCTX "${UNINSTKEY}" "URLInfoAbout"  "${HOMEPAGE}"
     WriteRegStr SHCTX "${UNINSTKEY}" "URLUpdateInfo" "${HOMEPAGE}"
-    WriteRegStr SHCTX "${UNINSTKEY}" "HelpLink" "${HOMEPAGE}"
+    WriteRegStr SHCTX "${UNINSTKEY}" "HelpLink"      "${HOMEPAGE}"
   !endif
 
-  ; Create start menu shortcut
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
     Call CreateOrUpdateStartMenuShortcut
   !insertmacro MUI_STARTMENU_WRITE_END
 
-  ; Create desktop shortcut for silent and passive installers
-  ; because finish page will be skipped
   ${If} $PassiveMode = 1
   ${OrIf} ${Silent}
     Call CreateOrUpdateDesktopShortcut
@@ -686,15 +731,19 @@ Section Install
     !insertmacro NSIS_HOOK_POSTINSTALL
   !endif
 
-  ; Auto close this page for passive mode
+  ; Conditionally install Iswi-Linc based on user choice
+  ${If} $Node_InstallLinc == ${BST_CHECKED}
+    ${If} ${FileExists} "$INSTDIR\resources\iswi-linc-setup.exe"
+      ExecWait '"$INSTDIR\resources\iswi-linc-setup.exe"'
+    ${EndIf}
+  ${EndIf}
+
   ${If} $PassiveMode = 1
     SetAutoClose true
   ${EndIf}
 SectionEnd
 
 Function .onInstSuccess
-  ; Check for `/R` flag only in silent and passive installers because
-  ; GUI installer has a toggle for the user to (re)start the app
   ${If} $PassiveMode = 1
   ${OrIf} ${Silent}
     ${GetOptions} $CMDLINE "/R" $R0
@@ -707,57 +756,36 @@ FunctionEnd
 
 Function un.onInit
   !insertmacro SetContext
-
   !if "${INSTALLMODE}" == "both"
     !insertmacro MULTIUSER_UNINIT
   !endif
-
   !insertmacro MUI_UNGETLANGUAGE
-
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
     StrCpy $PassiveMode 1
   ${EndIf}
-
   ${GetOptions} $CMDLINE "/UPDATE" $UpdateMode
   ${IfNot} ${Errors}
     StrCpy $UpdateMode 1
   ${EndIf}
 FunctionEnd
 
-Section Uninstall
+Function RunMainBinary
+  nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
+FunctionEnd
 
+Section Uninstall
   !ifmacrodef NSIS_HOOK_PREUNINSTALL
     !insertmacro NSIS_HOOK_PREUNINSTALL
   !endif
-
   !insertmacro CheckIfAppIsRunning "${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
-
-  ; Delete the app directory and its content from disk
-  ; Copy main executable
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
-
-  ; Delete resources
-    Delete "$INSTDIR\resources\iswi-linc-setup.exe"
-
-  ; Delete external binaries
-
-  ; Delete app associations
-
-  ; Delete deep links
-
-
-  ; Delete uninstaller
+  Delete "$INSTDIR\resources\iswi-linc-setup.exe"
   Delete "$INSTDIR\uninstall.exe"
-
   RMDir /REBOOTOK "$INSTDIR\resources"
   RMDir "$INSTDIR"
-
-  ; Remove shortcuts if not updating
   ${If} $UpdateMode <> 1
     !insertmacro DeleteAppUserModelId
-
-    ; Remove start menu shortcut
     !insertmacro MUI_STARTMENU_GETFOLDER Application $AppStartMenuFolder
     !insertmacro IsShortcutTarget "$SMPROGRAMS\$AppStartMenuFolder\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
     Pop $0
@@ -772,8 +800,6 @@ Section Uninstall
       !insertmacro UnpinShortcut "$SMPROGRAMS\${PRODUCTNAME}.lnk"
       Delete "$SMPROGRAMS\${PRODUCTNAME}.lnk"
     ${EndIf}
-
-    ; Remove desktop shortcuts
     !insertmacro IsShortcutTarget "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
     Pop $0
     ${If} $0 = 1
@@ -781,8 +807,6 @@ Section Uninstall
       Delete "$DESKTOP\${PRODUCTNAME}.lnk"
     ${EndIf}
   ${EndIf}
-
-  ; Remove registry information for add/remove programs
   !if "${INSTALLMODE}" == "both"
     DeleteRegKey SHCTX "${UNINSTKEY}"
   !else if "${INSTALLMODE}" == "perMachine"
@@ -790,44 +814,30 @@ Section Uninstall
   !else
     DeleteRegKey HKCU "${UNINSTKEY}"
   !endif
-
-  ; Removes the Autostart entry for ${PRODUCTNAME} from the HKCU Run key if it exists.
-  ; This ensures the program does not launch automatically after uninstallation if it exists.
-  ; If it doesn't exist, it does nothing.
-  ; We do this when not updating (to preserve the registry value on updates)
   ${If} $UpdateMode <> 1
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
   ${EndIf}
-
-  ; Delete app data if the checkbox is selected
-  ; and if not updating
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
-    ; Clear the install location $INSTDIR from registry
     DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
     DeleteRegKey /ifempty SHCTX "${MANUKEY}"
-
-    ; Clear the install language from registry
     DeleteRegValue HKCU "${MANUPRODUCTKEY}" "Installer Language"
     DeleteRegKey /ifempty HKCU "${MANUPRODUCTKEY}"
     DeleteRegKey /ifempty HKCU "${MANUKEY}"
-
     SetShellVarContext current
     RmDir /r "$APPDATA\${BUNDLEID}"
     RmDir /r "$LOCALAPPDATA\${BUNDLEID}"
   ${EndIf}
-
   !ifmacrodef NSIS_HOOK_POSTUNINSTALL
     !insertmacro NSIS_HOOK_POSTUNINSTALL
   !endif
-
-  ; Auto close if passive mode or updating
   ${If} $PassiveMode = 1
   ${OrIf} $UpdateMode = 1
     SetAutoClose true
   ${EndIf}
 SectionEnd
 
+; ── Helper functions ──────────────────────────────────────────────────────────
 Function RestorePreviousInstallLocation
   ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
   StrCmp $4 "" +2 0
@@ -839,44 +849,36 @@ Function Skip
 FunctionEnd
 
 Function SkipIfPassive
-  ${IfThen} $PassiveMode = 1  ${|} Abort ${|}
+  ${IfThen} $PassiveMode = 1 ${|} Abort ${|}
 FunctionEnd
+
 Function un.SkipIfPassive
-  ${IfThen} $PassiveMode = 1  ${|} Abort ${|}
+  ${IfThen} $PassiveMode = 1 ${|} Abort ${|}
 FunctionEnd
 
 Function CreateOrUpdateStartMenuShortcut
-  ; We used to use product name as MAINBINARYNAME
-  ; migrate old shortcuts to target the new MAINBINARYNAME
   StrCpy $R0 0
-
   !insertmacro IsShortcutTarget "$SMPROGRAMS\$AppStartMenuFolder\${PRODUCTNAME}.lnk" "$INSTDIR\$OldMainBinaryName"
   Pop $0
   ${If} $0 = 1
     !insertmacro SetShortcutTarget "$SMPROGRAMS\$AppStartMenuFolder\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
     StrCpy $R0 1
   ${EndIf}
-
   !insertmacro IsShortcutTarget "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\$OldMainBinaryName"
   Pop $0
   ${If} $0 = 1
     !insertmacro SetShortcutTarget "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
     StrCpy $R0 1
   ${EndIf}
-
   ${If} $R0 = 1
     Return
   ${EndIf}
-
-  ; Skip creating shortcut if in update mode or no shortcut mode
-  ; but always create if migrating from wix
   ${If} $WixMode = 0
     ${If} $UpdateMode = 1
     ${OrIf} $NoShortcutMode = 1
       Return
     ${EndIf}
   ${EndIf}
-
   !if "${STARTMENUFOLDER}" != ""
     CreateDirectory "$SMPROGRAMS\$AppStartMenuFolder"
     CreateShortcut "$SMPROGRAMS\$AppStartMenuFolder\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
@@ -888,24 +890,18 @@ Function CreateOrUpdateStartMenuShortcut
 FunctionEnd
 
 Function CreateOrUpdateDesktopShortcut
-  ; We used to use product name as MAINBINARYNAME
-  ; migrate old shortcuts to target the new MAINBINARYNAME
   !insertmacro IsShortcutTarget "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\$OldMainBinaryName"
   Pop $0
   ${If} $0 = 1
     !insertmacro SetShortcutTarget "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
     Return
   ${EndIf}
-
-  ; Skip creating shortcut if in update mode or no shortcut mode
-  ; but always create if migrating from wix
   ${If} $WixMode = 0
     ${If} $UpdateMode = 1
     ${OrIf} $NoShortcutMode = 1
       Return
     ${EndIf}
   ${EndIf}
-
   CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
   !insertmacro SetLnkAppUserModelId "$DESKTOP\${PRODUCTNAME}.lnk"
 FunctionEnd
