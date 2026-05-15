@@ -5,9 +5,9 @@
   "identifier": "app.iswi.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "",
     "devUrl": "http://localhost:3000",
-    "frontendDist": "../out"
+    "frontendDist": "https://home.iswi.co.za"
   },
   "app": {
     "security": {
@@ -18,25 +18,35 @@
         "title": "Iswi",
         "width": 1280,
         "height": 800,
-        "resizable": true
+        "minWidth": 375,
+        "minHeight": 600,
+        "resizable": true,
+        "center": true
       }
     ]
   },
   "bundle": {
     "active": true,
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "targets": ["nsis"],
     "icon": [
-      "icons/icon.png",
-      "icons/icon-32x32.png"
-    ]
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/32x32.png",
+      "icons/Square150x150Logo.png",
+      "icons/StoreLogo.png"
+    ],
+    "resources": [],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/StoreLogo.png",
+        "headerImage": "icons/128x128.png",
+        "displayLanguageSelector": false,
+        "shortcutName": "Iswi"
+      }
+    }
   },
   "plugins": {
-    "updater": {
-      "active": true,
-      "endpoints": ["https://home.iswi.co.za/updates/latest.json"],
-      "pubkey": "keys/iswi_pw.key.pub"
-    },
     "store": {
       "auto_save": true
     }

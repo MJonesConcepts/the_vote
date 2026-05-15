@@ -2,10 +2,9 @@
   "identifier": "default",
   "description": "Default permissions for Iswi desktop.",
   "local": true,
+  "windows": ["main"],
   "permissions": [
     "core:default",
-    "store:default",
-    "stronghold:default",
-    "updater:default"
+    "store:default"
   ]
 }
