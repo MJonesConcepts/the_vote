@@ -27,7 +27,8 @@ Var Node_State
     Abort
   ${EndIf}
 
-  ${NSD_CreateTextMultiline} 0 0u 100% 195u \
+  ; 0x50A10844 = WS_VISIBLE|WS_CHILD|WS_TABSTOP|WS_VSCROLL|WS_BORDER|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY
+  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u \
     "ISWI | TERMS OF USE | ALPHA VERSION$\r$\n\
 $\r$\n\
 By checking the box below you agree to all of the following:$\r$\n\
@@ -96,7 +97,6 @@ $\r$\n\
     All changes will be published publicly on the platform and communicated by$\r$\n\
     email. Continued use after a Terms update constitutes acceptance."
   Pop $hTC_Text
-  SendMessage $hTC_Text ${EM_SETREADONLY} 1 0
 
   ${NSD_CreateCheckbox} 0 200u 100% 14u \
     "I have read and agree to the Iswi Terms of Use"
@@ -122,7 +122,7 @@ Please tick the checkbox and click Next to confirm agreement."
     Goto node_skip
   ${EndIf}
 
-  ${NSD_CreateTextMultiline} 0 0u 100% 195u \
+  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u \
     "ISWI-LINC | VERIFICATION NODE | WHY IT MATTERS$\r$\n\
 $\r$\n\
 Iswi is built on a transparent public blockchain. The blockchain records every$\r$\n\
@@ -167,7 +167,6 @@ Windows Control Panel without affecting your Iswi account or access.$\r$\n\
 $\r$\n\
 The Iswi community strongly encourages all members to run a node."
   Pop $hNode_Text
-  SendMessage $hNode_Text ${EM_SETREADONLY} 1 0
 
   ${NSD_CreateCheckbox} 0 200u 100% 14u \
     "Install Iswi-Linc and help secure the blockchain (strongly recommended)"
