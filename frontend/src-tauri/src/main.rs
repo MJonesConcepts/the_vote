@@ -1,5 +1,5 @@
-// Prevents additional console window on Windows in release.
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+// windows_subsystem temporarily disabled for debugging
+// #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::Manager;
 
@@ -9,11 +9,15 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_store::Builder::default().build())
         .setup(|app| {
-            if let Some(window) = app.get_webview_window("main") {
-                if let Ok(url) = ISWI_URL.parse() {
-                    let _ = window.navigate(url);
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(500));
+                if let Some(window) = handle.get_webview_window("main") {
+                    if let Ok(url) = ISWI_URL.parse::<url::Url>() {
+                        let _ = window.navigate(url);
+                    }
                 }
-            }
+            });
             Ok(())
         })
         .run(tauri::generate_context!())
