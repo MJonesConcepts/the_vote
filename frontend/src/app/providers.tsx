@@ -1,23 +1,25 @@
 // app/providers.tsx
 'use client';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/auth';
 import AppThemeController from '@/components/ui/AppThemeController';
+import { idbPersister, CACHE_MAX_AGE } from '@/lib/queryPersist';
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const checkAuth = useAuthStore((s) => s.checkAuth);
 
-  // Create QueryClient inside component to avoid sharing between requests
   const [queryClient] = useState(
     () =>
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 60 * 1000, // Data stays fresh for 1 minute
-            refetchOnWindowFocus: false, // Don't refetch when window regains focus
-            retry: 1, // Retry failed requests once
+            staleTime:           60 * 1000,  // fresh for 1 minute
+            gcTime:              CACHE_MAX_AGE, // keep unused data for 24h (enables offline reads)
+            refetchOnWindowFocus: false,
+            retry:               1,
           },
         },
       })
@@ -28,9 +30,23 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   }, [checkAuth]);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister:  idbPersister,
+        maxAge:     CACHE_MAX_AGE,
+        // Don't persist mutation state — only query cache
+        dehydrateOptions: {
+          shouldDehydrateQuery: (query) =>
+            query.state.status === 'success' &&
+            // Skip auth and notification queries — too time-sensitive or sensitive
+            !String(query.queryKey[0]).startsWith('auth') &&
+            !String(query.queryKey[0]).startsWith('notification'),
+        },
+      }}
+    >
       <AppThemeController />
       {children}
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }
