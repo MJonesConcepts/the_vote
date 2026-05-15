@@ -25,6 +25,7 @@ ManifestDPIAwareness PerMonitorV2
 ${StrCase}
 ${StrLoc}
 
+!include "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\installer-hooks.nsh"
 
 !define WEBVIEW2APPGUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
@@ -35,7 +36,7 @@ ${StrLoc}
 !define HOMEPAGE ""
 !define INSTALLMODE "currentUser"
 !define LICENSE ""
-!define INSTALLERICON ""
+!define INSTALLERICON "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\icons\icon.ico"
 !define SIDEBARIMAGE ""
 !define HEADERIMAGE ""
 !define MAINBINARYNAME "iswi-desktop"
@@ -56,7 +57,7 @@ ${StrLoc}
 !define MANUKEY "Software\${MANUFACTURER}"
 !define MANUPRODUCTKEY "${MANUKEY}\${PRODUCTNAME}"
 !define UNINSTALLERSIGNCOMMAND ""
-!define ESTIMATEDSIZE "11340"
+!define ESTIMATEDSIZE "216828"
 !define STARTMENUFOLDER ""
 
 Var PassiveMode
@@ -617,6 +618,8 @@ Section Install
   File "${MAINBINARYSRCPATH}"
 
   ; Copy resources
+    CreateDirectory "$INSTDIR\resources"
+    File /a "/oname=resources\iswi-linc-setup.exe" "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\resources\iswi-linc-setup.exe"
 
   ; Copy external binaries
 
@@ -735,6 +738,7 @@ Section Uninstall
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
 
   ; Delete resources
+    Delete "$INSTDIR\resources\iswi-linc-setup.exe"
 
   ; Delete external binaries
 
@@ -746,6 +750,7 @@ Section Uninstall
   ; Delete uninstaller
   Delete "$INSTDIR\uninstall.exe"
 
+  RMDir /REBOOTOK "$INSTDIR\resources"
   RMDir "$INSTDIR"
 
   ; Remove shortcuts if not updating
