@@ -12,6 +12,7 @@
     "tauri:build:signed": "APPIMAGE_EXTRACT_AND_RUN=1 PATH=$HOME/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin TAURI_SIGNING_PRIVATE_KEY_PATH=./src-tauri/keys/iswi_pw.key TAURI_SIGNING_PRIVATE_KEY_PASSWORD=Jan272005 npx tauri build"
   },
   "dependencies": {
+    "@ducanh2912/next-pwa": "^10.2.9",
     "@livekit/components-react": "1.1.1",
     "@livekit/components-styles": "0.2.0",
     "@radix-ui/react-accordion": "^1.2.12",
