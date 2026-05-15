@@ -5,6 +5,7 @@ blockchain-node/data/
 # build output
 dist/
 iswi-node/dist/
+frontend/src-tauri/resources/
 
 # Electron
 *.blockmap
