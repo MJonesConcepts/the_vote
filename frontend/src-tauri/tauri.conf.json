@@ -7,7 +7,7 @@
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "",
     "devUrl": "http://localhost:3000",
-    "frontendDist": "https://home.iswi.co.za"
+    "frontendDist": "../public"
   },
   "app": {
     "security": {
@@ -36,15 +36,7 @@
       "icons/Square150x150Logo.png",
       "icons/StoreLogo.png"
     ],
-    "resources": [],
-    "windows": {
-      "nsis": {
-        "installerIcon": "icons/StoreLogo.png",
-        "headerImage": "icons/128x128.png",
-        "displayLanguageSelector": false,
-        "shortcutName": "Iswi"
-      }
-    }
+    "resources": []
   },
   "plugins": {
     "store": {

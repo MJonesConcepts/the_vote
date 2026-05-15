@@ -28,8 +28,8 @@ ${StrLoc}
 
 !define WEBVIEW2APPGUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
-!define MANUFACTURER "thevote"
-!define PRODUCTNAME "The Vote"
+!define MANUFACTURER "iswi"
+!define PRODUCTNAME "Iswi"
 !define VERSION "0.1.0"
 !define VERSIONWITHBUILD "0.1.0.0"
 !define HOMEPAGE ""
@@ -38,13 +38,13 @@ ${StrLoc}
 !define INSTALLERICON ""
 !define SIDEBARIMAGE ""
 !define HEADERIMAGE ""
-!define MAINBINARYNAME "the-vote-desktop"
-!define MAINBINARYSRCPATH "D:\Users\equia\Downloads\The Vote\the_vote\frontend\src-tauri\target\release\the-vote-desktop.exe"
-!define BUNDLEID "app.thevote.desktop"
+!define MAINBINARYNAME "iswi-desktop"
+!define MAINBINARYSRCPATH "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\target\release\iswi-desktop.exe"
+!define BUNDLEID "app.iswi.desktop"
 !define COPYRIGHT ""
 !define OUTFILE "nsis-output.exe"
 !define ARCH "x64"
-!define ADDITIONALPLUGINSPATH "C:\Users\equia\AppData\Local\tauri\NSIS\Plugins\x86-unicode\additional"
+!define ADDITIONALPLUGINSPATH "C:\Users\mjc\AppData\Local\tauri\NSIS\Plugins\x86-unicode\additional"
 !define ALLOWDOWNGRADES "true"
 !define DISPLAYLANGUAGESELECTOR "false"
 !define INSTALLWEBVIEW2MODE "downloadBootstrapper"
@@ -56,7 +56,7 @@ ${StrLoc}
 !define MANUKEY "Software\${MANUFACTURER}"
 !define MANUPRODUCTKEY "${MANUKEY}\${PRODUCTNAME}"
 !define UNINSTALLERSIGNCOMMAND ""
-!define ESTIMATEDSIZE "38440"
+!define ESTIMATEDSIZE "11327"
 !define STARTMENUFOLDER ""
 
 Var PassiveMode
@@ -441,7 +441,7 @@ FunctionEnd
 ;Languages
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_RESERVEFILE_LANGDLL
-  !include "D:\Users\equia\Downloads\The Vote\the_vote\frontend\src-tauri\target\release\nsis\x64\English.nsh"
+  !include "D:\SSDOffload\Downloads\The Vote\the_vote\frontend\src-tauri\target\release\nsis\x64\English.nsh"
 
 Function .onInit
   ${GetOptions} $CMDLINE "/P" $PassiveMode
