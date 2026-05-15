@@ -91,17 +91,9 @@ VIAddVersionKey "ProductVersion"  "${VERSION}"
 !endif
 
 ; ── Branding ──────────────────────────────────────────────────────────────────
-!if "${INSTALLERICON}" != ""
-  !define MUI_ICON "${INSTALLERICON}"
-  !define MUI_UNICON "${INSTALLERICON}"
-!endif
-!if "${SIDEBARIMAGE}" != ""
-  !define MUI_WELCOMEFINISHPAGE_BITMAP "${SIDEBARIMAGE}"
-!endif
-!if "${HEADERIMAGE}" != ""
-  !define MUI_HEADERIMAGE
-  !define MUI_HEADERIMAGE_BITMAP "${HEADERIMAGE}"
-!endif
+; Icon path is fixed — generated from iswi_icon_n.png
+!define MUI_ICON "icons\icon.ico"
+!define MUI_UNICON "icons\icon.ico"
 
 !define MUI_LANGDLL_REGISTRY_ROOT      "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY       "${MANUPRODUCTKEY}"

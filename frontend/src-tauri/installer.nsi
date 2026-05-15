@@ -91,9 +91,15 @@ VIAddVersionKey "ProductVersion"  "${VERSION}"
 !endif
 
 ; ── Branding ──────────────────────────────────────────────────────────────────
-; Icon path is fixed — generated from iswi_icon_n.png
-!define MUI_ICON "icons\icon.ico"
-!define MUI_UNICON "icons\icon.ico"
+; Installer icon is set via tauri.conf.json installerIcon — Tauri injects the
+; absolute path via !define INSTALLERICON before compiling this template.
+; We reference it here if defined.
+!ifdef INSTALLERICON
+  !if "${INSTALLERICON}" != ""
+    !define MUI_ICON "${INSTALLERICON}"
+    !define MUI_UNICON "${INSTALLERICON}"
+  !endif
+!endif
 
 !define MUI_LANGDLL_REGISTRY_ROOT      "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY       "${MANUPRODUCTKEY}"
