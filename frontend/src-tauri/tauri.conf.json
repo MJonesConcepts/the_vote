@@ -15,6 +15,7 @@
     },
     "windows": [
       {
+        "label": "main",
         "title": "Iswi",
         "width": 1280,
         "height": 800,
@@ -30,17 +31,24 @@
     "createUpdaterArtifacts": false,
     "targets": ["nsis"],
     "icon": [
+      "icons/icon.ico",
+      "icons/icon.png",
+      "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
-      "icons/32x32.png",
       "icons/Square150x150Logo.png",
       "icons/StoreLogo.png"
     ],
-    "resources": []
-  },
-  "plugins": {
-    "store": {
-      "auto_save": true
+    "resources": [
+      "resources/iswi-linc-setup.exe"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "installer-hooks.nsh",
+        "installMode": "currentUser"
+      }
     }
-  }
+  },
+  "plugins": {}
 }
