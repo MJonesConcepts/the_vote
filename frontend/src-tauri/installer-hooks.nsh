@@ -27,7 +27,7 @@ Var Node_State
     Abort
   ${EndIf}
 
-  ${NSD_CreateText} 0 0u 100% 195u \
+  ${NSD_CreateTextMultiline} 0 0u 100% 195u \
     "ISWI | TERMS OF USE | ALPHA VERSION$\r$\n\
 $\r$\n\
 By checking the box below you agree to all of the following:$\r$\n\
@@ -122,7 +122,7 @@ Please tick the checkbox and click Next to confirm agreement."
     Goto node_skip
   ${EndIf}
 
-  ${NSD_CreateText} 0 0u 100% 195u \
+  ${NSD_CreateTextMultiline} 0 0u 100% 195u \
     "ISWI-LINC | VERIFICATION NODE | WHY IT MATTERS$\r$\n\
 $\r$\n\
 Iswi is built on a transparent public blockchain. The blockchain records every$\r$\n\
