@@ -39,9 +39,7 @@
       "icons/Square150x150Logo.png",
       "icons/StoreLogo.png"
     ],
-    "resources": [
-      "resources/iswi-linc-setup.exe"
-    ],
+    "resources": [],
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico",
