@@ -272,7 +272,8 @@ Function PageTermsAndConditions
   ${If} $TC_hDlg == error
     Abort
   ${EndIf}
-  ${NSD_CreateText} 0 0u 100% 195u \
+  ; 0x50A10844 = WS_VISIBLE|WS_CHILD|WS_TABSTOP|WS_VSCROLL|WS_BORDER|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY
+  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u \
     "ISWI | TERMS OF USE | ALPHA VERSION$\r$\n\
 $\r$\n\
 By checking the box below and proceeding you agree to all of the following:$\r$\n\
@@ -390,7 +391,8 @@ Function PageNodeExplanation
   ${If} $Node_hDlg == error
     Abort
   ${EndIf}
-  ${NSD_CreateText} 0 0u 100% 195u \
+  ; 0x50A10844 = WS_VISIBLE|WS_CHILD|WS_TABSTOP|WS_VSCROLL|WS_BORDER|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY
+  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u \
     "ISWI-LINC | THE VERIFICATION NODE | WHY IT MATTERS$\r$\n\
 $\r$\n\
 Iswi is built on a transparent public blockchain. The blockchain records every$\r$\n\
