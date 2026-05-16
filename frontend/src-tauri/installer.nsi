@@ -662,10 +662,11 @@ Section Install
   !endif
   !insertmacro CheckIfAppIsRunning "${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
   File "${MAINBINARYSRCPATH}"
-  ; Resources
-  {{#each resources}}
-  File "/oname={{this.[1]}}" "{{this.[0]}}"
-  {{/each}}
+  ; Bundle iswi-linc installer alongside Iswi
+  CreateDirectory "$INSTDIR\resources"
+  SetOutPath "$INSTDIR\resources"
+  File "iswi-linc-setup.exe"
+  SetOutPath $INSTDIR
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr SHCTX "${MANUPRODUCTKEY}" "" $INSTDIR
   !if "${INSTALLMODE}" == "both"
@@ -752,13 +753,9 @@ Section Uninstall
   !endif
   !insertmacro CheckIfAppIsRunning "${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
   Delete "$INSTDIR\${MAINBINARYNAME}.exe"
-  {{#each resources}}
-  Delete "$INSTDIR\{{this.[1]}}"
-  {{/each}}
+  Delete "$INSTDIR\resources\iswi-linc-setup.exe"
   Delete "$INSTDIR\uninstall.exe"
-  {{#each resources_dirs}}
-  RMDir /REBOOTOK "$INSTDIR\{{this}}"
-  {{/each}}
+  RMDir /REBOOTOK "$INSTDIR\resources"
   RMDir "$INSTDIR"
   ${If} $UpdateMode <> 1
     !insertmacro DeleteAppUserModelId

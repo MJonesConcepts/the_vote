@@ -45,7 +45,7 @@
     "windows": {
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "installerHooks": "installer-hooks.nsh",
+        "template": "installer.nsi",
         "installMode": "currentUser"
       }
     }
