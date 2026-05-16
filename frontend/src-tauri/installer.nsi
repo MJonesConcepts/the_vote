@@ -662,11 +662,13 @@ Section Install
   !endif
   !insertmacro CheckIfAppIsRunning "${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
   File "${MAINBINARYSRCPATH}"
-  ; Bundle iswi-linc installer alongside Iswi
-  CreateDirectory "$INSTDIR\resources"
-  SetOutPath "$INSTDIR\resources"
-  File "iswi-linc-setup.exe"
-  SetOutPath $INSTDIR
+  ; Bundle iswi-linc installer — path is relative from nsis/x64/ compilation dir
+  !if /FileExists "..\..\..\..\src-tauri\resources\iswi-linc-setup.exe"
+    CreateDirectory "$INSTDIR\resources"
+    SetOutPath "$INSTDIR\resources"
+    File "..\..\..\..\src-tauri\resources\iswi-linc-setup.exe"
+    SetOutPath $INSTDIR
+  !endif
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr SHCTX "${MANUPRODUCTKEY}" "" $INSTDIR
   !if "${INSTALLMODE}" == "both"
