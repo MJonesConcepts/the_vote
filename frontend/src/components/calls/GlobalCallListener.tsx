@@ -126,6 +126,15 @@ export default function GlobalCallListener() {
 
         window.dispatchEvent(new CustomEvent("iswi:call:incoming", { detail: data }));
 
+        // Electron desktop: surface the window and flash taskbar for incoming calls
+        if (typeof window !== "undefined" && (window as any).iswiDesktop) {
+          (window as any).iswiDesktop.incomingCall({
+            callerName: incomingCallerName || data.fromUserId,
+            callerId:   data.fromUserId,
+            mode:       data.mode,
+          });
+        }
+
         if (
           typeof window !== "undefined" &&
           "Notification" in window &&
@@ -142,7 +151,12 @@ export default function GlobalCallListener() {
               tag: `call-${data.conversationId}`,
             });
             notice.onclick = () => {
-              window.focus();
+              // Electron desktop: bring window to front when notification is clicked
+              if ((window as any).iswiDesktop) {
+                (window as any).iswiDesktop.focusWindow();
+              } else {
+                window.focus();
+              }
               router.push(`/memos?user=${encodeURIComponent(data.fromUserId)}&call=1`);
               notice.close();
             };

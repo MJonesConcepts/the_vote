@@ -993,6 +993,27 @@ export default function MemosPage() {
         };
         return [bumped, ...prev.filter((c) => c.id !== conversationId)];
       });
+
+      // Native notification when app is backgrounded or window is hidden
+      if (document.visibilityState !== 'visible' || (window as any).iswiDesktop) {
+        const senderName = memo.sender?.displayName || memo.sender?.username || 'Someone';
+        const msgPreview = memo.content
+          ? memo.content.replace(/<[^>]+>/g, '').slice(0, 80)
+          : 'Sent you a message';
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            const n = new Notification(senderName, { body: msgPreview, tag: `memo-${memo.id}` });
+            n.onclick = () => {
+              if ((window as any).iswiDesktop) {
+                (window as any).iswiDesktop.focusWindow();
+              } else {
+                window.focus();
+              }
+              n.close();
+            };
+          } catch { /* ignore */ }
+        }
+      }
       });
 
       target.on('memo:read', (data: { memoId: string; readBy: string }) => {
