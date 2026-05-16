@@ -147,7 +147,7 @@ This installer will guide you through setup."
 ; T&C via standard MUI license page — built-in scrollable text, I accept radio button
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
 !define MUI_LICENSEPAGE_RADIOBUTTONS
-!insertmacro MUI_PAGE_LICENSE "..\..\..\..\src-tauri\installer-terms.txt"
+!insertmacro MUI_PAGE_LICENSE "..\..\..\..\installer-terms.txt"
 
 ; Node explanation — custom page
 Page custom PageNodeExplanation PageLeaveNodeExplanation
@@ -490,10 +490,10 @@ Section Install
   !insertmacro CheckIfAppIsRunning "${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
   File "${MAINBINARYSRCPATH}"
   ; Bundle iswi-linc installer — path is relative from nsis/x64/ compilation dir
-  !if /FileExists "..\..\..\..\src-tauri\resources\iswi-linc-setup.exe"
+  !if /FileExists "..\..\..\..\resources\iswi-linc-setup.exe"
     CreateDirectory "$INSTDIR\resources"
     SetOutPath "$INSTDIR\resources"
-    File "..\..\..\..\src-tauri\resources\iswi-linc-setup.exe"
+    File "..\..\..\..\resources\iswi-linc-setup.exe"
     SetOutPath $INSTDIR
   !endif
   WriteUninstaller "$INSTDIR\uninstall.exe"
