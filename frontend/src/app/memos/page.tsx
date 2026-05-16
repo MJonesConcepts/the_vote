@@ -1065,6 +1065,13 @@ export default function MemosPage() {
           mode: data.mode,
           createdAt: data.createdAt,
         });
+        // Electron desktop: surface window urgently for incoming calls
+        if (typeof window !== 'undefined' && (window as any).iswiDesktop) {
+          (window as any).iswiDesktop.incomingCall({
+            callerId: data.fromUserId,
+            mode:     data.mode,
+          });
+        }
         if (callSoundEnabled) {
           void testCallSound(true);
         }

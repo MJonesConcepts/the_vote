@@ -135,11 +135,12 @@ export default function GlobalCallListener() {
           });
         }
 
+        const isElectron = typeof window !== "undefined" && !!(window as any).iswiDesktop;
         if (
           typeof window !== "undefined" &&
           "Notification" in window &&
           Notification.permission === "granted" &&
-          document.visibilityState !== "visible"
+          (document.visibilityState !== "visible" || isElectron)
         ) {
           const title = data.mode === "video" ? "Incoming video call" : "Incoming voice call";
           const body = incomingCallerName
