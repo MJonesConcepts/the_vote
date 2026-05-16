@@ -116,10 +116,6 @@ Var ReinstallPageCheck
 Var AppStartMenuFolder
 Var DeleteAppDataCheckbox
 Var DeleteAppDataCheckboxState
-Var TC_hDlg
-Var TC_hText
-Var TC_hCheck
-Var TC_Agreed
 Var Node_hDlg
 Var Node_hText
 Var Node_hCheck
@@ -148,8 +144,13 @@ Your data stays yours. No advertising algorithms. No opaque governance.$\r$\n$\r
 This installer will guide you through setup."
 !insertmacro MUI_PAGE_WELCOME
 
-Page custom PageTermsAndConditions PageLeaveTermsAndConditions
-Page custom PageNodeExplanation    PageLeaveNodeExplanation
+; T&C via standard MUI license page — built-in scrollable text, I accept radio button
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
+!define MUI_LICENSEPAGE_RADIOBUTTONS
+!insertmacro MUI_PAGE_LICENSE "..\..\..\..\src-tauri\installer-terms.txt"
+
+; Node explanation — custom page
+Page custom PageNodeExplanation PageLeaveNodeExplanation
 
 Var WixModePageReinstall
 Page custom PageReinstall PageLeaveReinstall
@@ -257,126 +258,6 @@ Function .onInit
     !insertmacro MULTIUSER_INIT
   !endif
   StrCpy $Node_InstallLinc ${BST_CHECKED}
-  StrCpy $TC_Agreed "0"
-FunctionEnd
-
-; ── TERMS AND CONDITIONS PAGE ─────────────────────────────────────────────────
-Function PageTermsAndConditions
-  ${If} $PassiveMode = 1
-    Abort
-  ${EndIf}
-  !insertmacro MUI_HEADER_TEXT "Iswi | Terms of Use" \
-    "Please read the full Terms of Use. You must agree to continue."
-  nsDialogs::Create 1018
-  Pop $TC_hDlg
-  ${If} $TC_hDlg == error
-    Abort
-  ${EndIf}
-  ; 0x50A10844 = WS_VISIBLE|WS_CHILD|WS_TABSTOP|WS_VSCROLL|WS_BORDER|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY
-  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u \
-    "ISWI | TERMS OF USE | ALPHA VERSION$\r$\n\
-$\r$\n\
-By checking the box below and proceeding you agree to all of the following:$\r$\n\
-$\r$\n\
-1. ACCEPTANCE OF AN ALPHA PRODUCT$\r$\n\
-   Iswi is in active alpha development. Features; data structures; and the$\r$\n\
-   blockchain may change without notice. All alpha data including profiles;$\r$\n\
-   posts; votes; community content; and blockchain records may be erased and$\r$\n\
-   reset at any time. You accept this risk. You will be notified by email$\r$\n\
-   and given the opportunity to create a permanent account before production$\r$\n\
-   launch.$\r$\n\
-$\r$\n\
-2. TRANSPARENCY AS A CORE PRINCIPLE$\r$\n\
-   Every vote; proposal; comment and civic action you take on Iswi is$\r$\n\
-   permanently and publicly recorded on the Iswi blockchain. These records$\r$\n\
-   are cryptographically signed; immutable; and publicly auditable by any$\r$\n\
-   person with internet access. You accept that your civic participation on$\r$\n\
-   Iswi is; by design; a matter of public record. Do not post content you$\r$\n\
-   would not want permanently associated with your civic identity.$\r$\n\
-$\r$\n\
-3. YOUR DATA BELONGS TO YOU$\r$\n\
-   Iswi does not sell; rent; profile; or monetise your personal data. We$\r$\n\
-   do not serve advertising. Your data is used solely to operate the Iswi$\r$\n\
-   platform for your benefit and the benefit of the community. You retain$\r$\n\
-   ownership of all content you create on Iswi.$\r$\n\
-$\r$\n\
-4. NO ALGORITHMIC MANIPULATION$\r$\n\
-   Iswi does not use engagement-maximising algorithms that prioritise$\r$\n\
-   outrage; division; or addictive behaviour. The Iswi feed is chronological$\r$\n\
-   and community-governed. What rises to prominence does so because the$\r$\n\
-   community chose it; not because an algorithm was paid to push it.$\r$\n\
-$\r$\n\
-5. CIVIC INTEGRITY AND COMMUNITY STANDARDS$\r$\n\
-   You agree to engage with the Iswi community in good faith; with respect;$\r$\n\
-   and with the intention of contributing positively to public discourse.$\r$\n\
-   You will not use Iswi to harass; threaten; or defame any individual;$\r$\n\
-   spread deliberate and material misinformation; incite hatred; violence;$\r$\n\
-   or discrimination; undermine democratic processes; impersonate others;$\r$\n\
-   or post content that is illegal in your jurisdiction.$\r$\n\
-$\r$\n\
-6. ON-CHAIN PERMANENCE AND IMMUTABILITY$\r$\n\
-   You explicitly accept that votes; verified civic actions; and certain$\r$\n\
-   content published on Iswi are written to a public; immutable blockchain.$\r$\n\
-   These records cannot be deleted or altered; including by Iswi. This is$\r$\n\
-   the mechanism by which civic accountability is maintained.$\r$\n\
-$\r$\n\
-7. PLATFORM GOVERNANCE AND EVOLUTION$\r$\n\
-   Iswi is a community-governed platform. Platform rules; features; and$\r$\n\
-   governance structures will evolve with community input. All significant$\r$\n\
-   platform decisions will be published publicly.$\r$\n\
-$\r$\n\
-8. ISWI-LINC AND NODE OPERATION$\r$\n\
-   If you install the Iswi-Linc verification node; your device will$\r$\n\
-   periodically download blockchain header data; verify the chain; and send$\r$\n\
-   a heartbeat confirming your node status. No personal data is transmitted$\r$\n\
-   beyond a randomly generated node identifier and device type indicator.$\r$\n\
-   Node operation is entirely voluntary and can be stopped at any time.$\r$\n\
-$\r$\n\
-9. PRIVACY AND DATA PRACTICES$\r$\n\
-   Iswi collects the minimum data necessary to operate the platform. We do$\r$\n\
-   not collect location data; browsing history; contact lists; or device$\r$\n\
-   information beyond what is necessary for security and functionality. You$\r$\n\
-   have the right to request a copy of your data and to request account$\r$\n\
-   deletion at any time.$\r$\n\
-$\r$\n\
-10. SECURITY RESPONSIBILITIES$\r$\n\
-    You are responsible for maintaining the security of your Iswi account$\r$\n\
-    credentials. In the event of a security breach affecting your data;$\r$\n\
-    Iswi will notify you promptly and disclose the breach publicly;$\r$\n\
-    consistent with our transparency commitments.$\r$\n\
-$\r$\n\
-11. LIMITATION OF LIABILITY$\r$\n\
-    Iswi is provided as-is. During the alpha period; Iswi makes no warranty$\r$\n\
-    regarding uptime; data preservation; or feature availability. Iswi$\r$\n\
-    shall not be liable for any loss of data or other damages arising from$\r$\n\
-    use of the alpha platform.$\r$\n\
-$\r$\n\
-12. GOVERNING LAW$\r$\n\
-    These Terms are governed by the laws of the Republic of South Africa.$\r$\n\
-    Any disputes shall be subject to the jurisdiction of the South African$\r$\n\
-    courts.$\r$\n\
-$\r$\n\
-13. CHANGES TO THESE TERMS$\r$\n\
-    All changes to these Terms will be published publicly on the platform$\r$\n\
-    and communicated to registered users by email. Continued use of Iswi$\r$\n\
-    after a Terms update constitutes acceptance."
-  Pop $TC_hText
-  SendMessage $TC_hText ${EM_SETREADONLY} 1 0
-  ${NSD_CreateCheckbox} 0 200u 100% 14u \
-    "I have read and agree to the Iswi Terms of Use"
-  Pop $TC_hCheck
-  ${NSD_SetState} $TC_hCheck ${BST_UNCHECKED}
-  nsDialogs::Show
-FunctionEnd
-
-Function PageLeaveTermsAndConditions
-  ${NSD_GetState} $TC_hCheck $TC_Agreed
-  ${If} $TC_Agreed != ${BST_CHECKED}
-    MessageBox MB_ICONEXCLAMATION \
-      "You must read and agree to the Iswi Terms of Use before installing.$\r$\n\
-Please tick the checkbox to confirm you have read and agree to the terms."
-    Abort
-  ${EndIf}
 FunctionEnd
 
 ; ── NODE EXPLANATION PAGE ─────────────────────────────────────────────────────
@@ -391,67 +272,11 @@ Function PageNodeExplanation
   ${If} $Node_hDlg == error
     Abort
   ${EndIf}
-  ; 0x50A10844 = WS_VISIBLE|WS_CHILD|WS_TABSTOP|WS_VSCROLL|WS_BORDER|ES_MULTILINE|ES_AUTOVSCROLL|ES_READONLY
-  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u \
-    "ISWI-LINC | THE VERIFICATION NODE | WHY IT MATTERS$\r$\n\
-$\r$\n\
-Iswi is built on a transparent public blockchain. The blockchain records every$\r$\n\
-vote; proposal; and civic action on the platform. But a blockchain alone does$\r$\n\
-not guarantee transparency. What makes it trustworthy is the number of$\r$\n\
-independent parties verifying it. That is what Iswi-Linc is for.$\r$\n\
-$\r$\n\
-WHAT DOES A VERIFICATION NODE DO?$\r$\n\
-When you install Iswi-Linc; your device becomes an independent node on the Iswi$\r$\n\
-network. As a node; your device:$\r$\n\
-$\r$\n\
-  Downloads and stores the Iswi blockchain header chain from the network.$\r$\n\
-  Independently verifies the cryptographic integrity of every block.$\r$\n\
-  Checks that no vote; proposal; or civic action has been altered or deleted.$\r$\n\
-  Detects any tampering immediately without relying on Iswi or any authority.$\r$\n\
-  Reports its health to the network so the community can see network strength.$\r$\n\
-$\r$\n\
-WHY NODES ARE ESSENTIAL TO BLOCKCHAIN SECURITY$\r$\n\
-A blockchain is only as tamper-resistant as the number of independent parties$\r$\n\
-holding verified copies of it:$\r$\n\
-$\r$\n\
-  If only ONE copy exists; the holder can alter it without detection.$\r$\n\
-$\r$\n\
-  If TWO copies exist; one party must collude with the other to alter the$\r$\n\
-  record undetected. Disagreement between the two copies reveals tampering.$\r$\n\
-$\r$\n\
-  If ONE THOUSAND copies exist across independent devices; any attempt to$\r$\n\
-  alter even one record would require simultaneously compromising the majority$\r$\n\
-  of those devices. This is computationally and practically impossible.$\r$\n\
-$\r$\n\
-The security model is simple: every node added makes it exponentially harder$\r$\n\
-to tamper with civic records. Every member who runs a node directly contributes$\r$\n\
-to the integrity of the entire platform for every other member.$\r$\n\
-$\r$\n\
-YOUR NODE IS YOUR PERSONAL PROOF$\r$\n\
-When you run Iswi-Linc; you are not trusting Iswi to tell you your vote was$\r$\n\
-counted correctly. You are verifying it yourself. Your device holds an$\r$\n\
-independent copy of the blockchain. If anyone; including Iswi itself; attempts$\r$\n\
-to alter a vote or civic record; your node will detect the discrepancy and$\r$\n\
-flag it. This is how the transparency promise is kept; not through trust;$\r$\n\
-but through independent verification.$\r$\n\
-$\r$\n\
-THE COST TO YOU$\r$\n\
-  Storage: approximately 50 to 150 MB for blockchain headers; growing slowly$\r$\n\
-  CPU: negligible; verification runs briefly in the background every 6 minutes$\r$\n\
-  Network: small periodic syncs; no continuous connection required$\r$\n\
-$\r$\n\
-THE COMMUNITY ARGUMENT$\r$\n\
-Iswi's transparency is a collective responsibility. The more nodes the network$\r$\n\
-has; the stronger the guarantee for every member. Running a node is the single$\r$\n\
-most direct way you can contribute to the security and integrity of Iswi for$\r$\n\
-the entire community.$\r$\n\
-$\r$\n\
-Iswi-Linc is completely optional. You can uninstall it at any time from$\r$\n\
-Windows Control Panel without affecting your Iswi account or access.$\r$\n\
-$\r$\n\
-The Iswi community strongly encourages all members to run a node."
+  ; Create empty multiline EDIT, set text separately to ensure proper CR+LF rendering
+  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u ""
   Pop $Node_hText
-  SendMessage $Node_hText ${EM_SETREADONLY} 1 0
+  ${NSD_SetText} $Node_hText "ISWI-LINC | THE VERIFICATION NODE | WHY IT MATTERS$\r$\n$\r$\nIswi is built on a transparent public blockchain. The blockchain records every vote; proposal; and civic action. But a blockchain alone does not guarantee transparency. What makes it trustworthy is the number of independent parties verifying it.$\r$\n$\r$\nWHAT YOUR NODE DOES$\r$\n  - Downloads and stores the Iswi blockchain header chain$\r$\n  - Independently verifies every block's cryptographic integrity$\r$\n  - Checks no vote or civic action has been altered or deleted$\r$\n  - Detects tampering immediately; without relying on any authority$\r$\n  - Reports its health so the community can see network strength$\r$\n$\r$\nWHY NODES ARE ESSENTIAL$\r$\n1 copy: the holder can alter it without detection.$\r$\n2 copies: disagreement between them reveals tampering.$\r$\n1000 copies: compromising the majority is practically impossible.$\r$\n$\r$\nEvery node added makes tampering exponentially harder. Every member who runs a node directly contributes to the integrity of the platform for everyone.$\r$\n$\r$\nYOUR NODE IS YOUR PERSONAL PROOF$\r$\nWhen you run Iswi-Linc; you are not trusting Iswi to tell you your vote was counted correctly. You are verifying it yourself. If anyone; including Iswi itself; attempts to alter a record; your node will detect it immediately.$\r$\n$\r$\nTHE COST TO YOU$\r$\n  Storage: 50 to 150 MB for blockchain headers$\r$\n  CPU: negligible; syncs briefly every 6 minutes$\r$\n  Network: small periodic syncs; no continuous connection needed$\r$\n$\r$\nIswi-Linc is completely optional. Uninstall at any time from Control Panel.$\r$\nThe Iswi community strongly encourages all members to run a node."
+  ${NSD_SetFocus} $Node_hText
   ${NSD_CreateCheckbox} 0 200u 100% 14u \
     "Install Iswi-Linc and help secure the blockchain (strongly recommended)"
   Pop $Node_hCheck

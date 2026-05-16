@@ -1,0 +1,59 @@
+ISWI-LINC | VERIFICATION NODE | WHY IT MATTERS
+==========================================
+
+Iswi is built on a transparent public blockchain. The blockchain records every
+vote; proposal; and civic action. But a blockchain alone does not guarantee
+transparency. What makes it trustworthy is the number of independent parties
+verifying it. That is what Iswi-Linc is for.
+
+WHAT YOUR NODE DOES
+
+When you install Iswi-Linc; your device becomes an independent node on the
+Iswi network. As a node; your device:
+
+  - Downloads and stores the Iswi blockchain header chain from the network
+  - Independently verifies the cryptographic integrity of every block
+  - Checks that no vote or civic action has been altered or deleted
+  - Detects tampering immediately; without relying on Iswi or any authority
+  - Reports its status so the community can see overall network strength
+
+WHY NODES ARE ESSENTIAL TO BLOCKCHAIN SECURITY
+
+A blockchain is only as tamper-resistant as the number of independent parties
+holding verified copies:
+
+  1 copy:    the holder can alter it without detection
+  2 copies:  disagreement between them reveals tampering
+  1000 copies: simultaneously compromising the majority is practically impossible
+
+Every node added makes tampering exponentially harder. Every member who runs a
+node directly contributes to the integrity of the platform for everyone.
+
+YOUR NODE IS YOUR PERSONAL PROOF
+
+When you run Iswi-Linc; you are not trusting Iswi to tell you your vote was
+counted correctly. You are verifying it yourself. Your device holds an
+independent copy of the blockchain. If anyone; including Iswi itself; attempts
+to alter a record; your node will detect the discrepancy immediately.
+
+This is how the transparency promise is kept; not through trust;
+but through independent verification.
+
+THE COST TO YOU
+
+  Storage: approximately 50 to 150 MB for blockchain headers
+  CPU:     negligible; syncs briefly in the background every 6 minutes
+  Network: small periodic syncs; no continuous connection required
+
+THE COMMUNITY ARGUMENT
+
+Iswi's transparency is a collective responsibility. The more nodes the network
+has; the stronger the guarantee for every member. A platform with 10 nodes is
+significantly more vulnerable than one with 10;000. Running a node is the
+single most direct way you can contribute to the security and integrity of
+Iswi for the entire community.
+
+Iswi-Linc is completely optional. You can uninstall it at any time from
+Windows Control Panel without affecting your Iswi account or access.
+
+The Iswi community strongly encourages all members to run a node.
