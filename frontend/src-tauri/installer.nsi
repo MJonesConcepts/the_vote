@@ -213,9 +213,7 @@ FunctionEnd
 !insertmacro MUI_RESERVEFILE_LANGDLL
 !include "English.nsh"
 
-; ── Larger window ─────────────────────────────────────────────────────────────
 Function IswiGUIInit
-  System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i 680, i 520, i 0x14)'
 FunctionEnd
 
 ; ── onInit ────────────────────────────────────────────────────────────────────
@@ -273,11 +271,11 @@ Function PageNodeExplanation
     Abort
   ${EndIf}
   ; Create empty multiline EDIT, set text separately to ensure proper CR+LF rendering
-  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 195u ""
+  nsDialogs::CreateControl "EDIT" 0x50A10844 0 0 0 100% 115u ""
   Pop $Node_hText
   ${NSD_SetText} $Node_hText "ISWI-LINC | THE VERIFICATION NODE | WHY IT MATTERS$\r$\n$\r$\nIswi is built on a transparent public blockchain. The blockchain records every vote; proposal; and civic action. But a blockchain alone does not guarantee transparency. What makes it trustworthy is the number of independent parties verifying it.$\r$\n$\r$\nWHAT YOUR NODE DOES$\r$\n  - Downloads and stores the Iswi blockchain header chain$\r$\n  - Independently verifies every block's cryptographic integrity$\r$\n  - Checks no vote or civic action has been altered or deleted$\r$\n  - Detects tampering immediately; without relying on any authority$\r$\n  - Reports its health so the community can see network strength$\r$\n$\r$\nWHY NODES ARE ESSENTIAL$\r$\n1 copy: the holder can alter it without detection.$\r$\n2 copies: disagreement between them reveals tampering.$\r$\n1000 copies: compromising the majority is practically impossible.$\r$\n$\r$\nEvery node added makes tampering exponentially harder. Every member who runs a node directly contributes to the integrity of the platform for everyone.$\r$\n$\r$\nYOUR NODE IS YOUR PERSONAL PROOF$\r$\nWhen you run Iswi-Linc; you are not trusting Iswi to tell you your vote was counted correctly. You are verifying it yourself. If anyone; including Iswi itself; attempts to alter a record; your node will detect it immediately.$\r$\n$\r$\nTHE COST TO YOU$\r$\n  Storage: 50 to 150 MB for blockchain headers$\r$\n  CPU: negligible; syncs briefly every 6 minutes$\r$\n  Network: small periodic syncs; no continuous connection needed$\r$\n$\r$\nIswi-Linc is completely optional. Uninstall at any time from Control Panel.$\r$\nThe Iswi community strongly encourages all members to run a node."
   ${NSD_SetFocus} $Node_hText
-  ${NSD_CreateCheckbox} 0 200u 100% 14u \
+  ${NSD_CreateCheckbox} 0 120u 100% 14u \
     "Install Iswi-Linc and help secure the blockchain (strongly recommended)"
   Pop $Node_hCheck
   ${NSD_SetState} $Node_hCheck ${BST_CHECKED}
