@@ -114,20 +114,8 @@ export default function GlobalCallListener() {
         if (!data?.conversationId || !data?.fromUserId) return;
         if (data.fromUserId === user?.id) return;
 
-        // Memos page already has call UI + ring logic; avoid double-handling there.
-        if (pathname.startsWith("/memos")) return;
-
-        setIncomingCall({
-          conversationId: data.conversationId,
-          fromUserId: data.fromUserId,
-          mode: data.mode,
-          createdAt: data.createdAt,
-        });
-
-        window.dispatchEvent(new CustomEvent("iswi:call:incoming", { detail: data }));
-
-        // Electron desktop: surface the window and flash taskbar for incoming calls.
-        // Resolve the display name before the IPC fires so the popup shows the right label.
+        // Electron desktop IPC fires regardless of which page we're on — the
+        // memos guard below only prevents the in-app dialog from double-rendering.
         if (typeof window !== "undefined" && (window as any).iswiDesktop) {
           const sendCall = (resolvedName: string) =>
             (window as any).iswiDesktop.incomingCall({
@@ -149,6 +137,18 @@ export default function GlobalCallListener() {
               .catch(() => { clearTimeout(nameTimeout); sendCall(data.fromUserId); })
           );
         }
+
+        // Memos page already has call UI + ring logic; avoid double-handling there.
+        if (pathname.startsWith("/memos")) return;
+
+        setIncomingCall({
+          conversationId: data.conversationId,
+          fromUserId: data.fromUserId,
+          mode: data.mode,
+          createdAt: data.createdAt,
+        });
+
+        window.dispatchEvent(new CustomEvent("iswi:call:incoming", { detail: data }));
 
         const isElectron = typeof window !== "undefined" && !!(window as any).iswiDesktop;
         if (
