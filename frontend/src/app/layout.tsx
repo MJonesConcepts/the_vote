@@ -7,6 +7,7 @@ import ToastHost from '@/components/ui/ToastHost';
 import GlobalCallListener from '@/components/calls/GlobalCallListener';
 import PresenceManager from '@/components/presence/PresenceManager';
 import OfflineSyncManager from '@/components/offline/OfflineSyncManager';
+import AndroidBridge from '@/components/android/AndroidBridge';
 
 // This app is highly user-specific (auth, sockets, notifications). If Next marks
 // segments as fully static, upstream caches/CDNs can serve stale HTML/RSC for a
@@ -179,6 +180,7 @@ export default function RootLayout({
           <OfflineSyncManager />
           <GlobalCallListener />
           <PresenceManager />
+          <AndroidBridge />
           {children}
           <ToastHost />
         </QueryProvider>
