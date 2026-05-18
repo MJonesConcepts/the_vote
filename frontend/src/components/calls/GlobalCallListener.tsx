@@ -126,13 +126,28 @@ export default function GlobalCallListener() {
 
         window.dispatchEvent(new CustomEvent("iswi:call:incoming", { detail: data }));
 
-        // Electron desktop: surface the window and flash taskbar for incoming calls
+        // Electron desktop: surface the window and flash taskbar for incoming calls.
+        // Resolve the display name before the IPC fires so the popup shows the right label.
         if (typeof window !== "undefined" && (window as any).iswiDesktop) {
-          (window as any).iswiDesktop.incomingCall({
-            callerName: incomingCallerName || data.fromUserId,
-            callerId:   data.fromUserId,
-            mode:       data.mode,
-          });
+          const sendCall = (resolvedName: string) =>
+            (window as any).iswiDesktop.incomingCall({
+              callerName:     resolvedName,
+              callerId:       data.fromUserId,
+              conversationId: data.conversationId,
+              mode:           data.mode,
+            });
+
+          // Try to resolve name; fall back to userId if the API is slow.
+          const nameTimeout = setTimeout(() => sendCall(data.fromUserId), 1500);
+          import("@/lib/api").then(({ users }) =>
+            users.getById(data.fromUserId)
+              .then((res: any) => {
+                clearTimeout(nameTimeout);
+                const u = res?.data;
+                sendCall(String(u?.displayName || u?.username || data.fromUserId));
+              })
+              .catch(() => { clearTimeout(nameTimeout); sendCall(data.fromUserId); })
+          );
         }
 
         const isElectron = typeof window !== "undefined" && !!(window as any).iswiDesktop;
