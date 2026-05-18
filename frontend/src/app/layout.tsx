@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import Script from 'next/script';
 import { QueryProvider } from './providers';
@@ -125,6 +125,14 @@ export const metadata: Metadata = {
   },
 
   category: 'civic technology',
+};
+
+export const viewport: Viewport = {
+  width:        'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor:   '#0c1410',
 };
 
 export default function RootLayout({
