@@ -10,42 +10,45 @@ export default function AndroidBridge() {
   const { isAuthenticated } = useAuthStore();
   const registered = useRef(false);
 
+  const registerToken = async (token: string) => {
+    if (!token || registered.current) return;
+    const authToken = getAuthToken();
+    if (!authToken) return;
+    try {
+      const res = await fetch(`${API_URL}/users/me/fcm-token`, {
+        method:  "PUT",
+        headers: {
+          "Content-Type":  "application/json",
+          "Authorization": `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ token }),
+      });
+      if (res.ok) registered.current = true;
+    } catch {}
+  };
+
   useEffect(() => {
-    if (!isAuthenticated || registered.current) return;
+    if (!isAuthenticated) return;
     if (typeof window === "undefined") return;
 
     const cap = (window as any).Capacitor;
     const isNative = cap?.isNativePlatform?.() || !!(window as any).__iswiFcmToken;
     if (!isNative) return;
 
-    // Try Capacitor plugin first, fall back to the token injected directly by MainActivity
-    const getToken = async (): Promise<string> => {
-      const direct = (window as any).__iswiFcmToken;
-      if (direct) return direct;
-      const IswiPlugin = cap?.Plugins?.IswiPlugin;
-      if (!IswiPlugin) return "";
-      const { token } = await IswiPlugin.getFcmToken();
-      return token || "";
-    };
+    // Try immediately if token already injected
+    const existingToken = (window as any).__iswiFcmToken;
+    if (existingToken) {
+      void registerToken(existingToken);
+      return;
+    }
 
-    getToken()
-      .then((token: string) => {
-        if (!token) return;
-        const authToken = getAuthToken();
-        if (!authToken) return;
-        return fetch(`${API_URL}/users/me/fcm-token`, {
-          method:  "PUT",
-          headers: {
-            "Content-Type":  "application/json",
-            "Authorization": `Bearer ${authToken}`,
-          },
-          body: JSON.stringify({ token }),
-        });
-      })
-      .then((res: Response | undefined) => {
-        if (res?.ok) registered.current = true;
-      })
-      .catch(() => {});
+    // Otherwise wait for MainActivity to inject it
+    const onReady = () => {
+      const token = (window as any).__iswiFcmToken;
+      if (token) void registerToken(token);
+    };
+    window.addEventListener("iswi:fcm-token-ready", onReady);
+    return () => window.removeEventListener("iswi:fcm-token-ready", onReady);
   }, [isAuthenticated]);
 
   return null;
