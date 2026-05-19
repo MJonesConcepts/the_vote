@@ -1,4 +1,5 @@
 import prisma from '../config/database.js';
+import { sendCallInvitePush } from './firebase.service.js';
 import { SendMemoRequest, CreateGroupRequest, MemoResponse, ConversationResponse } from '../types/index.js';
 import { 
   sanitizeUser, 
@@ -268,12 +269,33 @@ export class MessagingService {
       throw new AppError('Invalid call invite target user', 400);
     }
 
-    socketService.emitToUser(toUserId, 'call:invite', {
+    const callPayload = {
       conversationId,
       fromUserId,
       mode,
       createdAt: new Date().toISOString(),
+    };
+
+    socketService.emitToUser(toUserId, 'call:invite', callPayload);
+
+    // FCM push for Android when recipient is backgrounded or killed
+    const recipient = await prisma.user.findUnique({
+      where: { id: toUserId },
+      select: { fcmToken: true, displayName: true, username: true },
     });
+    const sender = await prisma.user.findUnique({
+      where: { id: fromUserId },
+      select: { displayName: true, username: true },
+    });
+    if (recipient?.fcmToken) {
+      const callerName = sender?.displayName || sender?.username || fromUserId;
+      void sendCallInvitePush(recipient.fcmToken, {
+        callerName,
+        callerId:       fromUserId,
+        conversationId,
+        mode,
+      });
+    }
 
     return { deliveredRealtime: socketService.isUserOnline(toUserId) };
   }
