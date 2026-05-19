@@ -3,6 +3,8 @@ import { Server as HTTPServer } from 'http';
 import jwt from 'jsonwebtoken';
 import config from '../config/index.js';
 import { cacheHelpers } from '../config/redis.js';
+import prisma from '../config/database.js';
+import { sendCallInvitePush } from './firebase.service.js';
 import { JWTPayload, MemoResponse, NotificationResponse, VoteOptionResponse } from '../types/index.js';
 
 class SocketService {
@@ -146,14 +148,31 @@ class SocketService {
     // Handle call invites
     socket.on(
       'call:invite',
-      (data: { toUserId: string; conversationId: string; mode: 'voice' | 'video' }) => {
+      async (data: { toUserId: string; conversationId: string; mode: 'voice' | 'video' }) => {
         if (!data?.toUserId || !data?.conversationId) return;
-        this.emitToUser(data.toUserId, 'call:invite', {
+        const payload = {
           conversationId: data.conversationId,
           fromUserId: userId,
           mode: data.mode,
           createdAt: new Date().toISOString(),
-        });
+        };
+        this.emitToUser(data.toUserId, 'call:invite', payload);
+
+        // FCM push for when recipient's app is backgrounded or killed
+        try {
+          const [recipient, sender] = await Promise.all([
+            prisma.user.findUnique({ where: { id: data.toUserId }, select: { fcmToken: true } }),
+            prisma.user.findUnique({ where: { id: userId }, select: { displayName: true, username: true } }),
+          ]);
+          if (recipient?.fcmToken) {
+            void sendCallInvitePush(recipient.fcmToken, {
+              callerName:     sender?.displayName || sender?.username || userId,
+              callerId:       userId,
+              conversationId: data.conversationId,
+              mode:           data.mode,
+            });
+          }
+        } catch { /* non-fatal */ }
       }
     );
 
