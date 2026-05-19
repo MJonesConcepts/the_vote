@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -34,6 +35,20 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Register back handler BEFORE super.onCreate() so it fires before
+        // Capacitor's handler on all Android versions including 12+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                android.webkit.WebView webView = getBridge().getWebView();
+                if (webView != null && webView.canGoBack()) {
+                    webView.goBack();
+                } else {
+                    moveTaskToBack(true);
+                }
+            }
+        });
+
         registerPlugin(IswiPlugin.class);
         super.onCreate(savedInstanceState);
 
@@ -176,17 +191,6 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleCallIntent(intent);
-    }
-
-    @Override
-    public void onBackPressed() {
-        android.webkit.WebView webView = getBridge().getWebView();
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            // Minimize to background rather than destroying the activity
-            moveTaskToBack(true);
-        }
     }
 
     private void ensureMediaPermissions() {
