@@ -724,10 +724,16 @@ export default function MemosPage() {
 
     // Emit call:accept so the caller stops ringing. When accepting from the
     // Android notification the global listener never ran, so we must send it here.
-    void emitSocketEvent('call:accept', {
-      toUserId:       pending.fromUserId,
-      conversationId: pending.conversationId,
-    });
+    // Retry up to 5 times — socket may not be ready yet on fresh app load.
+    (async () => {
+      const cid = pending.conversationId;
+      const uid = pending.fromUserId;
+      for (let i = 0; i < 5; i++) {
+        const sent = await emitSocketEvent('call:accept', { toUserId: uid, conversationId: cid });
+        if (sent) break;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    })();
 
     void openCall(conversation, pending.mode, { notify: false, log: false }).finally(() => {
       setSuppressIncomingCallCard(false);
