@@ -722,7 +722,13 @@ export default function MemosPage() {
     }
     setIncomingCall(null);
 
-    // Open call UI directly (already accepted in global listener).
+    // Emit call:accept so the caller stops ringing. When accepting from the
+    // Android notification the global listener never ran, so we must send it here.
+    void emitSocketEvent('call:accept', {
+      toUserId:       pending.fromUserId,
+      conversationId: pending.conversationId,
+    });
+
     void openCall(conversation, pending.mode, { notify: false, log: false }).finally(() => {
       setSuppressIncomingCallCard(false);
     });
