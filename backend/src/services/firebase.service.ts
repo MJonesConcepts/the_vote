@@ -34,12 +34,9 @@ export async function sendCallInvitePush(
       token: fcmToken,
       android: {
         priority: 'high',
-        // notification payload ensures Samsung shows something even if our
-        // FcmService is killed before onMessageReceived fires
-        notification: {
-          title: `Incoming ${payload.mode} call`,
-          body:  `${payload.callerName} is calling`,
-        },
+        // Data-only — no notification payload. Android always delivers data
+        // messages to onMessageReceived() regardless of app state, letting
+        // FcmService show the proper CallStyle notification with Answer/Decline.
       },
       data: {
         event:          'call:invite',
