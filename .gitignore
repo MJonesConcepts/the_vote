@@ -1,21 +1,40 @@
-node_modules
-frontend/src-tauri/target/
+node_modules/
+
+# Backend
 backend/.env
+
+# Blockchain node data
 blockchain-node/data/
-# build output
+
+# Build output
 dist/
 iswi-node/dist/
-frontend/src-tauri/resources/
+iswi-desktop/dist/
 
-# Electron
+# Electron build artifacts
 *.blockmap
 latest.yml
 builder-debug.yml
 builder-effective-config.yaml
 
-# dependencies
-node_modules/
+# Next.js build caches
+frontend/.next/
+frontend/out/
+chain-explorer/.next/
 
-# MemPalace per-project files (issue #185)
+# Android build artifacts
+iswi-android/android/build/
+iswi-android/android/.gradle/
+iswi-android/android/capacitor-cordova-android-plugins/build/
+iswi-android/android/app/build/
+
+# MemPalace per-project files
 mempalace.yaml
 entities.json
+
+# Local session/dev files
+knowledge_graph.sqlite3
+knowledge_graph.sqlite3-shm
+knowledge_graph.sqlite3-wal
+context-template.md
+mempalace-setup-template.md
