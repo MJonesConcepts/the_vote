@@ -639,7 +639,15 @@ export default function MemosPage() {
     if (!isAuthenticated) return;
     if (typeof window === 'undefined') return;
     try {
-      const raw = sessionStorage.getItem('iswi_pending_call');
+      // Prefer the native JavascriptInterface — survives client-side navigation.
+      // Fall back to sessionStorage for the web-only accept path.
+      let raw: string | null = null;
+      const native = typeof window !== 'undefined' && (window as any).__iswiNative;
+      if (native?.getPendingCall) {
+        const nativeVal: string = native.getPendingCall();
+        if (nativeVal) raw = nativeVal;
+      }
+      if (!raw) raw = sessionStorage.getItem('iswi_pending_call');
       if (!raw) return;
       const parsed = JSON.parse(raw || '{}');
       const conversationId = String(parsed?.conversationId || '').trim();
