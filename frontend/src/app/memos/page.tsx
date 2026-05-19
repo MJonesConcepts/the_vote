@@ -656,10 +656,12 @@ export default function MemosPage() {
       const createdAt = String(parsed?.createdAt || new Date().toISOString());
       if (!conversationId || !fromUserId) return;
       pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
-      // Only suppress the card when the call was already accepted (notification
-      // Accept button). When accepted=false the full-screen intent opened the app
-      // on the lock screen — show the card so the user can Accept or Decline.
-      if (parsed?.accepted !== false) {
+      if (parsed?.accepted === false) {
+        // Full-screen lock-screen intent — socket call:invite is long gone so
+        // set incomingCall directly so the Accept/Decline card renders.
+        setIncomingCall({ conversationId, fromUserId, mode, createdAt });
+      } else {
+        // Already accepted via notification button — suppress card, auto-connect.
         setSuppressIncomingCallCard(true);
       }
     } catch {
