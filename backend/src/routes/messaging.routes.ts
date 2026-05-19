@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { messagingService } from '../services/messaging.service.js';
+import { socketService } from '../services/socket.service.js';
 import { authenticate } from '../middleware/auth.js';
 import {
   validate,
@@ -62,6 +63,28 @@ router.post(
       mode
     );
     res.json(ApiResponse.success(result, 'Call invite relayed'));
+  })
+);
+
+// Called by Android native Accept button — emits call:accept to the caller
+// without depending on the web app socket being ready
+router.post(
+  '/call-accept',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { conversationId, callerId } = req.body as {
+      conversationId: string;
+      callerId: string;
+    };
+    if (!conversationId || !callerId) {
+      return res.status(400).json(ApiResponse.error('conversationId and callerId required'));
+    }
+    socketService.emitToUser(callerId, 'call:accept', {
+      conversationId,
+      fromUserId: req.user!.userId,
+      createdAt:  new Date().toISOString(),
+    });
+    res.json(ApiResponse.success(null, 'call:accept relayed'));
   })
 );
 
