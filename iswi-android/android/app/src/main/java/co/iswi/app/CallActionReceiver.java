@@ -67,11 +67,32 @@ public class CallActionReceiver extends BroadcastReceiver {
 
         } else if (ACTION_DECLINE.equals(action)) {
             Log.d(FcmService.TAG, "Call declined: " + conversationId);
-            // Tell the app (if running) so it can emit call:reject
-            Intent ev = new Intent("co.iswi.app.CALL_DECLINED")
-                .putExtra("conversationId", conversationId)
-                .putExtra("callerId",       callerId);
-            context.sendBroadcast(ev);
+
+            // Notify backend directly so caller stops ringing immediately
+            final String authToken = context.getSharedPreferences("iswi_prefs", Context.MODE_PRIVATE)
+                .getString("auth_token", "");
+            final String cid = conversationId;
+            final String uid = callerId;
+            if (!authToken.isEmpty() && cid != null && uid != null) {
+                new Thread(() -> {
+                    try {
+                        java.net.URL url = new java.net.URL(
+                            "https://api.iswi.co.za/api/v1/messaging/call-reject");
+                        java.net.HttpURLConnection c = (java.net.HttpURLConnection) url.openConnection();
+                        c.setRequestMethod("POST");
+                        c.setRequestProperty("Content-Type", "application/json");
+                        c.setRequestProperty("Authorization", "Bearer " + authToken);
+                        c.setDoOutput(true);
+                        String body = "{\"conversationId\":\"" + cid +
+                            "\",\"callerId\":\"" + uid + "\"}";
+                        c.getOutputStream().write(body.getBytes("UTF-8"));
+                        Log.d(FcmService.TAG, "call-reject HTTP: " + c.getResponseCode());
+                        c.disconnect();
+                    } catch (Exception e) {
+                        Log.e(FcmService.TAG, "call-reject HTTP failed: " + e.getMessage());
+                    }
+                }).start();
+            }
         }
     }
 }

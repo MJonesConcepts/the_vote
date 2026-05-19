@@ -178,6 +178,17 @@ public class MainActivity extends BridgeActivity {
         handleCallIntent(intent);
     }
 
+    @Override
+    public void onBackPressed() {
+        android.webkit.WebView webView = getBridge().getWebView();
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            // Minimize to background rather than destroying the activity
+            moveTaskToBack(true);
+        }
+    }
+
     private void ensureMediaPermissions() {
         boolean allGranted = true;
         for (String p : MEDIA_PERMISSIONS) {
