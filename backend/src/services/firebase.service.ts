@@ -32,7 +32,15 @@ export async function sendCallInvitePush(
   try {
     await admin.messaging(a).send({
       token: fcmToken,
-      android: { priority: 'high' },
+      android: {
+        priority: 'high',
+        // notification payload ensures Samsung shows something even if our
+        // FcmService is killed before onMessageReceived fires
+        notification: {
+          title: `Incoming ${payload.mode} call`,
+          body:  `${payload.callerName} is calling`,
+        },
+      },
       data: {
         event:          'call:invite',
         callerName:     payload.callerName,
