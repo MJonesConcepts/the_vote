@@ -66,6 +66,27 @@ router.post(
   })
 );
 
+// Called by Android native Decline button — emits call:reject to the caller
+router.post(
+  '/call-reject',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { conversationId, callerId } = req.body as {
+      conversationId: string;
+      callerId: string;
+    };
+    if (!conversationId || !callerId) {
+      return res.status(400).json(ApiResponse.error('conversationId and callerId required'));
+    }
+    socketService.emitToUser(callerId, 'call:reject', {
+      conversationId,
+      fromUserId: req.user!.userId,
+      createdAt:  new Date().toISOString(),
+    });
+    res.json(ApiResponse.success(null, 'call:reject relayed'));
+  })
+);
+
 // Called by Android native Accept button — emits call:accept to the caller
 // without depending on the web app socket being ready
 router.post(
