@@ -1,9 +1,0 @@
-[Desktop Entry]
-Categories=
-Comment=The Vote Desktop Client
-Exec=the-vote-desktop
-StartupWMClass=the-vote-desktop
-Icon=the-vote-desktop
-Name=The Vote
-Terminal=false
-Type=Application
