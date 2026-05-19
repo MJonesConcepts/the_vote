@@ -437,6 +437,10 @@ export class UserService {
     return blocks.map((b) => sanitizeUser(b.blocked));
   }
 
+  async updateFcmToken(userId: string, fcmToken: string): Promise<void> {
+    await prisma.user.update({ where: { id: userId }, data: { fcmToken } });
+  }
+
   async searchUsers(query: string, currentUserId?: string, page?: number, limit?: number) {
     const { skip, take, page: currentPage, limit: currentLimit } =
       parsePagination(page, limit);

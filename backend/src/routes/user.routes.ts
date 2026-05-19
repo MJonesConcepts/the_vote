@@ -287,4 +287,18 @@ router.get(
   })
 );
 
+// ── FCM token registration (Android push notifications) ───────────────────────
+router.put(
+  '/me/fcm-token',
+  authenticate,
+  asyncHandler(async (req: Request, res: Response) => {
+    const { token } = req.body;
+    if (!token || typeof token !== 'string') {
+      return res.status(400).json(ApiResponse.error('token is required'));
+    }
+    await userService.updateFcmToken(req.user!.userId, token);
+    res.json(ApiResponse.success(null, 'FCM token registered'));
+  })
+);
+
 export default router;
