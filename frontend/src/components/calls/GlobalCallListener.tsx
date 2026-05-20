@@ -114,6 +114,15 @@ export default function GlobalCallListener() {
         if (!data?.conversationId || !data?.fromUserId) return;
         if (data.fromUserId === user?.id) return;
 
+        // Android Capacitor app: when the document is hidden (app minimized)
+        // the native FCM notification handles the call — skip web handling
+        // to prevent double-ringing and conflicting UIs.
+        if (
+          typeof window !== "undefined" &&
+          (window as any).__iswiNative &&
+          document.visibilityState === "hidden"
+        ) return;
+
         // Electron desktop IPC fires regardless of which page we're on — the
         // memos guard below only prevents the in-app dialog from double-rendering.
         if (typeof window !== "undefined" && (window as any).iswiDesktop) {
