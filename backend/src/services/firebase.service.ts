@@ -20,6 +20,7 @@ interface CallPayload {
   callerId:       string;
   conversationId: string;
   mode:           string;
+  event?:         string;
 }
 
 export async function sendCallInvitePush(
@@ -39,7 +40,7 @@ export async function sendCallInvitePush(
         // FcmService show the proper CallStyle notification with Answer/Decline.
       },
       data: {
-        event:          'call:invite',
+        event:          payload.event ?? 'call:invite',
         callerName:     payload.callerName,
         callerId:       payload.callerId,
         conversationId: payload.conversationId,
