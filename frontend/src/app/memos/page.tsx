@@ -1110,10 +1110,10 @@ export default function MemosPage() {
       target.on('call:accept', (data: { conversationId: string; fromUserId: string }) => {
       if (!data?.conversationId) return;
       if (data.fromUserId === currentUser?.id) return;
-      if (outgoingRingRef.current === data.conversationId) {
-        stopRingPulse();
-        outgoingRingRef.current = null;
-      }
+      // Always stop ring on accept — if you receive call:accept you are the
+      // caller and should always stop ringing regardless of ID match
+      stopRingPulse();
+      outgoingRingRef.current = null;
       showToast('Call accepted');
       });
 
