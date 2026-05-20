@@ -202,13 +202,26 @@ class SocketService {
 
     socket.on(
       'call:end',
-      (data: { toUserId: string; conversationId: string }) => {
+      async (data: { toUserId: string; conversationId: string }) => {
         if (!data?.toUserId || !data?.conversationId) return;
         this.emitToUser(data.toUserId, 'call:end', {
           conversationId: data.conversationId,
           fromUserId: userId,
           createdAt: new Date().toISOString(),
         });
+        // FCM push so backgrounded/killed recipient stops ringing immediately
+        try {
+          const recipient = await prisma.user.findUnique({
+            where: { id: data.toUserId }, select: { fcmToken: true },
+          });
+          if (recipient?.fcmToken) {
+            void sendCallInvitePush(recipient.fcmToken, {
+              event: 'call:end',
+              callerName: '', callerId: userId,
+              conversationId: data.conversationId, mode: 'end',
+            });
+          }
+        } catch { /* non-fatal */ }
       }
     );
 
