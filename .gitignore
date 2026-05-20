@@ -28,6 +28,10 @@ iswi-android/android/.gradle/
 iswi-android/android/capacitor-cordova-android-plugins/build/
 iswi-android/android/app/build/
 
+# Android sensitive credentials — never commit these
+iswi-android/android/app/google-services.json
+iswi-android/android/app/service_account.json
+
 # MemPalace per-project files
 mempalace.yaml
 entities.json
