@@ -73,15 +73,26 @@ public class CallActionReceiver extends BroadcastReceiver {
                 .getString("auth_token", "");
             final String cid = conversationId;
             final String uid = callerId;
-            if (!authToken.isEmpty() && cid != null && uid != null) {
+            if (cid != null && uid != null) {
                 new Thread(() -> {
+                    // Retry up to 5s waiting for auth token if app was killed
+                    String token = authToken;
+                    for (int i = 0; i < 5 && token.isEmpty(); i++) {
+                        try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
+                        token = context.getSharedPreferences("iswi_prefs", Context.MODE_PRIVATE)
+                            .getString("auth_token", "");
+                    }
+                    if (token.isEmpty()) {
+                        Log.w(FcmService.TAG, "call-reject: no auth token after retries");
+                        return;
+                    }
                     try {
                         java.net.URL url = new java.net.URL(
                             "https://api.iswi.co.za/api/v1/messaging/call-reject");
                         java.net.HttpURLConnection c = (java.net.HttpURLConnection) url.openConnection();
                         c.setRequestMethod("POST");
                         c.setRequestProperty("Content-Type", "application/json");
-                        c.setRequestProperty("Authorization", "Bearer " + authToken);
+                        c.setRequestProperty("Authorization", "Bearer " + token);
                         c.setDoOutput(true);
                         String body = "{\"conversationId\":\"" + cid +
                             "\",\"callerId\":\"" + uid + "\"}";
