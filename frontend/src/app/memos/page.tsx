@@ -655,13 +655,16 @@ export default function MemosPage() {
       const mode = parsed?.mode === 'voice' ? 'voice' : 'video';
       const createdAt = String(parsed?.createdAt || new Date().toISOString());
       if (!conversationId || !fromUserId) return;
-      pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
       if (parsed?.accepted === false) {
-        // Full-screen lock-screen intent — socket call:invite is long gone so
-        // set incomingCall directly so the Accept/Decline card renders.
+        // Lock screen full-screen intent — user has NOT accepted yet.
+        // Only set incomingCall to show the Accept/Decline card.
+        // Do NOT set pendingIncomingCallRef — the auto-open useEffect watches
+        // that ref and would auto-answer the call without user input.
         setIncomingCall({ conversationId, fromUserId, mode, createdAt });
       } else {
-        // Already accepted via notification button — suppress card, auto-connect.
+        // Notification Answer button was tapped — call already accepted.
+        // Set pendingIncomingCallRef so the auto-open useEffect connects the call.
+        pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
         setSuppressIncomingCallCard(true);
       }
     } catch {
