@@ -1117,9 +1117,13 @@ export default function MemosPage() {
       target.on('call:reject', (data: { conversationId: string; fromUserId: string }) => {
       if (!data?.conversationId) return;
       if (data.fromUserId === currentUser?.id) return;
-      // closeCall clears isCallOpen, activeCallConversationId, disconnects LiveKit,
-      // and stops ring — without it the caller's UI stays open after rejection.
+      // closeCall may be a stale closure — call stable state setters directly
+      // as well to guarantee the UI closes regardless.
       closeCall({ notifyPeer: false });
+      setIsCallOpen(false);
+      setIsCallFullscreen(false);
+      setActiveCallConversationId(null);
+      setCallSession(null);
       setCallBannerMessage('Associate Unavailable, Please Try Again Later');
       window.setTimeout(() => setCallBannerMessage(null), 6000);
       });
