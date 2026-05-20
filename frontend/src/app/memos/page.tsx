@@ -1559,6 +1559,10 @@ export default function MemosPage() {
       setCallAuthError('Your session expired. Please sign in again.');
       return;
     }
+    if (isCallOpen) {
+      setCallAuthError('A call is already in progress.');
+      return;
+    }
     const isValidId = (value: string) => /^[a-zA-Z0-9_-]{10,}$/.test(value);
 
     const otherUserId = String(conversation?.otherUser?.id || '').trim();
