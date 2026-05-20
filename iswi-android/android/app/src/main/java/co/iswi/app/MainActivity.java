@@ -143,13 +143,13 @@ public class MainActivity extends BridgeActivity {
                         null));
             });
 
-        // After each page load: register FCM token + inject pending call if on memos
+        // After each page load: register FCM token + store auth token + inject pending call
         getBridge().getWebView().setWebViewClient(new android.webkit.WebViewClient() {
             @Override
             public void onPageFinished(android.webkit.WebView view, String url) {
                 super.onPageFinished(view, url);
 
-                // FCM token registration
+                // FCM token registration + persist auth token for native use
                 view.evaluateJavascript(
                     "(function(){ var t = localStorage.getItem('accessToken');" +
                     " if(t && window.__iswiCallback) window.__iswiCallback.onAuthToken(t); })()",
@@ -171,8 +171,7 @@ public class MainActivity extends BridgeActivity {
         // not mid-call when the user is already in LiveKit.
         ensureMediaPermissions();
 
-        // Android 13+ requires POST_NOTIFICATIONS at runtime — without it
-        // FCM call notifications are silently blocked.
+        // Android 13+ requires POST_NOTIFICATIONS at runtime.
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this,
                     android.Manifest.permission.POST_NOTIFICATIONS)
@@ -232,26 +231,34 @@ public class MainActivity extends BridgeActivity {
 
         Log.d(FcmService.TAG, "handleCallIntent cid=" + conversationId + " uid=" + callerId);
 
-        startService(new Intent(this, RingService.class).setAction(RingService.ACTION_STOP));
-        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE))
-            .cancel(FcmService.CALL_NOTIF_ID);
+        // Only stop ring and dismiss notification when the user has explicitly
+        // accepted. For the full-screen lock-screen intent (INCOMING_CALL) keep
+        // them active until the user interacts with the in-app card.
+        if (ACTION_ACCEPT_CALL.equals(action)) {
+            startService(new Intent(this, RingService.class).setAction(RingService.ACTION_STOP));
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE))
+                .cancel(FcmService.CALL_NOTIF_ID);
+        }
 
         final String safeMode = mode != null ? mode : "voice";
 
-        // Store payload — onPageFinished will inject it once the memos page loads
+        // Store payload — onPageFinished will inject it once the memos page loads.
+        // accepted=true  → auto-connect (user tapped Answer in notification)
+        // accepted=false → show in-app Accept/Decline card (full-screen intent on lock screen)
+        final boolean accepted = ACTION_ACCEPT_CALL.equals(action);
         try {
             JSONObject p = new JSONObject();
             p.put("conversationId", conversationId);
             p.put("fromUserId",     callerId);
             p.put("mode",           safeMode);
             p.put("createdAt",      new java.util.Date().toInstant().toString());
+            p.put("accepted",       accepted);
             pendingCallPayload = p.toString();
         } catch (Exception e) {
             Log.e(FcmService.TAG, "handleCallIntent JSON failed", e);
             return;
         }
 
-        // Navigate using loadUrl — not JS — so the page actually loads and onPageFinished fires
         try {
             String url = "https://home.iswi.co.za/memos?user=" +
                 java.net.URLEncoder.encode(callerId, "UTF-8") + "&call=1";
