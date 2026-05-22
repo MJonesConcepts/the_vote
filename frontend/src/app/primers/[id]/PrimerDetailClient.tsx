@@ -97,15 +97,22 @@ export default function PrimerDetailClient() {
     if (primer.status !== 'ACTIVE') return;
 
     const primerIdSafe = primer.id;
+    const previous = primer;
+    const wasYayed = Boolean(primer.hasYayed);
+    const wasNayed = Boolean(primer.hasNayed);
+    const optimistic: Primer = {
+      ...primer,
+      hasYayed: !wasYayed,
+      hasNayed: false,
+      yayCount: Math.max(0, safeNum(primer.yayCount) + (wasYayed ? -1 : 1)),
+      nayCount: Math.max(0, safeNum(primer.nayCount) + (wasNayed ? -1 : 0)),
+    };
+
+    setPrimer(optimistic);
 
     try {
       if (primer.hasYayed) {
         await primers.removeYay(primerIdSafe);
-        setPrimer((p) => {
-          if (!p) return p;
-          const prevYays = safeNum(p.yayCount);
-          return { ...p, hasYayed: false, yayCount: Math.max(prevYays - 1, 0) };
-        });
         return;
       }
 
@@ -118,21 +125,12 @@ export default function PrimerDetailClient() {
         setConvertedPropositionId(propId);
       }
 
-      setPrimer((p) => {
-        if (!p) return p;
-        const wasNayed = Boolean(p.hasNayed);
-        const prevYays = safeNum(p.yayCount);
-        const prevNays = safeNum(p.nayCount);
-        return {
-          ...p,
-          hasYayed: true,
-          hasNayed: false,
-          yayCount: prevYays + 1,
-          nayCount: wasNayed ? Math.max(prevNays - 1, 0) : prevNays,
-        };
-      });
+      if (typeof response?.data?.yayCount === 'number') {
+        setPrimer((p) => (p ? { ...p, yayCount: response.data.yayCount } : p));
+      }
     } catch (error) {
       console.error('Failed to yay:', error);
+      setPrimer(previous);
     }
   };
 
@@ -142,34 +140,29 @@ export default function PrimerDetailClient() {
     if (primer.status !== 'ACTIVE') return;
 
     const primerIdSafe = primer.id;
+    const previous = primer;
+    const wasYayed = Boolean(primer.hasYayed);
+    const wasNayed = Boolean(primer.hasNayed);
+    const optimistic: Primer = {
+      ...primer,
+      hasNayed: !wasNayed,
+      hasYayed: false,
+      nayCount: Math.max(0, safeNum(primer.nayCount) + (wasNayed ? -1 : 1)),
+      yayCount: Math.max(0, safeNum(primer.yayCount) + (wasYayed ? -1 : 0)),
+    };
+
+    setPrimer(optimistic);
 
     try {
       if (primer.hasNayed) {
         await primers.removeNay(primerIdSafe);
-        setPrimer((p) => {
-          if (!p) return p;
-          const prevNays = safeNum(p.nayCount);
-          return { ...p, hasNayed: false, nayCount: Math.max(prevNays - 1, 0) };
-        });
         return;
       }
 
       await primers.nay(primerIdSafe);
-      setPrimer((p) => {
-        if (!p) return p;
-        const wasYayed = Boolean(p.hasYayed);
-        const prevYays = safeNum(p.yayCount);
-        const prevNays = safeNum(p.nayCount);
-        return {
-          ...p,
-          hasNayed: true,
-          hasYayed: false,
-          nayCount: prevNays + 1,
-          yayCount: wasYayed ? Math.max(prevYays - 1, 0) : prevYays,
-        };
-      });
     } catch (error) {
       console.error('Failed to nay:', error);
+      setPrimer(previous);
     }
   };
 
@@ -248,17 +241,40 @@ export default function PrimerDetailClient() {
     if (!isAuthenticated) return;
     if (isSubmitting) return;
 
+    const content = newComment.trim();
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: Comment = {
+      id: tempId,
+      content,
+      createdAt: new Date().toISOString(),
+      yayCount: 0,
+      nayCount: 0,
+      replyCount: 0,
+      hasYayed: false,
+      hasNayed: false,
+      replies: [],
+      author: {
+        id: user?.id || 'me',
+        username: user?.username || 'you',
+        displayName: user?.displayName || user?.username || 'You',
+        avatar: user?.avatar,
+      },
+    };
+
     setIsSubmitting(true);
+    setNewComment('');
+    setComments((prev) => [optimistic, ...prev]);
 
     try {
-      const response = await primers.createComment(primerId, newComment.trim());
+      const response = await primers.createComment(primerId, content);
       const created = response?.data;
       if (created) {
-        setComments((prev) => [created, ...prev]);
-        setNewComment('');
+        setComments((prev) => prev.map((comment) => (comment.id === tempId ? created : comment)));
       }
     } catch (error) {
       console.error('Failed to comment:', error);
+      setComments((prev) => prev.filter((comment) => comment.id !== tempId));
+      setNewComment(content);
     } finally {
       setIsSubmitting(false);
     }

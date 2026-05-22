@@ -18,7 +18,7 @@ Primer (10+ yays) → CONVERTS INTO → Proposition
 ```
 Primer (10+ yays) → CREATES → Proposition
 - Primer gets ARCHIVED (still exists in database)
-- Proposition gets unique code: AP#0000001
+- Proposition gets unique code: CP#0000001
 - Proposition references primer via primerId
 - Both remain in database for historical tracking
 ```
@@ -76,7 +76,7 @@ model Primer {
 ```prisma
 model Proposition {
   // ADDED:
-  propositionCode String @unique  // "AP#0000001"
+  propositionCode String @unique  // "CP#0000001" for primer-created propositions
   
   // UPDATED:
   primerId String? @db.ObjectId  // No longer @unique
@@ -95,17 +95,19 @@ model PropositionCounter {
 
 ## Proposition Code Format
 
-**Format**: `AP#0000001`
+**Primer-created format**: `CP#0000001`
 
-- **AP** = "Active Proposal" or "Approved Proposal"
+- **CP** = "Community Proposal" or "Created Proposal"
 - **#** = Delimiter
 - **0000001** = Sequential number (7 digits, zero-padded)
+- Direct propositions use the `AP#0000001` format.
+- Community draft propositions use the `MP#0000001` format and stay scoped to their community.
 
 **Examples**:
-- First proposition: `AP#0000001`
-- Second proposition: `AP#0000002`
-- Hundredth proposition: `AP#0000100`
-- Ten thousandth: `AP#0010000`
+- First primer-created proposition: `CP#0000001`
+- Second primer-created proposition: `CP#0000002`
+- Hundredth primer-created proposition: `CP#0000100`
+- Ten thousandth primer-created proposition: `CP#0010000`
 
 ## API Changes
 
@@ -160,7 +162,7 @@ interface Primer {
 
 // Proposition interface UPDATED
 interface Proposition {
-  propositionCode: string;  // NEW - "AP#0000001"
+  propositionCode: string;  // NEW - "CP#0000001" from primers, "AP#0000001" direct
   primer?: Primer;  // Can reference source primer
   // ...
 }
@@ -178,7 +180,7 @@ interface Proposition {
 
 **New Flow**:
 1. Check yay count >= threshold
-2. Generate unique proposition code (e.g., `AP#0000001`)
+2. Generate unique proposition code (e.g., `CP#0000001`)
 3. Create proposition with code and primer reference
 4. Archive primer: `status: 'ARCHIVED'`, `isArchived: true`
 5. Send notifications with proposition code
@@ -205,7 +207,7 @@ interface Proposition {
 
 ### 1. Proposition Display
 ```
-🗳️ Proposition AP#0000001
+🗳️ Proposition CP#0000001
 "Should we implement ranked-choice voting?"
 
 📋 Created from Primer by @username
@@ -215,7 +217,7 @@ Created 2 hours ago • Ends in 13 days
 ### 2. Primer Archive State
 ```
 📝 This primer has been archived
-✅ Created Proposition AP#0000001
+✅ Created Proposition CP#0000001
 [View Proposition]
 ```
 
@@ -223,7 +225,7 @@ Created 2 hours ago • Ends in 13 days
 ```
 🎉 Proposition Created!
 Your primer "Should we implement ranked-choice voting?" 
-has created proposition AP#0000001 and is now open for voting!
+has created proposition CP#0000001 and is now open for voting!
 ```
 
 ## Migration Guide
@@ -265,14 +267,14 @@ The counter will start at 0 and increment with each new proposition.
 
 - [ ] Create a primer
 - [ ] Give it 10 yays
-- [ ] Verify proposition created with code AP#0000001
+- [ ] Verify proposition created with code CP#0000001
 - [ ] Verify primer is archived
 - [ ] Verify primer removed from feeds
 - [ ] Verify proposition shows in feeds
 - [ ] Verify proposition shows link to source primer
 - [ ] Create another primer
-- [ ] Verify next proposition gets AP#0000002
-- [ ] Test direct proposition creation (should also get code)
+- [ ] Verify next proposition gets CP#0000002
+- [ ] Test direct proposition creation (should get AP#0000001-style code)
 
 ## Future Enhancements
 

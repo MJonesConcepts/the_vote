@@ -441,7 +441,7 @@ export interface AdPost {
   clickCount?: number;
 }
 
-export type PrimerStatus = "ACTIVE" | "CONVERTED" | "ARCHIVED";
+export type PrimerStatus = "ACTIVE" | "ARCHIVED" | "EXPIRED" | "CLOSED";
 
 export interface Primer {
   id: string;
@@ -474,13 +474,10 @@ export interface Primer {
   hasNayed?: boolean;
   hasBookmarked?: boolean;
 
-  // ✅ must exist (backend returns it)
+  // Backend returns this for feed/detail state.
   status: PrimerStatus;
   isArchived?: boolean;
   archivedAt?: string | null;
-
-  // ✅ if converted
-  convertedToPropositionId?: string | null;
 }
 
 export type PropositionStatus = "DRAFT" | "VOTING" | "ENDED"| "CLOSED";
@@ -1879,12 +1876,12 @@ export const propositions = {
       `/propositions/${encodeURIComponent(id)}/comments?page=${page}&limit=${limit}`
     ),
 
-  createComment: (id: string, content: string, isAnonymous = false) =>
+  createComment: (id: string, content: string, parentId?: string, isAnonymous = false) =>
     fetchAPI<ApiResponse<Comment>>(
       `/propositions/${encodeURIComponent(id)}/comments`,
       {
         method: "POST",
-        body: JSON.stringify({ content, isAnonymous }),
+        body: JSON.stringify({ content, parentId, isAnonymous }),
       }
     ),
 

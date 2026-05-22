@@ -45,9 +45,8 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
 
   // keep local state in sync if parent updates draft
   useEffect(() => {
-  if (draft?.id !== localDraft?.id) setLocalDraft(draft);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [draft?.id]);
+    setLocalDraft(draft);
+  }, [draft]);
 
   const normalizeId = (value: any): string => {
     if (!value) return '';

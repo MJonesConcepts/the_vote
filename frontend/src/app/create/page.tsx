@@ -96,13 +96,13 @@ export default function CreatePage() {
         raw === 'public_service' ||
         raw === 'adpost' ||
         raw === 'primer' ||
-        raw === 'draft' ||
         raw === 'proposition' ||
         raw === 'notification' ||
         raw === 'memo'
       ) {
         return raw as ContentType;
       }
+      if (raw === 'draft') return 'primer';
       if (raw === 'post') return 'public_service';
       return 'public_service';
     }
@@ -914,7 +914,7 @@ export default function CreatePage() {
           value: 'primer' as ContentType,
           label: 'Primer',
           icon: Lightbulb,
-          desc: 'Create a primer to gather community input before converting to a proposition.',
+          desc: 'Create a primer to gather community input before creating a proposition.',
         },
         {
           value: 'proposition' as ContentType,

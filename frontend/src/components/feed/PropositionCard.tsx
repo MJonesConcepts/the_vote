@@ -40,13 +40,10 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
   const [textResponse, setTextResponse] = useState('');
 
   useEffect(() => {
-    if (proposition?.id !== localProp?.id) {
-      setLocalProp(proposition);
-      setSelectedOption(getVotedOptionId(proposition));
-      setTextResponse('');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [proposition?.id]);
+    setLocalProp(proposition);
+    setSelectedOption(getVotedOptionId(proposition));
+    setTextResponse('');
+  }, [proposition]);
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -141,15 +138,42 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     if (isVoting || hasVoted || !isActive) return;
     setIsVoting(true);
 
+    const previous = localProp;
+    const previousSelected = selectedOption;
+    const previousText = textResponse;
+    const previousTotal = Number(localProp.totalVotes || 0);
+    const nextTotal = previousTotal + 1;
+    const optimisticOptions = (localProp.options || []).map((option) => {
+      const voteCount = Number(option.voteCount || 0) + (option.id === optionId ? 1 : 0);
+      return {
+        ...option,
+        voteCount,
+        percentage: nextTotal > 0 ? (voteCount / nextTotal) * 100 : 0,
+      };
+    });
+    const optimistic: Proposition = {
+      ...localProp,
+      options: optimisticOptions,
+      totalVotes: nextTotal,
+      hasVoted: true,
+      userVoteOptionId: optionId,
+      userVote: { optionId, isAnonymous: false } as any,
+    };
+
+    setLocalProp(optimistic);
+    setSelectedOption(optionId);
+    setTextResponse('');
+    onUpdate?.(optimistic);
+
     try {
       const response = await propositions.vote(
         localProp.id,
         optionId,
-        textResponse.trim() || undefined
+        previousText.trim() || undefined
       );
 
       const next: Proposition = {
-        ...localProp,
+        ...optimistic,
         options: response.data.options,
         totalVotes: response.data.totalVotes,
         hasVoted: true,
@@ -164,6 +188,10 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       onUpdate?.(next);
     } catch (error: any) {
       console.error('Failed to vote:', error);
+      setLocalProp(previous);
+      setSelectedOption(previousSelected);
+      setTextResponse(previousText);
+      onUpdate?.(previous);
       showToast(getErrorMessage(error));
     } finally {
       setIsVoting(false);

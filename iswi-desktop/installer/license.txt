@@ -1,0 +1,72 @@
+ISWI | TERMS OF USE | ALPHA VERSION
+==========================================
+
+By selecting "I accept the agreement" and clicking Next, you agree to all of the following.
+
+1. ALPHA PRODUCT
+   This is an early alpha release. All data; profiles; posts; votes; community
+   content; and blockchain records may be reset at any time without notice.
+   You will be invited to create a permanent account before production launch.
+
+2. TRANSPARENCY IS THE PRODUCT
+   Every vote; proposal; comment and civic action you take on Iswi is permanently
+   and publicly recorded on the Iswi blockchain. These records are cryptographically
+   signed; immutable; and publicly auditable by anyone with internet access.
+   Your civic participation on Iswi is; by design; a matter of public record.
+   Do not post content you would not want permanently associated with your civic identity.
+
+3. YOUR DATA BELONGS TO YOU
+   Iswi does not sell; rent; profile; or monetise your personal data. We do not serve
+   advertising. Your data is used solely to operate the Iswi platform for your benefit.
+   You retain ownership of all content you create on Iswi.
+
+4. NO ALGORITHMIC MANIPULATION
+   Iswi does not use engagement-maximising algorithms that prioritise outrage;
+   division; or addictive behaviour. The feed is chronological and community-governed.
+
+5. CIVIC INTEGRITY AND COMMUNITY STANDARDS
+   You agree to engage in good faith; with respect; and with the intention of
+   contributing positively to public discourse. You will not use Iswi to:
+     - Harass; threaten; or defame any individual or group
+     - Spread deliberate and material misinformation
+     - Incite hatred; violence; or discrimination
+     - Undermine democratic processes or manipulate civic outcomes
+     - Impersonate another person or organisation
+     - Post content that is illegal in your jurisdiction
+
+6. ON-CHAIN PERMANENCE AND IMMUTABILITY
+   Votes and verified civic actions are written to a public; immutable blockchain.
+   These records cannot be deleted or altered; including by Iswi. This is the
+   mechanism by which civic accountability is maintained.
+
+7. PLATFORM GOVERNANCE AND EVOLUTION
+   Iswi is community-governed. All significant platform decisions are published
+   publicly. Platform rules will evolve with community input.
+
+8. ISWI-LINC AND NODE OPERATION
+   If you install the Iswi-Linc verification node; your device will periodically
+   download blockchain header data; verify the chain; and send a heartbeat
+   confirming node status. No personal data is transmitted beyond a randomly
+   generated node identifier. Node operation is entirely voluntary.
+
+9. PRIVACY
+   Iswi collects only the minimum data necessary to operate the platform. We do
+   not collect location data; browsing history; or contact lists. You have the
+   right to request your data and to request account deletion at any time.
+
+10. SECURITY
+    In the event of a security breach affecting your data; Iswi will notify you
+    promptly and disclose the breach publicly; consistent with our transparency
+    commitments.
+
+11. LIMITATION OF LIABILITY
+    Iswi is provided as-is. During the alpha period; Iswi makes no warranty
+    regarding uptime; data preservation; or feature availability.
+
+12. GOVERNING LAW
+    These Terms are governed by the laws of the Republic of South Africa.
+    Any disputes shall be subject to the jurisdiction of the South African courts.
+
+13. CHANGES TO THESE TERMS
+    All changes will be published publicly on the platform and communicated by
+    email. Continued use after a Terms update constitutes acceptance.

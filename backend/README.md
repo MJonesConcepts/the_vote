@@ -5,7 +5,7 @@ A comprehensive backend for "Iswi" - a social media platform focused on voting a
 ## 🗳️ Features
 
 ### Core Voting System
-- **Primers**: Pre-propositions that automatically convert to propositions when they reach 10 yays
+- **Primers**: Pre-propositions that create propositions when they reach 10 yays
 - **Propositions**: Active voting items with customizable options and 14-day voting periods
 - **Real-time vote updates**: Live vote counts via WebSocket
 - **Poll Results**: Historical results with analytics
@@ -59,9 +59,6 @@ npx prisma generate
 
 # Push schema to MongoDB
 npx prisma db push
-
-# IMPORTANT: Set up sparse unique indexes (required for MongoDB)
-npm run db:setup-indexes
 
 # Seed database (optional)
 npm run db:seed
@@ -230,7 +227,7 @@ socket.on('memo:new', (memo) => { /* new memo */ });
 socket.on('memo:read', (data) => { /* memo read receipt */ });
 socket.on('vote:new', (data) => { /* vote update */ });
 socket.on('notification:new', (notification) => { /* new notification */ });
-socket.on('primer:converted', (data) => { /* primer became proposition */ });
+socket.on('primer:converted', (data) => { /* primer created a proposition */ });
 socket.on('user:online', (userId) => { /* user came online */ });
 
 // Typing indicators
@@ -264,7 +261,9 @@ src/
 1. User creates a Primer with a proposal
 2. Other users can Yay or Nay the primer
 3. When a primer reaches 10 yays:
-   - Automatically converts to a Proposition
+   - Automatically creates a Proposition
+   - The Primer is archived and remains available by direct link
+   - The Proposition receives a `CP#0000001`-style code
    - 14-day voting period begins
    - All supporters are notified
    - Default options: Yes, No, Unsure
@@ -321,19 +320,9 @@ npm start
 
 ## 🔧 Troubleshooting
 
-### MongoDB Duplicate Key Error on `convertedToPropositionId`
+### Old MongoDB Indexes
 
-If you see this error during `db:push`:
-```
-E11000 duplicate key error collection: iswi.Primer index: Primer_convertedToPropositionId_key dup key: { convertedToPropositionId: null }
-```
-
-**Quick Fix:**
-```bash
-npm run db:setup-indexes
-```
-
-This creates a sparse unique index that allows multiple `null` values. See `MONGODB_FIX.md` for detailed explanation and alternative solutions.
+The current schema no longer uses `convertedToPropositionId` or a unique `Proposition.primerId` index. If an older database still has legacy indexes, drop them before running `npm run db:push`. See `scripts/drop-old-indexes.js`.
 
 ### Connection Issues
 
