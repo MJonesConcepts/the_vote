@@ -101,20 +101,22 @@ export default function DraftDetailClient() {
     if (draft.status !== 'ACTIVE') return;
 
     const draftIdSafe = draft.id;
+    const previous = draft;
+    const wasYayed = Boolean(draft.hasYayed);
+    const wasNayed = Boolean(draft.hasNayed);
+    const optimistic: Draft = {
+      ...draft,
+      hasYayed: !wasYayed,
+      hasNayed: false,
+      yayCount: Math.max(0, safeNum(draft.yayCount) + (wasYayed ? -1 : 1)),
+      nayCount: Math.max(0, safeNum(draft.nayCount) + (wasNayed ? -1 : 0)),
+    };
+
+    setDraft(optimistic);
 
     try {
       if (draft.hasYayed) {
         await drafts.removeYay(draftIdSafe);
-
-        setDraft((p) => {
-          if (!p) return p;
-          const prevYays = safeNum(p.yayCount);
-          return {
-            ...p,
-            hasYayed: false,
-            yayCount: Math.max(prevYays - 1, 0),
-          };
-        });
         return;
       }
 
@@ -129,23 +131,12 @@ export default function DraftDetailClient() {
         setConvertedPropositionId(propId);
       }
 
-      setDraft((p) => {
-        if (!p) return p;
-
-        const wasNayed = Boolean(p.hasNayed);
-        const prevYays = safeNum(p.yayCount);
-        const prevNays = safeNum(p.nayCount);
-
-        return {
-          ...p,
-          hasYayed: true,
-          hasNayed: false,
-          yayCount: prevYays + 1,
-          nayCount: wasNayed ? Math.max(prevNays - 1, 0) : prevNays,
-        };
-      });
+      if (typeof response?.data?.yayCount === 'number') {
+        setDraft((p) => (p ? { ...p, yayCount: response.data.yayCount } : p));
+      }
     } catch (error) {
       console.error('Failed to yay:', error);
+      setDraft(previous);
     }
   };
 
@@ -155,42 +146,29 @@ export default function DraftDetailClient() {
     if (draft.status !== 'ACTIVE') return;
 
     const draftIdSafe = draft.id;
+    const previous = draft;
+    const wasYayed = Boolean(draft.hasYayed);
+    const wasNayed = Boolean(draft.hasNayed);
+    const optimistic: Draft = {
+      ...draft,
+      hasNayed: !wasNayed,
+      hasYayed: false,
+      nayCount: Math.max(0, safeNum(draft.nayCount) + (wasNayed ? -1 : 1)),
+      yayCount: Math.max(0, safeNum(draft.yayCount) + (wasYayed ? -1 : 0)),
+    };
+
+    setDraft(optimistic);
 
     try {
       if (draft.hasNayed) {
         await drafts.removeNay(draftIdSafe);
-
-        setDraft((p) => {
-          if (!p) return p;
-          const prevNays = safeNum(p.nayCount);
-          return {
-            ...p,
-            hasNayed: false,
-            nayCount: Math.max(prevNays - 1, 0),
-          };
-        });
         return;
       }
 
       await drafts.nay(draftIdSafe);
-
-      setDraft((p) => {
-        if (!p) return p;
-
-        const wasYayed = Boolean(p.hasYayed);
-        const prevYays = safeNum(p.yayCount);
-        const prevNays = safeNum(p.nayCount);
-
-        return {
-          ...p,
-          hasNayed: true,
-          hasYayed: false,
-          nayCount: prevNays + 1,
-          yayCount: wasYayed ? Math.max(prevYays - 1, 0) : prevYays,
-        };
-      });
     } catch (error) {
       console.error('Failed to nay:', error);
+      setDraft(previous);
     }
   };
 
@@ -201,18 +179,41 @@ export default function DraftDetailClient() {
     if (!isAuthenticated) return;
     if (isSubmitting) return;
 
+    const content = newComment.trim();
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: Comment = {
+      id: tempId,
+      content,
+      createdAt: new Date().toISOString(),
+      yayCount: 0,
+      nayCount: 0,
+      replyCount: 0,
+      hasYayed: false,
+      hasNayed: false,
+      replies: [],
+      author: {
+        id: user?.id || 'me',
+        username: user?.username || 'you',
+        displayName: user?.displayName || user?.username || 'You',
+        avatar: user?.avatar,
+      },
+    };
+
     setIsSubmitting(true);
+    setNewComment('');
+    setComments((prev) => [optimistic, ...prev]);
 
     try {
-      const response = await drafts.createComment(draftId, newComment.trim());
+      const response = await drafts.createComment(draftId, content);
       const created = response?.data;
 
       if (created) {
-        setComments((prev) => [created, ...prev]);
-        setNewComment('');
+        setComments((prev) => prev.map((comment) => (comment.id === tempId ? created : comment)));
       }
     } catch (error) {
       console.error('Failed to comment:', error);
+      setComments((prev) => prev.filter((comment) => comment.id !== tempId));
+      setNewComment(content);
     } finally {
       setIsSubmitting(false);
     }

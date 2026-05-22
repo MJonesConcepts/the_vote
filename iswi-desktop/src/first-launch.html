@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iswi |Welcome</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0c1410;
+      --surface:  #0e1a14;
+      --surface2: #161e1a;
+      --border:   #1e3026;
+      --text:     #edfaf4;
+      --muted:    #5cb87e;
+      --primary:  #f97316;
+      --accent:   #25a244;
+      --danger:   #dc2626;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow: hidden;
+    }
+
+    /* ── Layout ── */
+    .page {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .page.active { display: flex; }
+
+    /* ── Header ── */
+    .header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .header-brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
+    .step-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    /* ── Scroll area ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+      min-height: 0;
+    }
+    .scroll-area::-webkit-scrollbar { width: 6px; }
+    .scroll-area::-webkit-scrollbar-track { background: var(--surface2); }
+    .scroll-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Document content ── */
+    .doc-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .doc-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+    .clause { margin-bottom: 20px; }
+    .clause-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .clause-body { color: var(--muted); }
+    .clause-body ul { padding-left: 20px; margin-top: 6px; }
+    .clause-body li { margin-bottom: 4px; }
+
+    /* ── Acceptance block |at the very bottom of the scroll area ── */
+    .acceptance-block {
+      margin-top: 40px;
+      padding: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .acceptance-block p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin-top: 1px;
+    }
+    .checkbox-row label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      line-height: 1.5;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 16px 32px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .footer-hint {
+      flex: 1;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn {
+      padding: 10px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface2); }
+
+    /* Node choice radio */
+    .node-choice {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .choice-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .choice-card:hover { background: var(--surface); }
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: rgba(37,162,68,0.08);
+    }
+    .choice-card input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      accent-color: var(--accent);
+      margin-top: 2px;
+    }
+    .choice-label { font-weight: 600; color: var(--text); }
+    .choice-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .choice-recommended {
+      display: inline-block;
+      background: rgba(37,162,68,0.2);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 1px 8px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PAGE 1 |TERMS OF USE
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-tc">
+
+  <div class="header">
+    <div class="header-brand">
+      <img src="../assets/icon.png" alt="Iswi" />
+      Iswi
+    </div>
+    <span class="step-badge">Step 1 of 2 | Terms of Use</span>
+  </div>
+
+  <div class="scroll-area" id="scroll-tc">
+
+    <div class="doc-title">Iswi | Terms of Use</div>
+    <div class="doc-subtitle">Alpha Version |please read all 13 clauses before agreeing</div>
+    <hr class="divider" />
+
+    <div class="clause">
+      <div class="clause-title">1. Alpha Product</div>
+      <div class="clause-body">This is an early alpha release. All data; profiles; posts; votes; community content; and blockchain records may be reset at any time without notice. You will be invited to create a permanent account before production launch.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">2. Transparency Is the Product</div>
+      <div class="clause-body">Every vote; proposal; comment and civic action you take on Iswi is permanently and publicly recorded on the Iswi blockchain. These records are cryptographically signed; immutable; and publicly auditable by anyone with internet access. Your civic participation is; by design; a matter of public record. Do not post content you would not want permanently associated with your civic identity.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">3. Your Data Belongs to You</div>
+      <div class="clause-body">Iswi does not sell; rent; profile; or monetise your personal data. We do not serve advertising. Your data is used solely to operate the Iswi platform for your benefit. You retain ownership of all content you create on Iswi.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">4. No Algorithmic Manipulation</div>
+      <div class="clause-body">Iswi does not use engagement-maximising algorithms that prioritise outrage; division; or addictive behaviour. The feed is chronological and community-governed. What rises to prominence does so because the community chose it.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">5. Civic Integrity and Community Standards</div>
+      <div class="clause-body">You agree to engage in good faith and with respect. You will not use Iswi to:
+        <ul>
+          <li>Harass; threaten; or defame any individual or group</li>
+          <li>Spread deliberate and material misinformation</li>
+          <li>Incite hatred; violence; or discrimination</li>
+          <li>Undermine democratic processes or manipulate civic outcomes</li>
+          <li>Impersonate another person or organisation</li>
+          <li>Post content that is illegal in your jurisdiction</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">6. On-Chain Permanence and Immutability</div>
+      <div class="clause-body">Votes and verified civic actions are written to a public; immutable blockchain. These records cannot be deleted or altered; including by Iswi. This is the mechanism by which civic accountability is maintained.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">7. Platform Governance and Evolution</div>
+      <div class="clause-body">Iswi is community-governed. All significant platform decisions are published publicly. Platform rules will evolve with community input.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">8. Iswi-Linc and Node Operation</div>
+      <div class="clause-body">If you install the Iswi-Linc verification node; your device will periodically download blockchain header data; verify the chain; and send a heartbeat confirming node status. No personal data is transmitted beyond a randomly generated node identifier. Node operation is entirely voluntary and can be stopped at any time.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">9. Privacy</div>
+      <div class="clause-body">Iswi collects only the minimum data necessary to operate the platform. We do not collect location data; browsing history; or contact lists. You have the right to request your data and to request account deletion at any time.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">10. Security</div>
+      <div class="clause-body">In the event of a security breach affecting your data; Iswi will notify you promptly and disclose the breach publicly; consistent with our transparency commitments.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">11. Limitation of Liability</div>
+      <div class="clause-body">Iswi is provided as-is. During the alpha period; Iswi makes no warranty regarding uptime; data preservation; or feature availability.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">12. Governing Law</div>
+      <div class="clause-body">These Terms are governed by the laws of the Republic of South Africa. Any disputes shall be subject to the jurisdiction of the South African courts.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">13. Changes to These Terms</div>
+      <div class="clause-body">All changes will be published publicly on the platform and communicated by email. Continued use after a Terms update constitutes acceptance.</div>
+    </div>
+
+    <!-- CHECKBOX AT THE BOTTOM OF THE SCROLL AREA -->
+    <div class="acceptance-block">
+      <p>You have reached the end of the Iswi Terms of Use. By ticking the checkbox below you confirm that you have read all 13 clauses and agree to be bound by them.</p>
+      <label class="checkbox-row">
+        <input type="checkbox" id="tc-checkbox" />
+        <span class="checkbox-label">I have read and agree to all 13 clauses of the Iswi Terms of Use</span>
+      </label>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <div class="footer">
+    <span class="footer-hint" id="tc-hint">Scroll to the bottom to confirm you have read the Terms of Use</span>
+    <button class="btn btn-primary" id="tc-next" disabled>Continue →</button>
+  </div>
+
+</div><!-- /page-tc -->
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PAGE 2 |ISWI-LINC NODE EXPLANATION
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-node">
+
+  <div class="header">
+    <div class="header-brand">
+      <img src="../assets/icon.png" alt="Iswi" />
+      Iswi
+    </div>
+    <span class="step-badge">Step 2 of 2 | Verification Node</span>
+  </div>
+
+  <div class="scroll-area" id="scroll-node">
+
+    <div class="doc-title">Iswi-Linc | Independent Verification Node</div>
+    <div class="doc-subtitle">Please read the full explanation before making your choice</div>
+    <hr class="divider" />
+
+    <div class="clause">
+      <div class="clause-title">What Is a Verification Node?</div>
+      <div class="clause-body">Iswi is built on a transparent public blockchain. The blockchain records every vote; proposal; and civic action. But a blockchain alone does not guarantee transparency. What makes it trustworthy is the number of independent parties verifying it. Iswi-Linc is that tool.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">What Your Node Does</div>
+      <div class="clause-body">
+        <ul>
+          <li>Downloads and stores the Iswi blockchain header chain directly from the network</li>
+          <li>Independently verifies the cryptographic integrity of every block</li>
+          <li>Checks that no vote; proposal; or civic action has been altered or deleted</li>
+          <li>Detects any tampering immediately; without relying on Iswi or any central authority</li>
+          <li>Reports its health to the network so the community can see overall network strength</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">Why Nodes Are Essential to Blockchain Security</div>
+      <div class="clause-body">A blockchain is only as tamper-resistant as the number of independent parties holding verified copies:
+        <ul>
+          <li><strong style="color:var(--text)">1 copy</strong> |the holder can alter it without detection</li>
+          <li><strong style="color:var(--text)">2 copies</strong> |disagreement between them reveals tampering</li>
+          <li><strong style="color:var(--text)">1000 copies</strong> |simultaneously compromising the majority is practically impossible</li>
+        </ul>
+        Every node added makes tampering exponentially harder. Every member who runs a node directly contributes to the integrity of the platform for everyone.
+      </div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">Your Node Is Your Personal Proof</div>
+      <div class="clause-body">When you run Iswi-Linc; you are not trusting Iswi to tell you your vote was counted correctly. You are verifying it yourself. Your device holds an independent copy of the blockchain. If anyone; including Iswi itself; attempts to alter a record; your node will detect the discrepancy immediately. This is how the transparency promise is kept |not through trust; but through independent verification.</div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">The Cost to You</div>
+      <div class="clause-body">
+        <ul>
+          <li>Storage: approximately 50 to 150 MB for blockchain headers</li>
+          <li>CPU: negligible |syncs briefly in the background every 6 minutes</li>
+          <li>Network: small periodic syncs; no continuous connection required</li>
+        </ul>
+        Iswi-Linc is completely optional. You can uninstall it at any time from Control Panel without affecting your Iswi account or access.
+      </div>
+    </div>
+
+    <div class="clause">
+      <div class="clause-title">The Community Argument</div>
+      <div class="clause-body">Iswi's transparency is a collective responsibility. The more nodes the network has; the stronger the guarantee for every member. Running a node is the single most direct way you can contribute to the security and integrity of Iswi for the entire community. The Iswi community strongly encourages all members to run a node.</div>
+    </div>
+
+    <!-- CHOICE AT THE BOTTOM OF THE SCROLL AREA -->
+    <div class="acceptance-block">
+        <p>You have reached the end of the node explanation. Please make your choice below.</p>
+      <div class="node-choice">
+        <label class="choice-card selected" id="card-install" for="node-install">
+          <input type="radio" name="node-choice" id="node-install" value="install" checked />
+          <div>
+            <div class="choice-label">Install Iswi-Linc <span class="choice-recommended">Recommended</span></div>
+            <div class="choice-desc">Help secure the blockchain. Your node verifies the chain every 6 minutes in the background.</div>
+          </div>
+        </label>
+        <label class="choice-card" id="card-skip" for="node-skip">
+          <input type="radio" name="node-choice" id="node-skip" value="skip" />
+          <div>
+            <div class="choice-label">Do not install</div>
+            <div class="choice-desc">You choose not to run a verification node. You can reconsider at any time from the app settings.</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <div class="footer">
+    <span class="footer-hint" id="node-hint">Scroll to the bottom to make your choice</span>
+    <button class="btn btn-primary" id="node-next" disabled>Enter Iswi →</button>
+  </div>
+
+</div><!-- /page-node -->
+
+
+<script>
+  const ipc = window.iswiFirstLaunch;
+
+  // ── Page 1: Terms of Use ──────────────────────────────────────────────────
+  const scrollTC   = document.getElementById('scroll-tc');
+  const tcCheckbox = document.getElementById('tc-checkbox');
+  const tcNext     = document.getElementById('tc-next');
+  const tcHint     = document.getElementById('tc-hint');
+
+  function updateTcState() {
+    tcNext.disabled = !tcCheckbox.checked;
+    if (tcCheckbox.checked) {
+      tcHint.textContent = 'You have agreed to the Terms of Use';
+      tcHint.style.color = 'var(--accent)';
+    } else {
+      tcHint.textContent = 'Tick the checkbox above to confirm you have read the Terms of Use';
+      tcHint.style.color = '';
+    }
+  }
+
+  tcCheckbox.addEventListener('change', updateTcState);
+
+  tcNext.addEventListener('click', () => {
+    // T&C done — move to node explanation independently
+    document.getElementById('page-tc').classList.remove('active');
+    document.getElementById('page-node').classList.add('active');
+    // Reset node scroll state for fresh viewing
+    document.getElementById('scroll-node').scrollTop = 0;
+    nodeNext.disabled = true;
+  });
+
+  // ── Page 2: Node Explanation ──────────────────────────────────────────────
+  const scrollNode = document.getElementById('scroll-node');
+  const nodeNext   = document.getElementById('node-next');
+  const nodeHint   = document.getElementById('node-hint');
+
+  function isAtBottom(el) {
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+  }
+
+  scrollNode.addEventListener('scroll', () => {
+    if (isAtBottom(scrollNode)) {
+      nodeNext.disabled = false;
+      nodeHint.textContent = 'Make your choice above then click Enter Iswi';
+      nodeHint.style.color = 'var(--accent)';
+    }
+  });
+
+  document.querySelectorAll('input[name="node-choice"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+      radio.closest('.choice-card').classList.add('selected');
+    });
+  });
+
+  nodeNext.addEventListener('click', () => {
+    const installLinc = document.getElementById('node-install').checked;
+    ipc.complete({ installLinc });
+  });
+</script>
+</body>
+</html>

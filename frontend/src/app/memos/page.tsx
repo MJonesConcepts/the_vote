@@ -897,6 +897,14 @@ export default function MemosPage() {
     return () => window.removeEventListener('pointerdown', primeOnGesture);
   }, [callSoundEnabled]);
 
+  useEffect(() => {
+    const onNativeCallTakeover = () => {
+      if (callRoomRef.current) closeCall({ notifyPeer: false });
+    };
+    window.addEventListener('iswi:incoming-call-native', onNativeCallTakeover);
+    return () => window.removeEventListener('iswi:incoming-call-native', onNativeCallTakeover);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Socket connection
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -1980,6 +1988,7 @@ export default function MemosPage() {
     callRoomRef.current?.disconnect();
     callRoomRef.current = null;
     setCallRoomInstance(null);
+    (window as any).__iswiNative?.endCall?.();
     setIsCallOpen(false);
     setIsCallFullscreen(false);
     setCallSession(null);

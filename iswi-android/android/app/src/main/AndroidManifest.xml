@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- ── Permissions ──────────────────────────────────────────────────────── -->
@@ -12,6 +12,11 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.BIND_TELECOM_CONNECTION_SERVICE" />
 
     <application
         android:name=".IswiApplication"
@@ -31,8 +36,6 @@
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
-            android:showOnLockScreen="true"
-            android:turnScreenOn="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -40,25 +43,51 @@
             </intent-filter>
         </activity>
 
-        <!-- ── FCM service — receives pushes in all app states ──────────────── -->
+        <!-- ── Incoming call screen — launched from onShowIncomingCallUi() ────── -->
+        <!-- Launched via Telecom callback, not FSI. MANAGE_OWN_CALLS exempts this
+             from Android 14+ background activity start restrictions. No FSI used
+             so Samsung cannot trigger UI ownership suppression. -->
+        <activity
+            android:name=".IncomingCallActivity"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- ── Transparent wake activity — kept for future use ──────────────── -->
+        <activity
+            android:name=".IswiCallWakeActivity"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Iswi.Transparent" />
+
+        <!-- ── Telecom ConnectionService + foreground service ───────────────── -->
         <service
-            android:name=".FcmService"
-            android:exported="false">
+            android:name=".IswiConnectionService"
+            android:exported="true"
+            android:process=":telecom"
+            android:foregroundServiceType="mediaPlayback|phoneCall"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.ConnectionService" />
+            </intent-filter>
+        </service>
+
+        <!-- ── FCM service ──────────────────────────────────────────────────── -->
+        <service android:name=".FcmService" android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
 
-        <!-- ── Ringtone foreground service ──────────────────────────────────── -->
-        <service
-            android:name=".RingService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-
-        <!-- ── Broadcast receiver for Answer / Decline buttons ──────────────── -->
-        <receiver
-            android:name=".CallActionReceiver"
-            android:exported="false">
+        <!-- ── Answer / Decline broadcast receiver ──────────────────────────── -->
+        <receiver android:name=".IswiCallReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="co.iswi.app.ANSWER_CALL" />
                 <action android:name="co.iswi.app.DECLINE_CALL" />
@@ -71,11 +100,9 @@
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                       android:resource="@xml/file_paths" />
         </provider>
 
     </application>
-
 </manifest>

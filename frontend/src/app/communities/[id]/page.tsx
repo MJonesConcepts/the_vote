@@ -425,7 +425,7 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
                 <DraftCard
                   draft={asDraft(draft)}
                   onUpdate={(updated) => setDrafts(prev =>
-                    prev.map(d => d.id === updated.id ? { ...draft, _count: { ...draft._count, yays: updated.yayCount ?? draft._count.yays, nays: updated.nayCount ?? draft._count.nays } } : d)
+                    prev.map(d => d.id === updated.id ? { ...d, _count: { ...d._count, yays: updated.yayCount ?? d._count.yays, nays: updated.nayCount ?? d._count.nays } } : d)
                   )}
                 />
               </div>
@@ -445,6 +445,13 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
               <PropositionCard
                 key={prop.id}
                 proposition={asProposition(prop)}
+                onUpdate={(updated) => setProps(prev =>
+                  prev.map(p => p.id === updated.id ? {
+                    ...p,
+                    options: (updated.options ?? p.options) as CommunityProposition['options'],
+                    _count: { ...p._count, votes: updated.totalVotes ?? p._count.votes },
+                  } : p)
+                )}
               />
             ))
           )}
@@ -527,24 +534,57 @@ export default function CommunityPage() {
   async function handleJoin() {
     if (!community) return;
     if (!community.isPublic && !community.isMember) { setShowInvitePrompt(true); return; }
+    const previous = community;
     setJoining(true);
+    setError('');
+    setCommunity({
+      ...community,
+      isMember: true,
+      role: community.role ?? 'MEMBER',
+      memberCount: community.isMember ? community.memberCount : community.memberCount + 1,
+    });
     try { await communities.join(community.id); load(); }
-    catch (e: unknown) { setError(e instanceof Error ? e.message : 'Failed to join'); }
+    catch (e: unknown) {
+      setCommunity(previous);
+      setError(e instanceof Error ? e.message : 'Failed to join');
+    }
     finally { setJoining(false); }
   }
 
   async function handleJoinPrivate() {
     if (!community) return;
+    const previous = community;
     setJoining(true); setError('');
+    setCommunity({
+      ...community,
+      isMember: true,
+      role: community.role ?? 'MEMBER',
+      memberCount: community.isMember ? community.memberCount : community.memberCount + 1,
+    });
     try { await communities.join(community.id, inviteInput.trim().toUpperCase()); setShowInvitePrompt(false); load(); }
-    catch (e: unknown) { setError(e instanceof Error ? e.message : 'Invalid invite code'); }
+    catch (e: unknown) {
+      setCommunity(previous);
+      setError(e instanceof Error ? e.message : 'Invalid invite code');
+    }
     finally { setJoining(false); }
   }
 
   async function handleLeave() {
     if (!community) return;
+    const previous = community;
+    setJoining(true);
+    setCommunity({
+      ...community,
+      isMember: false,
+      role: null,
+      memberCount: Math.max(0, community.memberCount - 1),
+    });
     try { await communities.leave(community.id); load(); }
-    catch { /* */ }
+    catch {
+      setCommunity(previous);
+    } finally {
+      setJoining(false);
+    }
   }
 
   if (isLoading || !community) {

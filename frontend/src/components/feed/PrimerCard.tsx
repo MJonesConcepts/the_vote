@@ -45,9 +45,8 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
 
   // keep local state in sync if parent updates primer
   useEffect(() => {
-  if (primer?.id !== localPrimer?.id) setLocalPrimer(primer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [primer?.id]);
+    setLocalPrimer(primer);
+  }, [primer]);
 
   const normalizeId = (value: any): string => {
     if (!value) return '';

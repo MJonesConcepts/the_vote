@@ -76,8 +76,12 @@ export default function PropositionDetailClient() {
     load();
   }, [propositionId, router]);
 
+  const votedOptionId = proposition?.userVote?.optionId ?? proposition?.userVoteOptionId ?? null;
+  const hasVoted = Boolean(proposition?.hasVoted || proposition?.userVote || votedOptionId);
+
   const canVote =
     proposition?.status === 'VOTING' &&
+    !hasVoted &&
     (proposition?.allowTextResponse || (proposition?.options?.length ?? 0) > 0);
 
   const isVotingClosed = proposition?.status === 'CLOSED' || proposition?.status === 'ENDED';
@@ -101,19 +105,54 @@ export default function PropositionDetailClient() {
     if (!canVote) return;
 
     setIsVoting(true);
+    const previous = proposition;
+    const responseText = textResponse;
+    const previousTotal = Number(proposition.totalVotes || 0);
+    const nextTotal = previousTotal + 1;
+    const optimisticOptions = (proposition.options || []).map((option) => {
+      const voteCount = Number(option.voteCount || 0) + (optionId && option.id === optionId ? 1 : 0);
+      return {
+        ...option,
+        voteCount,
+        percentage: nextTotal > 0 ? (voteCount / nextTotal) * 100 : 0,
+      };
+    });
+
+    setProposition({
+      ...proposition,
+      options: optimisticOptions,
+      totalVotes: nextTotal,
+      hasVoted: true,
+      userVoteOptionId: optionId,
+      userVote: optionId ? ({ optionId, isAnonymous: false } as any) : proposition.userVote,
+    });
+    if (!optionId) setTextResponse('');
 
     try {
+      const response = optionId
+        ? await propositions.vote(proposition.id, optionId)
+        : await propositions.vote(proposition.id, undefined, responseText.trim());
+
       if (optionId) {
-        await propositions.vote(proposition.id, optionId);
-      } else if (textResponse.trim()) {
-        await propositions.vote(proposition.id, undefined, textResponse.trim());
+        setProposition((p) =>
+          p
+            ? {
+                ...p,
+                options: response.data.options,
+                totalVotes: response.data.totalVotes,
+                hasVoted: true,
+                userVoteOptionId: optionId,
+                userVote: { optionId, isAnonymous: false } as any,
+              }
+            : p
+        );
+      } else if (responseText.trim()) {
         setTextResponse('');
       }
-
-      const refreshed = await propositions.getById(proposition.id);
-      setProposition(refreshed.data ?? null);
     } catch (error) {
       console.error('Failed to vote:', error);
+      setProposition(previous);
+      setTextResponse(responseText);
     } finally {
       setIsVoting(false);
     }
@@ -196,17 +235,40 @@ export default function PropositionDetailClient() {
     if (!isAuthenticated) return;
     if (isSubmitting) return;
 
+    const content = newComment.trim();
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: Comment = {
+      id: tempId,
+      content,
+      createdAt: new Date().toISOString(),
+      yayCount: 0,
+      nayCount: 0,
+      replyCount: 0,
+      hasYayed: false,
+      hasNayed: false,
+      replies: [],
+      author: {
+        id: user?.id || 'me',
+        username: user?.username || 'you',
+        displayName: user?.displayName || user?.username || 'You',
+        avatar: user?.avatar,
+      },
+    };
+
     setIsSubmitting(true);
+    setNewComment('');
+    setComments((prev) => [optimistic, ...prev]);
 
     try {
-      const response = await propositions.createComment(propositionId, newComment.trim());
+      const response = await propositions.createComment(propositionId, content);
       const created = response?.data;
       if (created) {
-        setComments((prev) => [created, ...prev]);
-        setNewComment('');
+        setComments((prev) => prev.map((comment) => (comment.id === tempId ? created : comment)));
       }
     } catch (error) {
       console.error('Failed to comment:', error);
+      setComments((prev) => prev.filter((comment) => comment.id !== tempId));
+      setNewComment(content);
     } finally {
       setIsSubmitting(false);
     }
@@ -276,13 +338,13 @@ export default function PropositionDetailClient() {
         {canVote && proposition?.options?.length ? (
           <div className="space-y-3">
             {proposition.options.map((option: VoteOption) => {
-              const isSelected = proposition.userVoteOptionId === option.id;
+              const isSelected = votedOptionId === option.id;
               return (
                 <button
                   key={option.id}
                   type="button"
                   onClick={() => handleVote(option.id)}
-                  disabled={isVoting}
+                  disabled={isVoting || hasVoted}
                   className={clsx(
                     'w-full text-left px-4 py-3 rounded-xl border transition-all',
                     isSelected
