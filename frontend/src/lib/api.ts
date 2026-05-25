@@ -745,6 +745,8 @@ export interface CommunityDraft {
   createdAt: string;
   author: { id: string; username: string; displayName?: string | null; avatar?: string | null; isVerified?: boolean };
   _count: { yays: number; nays: number; comments?: number };
+  hasYayed?: boolean;
+  hasNayed?: boolean;
 }
 
 export interface CommunityProposition {
@@ -759,6 +761,9 @@ export interface CommunityProposition {
   author: { id: string; username: string; displayName?: string | null; avatar?: string | null };
   options: { id: string; text: string; order: number; voteCount: number; percentage: number }[];
   _count: { votes: number; comments: number };
+  hasVoted?: boolean;
+  userVoteOptionId?: string;
+  userVote?: { optionId: string; isAnonymous: boolean } | null;
 }
 
 export const communities = {
