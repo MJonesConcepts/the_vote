@@ -43,10 +43,25 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
 
-  // keep local state in sync if parent updates primer
+  // Sync from parent only when not actively interacting. The feed page creates new
+  // prop references on every render (notification counts, scroll), which would
+  // overwrite optimistic yay/nay state if unguarded.
   useEffect(() => {
-    setLocalPrimer(primer);
-  }, [primer]);
+    if (isYaying || isNaying) return;
+
+    setLocalPrimer((current) => {
+      const currentId = normalizeId((current as any)?._id) || normalizeId((current as any)?.id);
+      const incomingId = normalizeId((primer as any)?._id) || normalizeId((primer as any)?.id);
+      // Keep local interaction state if the incoming prop is stale (not yet refreshed).
+      if (
+        currentId === incomingId &&
+        ((current.hasYayed && !primer.hasYayed) || (current.hasNayed && !primer.hasNayed))
+      ) {
+        return current;
+      }
+      return primer;
+    });
+  }, [primer, isYaying, isNaying]);
 
   const normalizeId = (value: any): string => {
     if (!value) return '';
