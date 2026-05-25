@@ -45,6 +45,12 @@ export default function PropositionDetailClient() {
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const [commentInteractions, setCommentInteractions] = useState<Record<string, { hasYayed: boolean; hasNayed: boolean; yayCount: number; nayCount: number }>>({});
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
+  const [errorToast, setErrorToast] = useState<string | null>(null);
+
+  const showError = (msg: string) => {
+    setErrorToast(msg);
+    setTimeout(() => setErrorToast(null), 4000);
+  };
 
   const responseInputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -149,10 +155,11 @@ export default function PropositionDetailClient() {
       } else if (responseText.trim()) {
         setTextResponse('');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to vote:', error);
       setProposition(previous);
       setTextResponse(responseText);
+      showError(error?.message || error?.data?.message || 'Failed to record your vote');
     } finally {
       setIsVoting(false);
     }
@@ -182,8 +189,9 @@ export default function PropositionDetailClient() {
     try {
       if (wasYayed) await commentsApi.removeYay(c.id);
       else await commentsApi.yay(c.id);
-    } catch {
+    } catch (err: any) {
       setCommentInteractions((prev) => ({ ...prev, [c.id]: { hasYayed: wasYayed, hasNayed: wasNayed, yayCount: state.yayCount, nayCount: state.nayCount } }));
+      showError(err?.message || 'Failed to react to comment');
     }
   };
 
@@ -199,8 +207,9 @@ export default function PropositionDetailClient() {
     try {
       if (wasNayed) await commentsApi.removeNay(c.id);
       else await commentsApi.nay(c.id);
-    } catch {
+    } catch (err: any) {
       setCommentInteractions((prev) => ({ ...prev, [c.id]: { hasYayed: wasYayed, hasNayed: wasNayed, yayCount: state.yayCount, nayCount: state.nayCount } }));
+      showError(err?.message || 'Failed to react to comment');
     }
   };
 
@@ -221,8 +230,9 @@ export default function PropositionDetailClient() {
       setExpandedReplies((prev) => new Set(prev).add(parentId));
       setReplyText('');
       setReplyingToId(null);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to reply:', error);
+      showError(error?.message || 'Failed to post reply');
     } finally {
       setIsSubmittingReply(false);
     }
@@ -265,10 +275,11 @@ export default function PropositionDetailClient() {
       if (created) {
         setComments((prev) => prev.map((comment) => (comment.id === tempId ? created : comment)));
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to comment:', error);
       setComments((prev) => prev.filter((comment) => comment.id !== tempId));
       setNewComment(content);
+      showError(error?.message || 'Failed to post comment');
     } finally {
       setIsSubmitting(false);
     }
@@ -281,7 +292,12 @@ export default function PropositionDetailClient() {
   const createdAt = proposition?.createdAt ? new Date(proposition.createdAt) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      {errorToast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-destructive text-destructive-foreground rounded-lg shadow-lg text-sm">
+          {errorToast}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <Link
           href="/propositions"

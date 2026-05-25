@@ -40,10 +40,26 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
   const [textResponse, setTextResponse] = useState('');
 
   useEffect(() => {
-    setLocalProp(proposition);
-    setSelectedOption(getVotedOptionId(proposition));
+    // Don't overwrite local state while a vote is in flight — the feed re-renders
+    // frequently (notification counts, scroll events) and creates new prop references
+    // even when the underlying data hasn't changed.
+    if (isVoting) return;
+
+    setLocalProp((current) => {
+      // If the user has already voted locally but the incoming prop is stale (feed
+      // hasn't refreshed yet), keep the voted state rather than regressing.
+      if (current.hasVoted && !proposition.hasVoted && current.id === proposition.id) {
+        return current;
+      }
+      return proposition;
+    });
+    setSelectedOption((currentSelected) => {
+      const incoming = getVotedOptionId(proposition);
+      if (currentSelected && !incoming) return currentSelected;
+      return incoming;
+    });
     setTextResponse('');
-  }, [proposition]);
+  }, [proposition, isVoting]);
 
   const mountedRef = useRef(true);
   useEffect(() => {
