@@ -151,8 +151,8 @@ function asDraft(d: CommunityDraft): Draft {
     nayCount: d._count.nays,
     commentCount: d._count.comments ?? 0,
     shareCount: 0,
-    hasYayed: false,
-    hasNayed: false,
+    hasYayed: d.hasYayed ?? false,
+    hasNayed: d.hasNayed ?? false,
     hasBookmarked: false,
     author: d.author as any,
     createdAt: d.createdAt,
@@ -179,7 +179,9 @@ function asProposition(p: CommunityProposition): Proposition {
     mediaTypes: (p as any).mediaTypes ?? [],
     allowTextResponse: (p as any).allowTextResponse ?? false,
     isAnonymous: (p as any).isAnonymous ?? false,
-    hasVoted: false,
+    hasVoted: p.hasVoted ?? false,
+    userVoteOptionId: p.userVoteOptionId,
+    userVote: p.userVote ?? null,
     yayCount: 0,
     nayCount: 0,
     commentCount: p._count.comments,
@@ -295,7 +297,12 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                   key={`draft-${item.data.id}`}
                   draft={asDraft(item.data)}
                   onUpdate={(updated) => setCDrafts(prev =>
-                    prev.map(d => d.id === updated.id ? { ...d, _count: { ...d._count, yays: updated.yayCount ?? d._count.yays, nays: updated.nayCount ?? d._count.nays } } : d)
+                    prev.map(d => d.id === updated.id ? {
+                      ...d,
+                      _count: { ...d._count, yays: updated.yayCount ?? d._count.yays, nays: updated.nayCount ?? d._count.nays },
+                      hasYayed: updated.hasYayed ?? d.hasYayed,
+                      hasNayed: updated.hasNayed ?? d.hasNayed,
+                    } : d)
                   )}
                 />
               );
@@ -425,7 +432,12 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
                 <DraftCard
                   draft={asDraft(draft)}
                   onUpdate={(updated) => setDrafts(prev =>
-                    prev.map(d => d.id === updated.id ? { ...d, _count: { ...d._count, yays: updated.yayCount ?? d._count.yays, nays: updated.nayCount ?? d._count.nays } } : d)
+                    prev.map(d => d.id === updated.id ? {
+                      ...d,
+                      _count: { ...d._count, yays: updated.yayCount ?? d._count.yays, nays: updated.nayCount ?? d._count.nays },
+                      hasYayed: updated.hasYayed ?? d.hasYayed,
+                      hasNayed: updated.hasNayed ?? d.hasNayed,
+                    } : d)
                   )}
                 />
               </div>
@@ -450,6 +462,9 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
                     ...p,
                     options: (updated.options ?? p.options) as CommunityProposition['options'],
                     _count: { ...p._count, votes: updated.totalVotes ?? p._count.votes },
+                    hasVoted: updated.hasVoted ?? p.hasVoted,
+                    userVoteOptionId: updated.userVoteOptionId ?? p.userVoteOptionId,
+                    userVote: updated.userVote ?? p.userVote,
                   } : p)
                 )}
               />
