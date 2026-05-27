@@ -14,11 +14,14 @@ const withPWA = require('@ducanh2912/next-pwa').default({
       // API responses — serve stale, refresh in background
       {
         urlPattern: /^https:\/\/api\.iswi\.co\.za\/api\/v1\/.*/i,
-        handler: 'StaleWhileRevalidate',
+        handler: 'NetworkOnly',
         options: {
           cacheName: 'iswi-api-cache',
-          expiration: { maxEntries: 200, maxAgeSeconds: 24 * 60 * 60 },
-          cacheableResponse: { statuses: [0, 200] },
+          plugins: [
+            {
+              cacheWillUpdate: async () => null,
+            },
+          ],
         },
       },
       // Cloudinary images
