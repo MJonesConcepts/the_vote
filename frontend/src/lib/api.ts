@@ -1858,6 +1858,29 @@ export type PropositionUserVote = {
   isAnonymous?: boolean;
 };
 
+function normalizeVoteResult(raw: any): ApiResponse<{ options: VoteOption[]; totalVotes: number }> {
+  const data = raw?.data ?? raw;
+  const rawOptions = Array.isArray(data) ? data : data?.options;
+  const options: VoteOption[] = Array.isArray(rawOptions)
+    ? rawOptions.map((option: any) => ({
+        id: String(option?.id ?? ""),
+        text: String(option?.text ?? ""),
+        voteCount: Number(option?.voteCount ?? 0),
+        percentage: Number(option?.percentage ?? 0),
+      }))
+    : [];
+  const totalVotes =
+    typeof data?.totalVotes === "number"
+      ? data.totalVotes
+      : options.reduce((sum, option) => sum + Number(option.voteCount || 0), 0);
+
+  return {
+    success: raw?.success ?? true,
+    message: raw?.message,
+    data: { options, totalVotes },
+  };
+}
+
 export const propositions = {
   create: (payload: CreatePropositionPayload) => {
     const normalized: CreatePropositionPayload = {
@@ -1893,14 +1916,16 @@ export const propositions = {
   getById: (id: string) =>
     fetchAPI<ApiResponse<Proposition>>(`/propositions/${encodeURIComponent(id)}`),
 
-  vote: (id: string, optionId?: string, textResponse?: string) =>
-    fetchAPI<ApiResponse<{ options: VoteOption[]; totalVotes: number }>>(
+  vote: async (id: string, optionId?: string, textResponse?: string) => {
+    const raw = await fetchAPI<any>(
       `/propositions/${encodeURIComponent(id)}/vote`,
       {
         method: "POST",
         body: JSON.stringify({ optionId, textResponse }),
       }
-    ),
+    );
+    return normalizeVoteResult(raw);
+  },
 
   getFeed: (page = 1, limit = 20, category?: string, status?: string) =>
     fetchAPI<PaginatedResponse<Proposition>>(

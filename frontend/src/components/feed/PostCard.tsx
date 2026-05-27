@@ -44,13 +44,24 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const [repostMuted, setRepostMuted] = useState(true);
   const [repostInView, setRepostInView] = useState(true);
 
- useEffect(() => {
-  const nextId = String((post as any)?._id ?? post?.id ?? "");
-  const curId = String((localPost as any)?._id ?? localPost?.id ?? "");
+  useEffect(() => {
+    if (isYaying || isNaying || isBookmarking) return;
 
-  if (nextId && curId && nextId !== curId) setLocalPost(post);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [post?.id, (post as any)?._id]);
+    setLocalPost((current) => {
+      const currentId = normalizeId((current as any)?._id) || normalizeId((current as any)?.id);
+      const incomingId = normalizeId((post as any)?._id) || normalizeId((post as any)?.id);
+      if (
+        currentId === incomingId &&
+        ((current.hasYayed && !post.hasYayed) ||
+          (current.hasNayed && !post.hasNayed) ||
+          (current.hasBookmarked && !post.hasBookmarked))
+      ) {
+        return current;
+      }
+      return post;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [post, isYaying, isNaying, isBookmarking]);
 
   const normalizeId = (value: any): string => {
     if (!value) return '';
@@ -211,6 +222,15 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       if (wasYayed) await posts.removeYay(postId);
       else await posts.yay(postId);
       if (nextSnapshot) onUpdate?.(nextSnapshot);
+    } catch (error: any) {
+      setLocalPost((p) => ({
+        ...p,
+        hasYayed: wasYayed,
+        hasNayed: wasNayed,
+        yayCount: Math.max(0, safeNum(p.yayCount) + (wasYayed ? 1 : -1)),
+        nayCount: Math.max(0, safeNum(p.nayCount) + (wasNayed ? 1 : 0)),
+      }));
+      showToast(error?.message || 'Failed to yay');
     } finally {
       setIsYaying(false);
     }
@@ -247,6 +267,15 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       if (wasNayed) await posts.removeNay(postId);
       else await posts.nay(postId);
       if (nextSnapshot) onUpdate?.(nextSnapshot);
+    } catch (error: any) {
+      setLocalPost((p) => ({
+        ...p,
+        hasYayed: wasYayed,
+        hasNayed: wasNayed,
+        yayCount: Math.max(0, safeNum(p.yayCount) + (wasYayed ? 1 : 0)),
+        nayCount: Math.max(0, safeNum(p.nayCount) + (wasNayed ? 1 : -1)),
+      }));
+      showToast(error?.message || 'Failed to nay');
     } finally {
       setIsNaying(false);
     }
@@ -273,6 +302,9 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       if (wasBookmarked) await posts.removeBookmark(postId);
       else await posts.bookmark(postId);
       if (nextSnapshot) onUpdate?.(nextSnapshot);
+    } catch (error: any) {
+      setLocalPost((p) => ({ ...p, hasBookmarked: wasBookmarked }));
+      showToast(error?.message || 'Failed to update bookmark');
     } finally {
       setIsBookmarking(false);
     }
