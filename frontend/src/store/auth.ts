@@ -37,6 +37,7 @@ type AuthState = {
 
 let checkAuthInFlight: Promise<void> | null = null;
 let checkAuthBlockedUntil = 0; // ms timestamp
+let authSessionVersion = 0;
 const USER_STORAGE_KEY = "authUser";
 
 const storeUser = (user: User | null) => {
@@ -54,6 +55,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
 
   login: async (emailOrUsername: string, password: string) => {
+    authSessionVersion += 1;
+    const sessionVersion = authSessionVersion;
     set({ isLoading: true });
 
     const response = await auth.login(emailOrUsername, password);
@@ -81,6 +84,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // Upload avatar saved during registration if present
     uploadPendingAvatar().then(() => {
       auth.me().then((res) => {
+        if (sessionVersion !== authSessionVersion || res.data?.id !== get().user?.id) return;
         storeUser(res.data);
         set({ user: res.data });
       }).catch(() => {});
@@ -104,6 +108,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   deleteAccount: async () => {
+    authSessionVersion += 1;
     set({ isLoading: true });
     try {
       await auth.deleteAccount();
@@ -116,6 +121,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
+    authSessionVersion += 1;
+    checkAuthInFlight = null;
     try {
       await auth.logout();
     } catch {
@@ -135,6 +142,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   
 
  checkAuth: async () => {
+  const sessionVersion = authSessionVersion;
   const token = getToken();
 
   if (!token) {
@@ -157,6 +165,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ isLoading: true });
 
       const response = await auth.me();
+      if (sessionVersion !== authSessionVersion) return;
 
       storeUser(response.data);
       set({
@@ -168,6 +177,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const status = err?.status ?? err?.response?.status;
 
       if (status === 401) {
+        if (sessionVersion !== authSessionVersion) return;
         clearTokens();
         storeUser(null);
         set({ user: null, isAuthenticated: false, isLoading: false });
@@ -176,12 +186,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       // ✅ IMPORTANT: 429 should NOT log you out; back off and stop loading
       if (status === 429) {
+        if (sessionVersion !== authSessionVersion) return;
         checkAuthBlockedUntil = Date.now() + 10_000; // 10s cooldown
         set({ isLoading: false });
         return;
       }
 
       // Non-auth error: keep auth state, stop loading
+      if (sessionVersion !== authSessionVersion) return;
       set({ isLoading: false });
     } finally {
       checkAuthInFlight = null;

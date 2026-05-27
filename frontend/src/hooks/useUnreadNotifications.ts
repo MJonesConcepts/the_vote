@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
 import { notifications } from '@/lib/api';
+import { NOTIFICATION_COUNT_EVENT, type NotificationCountDetail } from '@/lib/notificationEvents';
 
 export function useUnreadNotifications() {
   const { isAuthenticated } = useAuthStore();
@@ -21,6 +22,22 @@ export function useUnreadNotifications() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, [isAuthenticated, pathname]);
+
+  useEffect(() => {
+    const onCountChange = (event: Event) => {
+      const detail = (event as CustomEvent<NotificationCountDetail>).detail ?? {};
+      if (typeof detail.count === 'number') {
+        setCount(Math.max(0, detail.count));
+        return;
+      }
+      if (typeof detail.delta === 'number') {
+        setCount((prev) => Math.max(0, prev + detail.delta!));
+      }
+    };
+
+    window.addEventListener(NOTIFICATION_COUNT_EVENT, onCountChange as EventListener);
+    return () => window.removeEventListener(NOTIFICATION_COUNT_EVENT, onCountChange as EventListener);
+  }, []);
 
   return count;
 }
