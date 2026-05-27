@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Card, Button, Avatar } from '@/components/ui';
 import { notifications, users, adposts, type Notification } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+import { emitNotificationCountChange } from '@/lib/notificationEvents';
 
 export default function NotificationDetailClient() {
   const params = useParams();
@@ -90,9 +91,12 @@ export default function NotificationDetailClient() {
         setError('');
 
         const res = await notifications.getById(id);
-        setItem(res.data);
+        setItem({ ...res.data, isRead: true });
 
         // Mark read when opened (safe even if already read)
+        if (!res.data?.isRead) {
+          emitNotificationCountChange({ delta: -1 });
+        }
         await notifications.markAsRead(id).catch(() => {});
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : 'Failed to load notification');

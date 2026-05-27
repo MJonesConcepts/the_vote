@@ -22,6 +22,7 @@ import { Card, Button, Avatar } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 import { notifications, adposts, type Notification } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+import { emitNotificationCountChange } from '@/lib/notificationEvents';
 
 const notificationIcons: Record<string, any> = {
   YAY: ThumbsUp,
@@ -79,6 +80,7 @@ export default function NotificationsPage() {
 
       const unread = all.filter((n) => !n.isRead).length;
       setUnreadCount(unread);
+      emitNotificationCountChange({ count: unread });
 
       // ✅ Apply filter client-side
       const filtered = filter === 'unread' ? all.filter((n) => !n.isRead) : all;
@@ -101,11 +103,15 @@ export default function NotificationsPage() {
 
   const handleMarkAsRead = async (id: string) => {
     try {
+      const wasUnread = items.some((item) => item.id === id && !item.isRead);
       await notifications.markAsRead(id);
       setItems((prev) =>
         prev.map((item) => (item.id === id ? { ...item, isRead: true } : item))
       );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+      if (wasUnread) {
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+        emitNotificationCountChange({ delta: -1 });
+      }
     } catch (error) {
       console.error('Failed to mark as read:', error);
     }
@@ -143,8 +149,13 @@ export default function NotificationsPage() {
 
   const handleDelete = async (id: string) => {
     try {
+      const deleted = items.find((item) => item.id === id);
       await notifications.delete(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
+      if (deleted && !deleted.isRead) {
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+        emitNotificationCountChange({ delta: -1 });
+      }
     } catch (error) {
       console.error('Failed to delete notification:', error);
     }

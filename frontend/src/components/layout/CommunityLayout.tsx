@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/auth';
 import { useAppTheme } from '@/lib/appTheme';
 import { notifications, communities, type Community } from '@/lib/api';
 import AppThemeController from '@/components/ui/AppThemeController';
+import { NOTIFICATION_COUNT_EVENT, type NotificationCountDetail } from '@/lib/notificationEvents';
 
 interface CommunityLayoutProps {
   children: React.ReactNode;
@@ -74,6 +75,22 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
       .then((res) => setUnreadCount((res.data || []).filter((n) => !n.isRead).length))
       .catch(() => {});
   }, [isAuthenticated, pathname]);
+
+  useEffect(() => {
+    const onCountChange = (event: Event) => {
+      const detail = (event as CustomEvent<NotificationCountDetail>).detail ?? {};
+      if (typeof detail.count === 'number') {
+        setUnreadCount(Math.max(0, detail.count));
+        return;
+      }
+      if (typeof detail.delta === 'number') {
+        setUnreadCount((prev) => Math.max(0, prev + detail.delta!));
+      }
+    };
+
+    window.addEventListener(NOTIFICATION_COUNT_EVENT, onCountChange as EventListener);
+    return () => window.removeEventListener(NOTIFICATION_COUNT_EVENT, onCountChange as EventListener);
+  }, []);
 
   useEffect(() => {
     if (!isAuthenticated) { setMyCommunities([]); return; }

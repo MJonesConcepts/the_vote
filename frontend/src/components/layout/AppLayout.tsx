@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Avatar } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAppTheme } from "@/lib/appTheme";
+import { NOTIFICATION_COUNT_EVENT, type NotificationCountDetail } from "@/lib/notificationEvents";
 import { LogIn, LogOut, Moon, MoreHorizontal, Plus, PlusCircle, Search, Sun, X } from "lucide-react";
 
 interface AppLayoutProps {
@@ -55,7 +56,13 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
 
   // Fetch profile counts once we have a user id
   useEffect(() => {
-  if (!user?.id || profile?.id === user.id) return;
+  if (!user?.id) {
+    setProfile(null);
+    return;
+  }
+
+  setProfile((current) => (current?.id === user.id ? current : null));
+  if (profile?.id === user.id) return;
 
   let cancelled = false;
 
@@ -233,6 +240,22 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
       cancelled = true;
     };
   }, [isAuthenticated, pathname]);
+
+  useEffect(() => {
+    const onCountChange = (event: Event) => {
+      const detail = (event as CustomEvent<NotificationCountDetail>).detail ?? {};
+      if (typeof detail.count === "number") {
+        setUnreadNotifications(Math.max(0, detail.count));
+        return;
+      }
+      if (typeof detail.delta === "number") {
+        setUnreadNotifications((prev) => Math.max(0, prev + detail.delta!));
+      }
+    };
+
+    window.addEventListener(NOTIFICATION_COUNT_EVENT, onCountChange as EventListener);
+    return () => window.removeEventListener(NOTIFICATION_COUNT_EVENT, onCountChange as EventListener);
+  }, []);
 
   const handleGuestLogin = () => {
     setShowGuestPrompt(false);
