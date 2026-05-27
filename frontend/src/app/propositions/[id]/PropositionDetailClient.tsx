@@ -139,22 +139,19 @@ export default function PropositionDetailClient() {
         ? await propositions.vote(proposition.id, optionId)
         : await propositions.vote(proposition.id, undefined, responseText.trim());
 
-      if (optionId) {
-        setProposition((p) =>
-          p
-            ? {
-                ...p,
-                options: response.data.options,
-                totalVotes: response.data.totalVotes,
-                hasVoted: true,
-                userVoteOptionId: optionId,
-                userVote: { optionId, isAnonymous: false } as any,
-              }
-            : p
-        );
-      } else if (responseText.trim()) {
-        setTextResponse('');
-      }
+      setProposition((p) =>
+        p
+          ? {
+              ...p,
+              options: response.data.options.length > 0 ? response.data.options : p.options,
+              totalVotes: response.data.totalVotes,
+              hasVoted: true,
+              userVoteOptionId: optionId,
+              userVote: optionId ? ({ optionId, isAnonymous: false } as any) : p.userVote,
+            }
+          : p
+      );
+      if (responseText.trim()) setTextResponse('');
     } catch (error: any) {
       console.error('Failed to vote:', error);
       setProposition(previous);

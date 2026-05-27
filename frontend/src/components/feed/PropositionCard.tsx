@@ -190,7 +190,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
       const next: Proposition = {
         ...optimistic,
-        options: response.data.options,
+        options: response.data.options.length > 0 ? response.data.options : optimistic.options,
         totalVotes: response.data.totalVotes,
         hasVoted: true,
         userVoteOptionId: optionId,

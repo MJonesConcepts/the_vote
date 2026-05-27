@@ -109,6 +109,27 @@ export default function SearchPage() {
     localStorage.setItem('recentSearches', JSON.stringify(newRecent));
   };
 
+  const updatePostResult = (updated: Post) => {
+    setResults((prev) => ({
+      ...prev,
+      posts: prev.posts.map((post) => (post.id === updated.id ? updated : post)),
+    }));
+  };
+
+  const updatePrimerResult = (updated: Primer) => {
+    setResults((prev) => ({
+      ...prev,
+      primers: prev.primers.map((primer) => (primer.id === updated.id ? updated : primer)),
+    }));
+  };
+
+  const updatePropositionResult = (updated: Proposition) => {
+    setResults((prev) => ({
+      ...prev,
+      propositions: prev.propositions.map((prop) => (prop.id === updated.id ? updated : prop)),
+    }));
+  };
+
   const totalResults =
     results.users.length +
     results.posts.length +
@@ -235,7 +256,7 @@ export default function SearchPage() {
                 )}
                 <div className="space-y-4">
                   {results.posts.slice(0, activeType === 'all' ? 2 : undefined).map((post) => (
-                    <PostCard key={post.id} post={post} />
+                    <PostCard key={post.id} post={post} onUpdate={updatePostResult} />
                   ))}
                 </div>
               </div>
@@ -252,7 +273,7 @@ export default function SearchPage() {
                 )}
                 <div className="space-y-4">
                   {results.primers.slice(0, activeType === 'all' ? 2 : undefined).map((primer) => (
-                    <PrimerCard key={primer.id} primer={primer} />
+                    <PrimerCard key={primer.id} primer={primer} onUpdate={updatePrimerResult} />
                   ))}
                 </div>
               </div>
@@ -269,7 +290,7 @@ export default function SearchPage() {
                 )}
                 <div className="space-y-4">
                   {results.propositions.slice(0, activeType === 'all' ? 2 : undefined).map((prop) => (
-                    <PropositionCard key={prop.id} proposition={prop} />
+                    <PropositionCard key={prop.id} proposition={prop} onUpdate={updatePropositionResult} />
                   ))}
                 </div>
               </div>

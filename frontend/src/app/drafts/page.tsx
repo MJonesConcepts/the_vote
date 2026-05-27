@@ -250,9 +250,31 @@ export default function DraftsPage() {
                 style={{ animationDelay: `${index * 0.05}s` }}
               >
                 {item.kind === 'draft' ? (
-                  <DraftCard draft={item.data} />
+                  <DraftCard
+                    draft={item.data}
+                    onUpdate={(updated) =>
+                      setItems((prev) =>
+                        prev.map((entry) =>
+                          entry.kind === 'draft' && entry.data.id === updated.id
+                            ? { ...entry, data: updated }
+                            : entry
+                        )
+                      )
+                    }
+                  />
                 ) : (
-                  <PrimerCard primer={item.data} />
+                  <PrimerCard
+                    primer={item.data}
+                    onUpdate={(updated) =>
+                      setItems((prev) =>
+                        prev.map((entry) =>
+                          entry.kind === 'primer' && entry.data.id === updated.id
+                            ? { ...entry, data: updated }
+                            : entry
+                        )
+                      )
+                    }
+                  />
                 )}
               </div>
             ))}

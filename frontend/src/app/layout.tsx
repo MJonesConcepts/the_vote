@@ -98,9 +98,9 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: '/icons/iswi_icon_50.png',
-    shortcut: '/icons/iswi_icon_50.png',
-    apple: '/icons/iswi_icon_50.png',
+    icon: '/icons/iswi_icon.png',
+    shortcut: '/icons/iswi_icon.png',
+    apple: '/icons/iswi_icon.png',
   },
 
   manifest: '/manifest.json',

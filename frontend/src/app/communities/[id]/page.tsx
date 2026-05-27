@@ -312,6 +312,15 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                 <PropositionCard
                   key={`prop-${item.data.id}`}
                   proposition={asProposition(item.data)}
+                  onUpdate={(updated) => setCProps(prev =>
+                    prev.map(p => p.id === updated.id ? {
+                      ...p,
+                      options: updated.options ?? p.options,
+                      totalVotes: updated.totalVotes ?? p.totalVotes,
+                      hasVoted: updated.hasVoted ?? p.hasVoted,
+                      userVoteOptionId: updated.userVoteOptionId ?? p.userVoteOptionId,
+                    } : p)
+                  )}
                 />
               );
             }

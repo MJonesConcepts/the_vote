@@ -43,10 +43,23 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
 
-  // keep local state in sync if parent updates draft
+  // Sync from parent only when not actively interacting. Feed re-renders can
+  // deliver stale props before the server has returned fresh reaction counts.
   useEffect(() => {
-    setLocalDraft(draft);
-  }, [draft]);
+    if (isYaying || isNaying) return;
+
+    setLocalDraft((current) => {
+      const currentId = normalizeId((current as any)?._id) || normalizeId((current as any)?.id);
+      const incomingId = normalizeId((draft as any)?._id) || normalizeId((draft as any)?.id);
+      if (
+        currentId === incomingId &&
+        ((current.hasYayed && !draft.hasYayed) || (current.hasNayed && !draft.hasNayed))
+      ) {
+        return current;
+      }
+      return draft;
+    });
+  }, [draft, isYaying, isNaying]);
 
   const normalizeId = (value: any): string => {
     if (!value) return '';

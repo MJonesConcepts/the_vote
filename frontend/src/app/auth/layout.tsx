@@ -9,7 +9,7 @@ import { useAppTheme } from '@/lib/appTheme';
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { theme } = useAppTheme();
   const isDark  = theme === 'dark';
-  const logoSrc = isDark ? '/icons/iswi_logo.png' : '/icons/iswi_logo_t.png';
+  const logoSrc = '/icons/iswi_logo.png';
 
   return (
     <div className="flex flex-col w-full min-h-screen">

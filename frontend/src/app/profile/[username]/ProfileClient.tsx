@@ -411,6 +411,20 @@ export default function ProfilePage() {
     setFollowModalOpen(true);
   };
 
+  const updateProfileContent = (updated: Post | Primer | Draft | Proposition) => {
+    setContent((prev) =>
+      prev.map((item) => {
+        if (activeTab === 'drafts') {
+          const draftItem = item as DraftsItem;
+          if (draftItem?.data?.id !== updated.id) return item;
+          return { ...draftItem, data: updated as Draft | Primer };
+        }
+
+        return (item as Post | Proposition).id === updated.id ? (updated as ProfileContentItem) : item;
+      })
+    );
+  };
+
   const renderUserRow = (u: User) => (
     <Link
       key={u.id}
@@ -796,9 +810,9 @@ export default function ProfilePage() {
                 return (
                   <div key={draftItem.data.id}>
                     {draftItem.kind === 'draft' ? (
-                      <DraftCard draft={draftItem.data as Draft} />
+                      <DraftCard draft={draftItem.data as Draft} onUpdate={updateProfileContent} />
                     ) : (
-                      <PrimerCard primer={draftItem.data as Primer} />
+                      <PrimerCard primer={draftItem.data as Primer} onUpdate={updateProfileContent} />
                     )}
                   </div>
                 );
@@ -806,9 +820,9 @@ export default function ProfilePage() {
 
               return (
                 <div key={(item as Post | Proposition).id}>
-                  {activeTab === 'posts' && <PostCard post={item as Post} />}
+                  {activeTab === 'posts' && <PostCard post={item as Post} onUpdate={updateProfileContent} />}
                   {activeTab === 'propositions' && (
-                    <PropositionCard proposition={item as Proposition} />
+                    <PropositionCard proposition={item as Proposition} onUpdate={updateProfileContent} />
                   )}
                 </div>
               );

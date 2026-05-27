@@ -20,6 +20,7 @@ interface FeedItemProps {
 
   // ✅ added so FeedPage can update/remove without stale state
   onPostUpdate?: (post: Post) => void;
+  onItemUpdate?: (item: Post | Primer | Draft | Proposition | AdPost) => void;
   onPostRemove?: () => void;
 }
 
@@ -34,7 +35,7 @@ function normalizeType(t: unknown): 'POST' | 'PRIMER' | 'DRAFT' | 'PROPOSITION' 
   return null;
 }
 
-export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
+export function FeedItem({ item, onPostUpdate, onItemUpdate, onPostRemove }: FeedItemProps) {
   const payload: any =
     (item as any).data ??
     (item as any).item?.data ??
@@ -82,7 +83,7 @@ export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
       viewCount: typeof p.viewCount === 'number' ? p.viewCount : 0,
     };
 
-    return <PropositionCard proposition={normalized} />;
+    return <PropositionCard proposition={normalized} onUpdate={(updated) => onItemUpdate?.(updated)} />;
   }
 
   switch (t) {
@@ -90,16 +91,19 @@ export function FeedItem({ item, onPostUpdate, onPostRemove }: FeedItemProps) {
       return (
         <PostCard
           post={payload as Post}
-          onUpdate={onPostUpdate}
+          onUpdate={(updated) => {
+            onPostUpdate?.(updated);
+            onItemUpdate?.(updated);
+          }}
           onRemove={() => onPostRemove?.()}
         />
       );
 
     case 'PRIMER':
-      return <PrimerCard primer={payload as Primer} />;
+      return <PrimerCard primer={payload as Primer} onUpdate={(updated) => onItemUpdate?.(updated)} />;
 
     case 'DRAFT':
-      return <DraftCard draft={payload as Draft} />;
+      return <DraftCard draft={payload as Draft} onUpdate={(updated) => onItemUpdate?.(updated)} />;
 
     case 'ADPOST':
       return <AdPostCard ad={payload as AdPost} />;
