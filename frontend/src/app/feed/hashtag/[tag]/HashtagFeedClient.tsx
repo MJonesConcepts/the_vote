@@ -101,6 +101,35 @@ export default function HashtagFeedClient() {
     loadFeed(1, false);
   };
 
+  const handleItemUpdate = (updated: any) => {
+    const updatedId = String(updated?.id ?? updated?._id ?? '');
+    if (!updatedId) return;
+
+    setItems((prev) =>
+      prev.map((item) => {
+        const payload: any = (item as any).data ?? item;
+        const itemId = String(payload?.id ?? (item as any).id ?? payload?._id ?? '');
+        if (itemId !== updatedId) return item;
+
+        return {
+          ...(item as any),
+          id: updatedId,
+          data: { ...(payload ?? {}), ...updated, id: updatedId },
+        } as FeedItemType;
+      })
+    );
+  };
+
+  const handleItemRemove = (id: string) => {
+    setItems((prev) =>
+      prev.filter((item) => {
+        const payload: any = (item as any).data ?? item;
+        const itemId = String(payload?.id ?? (item as any).id ?? payload?._id ?? '');
+        return itemId !== id;
+      })
+    );
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -161,7 +190,11 @@ export default function HashtagFeedClient() {
                 key={`${item.type}-${itemId}-${index}`}
                 style={{ animationDelay: `${index * 0.05}s` }}
               >
-                <FeedItem item={item} />
+                <FeedItem
+                  item={item}
+                  onItemUpdate={handleItemUpdate}
+                  onItemRemove={() => handleItemRemove(String(itemId))}
+                />
               </div>
             );
           })}

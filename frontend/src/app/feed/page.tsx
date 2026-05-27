@@ -370,6 +370,35 @@ export default function FeedPage() {
     loadFeed(1, false);
   };
 
+  const handleFeedItemUpdate = (updated: any) => {
+    const updatedId = String(updated?.id ?? updated?._id ?? '');
+    if (!updatedId) return;
+
+    setFeedItems((prev) =>
+      prev.map((item) => {
+        const data = getItemData(item);
+        const itemId = String(data?.id ?? (item as any).id ?? data?._id ?? '');
+        if (itemId !== updatedId) return item;
+
+        return {
+          ...(item as any),
+          id: updatedId,
+          data: { ...(data ?? {}), ...updated, id: updatedId },
+        } as FeedItemType;
+      })
+    );
+  };
+
+  const handleFeedItemRemove = (id: string) => {
+    setFeedItems((prev) =>
+      prev.filter((item) => {
+        const data = getItemData(item);
+        const itemId = String(data?.id ?? (item as any).id ?? data?._id ?? '');
+        return itemId !== id;
+      })
+    );
+  };
+
   // Helper to get data from feed item
   const getItemData = (item: FeedItemType) => {
     if ('data' in item && item.data) {
@@ -632,6 +661,8 @@ export default function FeedPage() {
               <FeedItem
                 key={`${item.type}-${resolvedId}`}
                 item={normalizedItem}
+                onItemUpdate={handleFeedItemUpdate}
+                onItemRemove={() => handleFeedItemRemove(resolvedId)}
               />
             );
             })}

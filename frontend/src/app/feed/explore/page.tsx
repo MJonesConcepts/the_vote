@@ -72,9 +72,39 @@ const handlePostUpdate = (updated: any) => {
   );
 };
 
+const handleItemUpdate = (updated: any) => {
+  const updatedId = getId(updated);
+  if (!updatedId) return;
+
+  setItems((prev) =>
+    prev.map((it) => {
+      const payload: any = (it as any).data ?? it;
+      const itemId = String(payload?.id ?? (it as any).id ?? payload?._id ?? '');
+      if (itemId !== updatedId) return it;
+
+      return {
+        ...it,
+        id: updatedId,
+        data: { ...(payload ?? {}), ...updated, id: updatedId },
+      } as FeedItemType;
+    })
+  );
+};
+
 const handlePostRemove = (postId: string) => {
   const id = String(postId);
   setItems((prev) => prev.filter((it) => !(it.type === "post" && String(it.id) === id)));
+};
+
+const handleItemRemove = (itemId: string) => {
+  const id = String(itemId);
+  setItems((prev) =>
+    prev.filter((it) => {
+      const payload: any = (it as any).data ?? it;
+      const currentId = String(payload?.id ?? (it as any).id ?? payload?._id ?? '');
+      return currentId !== id;
+    })
+  );
 };
 
 const carouselThumbs = [
@@ -495,7 +525,9 @@ type CarouselItem = {
                     key={`${item.type}-${resolvedId}`}
                     item={normalizedItem}
                     onPostUpdate={handlePostUpdate}
+                    onItemUpdate={handleItemUpdate}
                     onPostRemove={() => handlePostRemove(resolvedId)}
+                    onItemRemove={() => handleItemRemove(resolvedId)}
                   />
                 );
               })}

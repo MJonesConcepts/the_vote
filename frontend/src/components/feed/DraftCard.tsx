@@ -26,9 +26,10 @@ import PostActionsMenu from '@/components/feed/PostActionsMenu';
 interface DraftCardProps {
   draft: Draft;
   onUpdate?: (draft: Draft) => void;
+  onRemove?: () => void;
 }
 
-export function DraftCard({ draft, onUpdate }: DraftCardProps) {
+export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
 
@@ -505,12 +506,20 @@ export function DraftCard({ draft, onUpdate }: DraftCardProps) {
             kind="draft"
             isAuthor={isAuthor}
             onEdit={() => router.push(`/create?type=draft&edit=${encodeURIComponent(draftId)}`)}
-            onHide={() => setIsRemoved(true)}
+            onHide={() => {
+              setIsRemoved(true);
+              onRemove?.();
+            }}
             onArchived={(updated) => {
               setLocalDraft(updated as Draft);
               setIsRemoved(true);
+              onUpdate?.(updated as Draft);
+              onRemove?.();
             }}
-            onDeleted={() => setIsRemoved(true)}
+            onDeleted={() => {
+              setIsRemoved(true);
+              onRemove?.();
+            }}
             onShare={() => setShareOpen(true)}
           />
         </div>
