@@ -26,9 +26,10 @@ import PostActionsMenu from '@/components/feed/PostActionsMenu';
 interface PrimerCardProps {
   primer: Primer;
   onUpdate?: (primer: Primer) => void;
+  onRemove?: () => void;
 }
 
-export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
+export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
 
@@ -507,12 +508,20 @@ export function PrimerCard({ primer, onUpdate }: PrimerCardProps) {
             kind="primer"
             isAuthor={isAuthor}
             onEdit={() => router.push(`/create?type=primer&edit=${encodeURIComponent(primerId)}`)}
-            onHide={() => setIsRemoved(true)}
+            onHide={() => {
+              setIsRemoved(true);
+              onRemove?.();
+            }}
             onArchived={(updated) => {
               setLocalPrimer(updated as Primer);
               setIsRemoved(true);
+              onUpdate?.(updated as Primer);
+              onRemove?.();
             }}
-            onDeleted={() => setIsRemoved(true)}
+            onDeleted={() => {
+              setIsRemoved(true);
+              onRemove?.();
+            }}
             onShare={() => setShareOpen(true)}
           />
         </div>
