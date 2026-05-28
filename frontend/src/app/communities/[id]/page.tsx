@@ -13,10 +13,10 @@ import { Card, Button, Avatar, Input } from '@/components/ui';
 import { CommunityRightSidebar } from '@/components/layout/CommunityRightSidebar';
 import CommunityInviteModal from '@/components/community/CommunityInviteModal';
 import ShareDialog from '@/components/share/ShareDialog';
-import PostActionsMenu from '@/components/feed/PostActionsMenu';
+import PostCard from '@/components/feed/PostCard';
 import { DraftCard } from '@/components/feed/DraftCard';
 import { PropositionCard } from '@/components/feed/PropositionCard';
-import type { Draft, Proposition } from '@/lib/api';
+import type { Draft, Post, Proposition } from '@/lib/api';
 import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
 import MediaPastePreview from '@/components/media/MediaPastePreview';
 import {
@@ -32,16 +32,6 @@ import { useAuthStore } from '@/store/auth';
 import { PrimerCard } from '@/components/feed/PrimerCard';
 
 type Tab = 'discussion' | 'drafts' | 'primers' | 'propositions' | 'members' | 'about' | 'admin';
-
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 
 function RoleBadge({ role }: { role: string }) {
   const colours: Record<string, string> = {
@@ -161,6 +151,26 @@ function asDraft(d: CommunityDraft): Draft {
     status: d.status,
     isArchived: d.isArchived ?? false,
   } as Draft;
+}
+
+function asPost(p: CommunityPost): Post {
+  return {
+    id: p.id,
+    content: p.content,
+    mediaUrls: p.mediaUrls ?? [],
+    mediaTypes: p.mediaTypes ?? [],
+    visibility: 'COMMUNITY' as any,
+    isAnonymous: false,
+    yayCount: p._count.yays,
+    nayCount: p._count.nays,
+    commentCount: p._count.comments,
+    shareCount: 0,
+    hasYayed: p.hasYayed ?? false,
+    hasNayed: p.hasNayed ?? false,
+    hasBookmarked: false,
+    author: p.author as any,
+    createdAt: p.createdAt,
+  };
 }
 
 function asPrimer(p: CommunityPrimer): Draft {
@@ -378,51 +388,24 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
             // post
             const post = item.data as CommunityPost;
             return (
-              <Card key={`post-${post.id}`} className="p-4">
-                <div className="flex gap-3">
-                  <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="shrink-0 hover:opacity-80 transition-opacity">
-                    <Avatar src={post.author.avatar ?? undefined} name={post.author.displayName ?? post.author.username} size="sm" />
-                  </Link>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-baseline gap-2 flex-wrap min-w-0">
-                        <Link href={`/profile/${encodeURIComponent(post.author.username)}`} className="font-medium text-sm text-foreground hover:underline">{post.author.displayName ?? post.author.username}</Link>
-                        <span className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</span>
-                      </div>
-                      <PostActionsMenu
-                        itemId={post.id}
-                        kind="post"
-                        contentType="post"
-                        isAuthor={user?.id === post.author.id}
-                        reportedUserId={post.author.id}
-                        onHide={() => setPosts(p => p.filter(x => x.id !== post.id))}
-                        onDeleted={() => setPosts(p => p.filter(x => x.id !== post.id))}
-                      />
-                    </div>
-                    <Link href={`/posts/${post.id}`} className="block hover:opacity-90 transition-opacity">
-                      {post.content && <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{post.content}</p>}
-                      {post.mediaUrls?.length > 0 && post.mediaUrls.map((url, i) => {
-                        const type = post.mediaTypes?.[i] ?? '';
-                        const isImg = type.startsWith('image') || /\.(jpe?g|png|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url);
-                        const isVid = type.startsWith('video') || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
-                        const ytMatch = url.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/)([^&?/]+)/);
-                        return (
-                          <div key={i} className="mt-2 rounded-xl overflow-hidden border border-border" onClick={e => e.preventDefault()}>
-                            {isImg && <img src={url} alt="" className="w-full max-h-72 object-contain bg-black/10" loading="lazy" />}
-                            {isVid && !isImg && <video src={url} controls muted playsInline className="w-full max-h-72" onClick={e => e.stopPropagation()} />}
-                            {ytMatch && <div className="relative w-full" style={{paddingBottom:'56.25%'}}><iframe src={`https://www.youtube.com/embed/${ytMatch[1]}`} className="absolute inset-0 w-full h-full" allowFullScreen title="video" /></div>}
-                            {!isImg && !isVid && !ytMatch && <a href={url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="block px-3 py-2 text-xs text-primary hover:underline truncate">{url}</a>}
-                          </div>
-                        );
-                      })}
-                    </Link>
-                    <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
-                      <span>{post._count.yays} yays</span>
-                      <Link href={`/posts/${post.id}`} className="hover:text-foreground">{post._count.comments} comments</Link>
-                    </div>
-                  </div>
-                </div>
-              </Card>
+              <PostCard
+                key={`post-${post.id}`}
+                post={asPost(post)}
+                onUpdate={(updated) => setPosts(prev =>
+                  prev.map(p => p.id === updated.id ? {
+                    ...p,
+                    _count: {
+                      ...p._count,
+                      yays: updated.yayCount ?? p._count.yays,
+                      nays: updated.nayCount ?? p._count.nays,
+                      comments: updated.commentCount ?? p._count.comments,
+                    },
+                    hasYayed: updated.hasYayed ?? p.hasYayed,
+                    hasNayed: updated.hasNayed ?? p.hasNayed,
+                  } : p)
+                )}
+                onRemove={() => setPosts(prev => prev.filter(p => p.id !== post.id))}
+              />
             );
           })
         )}
