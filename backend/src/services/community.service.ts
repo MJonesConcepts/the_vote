@@ -439,6 +439,8 @@ export class CommunityService {
         include: {
           author: { select: { id: true, username: true, displayName: true, avatar: true } },
           _count: { select: { yays: true, nays: true, comments: true } },
+          yays: { where: { userId }, select: { id: true } },
+          nays: { where: { userId }, select: { id: true } },
         },
         orderBy: { createdAt: "desc" },
         skip,
@@ -446,7 +448,12 @@ export class CommunityService {
       }),
       prisma.post.count({ where: { communityId } }),
     ]);
-    return { data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit), hasMore: skip + data.length < total } };
+    const annotated = data.map(({ yays, nays, ...post }) => ({
+      ...post,
+      hasYayed: yays.length > 0,
+      hasNayed: nays.length > 0,
+    }));
+    return { data: annotated, pagination: { page, limit, total, totalPages: Math.ceil(total / limit), hasMore: skip + data.length < total } };
   }
 
   async createPost(communityId: string, userId: string, data: { content: string; mediaUrls?: string[]; mediaTypes?: string[] }) {

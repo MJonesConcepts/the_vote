@@ -37,7 +37,7 @@ function normalizeType(t: unknown): 'POST' | 'PRIMER' | 'DRAFT' | 'PROPOSITION' 
 }
 
 export function FeedItem({ item, onPostUpdate, onItemUpdate, onPostRemove, onItemRemove }: FeedItemProps) {
-  const payload: any =
+  const basePayload: any =
     (item as any).data ??
     (item as any).item?.data ??
     (item as any).item ??
@@ -47,6 +47,14 @@ export function FeedItem({ item, onPostUpdate, onItemUpdate, onPostRemove, onIte
       const { type, createdAt, ...rest } = item as any;
       return rest;
     })();
+  const payload: any = basePayload
+    ? {
+        ...basePayload,
+        hasYayed: basePayload.hasYayed ?? (item as any).hasYayed,
+        hasNayed: basePayload.hasNayed ?? (item as any).hasNayed,
+        hasBookmarked: basePayload.hasBookmarked ?? (item as any).hasBookmarked,
+      }
+    : basePayload;
 
   const t = normalizeType((item as any).type);
 
