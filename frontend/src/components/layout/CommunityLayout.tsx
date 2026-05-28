@@ -119,7 +119,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
         {/* Left: logo + search */}
         <div className="flex items-center gap-2 w-[260px] shrink-0">
           <Link href="/feed" className="shrink-0">
-            <img src="/icons/iswi_icon.png" alt="Iswi" className="w-8 h-8" />
+            <img src="/icons/iswi_icon_50.png" alt="Iswi" className="w-8 h-8" />
           </Link>
           <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 bg-muted rounded-full px-3 h-9">
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
@@ -478,7 +478,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           <div className="absolute right-0 top-0 h-full w-[80%] max-w-[300px] bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
               <div className="flex items-center gap-2">
-                <img src="/icons/iswi_icon.png" alt="Iswi" className="w-6 h-6" />
+                <img src="/icons/iswi_icon_50.png" alt="Iswi" className="w-6 h-6" />
                 <span className="font-bold text-lg text-primary">Iswi</span>
               </div>
               <button

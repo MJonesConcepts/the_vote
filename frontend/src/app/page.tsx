@@ -15,7 +15,7 @@ export default function HomePage() {
   const isAuthenticated = useAuthStore(s => s.isAuthenticated);
   const { theme }       = useAppTheme();
   const isDark          = theme === 'dark';
-  const logoSrc         = '/icons/iswi_logo.png';
+  const logoSrc         = isDark ? '/icons/iswi_logo.png' : '/icons/iswi_logo_t.png';
 
   useEffect(() => {
     if (isAuthenticated) router.replace('/feed');

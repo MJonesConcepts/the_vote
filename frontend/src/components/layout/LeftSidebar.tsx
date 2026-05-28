@@ -206,7 +206,7 @@ export function LeftSidebar({
     <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col pt-4">
       {/* Logo */}
       <Link href="/feed" className="flex justify-center mb-4 px-4">
-        <img alt="Iswi" className="w-full h-auto object-contain" src="/icons/iswi_logo.png" />
+        <img alt="Iswi" className="w-full h-auto object-contain" src={isDark ? '/icons/iswi_logo.png' : '/icons/iswi_logo_t.png'} />
       </Link>
 
       {/* User Profile Card */}
