@@ -823,8 +823,30 @@ export class FeedService {
         ? { userVote: null }
         : {};
 
+    const flags =
+      type === "post"
+        ? postFlags
+        : type === "primer"
+        ? primerFlags
+        : type === "draft"
+        ? draftFlags
+        : type === "proposition"
+        ? propositionFlags
+        : {};
+
     return {
       type,
+      id: item.id,
+      author,
+      content: item.content,
+      title: item.title,
+      yayCount: item?._count?.yays ?? 0,
+      nayCount: item?._count?.nays ?? 0,
+      commentCount: item?._count?.comments ?? 0,
+      shareCount: item?._count?.shares ?? 0,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+      ...(flags as any),
       data: {
         id: item.id,
         author,
@@ -856,7 +878,6 @@ export class FeedService {
         options: item.options,
         votingEndsAt: item.votingEndsAt,
       },
-      createdAt: item.createdAt,
     } as any;
   }
 

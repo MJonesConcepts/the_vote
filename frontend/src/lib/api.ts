@@ -736,6 +736,8 @@ export interface CommunityPost {
   createdAt: string;
   author: { id: string; username: string; displayName?: string | null; avatar?: string | null };
   _count: { yays: number; nays: number; comments: number };
+  hasYayed?: boolean;
+  hasNayed?: boolean;
 }
 
 export interface CommunityDraft {
@@ -2078,7 +2080,24 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     raw.id &&
       (raw.type === "post" || raw.type === "primer" || raw.type === "draft" || raw.type === "proposition")
   ) {
-    return raw as FeedItem;
+    const data = raw.data ?? raw;
+    const hasYayed = data?.hasYayed ?? raw.hasYayed ?? undefined;
+    const hasNayed = data?.hasNayed ?? raw.hasNayed ?? undefined;
+    const hasBookmarked = data?.hasBookmarked ?? raw.hasBookmarked ?? undefined;
+
+    return {
+      ...(raw as FeedItem),
+      hasYayed,
+      hasNayed,
+      hasBookmarked,
+      data: {
+        ...(data ?? {}),
+        id: String(data?.id ?? raw.id),
+        hasYayed,
+        hasNayed,
+        hasBookmarked,
+      },
+    } as FeedItem;
   }
 
   const legacyType = raw?.type as "POST" | "PRIMER" | "DRAFT" | "PROPOSITION" | "ADPOST" | undefined;
@@ -2090,6 +2109,9 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
   const createdAt = String(payload?.createdAt ?? raw?.createdAt ?? "");
 
   const author = (payload?.author ?? {}) as User;
+  const hasYayed = payload?.hasYayed ?? raw?.hasYayed ?? undefined;
+  const hasNayed = payload?.hasNayed ?? raw?.hasNayed ?? undefined;
+  const hasBookmarked = payload?.hasBookmarked ?? raw?.hasBookmarked ?? undefined;
 
   const out: FeedItem = {
     type,
@@ -2112,9 +2134,9 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     commentCount: payload?.commentCount ?? undefined,
     shareCount: payload?.shareCount ?? undefined,
 
-    hasYayed: payload?.hasYayed ?? undefined,
-    hasNayed: payload?.hasNayed ?? undefined,
-    hasBookmarked: payload?.hasBookmarked ?? undefined,
+    hasYayed,
+    hasNayed,
+    hasBookmarked,
 
     options: Array.isArray(payload?.options)
       ? payload.options.map((o: any) => ({
@@ -2131,9 +2153,9 @@ function normalizeFeedItem(raw: RawFeedItem): FeedItem {
     data: {
       ...(payload ?? {}),
       id,
-      hasYayed: payload?.hasYayed ?? undefined,
-      hasNayed: payload?.hasNayed ?? undefined,
-      hasBookmarked: payload?.hasBookmarked ?? undefined,
+      hasYayed,
+      hasNayed,
+      hasBookmarked,
       userVote:
         payload?.userVote?.optionId
           ? payload.userVote
