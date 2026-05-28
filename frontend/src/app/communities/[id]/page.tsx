@@ -24,13 +24,14 @@ import {
   type Community,
   type CommunityMember,
   type CommunityPost,
+  type CommunityPrimer,
   type CommunityDraft,
   type CommunityProposition,
 } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
-import { propositions as propositionApi } from '@/lib/api';
+import { PrimerCard } from '@/components/feed/PrimerCard';
 
-type Tab = 'discussion' | 'votes' | 'members' | 'about';
+type Tab = 'discussion' | 'drafts' | 'primers' | 'propositions' | 'members' | 'about' | 'admin';
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -161,6 +162,34 @@ function asDraft(d: CommunityDraft): Draft {
   } as Draft;
 }
 
+function asPrimer(p: CommunityPrimer): Draft {
+  return {
+    id: p.id,
+    type: 'primer',
+    title: p.title ?? '',
+    content: p.content,
+    mediaUrls: p.mediaUrls ?? [],
+    mediaTypes: p.mediaTypes ?? [],
+    category: p.category ?? null,
+    tags: p.tags ?? [],
+    visibility: 'COMMUNITY' as any,
+    isAnonymous: p.isAnonymous ?? false,
+    allowTextResponse: p.allowTextResponse,
+    yayThreshold: 10,
+    yayCount: p._count.yays,
+    nayCount: p._count.nays,
+    commentCount: p._count.comments ?? 0,
+    shareCount: 0,
+    hasYayed: p.hasYayed ?? false,
+    hasNayed: p.hasNayed ?? false,
+    hasBookmarked: false,
+    author: p.author as any,
+    createdAt: p.createdAt,
+    status: p.status,
+    isArchived: p.isArchived ?? false,
+  } as Draft;
+}
+
 function asProposition(p: CommunityProposition): Proposition {
   return {
     id: p.id,
@@ -198,6 +227,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
 }) {
   const { user } = useAuthStore();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [cPrimers, setCPrimers] = useState<CommunityPrimer[]>([]);
   const [cDrafts, setCDrafts] = useState<CommunityDraft[]>([]);
   const [cProps, setCProps] = useState<CommunityProposition[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -209,20 +239,23 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
   const feedItems = useMemo(() => {
     const items = [
       ...posts.map(p => ({ kind: 'post' as const, data: p, createdAt: p.createdAt })),
+      ...cPrimers.map(p => ({ kind: 'primer' as const, data: p, createdAt: p.createdAt })),
       ...cDrafts.map(d => ({ kind: 'draft' as const, data: d, createdAt: d.createdAt })),
       ...cProps.map(p => ({ kind: 'proposition' as const, data: p, createdAt: p.createdAt })),
     ];
     return items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [posts, cDrafts, cProps]);
+  }, [posts, cPrimers, cDrafts, cProps]);
 
   const load = useCallback(async () => {
     try {
-      const [postsRes, draftsRes, propsRes] = await Promise.all([
+      const [postsRes, primersRes, draftsRes, propsRes] = await Promise.all([
         communities.getPosts(communityId),
+        isMember ? communities.getPrimers(communityId) : Promise.resolve({ data: [] }),
         isMember ? communities.getDrafts(communityId) : Promise.resolve({ data: [] }),
         isMember ? communities.getPropositions(communityId) : Promise.resolve({ data: [] }),
       ]);
       setPosts(Array.isArray(postsRes.data) ? postsRes.data : []);
+      setCPrimers(Array.isArray((primersRes as any).data) ? (primersRes as any).data : []);
       setCDrafts(Array.isArray((draftsRes as any).data) ? (draftsRes as any).data : []);
       setCProps(Array.isArray((propsRes as any).data) ? (propsRes as any).data : []);
     } catch { /* */ }
@@ -291,6 +324,22 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
           </Card>
         ) : (
           feedItems.map((item) => {
+            if (item.kind === 'primer') {
+              return (
+                <PrimerCard
+                  key={`primer-${item.data.id}`}
+                  primer={asPrimer(item.data) as any}
+                  onUpdate={(updated) => setCPrimers(prev =>
+                    prev.map(p => p.id === updated.id ? {
+                      ...p,
+                      _count: { ...p._count, yays: updated.yayCount ?? p._count.yays, nays: updated.nayCount ?? p._count.nays },
+                      hasYayed: updated.hasYayed ?? p.hasYayed,
+                      hasNayed: updated.hasNayed ?? p.hasNayed,
+                    } : p)
+                  )}
+                />
+              );
+            }
             if (item.kind === 'draft') {
               return (
                 <DraftCard
@@ -313,13 +362,14 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                   key={`prop-${item.data.id}`}
                   proposition={asProposition(item.data)}
                   onUpdate={(updated) => setCProps(prev =>
-                    prev.map(p => p.id === updated.id ? {
+                    prev.map(p => p.id === updated.id ? ({
                       ...p,
-                      options: updated.options ?? p.options,
-                      totalVotes: updated.totalVotes ?? p.totalVotes,
+                      options: (updated.options as any) ?? p.options,
+                      _count: { ...p._count, votes: (updated as any).totalVotes ?? p._count.votes },
                       hasVoted: updated.hasVoted ?? p.hasVoted,
                       userVoteOptionId: updated.userVoteOptionId ?? p.userVoteOptionId,
-                    } : p)
+                      userVote: (updated.userVote as any) ?? p.userVote,
+                    } as CommunityProposition) : p)
                   )}
                 />
               );
@@ -386,14 +436,19 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
 }
 
 // ─── Vote System Tab ──────────────────────────────────────────────────────────
-function VotesTab({ communityId, isMember, role }: { communityId: string; isMember: boolean; role?: string | null }) {
-  const canModerate = role === 'ADMIN' || role === 'MODERATOR';
-  const [draftTab, setDraftTab] = useState<'drafts' | 'propositions'>('drafts');
+function VotesTab({ communityId, isMember, mode }: { communityId: string; isMember: boolean; role?: string | null; mode: 'drafts' | 'primers' | 'propositions' }) {
+  const [primers, setPrimers] = useState<CommunityPrimer[]>([]);
   const [drafts, setDrafts] = useState<CommunityDraft[]>([]);
   const [props, setProps] = useState<CommunityProposition[]>([]);
+  const [loadingPrimers, setLoadingPrimers] = useState(true);
   const [loadingDrafts, setLoadingDrafts] = useState(true);
   const [loadingProps, setLoadingProps] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+
+  const loadPrimers = useCallback(async () => {
+    try { const r = await communities.getPrimers(communityId); setPrimers(r.data); }
+    catch { /* */ }
+    finally { setLoadingPrimers(false); }
+  }, [communityId]);
 
   const loadDrafts = useCallback(async () => {
     try { const r = await communities.getDrafts(communityId); setDrafts(r.data); }
@@ -407,22 +462,45 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
     finally { setLoadingProps(false); }
   }, [communityId]);
 
-  useEffect(() => { loadDrafts(); loadProps(); }, [loadDrafts, loadProps]);
+  useEffect(() => { loadPrimers(); loadDrafts(); loadProps(); }, [loadPrimers, loadDrafts, loadProps]);
 
 
 
   return (
     <div>
-      <div className="flex gap-1 border-b border-border mb-5">
-        {(['drafts', 'propositions'] as const).map((t) => (
-          <button key={t} onClick={() => setDraftTab(t)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors capitalize ${draftTab === t ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
-            {t === 'drafts' ? 'Drafts' : 'Active Votes'}
-          </button>
-        ))}
-      </div>
+      {mode === 'primers' && (
+        <div className="space-y-4">
+          {isMember && (
+            <Link href={`/create?type=primer&community=${communityId}`}>
+              <Button variant="ghost" size="sm" className="w-full border border-dashed border-border">
+                <Plus className="w-4 h-4 mr-1" /> Create community primer
+              </Button>
+            </Link>
+          )}
+          {loadingPrimers ? (
+            <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-24 bg-muted/40 rounded-xl animate-pulse" />)}</div>
+          ) : primers.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">No primers yet.</p>
+          ) : (
+            primers.map((primer) => (
+              <PrimerCard
+                key={primer.id}
+                primer={asPrimer(primer) as any}
+                onUpdate={(updated) => setPrimers(prev =>
+                  prev.map(p => p.id === updated.id ? {
+                    ...p,
+                    _count: { ...p._count, yays: updated.yayCount ?? p._count.yays, nays: updated.nayCount ?? p._count.nays },
+                    hasYayed: updated.hasYayed ?? p.hasYayed,
+                    hasNayed: updated.hasNayed ?? p.hasNayed,
+                  } : p)
+                )}
+              />
+            ))
+          )}
+        </div>
+      )}
 
-      {draftTab === 'drafts' && (
+      {mode === 'drafts' && (
         <div className="space-y-4">
           {isMember && (
             <Link href={`/create?type=draft&community=${communityId}`}>
@@ -455,7 +533,7 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
         </div>
       )}
 
-      {draftTab === 'propositions' && (
+      {mode === 'propositions' && (
         <div className="space-y-4">
           {loadingProps ? (
             <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="h-32 bg-muted/40 rounded-xl animate-pulse" />)}</div>
@@ -467,14 +545,14 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
                 key={prop.id}
                 proposition={asProposition(prop)}
                 onUpdate={(updated) => setProps(prev =>
-                  prev.map(p => p.id === updated.id ? {
+                  prev.map(p => p.id === updated.id ? ({
                     ...p,
-                    options: (updated.options ?? p.options) as CommunityProposition['options'],
+                    options: ((updated.options as any) ?? p.options) as CommunityProposition['options'],
                     _count: { ...p._count, votes: updated.totalVotes ?? p._count.votes },
                     hasVoted: updated.hasVoted ?? p.hasVoted,
                     userVoteOptionId: updated.userVoteOptionId ?? p.userVoteOptionId,
-                    userVote: updated.userVote ?? p.userVote,
-                  } : p)
+                    userVote: (updated.userVote as any) ?? p.userVote,
+                  } as CommunityProposition) : p)
                 )}
               />
             ))
@@ -486,13 +564,21 @@ function VotesTab({ communityId, isMember, role }: { communityId: string; isMemb
 }
 
 // ─── Members Tab ──────────────────────────────────────────────────────────────
-function MembersTab({ communityId }: { communityId: string }) {
+function MembersTab({ communityId, canAdmin = false }: { communityId: string; canAdmin?: boolean }) {
   const [members, setMembers] = useState<CommunityMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+  const loadMembers = useCallback(() => {
+    setIsLoading(true);
     communities.getMembers(communityId).then((r) => setMembers(r.data)).catch(() => {}).finally(() => setIsLoading(false));
   }, [communityId]);
+
+  useEffect(() => { loadMembers(); }, [loadMembers]);
+
+  async function setStatus(userId: string, status: string) {
+    await communities.updateMemberStatus(communityId, userId, status);
+    loadMembers();
+  }
 
   if (isLoading) return <div className="space-y-3">{[1,2,3,4,5].map((i) => <div key={i} className="h-14 bg-muted/40 rounded-xl animate-pulse" />)}</div>;
 
@@ -503,11 +589,74 @@ function MembersTab({ communityId }: { communityId: string }) {
           <Avatar src={m.user.avatar ?? undefined} name={m.user.displayName ?? m.user.username} size="sm" />
           <div className="flex-1 min-w-0">
             <p className="font-medium text-sm text-foreground truncate">{m.user.displayName ?? m.user.username}</p>
-            <p className="text-xs text-muted-foreground">@{m.user.username}</p>
+            <p className="text-xs text-muted-foreground">@{m.user.username}{m.status && m.status !== 'APPROVED' ? ` · ${m.status.toLowerCase()}` : ''}</p>
           </div>
-          <RoleBadge role={m.role} />
+          {canAdmin && m.status === 'PENDING' ? (
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => setStatus(m.userId, 'APPROVED')}>Approve</Button>
+              <Button size="sm" variant="ghost" onClick={() => setStatus(m.userId, 'REJECTED')}>Reject</Button>
+            </div>
+          ) : (
+            <RoleBadge role={m.role} />
+          )}
         </Card>
       ))}
+    </div>
+  );
+}
+
+function AdminPanel({ community, onUpdate }: { community: Community; onUpdate: (c: Community) => void }) {
+  const [form, setForm] = useState({
+    requiresApproval: community.requiresApproval ?? true,
+    minAge: community.minAge?.toString() ?? '',
+    maxAge: community.maxAge?.toString() ?? '',
+    allowedNationalities: (community.allowedNationalities ?? []).join(', '),
+    allowedRegions: (community.allowedRegions ?? []).join(', '),
+  });
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    try {
+      const parseList = (value: string) => value.split(',').map((v) => v.trim()).filter(Boolean);
+      const res = await communities.update(community.id, {
+        requiresApproval: form.requiresApproval,
+        minAge: form.minAge ? Number(form.minAge) : null,
+        maxAge: form.maxAge ? Number(form.maxAge) : null,
+        allowedNationalities: parseList(form.allowedNationalities),
+        allowedRegions: parseList(form.allowedRegions),
+      });
+      onUpdate(res.data);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card className="p-4 space-y-4">
+        <div>
+          <h3 className="font-semibold text-foreground">Membership approval</h3>
+          <label className="mt-3 flex items-center gap-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={form.requiresApproval}
+              onChange={(e) => setForm((f) => ({ ...f, requiresApproval: e.target.checked }))}
+            />
+            Require admin approval for new members
+          </label>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Input value={form.minAge} onChange={(e) => setForm((f) => ({ ...f, minAge: e.target.value }))} placeholder="Minimum age" type="number" min="0" />
+          <Input value={form.maxAge} onChange={(e) => setForm((f) => ({ ...f, maxAge: e.target.value }))} placeholder="Maximum age" type="number" min="0" />
+        </div>
+        <Input value={form.allowedNationalities} onChange={(e) => setForm((f) => ({ ...f, allowedNationalities: e.target.value }))} placeholder="Allowed nationalities, comma-separated" />
+        <Input value={form.allowedRegions} onChange={(e) => setForm((f) => ({ ...f, allowedRegions: e.target.value }))} placeholder="Allowed regions, comma-separated" />
+        <div className="flex justify-end">
+          <Button onClick={save} isLoading={saving}>Save settings</Button>
+        </div>
+      </Card>
+      <MembersTab communityId={community.id} canAdmin />
     </div>
   );
 }
@@ -561,13 +710,21 @@ export default function CommunityPage() {
     const previous = community;
     setJoining(true);
     setError('');
-    setCommunity({
-      ...community,
-      isMember: true,
-      role: community.role ?? 'MEMBER',
-      memberCount: community.isMember ? community.memberCount : community.memberCount + 1,
-    });
-    try { await communities.join(community.id); load(); }
+    try {
+      const res = await communities.join(community.id);
+      if (res.data?.status === 'PENDING') {
+        setCommunity({ ...community, membershipStatus: 'PENDING' });
+        setError('Your membership request is pending admin approval.');
+      } else {
+        setCommunity({
+          ...community,
+          isMember: true,
+          role: community.role ?? 'MEMBER',
+          memberCount: community.isMember ? community.memberCount : community.memberCount + 1,
+        });
+      }
+      load();
+    }
     catch (e: unknown) {
       setCommunity(previous);
       setError(e instanceof Error ? e.message : 'Failed to join');
@@ -579,13 +736,22 @@ export default function CommunityPage() {
     if (!community) return;
     const previous = community;
     setJoining(true); setError('');
-    setCommunity({
-      ...community,
-      isMember: true,
-      role: community.role ?? 'MEMBER',
-      memberCount: community.isMember ? community.memberCount : community.memberCount + 1,
-    });
-    try { await communities.join(community.id, inviteInput.trim().toUpperCase()); setShowInvitePrompt(false); load(); }
+    try {
+      const res = await communities.join(community.id, inviteInput.trim().toUpperCase());
+      setShowInvitePrompt(false);
+      if (res.data?.status === 'PENDING') {
+        setCommunity({ ...community, membershipStatus: 'PENDING' });
+        setError('Your membership request is pending admin approval.');
+      } else {
+        setCommunity({
+          ...community,
+          isMember: true,
+          role: community.role ?? 'MEMBER',
+          memberCount: community.isMember ? community.memberCount : community.memberCount + 1,
+        });
+      }
+      load();
+    }
     catch (e: unknown) {
       setCommunity(previous);
       setError(e instanceof Error ? e.message : 'Invalid invite code');
@@ -630,9 +796,12 @@ export default function CommunityPage() {
 
   const tabs = [
     { id: 'discussion' as Tab, label: 'Discussion' },
-    { id: 'votes'      as Tab, label: 'Vote System' },
+    { id: 'drafts'     as Tab, label: 'Drafts' },
+    { id: 'primers'    as Tab, label: 'Primers' },
+    { id: 'propositions' as Tab, label: 'Propositions' },
     { id: 'members'    as Tab, label: 'Members' },
     { id: 'about'      as Tab, label: 'About' },
+    ...(canEdit ? [{ id: 'admin' as Tab, label: 'Admin' }] : []),
   ];
 
   // First 10 member avatars from the community object
@@ -825,15 +994,20 @@ export default function CommunityPage() {
             {tab === 'discussion' && (
               <DiscussionTab communityId={community.id} isMember={isMember} community={community} onUpdate={setCommunity} canEdit={canEdit} />
             )}
-            {tab === 'votes' && (
-              <VotesTab communityId={community.id} isMember={isMember} role={role} />
+            {(tab === 'drafts' || tab === 'primers' || tab === 'propositions') && (
+              <VotesTab communityId={community.id} isMember={isMember} role={role} mode={tab} />
             )}
             {tab === 'members' && (
-              <MembersTab communityId={community.id} />
+              <MembersTab communityId={community.id} canAdmin={canEdit} />
             )}
             {tab === 'about' && (
               <div className="max-w-2xl">
                 <AboutPanel community={community} onUpdate={setCommunity} canEdit={canEdit} />
+              </div>
+            )}
+            {tab === 'admin' && canEdit && (
+              <div className="max-w-2xl">
+                <AdminPanel community={community} onUpdate={setCommunity} />
               </div>
             )}
           </div>

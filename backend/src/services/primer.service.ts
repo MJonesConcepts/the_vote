@@ -15,6 +15,14 @@ import {
 import { socketService } from "./socket.service.js";
 
 export class PrimerService {
+  private async assertCommunityMember(communityId: string | null | undefined, userId: string) {
+    if (!communityId) return;
+    const membership = await prisma.communityMember.findUnique({
+      where: { communityId_userId: { communityId, userId } },
+    });
+    if (!membership || membership.status !== "APPROVED") throw new AppError("Not an approved community member", 403);
+  }
+
   private ensureEditable(primer: any) {
     const yayCount = Number(primer?._count?.yays ?? 0);
     if (yayCount >= config.voting.primerYayThreshold) {
@@ -161,6 +169,7 @@ export class PrimerService {
       status: "ACTIVE",
       isArchived: false,
       visibility: "PUBLIC",
+      communityId: null,
     };
 
     if (category) whereClause.category = category;
@@ -205,6 +214,7 @@ export class PrimerService {
       authorId: userId,
       status: "ACTIVE",
       isArchived: false,
+      communityId: null,
       ...(isOwner
         ? {}
         : {
@@ -332,6 +342,10 @@ export class PrimerService {
     converted?: boolean;
     propositionId?: string;
   }> {
+    const primer = await prisma.primer.findUnique({ where: { id: primerId }, select: { communityId: true } });
+    if (!primer) throw new AppError("Primer not found", 404);
+    await this.assertCommunityMember(primer.communityId, userId);
+
     const existingYay = await prisma.yay.findFirst({
       where: { userId, primerId },
     });
@@ -378,12 +392,18 @@ export class PrimerService {
   }
 
   async removeYay(primerId: string, userId: string): Promise<{ yayCount: number }> {
+    const primer = await prisma.primer.findUnique({ where: { id: primerId }, select: { communityId: true } });
+    await this.assertCommunityMember(primer?.communityId, userId);
     await prisma.yay.deleteMany({ where: { userId, primerId } });
     const yayCount = await prisma.yay.count({ where: { primerId } });
     return { yayCount };
   }
 
   async nay(primerId: string, userId: string): Promise<{ nayed: boolean; nayCount: number }> {
+    const primer = await prisma.primer.findUnique({ where: { id: primerId }, select: { communityId: true } });
+    if (!primer) throw new AppError("Primer not found", 404);
+    await this.assertCommunityMember(primer.communityId, userId);
+
     const existingYay = await prisma.yay.findFirst({ where: { userId, primerId } });
     if (existingYay) await prisma.yay.delete({ where: { id: existingYay.id } });
 
@@ -398,6 +418,8 @@ export class PrimerService {
   }
 
   async removeNay(primerId: string, userId: string): Promise<{ nayCount: number }> {
+    const primer = await prisma.primer.findUnique({ where: { id: primerId }, select: { communityId: true } });
+    await this.assertCommunityMember(primer?.communityId, userId);
     await prisma.nay.deleteMany({ where: { userId, primerId } });
     const nayCount = await prisma.nay.count({ where: { primerId } });
     return { nayCount };
@@ -427,7 +449,16 @@ export class PrimerService {
     });
   }
 
-  private async generatePropositionCodeTx(tx: any): Promise<string> {
+  private async generatePropositionCodeTx(tx: any, communityId?: string | null): Promise<string> {
+    if (communityId) {
+      const counter = await tx.propositionCounter.upsert({
+        where: { id: "community-proposition-counter" },
+        update: { lastNumber: { increment: 1 } },
+        create: { id: "community-proposition-counter", lastNumber: 1 },
+      });
+      return `MP#${counter.lastNumber.toString().padStart(7, "0")}`;
+    }
+
     const counter = await tx.propositionCounter.upsert({
       where: { id: "proposition-counter" },
       update: { lastNumber: { increment: 1 } },
@@ -447,13 +478,14 @@ export class PrimerService {
         ? primer.options
         : ["Yes", "No", "Unsure"];
 
-    const propositionCode = await this.generatePropositionCodeTx(tx);
+    const propositionCode = await this.generatePropositionCodeTx(tx, primer.communityId);
 
     const proposition = await tx.proposition.create({
       data: {
         propositionCode,
         authorId: primer.authorId,
         primerId: primer.id,
+        ...(primer.communityId ? { communityId: primer.communityId } : {}),
         title: primer.title,
         content: primer.content,
         mediaUrls: primer.mediaUrls,

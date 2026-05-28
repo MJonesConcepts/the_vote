@@ -13,6 +13,14 @@ import {
 } from "../utils/helpers.js";
 
 export class DraftService {
+  private async assertCommunityMember(communityId: string | null | undefined, userId: string) {
+    if (!communityId) return;
+    const membership = await prisma.communityMember.findUnique({
+      where: { communityId_userId: { communityId, userId } },
+    });
+    if (!membership || membership.status !== "APPROVED") throw new AppError("Not an approved community member", 403);
+  }
+
   private ensureEditable(draft: any) {
     const yayCount = Number(draft?._count?.yays ?? 0);
     if (yayCount >= config.voting.primerYayThreshold) {
@@ -156,6 +164,7 @@ export class DraftService {
       status: "ACTIVE",
       isArchived: false,
       visibility: "PUBLIC",
+      communityId: null,
     };
 
     if (category) whereClause.category = category;
@@ -200,6 +209,7 @@ export class DraftService {
       authorId: userId,
       status: "ACTIVE",
       isArchived: false,
+      communityId: null,
       ...(isOwner
         ? {}
         : {
@@ -322,6 +332,10 @@ export class DraftService {
     converted?: boolean;
     propositionId?: string;
   }> {
+    const draftForAccess = await prisma.draft.findUnique({ where: { id: draftId }, select: { communityId: true } });
+    if (!draftForAccess) throw new AppError("Draft not found", 404);
+    await this.assertCommunityMember(draftForAccess.communityId, userId);
+
     const existingYay = await prisma.yay.findFirst({
       where: { userId, draftId },
     });
@@ -369,12 +383,18 @@ export class DraftService {
   }
 
   async removeYay(draftId: string, userId: string): Promise<{ yayCount: number }> {
+    const draft = await prisma.draft.findUnique({ where: { id: draftId }, select: { communityId: true } });
+    await this.assertCommunityMember(draft?.communityId, userId);
     await prisma.yay.deleteMany({ where: { userId, draftId } });
     const yayCount = await prisma.yay.count({ where: { draftId } });
     return { yayCount };
   }
 
   async nay(draftId: string, userId: string): Promise<{ nayed: boolean; nayCount: number }> {
+    const draft = await prisma.draft.findUnique({ where: { id: draftId }, select: { communityId: true } });
+    if (!draft) throw new AppError("Draft not found", 404);
+    await this.assertCommunityMember(draft.communityId, userId);
+
     const existingYay = await prisma.yay.findFirst({ where: { userId, draftId } });
     if (existingYay) await prisma.yay.delete({ where: { id: existingYay.id } });
 
@@ -390,6 +410,8 @@ export class DraftService {
   }
 
   async removeNay(draftId: string, userId: string): Promise<{ nayCount: number }> {
+    const draft = await prisma.draft.findUnique({ where: { id: draftId }, select: { communityId: true } });
+    await this.assertCommunityMember(draft?.communityId, userId);
     await prisma.nay.deleteMany({ where: { userId, draftId } });
     const nayCount = await prisma.nay.count({ where: { draftId } });
     return { nayCount };

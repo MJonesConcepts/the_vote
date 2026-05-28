@@ -55,6 +55,7 @@ export class SearchService {
           content: { contains: query, mode: "insensitive" },
           visibility: "PUBLIC",
           isArchived: false,
+          communityId: null,
         },
         include: {
           author: true,
@@ -83,6 +84,7 @@ export class SearchService {
           visibility: "PUBLIC",
           status: "ACTIVE",
           isArchived: false,
+          communityId: null,
         },
         include: {
           author: true,
@@ -111,6 +113,7 @@ export class SearchService {
           visibility: "PUBLIC",
           status: "ACTIVE",
           isArchived: false,
+          communityId: null,
         },
         include: {
           author: true,
@@ -137,6 +140,7 @@ export class SearchService {
             { content: { contains: query, mode: "insensitive" } },
           ],
           visibility: "PUBLIC",
+          communityId: null,
         },
         include: {
           author: true,

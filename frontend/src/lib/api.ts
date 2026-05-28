@@ -703,16 +703,23 @@ export interface Community {
   isPublic: boolean;
   inviteCode?: string | null;
   memberCount: number;
+  requiresApproval?: boolean;
+  minAge?: number | null;
+  maxAge?: number | null;
+  allowedNationalities?: string[];
+  allowedRegions?: string[];
   createdAt: string;
   creator: { id: string; username: string; displayName?: string | null; avatar?: string | null };
   role?: string | null;
   isMember?: boolean;
+  membershipStatus?: string | null;
 }
 
 export interface CommunityMember {
   id: string;
   userId: string;
   role: string;
+  status?: string;
   joinedAt: string;
   user: { id: string; username: string; displayName?: string | null; avatar?: string | null };
 }
@@ -729,6 +736,27 @@ export interface CommunityPost {
 }
 
 export interface CommunityDraft {
+  id: string;
+  title?: string | null;
+  content: string;
+  mediaUrls?: string[];
+  mediaTypes?: string[];
+  category?: string | null;
+  tags?: string[];
+  options: unknown;
+  allowTextResponse: boolean;
+  isAnonymous?: boolean;
+  status: string;
+  isArchived?: boolean;
+  communityId: string;
+  createdAt: string;
+  author: { id: string; username: string; displayName?: string | null; avatar?: string | null; isVerified?: boolean };
+  _count: { yays: number; nays: number; comments?: number };
+  hasYayed?: boolean;
+  hasNayed?: boolean;
+}
+
+export interface CommunityPrimer {
   id: string;
   title?: string | null;
   content: string;
@@ -782,7 +810,7 @@ export const communities = {
       body: JSON.stringify(data),
     }),
 
-  update: (id: string, data: Partial<{ name: string; description: string; isPublic: boolean; rules: string; avatar: string; coverImage: string }>) =>
+  update: (id: string, data: Partial<{ name: string; description: string; isPublic: boolean; rules: string; avatar: string; coverImage: string; requiresApproval: boolean; minAge: number | null; maxAge: number | null; allowedNationalities: string[]; allowedRegions: string[] }>) =>
     fetchAPI<ApiResponse<Community>>(`/communities/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(data),
@@ -804,7 +832,7 @@ export const communities = {
   },
 
   join: (id: string, inviteCode?: string) =>
-    fetchAPI<ApiResponse<null>>(`/communities/${encodeURIComponent(id)}/join`, {
+    fetchAPI<ApiResponse<{ status?: string }>>(`/communities/${encodeURIComponent(id)}/join`, {
       method: "POST",
       body: JSON.stringify({ inviteCode }),
     }),
@@ -815,11 +843,26 @@ export const communities = {
   getMembers: (id: string, page = 1) =>
     fetchAPI<PaginatedResponse<CommunityMember>>(`/communities/${encodeURIComponent(id)}/members?page=${page}`),
 
+  updateMemberStatus: (id: string, userId: string, status: string) =>
+    fetchAPI<ApiResponse<null>>(`/communities/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
+
   getPosts: (id: string, page = 1) =>
     fetchAPI<PaginatedResponse<CommunityPost>>(`/communities/${encodeURIComponent(id)}/posts?page=${page}`),
 
   createPost: (id: string, data: { content: string; mediaUrls?: string[]; mediaTypes?: string[] }) =>
     fetchAPI<ApiResponse<CommunityPost>>(`/communities/${encodeURIComponent(id)}/posts`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  getPrimers: (id: string, page = 1) =>
+    fetchAPI<PaginatedResponse<CommunityPrimer>>(`/communities/${encodeURIComponent(id)}/primers?page=${page}`),
+
+  createPrimer: (id: string, data: { title?: string; content: string; options?: string[]; allowTextResponse?: boolean; category?: string; tags?: string[]; mediaUrls?: string[]; mediaTypes?: string[]; isAnonymous?: boolean }) =>
+    fetchAPI<ApiResponse<CommunityPrimer>>(`/communities/${encodeURIComponent(id)}/primers`, {
       method: "POST",
       body: JSON.stringify(data),
     }),

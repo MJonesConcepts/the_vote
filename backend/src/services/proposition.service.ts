@@ -16,6 +16,14 @@ import {
 import { socketService } from "./socket.service.js";
 
 export class PropositionService {
+  private async assertCommunityMember(communityId: string | null | undefined, userId: string) {
+    if (!communityId) return;
+    const membership = await prisma.communityMember.findUnique({
+      where: { communityId_userId: { communityId, userId } },
+    });
+    if (!membership || membership.status !== "APPROVED") throw new AppError("Not an approved community member", 403);
+  }
+
   /**
    * Generate unique proposition code in format AP#0000001
    */
@@ -174,6 +182,7 @@ export class PropositionService {
     });
 
     if (!proposition) throw new AppError("Proposition not found", 404);
+    await this.assertCommunityMember(proposition.communityId, currentUserId || "");
 
     await prisma.proposition.update({
       where: { id: propositionId },
@@ -208,6 +217,7 @@ export class PropositionService {
     // ✅ Only include category when it's valid; never pass "undefined" to Prisma enum
     const whereClause: any = {
       visibility: "PUBLIC",
+      communityId: null,
       ...(cleanCategory ? { category: cleanCategory } : {}),
       status: cleanStatus || "VOTING",
     };
@@ -262,6 +272,7 @@ export class PropositionService {
     const isOwner = currentUserId === userId;
     const whereClause: any = {
       authorId: userId,
+      communityId: null,
       ...(isOwner ? {} : { visibility: "PUBLIC" }),
     };
 
@@ -312,6 +323,7 @@ export class PropositionService {
       });
 
       if (!proposition) throw new AppError("Proposition not found", 404);
+      await this.assertCommunityMember(proposition.communityId, userId);
       if (proposition.status !== "VOTING") throw new AppError("Voting has ended for this proposition", 400);
       if (proposition.votingEndsAt && new Date() > proposition.votingEndsAt) throw new AppError("Voting period has ended", 400);
 
@@ -457,6 +469,10 @@ export class PropositionService {
 
   // Yay proposition (Mongo-safe toggle pattern)
   async yay(propositionId: string, userId: string): Promise<{ yayed: boolean; yayCount: number }> {
+    const propositionForAccess = await prisma.proposition.findUnique({ where: { id: propositionId }, select: { communityId: true } });
+    if (!propositionForAccess) throw new AppError("Proposition not found", 404);
+    await this.assertCommunityMember(propositionForAccess.communityId, userId);
+
     // remove any nay
     await prisma.nay.deleteMany({ where: { userId, propositionId } });
 
@@ -494,6 +510,8 @@ export class PropositionService {
   }
 
   async removeYay(propositionId: string, userId: string): Promise<{ yayCount: number }> {
+    const proposition = await prisma.proposition.findUnique({ where: { id: propositionId }, select: { communityId: true } });
+    await this.assertCommunityMember(proposition?.communityId, userId);
     await prisma.yay.deleteMany({ where: { userId, propositionId } });
     const yayCount = await prisma.yay.count({ where: { propositionId } });
     return { yayCount };
@@ -501,6 +519,10 @@ export class PropositionService {
 
   // Nay proposition (Mongo-safe)
   async nay(propositionId: string, userId: string): Promise<{ nayed: boolean; nayCount: number }> {
+    const propositionForAccess = await prisma.proposition.findUnique({ where: { id: propositionId }, select: { communityId: true } });
+    if (!propositionForAccess) throw new AppError("Proposition not found", 404);
+    await this.assertCommunityMember(propositionForAccess.communityId, userId);
+
     // remove yay
     await prisma.yay.deleteMany({ where: { userId, propositionId } });
 
@@ -519,6 +541,8 @@ export class PropositionService {
   }
 
   async removeNay(propositionId: string, userId: string): Promise<{ nayCount: number }> {
+    const proposition = await prisma.proposition.findUnique({ where: { id: propositionId }, select: { communityId: true } });
+    await this.assertCommunityMember(proposition?.communityId, userId);
     await prisma.nay.deleteMany({ where: { userId, propositionId } });
     const nayCount = await prisma.nay.count({ where: { propositionId } });
     return { nayCount };

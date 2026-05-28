@@ -22,11 +22,16 @@ router.post("/:id/join",  authenticate, communityController.join);
 router.delete("/:id/join",authenticate, communityController.leave);
 router.get("/:id/members",authenticate, communityController.getMembers);
 router.patch("/:id/members/:userId/role", authenticate, communityController.updateMemberRole);
+router.patch("/:id/members/:userId/status", authenticate, communityController.updateMemberStatus);
 router.delete("/:id/members/:userId",     authenticate, communityController.removeMember);
 
 // Discussion (Posts)
 router.get("/:id/posts",  authenticate, communityController.getPosts);
 router.post("/:id/posts", authenticate, communityController.createPost);
+
+// Vote System (Primers)
+router.get("/:id/primers",                      authenticate, communityController.getPrimers);
+router.post("/:id/primers",                     authenticate, communityController.createPrimer);
 
 // Vote System (Drafts)
 router.get("/:id/drafts",                      authenticate, communityController.getDrafts);
