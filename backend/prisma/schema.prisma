@@ -28,6 +28,9 @@ model User {
   avatar               String?
   bio                  String?
   location             String?
+  region               String?
+  nationality          String?
+  dateOfBirth          DateTime?
   website              String?
   timeZone             String?
   coverImage           String?
@@ -176,6 +179,8 @@ model Primer {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
+  communityId     String?
+  community       Community? @relation(fields: [communityId], references: [id])
   propositions   Proposition[]
   yays           Yay[]
   nays           Nay[]
@@ -862,11 +867,17 @@ model Community {
   isPublic    Boolean   @default(true)
   inviteCode  String?   @unique
   memberCount Int       @default(0)
+  requiresApproval     Boolean  @default(true)
+  minAge               Int?
+  maxAge               Int?
+  allowedNationalities String[] @default([])
+  allowedRegions       String[] @default([])
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   members      CommunityMember[]
   posts        Post[]
+  primers      Primer[]
   drafts       Draft[]
   propositions Proposition[]
 }
@@ -878,6 +889,7 @@ model CommunityMember {
   userId      String
   user        User      @relation(fields: [userId], references: [id])
   role        String    @default("MEMBER")
+  status      String    @default("APPROVED")
   joinedAt    DateTime  @default(now())
   createdAt   DateTime  @default(now())
 

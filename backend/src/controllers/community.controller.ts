@@ -82,8 +82,8 @@ export const communityController = {
 
   async join(req: Request, res: Response, next: NextFunction) {
     try {
-      await communityService.join(req.params.id, req.user!.userId, req.body.inviteCode);
-      res.json(ApiResponse.success(null, "Joined community"));
+      const result = await communityService.join(req.params.id, req.user!.userId, req.body.inviteCode);
+      res.json(ApiResponse.success(result, result?.status === "PENDING" ? "Membership request pending approval" : "Joined community"));
     } catch (e) { next(e); }
   },
 
@@ -108,6 +108,13 @@ export const communityController = {
     } catch (e) { next(e); }
   },
 
+  async updateMemberStatus(req: Request, res: Response, next: NextFunction) {
+    try {
+      await communityService.updateMemberStatus(req.params.id, req.user!.userId, req.params.userId, req.body.status);
+      res.json(ApiResponse.success(null, "Membership status updated"));
+    } catch (e) { next(e); }
+  },
+
   async removeMember(req: Request, res: Response, next: NextFunction) {
     try {
       await communityService.removeMember(req.params.id, req.user!.userId, req.params.userId);
@@ -126,6 +133,20 @@ export const communityController = {
     try {
       const data = await communityService.createPost(req.params.id, req.user!.userId, req.body);
       res.status(201).json(ApiResponse.success(data, "Post created"));
+    } catch (e) { next(e); }
+  },
+
+  async getPrimers(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await communityService.getPrimers(req.params.id, req.user!.userId, p(req.query.page), p(req.query.limit, 20));
+      res.json(ApiResponse.paginated(result.data, result.pagination));
+    } catch (e) { next(e); }
+  },
+
+  async createPrimer(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await communityService.createPrimer(req.params.id, req.user!.userId, req.body);
+      res.status(201).json(ApiResponse.success(data, "Primer created"));
     } catch (e) { next(e); }
   },
 

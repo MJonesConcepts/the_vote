@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Input } from '@/components/ui';
-import { posts, primers, drafts, propositions, adposts, memos, notifications, users, API_URL, ApiError, type MemoType } from '@/lib/api';
+import { posts, primers, drafts, propositions, adposts, memos, notifications, users, communities, API_URL, ApiError, type MemoType } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import RichTextEditor from '@/components/richtext/RichTextEditor';
 import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
@@ -112,8 +112,9 @@ export default function CreatePage() {
     return 'post';
   };
 
-  // Community mode forces draft type
-  const initialType = communityParam ? 'draft' : normalizeType(typeParam, isSuperuser);
+  const initialType = communityParam
+    ? ((typeParam === 'primer' || typeParam === 'draft') ? typeParam : 'draft')
+    : normalizeType(typeParam, isSuperuser);
 
   const [contentType, setContentType] = useState<ContentType>(initialType);
   const [title, setTitle] = useState('');
@@ -758,7 +759,6 @@ export default function CreatePage() {
 
       if (contentType === 'primer' || contentType === 'draft') {
         const validOptions = voteOptions.filter((o) => o.trim());
-        const service = contentType === 'draft' ? drafts : primers;
         const payload = {
           title: title.trim(),
           content: submitContent,
@@ -775,11 +775,15 @@ export default function CreatePage() {
         };
         const editingId = contentType === 'draft' ? editingDraftId : editingPrimerId;
         const result = editingId
-          ? await service.update(editingId, payload as any)
-          : await service.create(payload as any);
+          ? await (contentType === 'draft' ? drafts : primers).update(editingId, payload as any)
+          : communityParam
+            ? contentType === 'draft'
+              ? await communities.createDraft(communityParam, payload as any)
+              : await communities.createPrimer(communityParam, payload as any)
+            : await (contentType === 'draft' ? drafts : primers).create(payload as any);
 
         if (communityParam) {
-          router.push(`/communities/${communityParam}?tab=votes`);
+          router.push(`/communities/${communityParam}?tab=${contentType === 'primer' ? 'primers' : 'drafts'}`);
         } else {
           router.push(contentType === 'draft' ? `/drafts/${result.data.id}` : `/primers/${result.data.id}`);
         }
@@ -888,8 +892,14 @@ export default function CreatePage() {
               ? 'Write the memo...'
               : 'Explain what the community should vote on...';
 
-  // Community mode: only allow draft, no adpost
+  // Community mode: only allow community vote-system content.
   const typeOptions = communityParam ? [
+    {
+      value: 'primer' as ContentType,
+      label: 'Community Primer',
+      icon: Lightbulb,
+      desc: 'Create a primer for this community only.',
+    },
     {
       value: 'draft' as ContentType,
       label: 'Community Draft',
@@ -966,7 +976,7 @@ export default function CreatePage() {
           {/* Community context banner */}
           {communityParam && (
             <div className="mb-6 px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-sm text-primary font-medium">
-              Creating a draft for this community — it will appear in the community's Vote System, not your home feed.
+              Creating for this community. It will stay in the community vote system and appear in member home feeds only.
             </div>
           )}
 

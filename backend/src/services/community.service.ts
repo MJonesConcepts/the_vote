@@ -27,10 +27,23 @@ async function uniqueSlug(base: string): Promise<string> {
   }
 }
 
+function normalizedList(values?: string[] | null) {
+  return (values ?? []).map((v) => v.trim().toLowerCase()).filter(Boolean);
+}
+
+function calculateAge(dateOfBirth: Date) {
+  const today = new Date();
+  let age = today.getFullYear() - dateOfBirth.getFullYear();
+  const monthDelta = today.getMonth() - dateOfBirth.getMonth();
+  if (monthDelta < 0 || (monthDelta === 0 && today.getDate() < dateOfBirth.getDate())) age--;
+  return age;
+}
+
 const MEMBER_SELECT = {
   id: true,
   userId: true,
   role: true,
+  status: true,
   joinedAt: true,
   user: { select: { id: true, username: true, displayName: true, avatar: true } },
 };
@@ -46,6 +59,11 @@ const COMMUNITY_SELECT = {
   isPublic: true,
   inviteCode: true,
   memberCount: true,
+  requiresApproval: true,
+  minAge: true,
+  maxAge: true,
+  allowedNationalities: true,
+  allowedRegions: true,
   createdAt: true,
   creator: { select: { id: true, username: true, displayName: true, avatar: true } },
 };
@@ -55,7 +73,7 @@ export class CommunityService {
     const membership = await prisma.communityMember.findUnique({
       where: { communityId_userId: { communityId, userId } },
     });
-    if (!membership) throw new AppError("Not a community member", 403);
+    if (!membership || membership.status !== "APPROVED") throw new AppError("Not an approved community member", 403);
     if (minRole) {
       const rank = { MEMBER: 0, MODERATOR: 1, ADMIN: 2 };
       if ((rank[membership.role as keyof typeof rank] ?? 0) < rank[minRole]) {
@@ -81,7 +99,7 @@ export class CommunityService {
       ? {
           OR: [
             { isPublic: true },
-            { members: { some: { userId } } },
+            { members: { some: { userId, status: "APPROVED" } } },
           ],
         }
       : { isPublic: true };
@@ -105,11 +123,11 @@ export class CommunityService {
 
   async getMine(userId: string) {
     const memberships = await prisma.communityMember.findMany({
-      where: { userId },
+      where: { userId, status: "APPROVED" },
       include: { community: { select: COMMUNITY_SELECT } },
       orderBy: { joinedAt: "desc" },
     });
-    return memberships.map((m) => ({ ...m.community, role: m.role }));
+    return memberships.map((m) => ({ ...m.community, role: m.role, membershipStatus: m.status }));
   }
 
   async getById(communityId: string, userId?: string) {
@@ -125,18 +143,24 @@ export class CommunityService {
       },
     });
     if (!community) throw new AppError("Community not found", 404);
-    if (!community.isPublic && userId) {
+    if (!community.isPublic) {
+      if (!userId) throw new AppError("Community is private", 403);
       const m = await prisma.communityMember.findUnique({
         where: { communityId_userId: { communityId, userId } },
       });
-      if (!m) throw new AppError("Community is private", 403);
+      if (!m || m.status !== "APPROVED") throw new AppError("Community is private", 403);
     }
     const membership = userId
       ? await prisma.communityMember.findUnique({
           where: { communityId_userId: { communityId, userId } },
         })
       : null;
-    return { ...community, role: membership?.role ?? null, isMember: !!membership };
+    return {
+      ...community,
+      role: membership?.status === "APPROVED" ? membership.role : null,
+      isMember: membership?.status === "APPROVED",
+      membershipStatus: membership?.status ?? null,
+    };
   }
 
   async getBySlug(slug: string, userId?: string) {
@@ -171,6 +195,7 @@ export class CommunityService {
           coverImage: data.coverImage,
           inviteCode,
           memberCount: 1,
+          requiresApproval: true,
         },
         select: COMMUNITY_SELECT,
       });
@@ -190,6 +215,11 @@ export class CommunityService {
     rules?: string;
     avatar?: string;
     coverImage?: string;
+    requiresApproval?: boolean;
+    minAge?: number | null;
+    maxAge?: number | null;
+    allowedNationalities?: string[];
+    allowedRegions?: string[];
   }) {
     await this.assertMember(communityId, userId, "ADMIN");
     const community = await prisma.community.update({
@@ -201,6 +231,11 @@ export class CommunityService {
         ...(data.rules !== undefined && { rules: data.rules?.trim() }),
         ...(data.avatar !== undefined && { avatar: data.avatar }),
         ...(data.coverImage !== undefined && { coverImage: data.coverImage }),
+        ...(data.requiresApproval !== undefined && { requiresApproval: data.requiresApproval }),
+        ...(data.minAge !== undefined && { minAge: data.minAge }),
+        ...(data.maxAge !== undefined && { maxAge: data.maxAge }),
+        ...(data.allowedNationalities !== undefined && { allowedNationalities: data.allowedNationalities }),
+        ...(data.allowedRegions !== undefined && { allowedRegions: data.allowedRegions }),
       },
       select: COMMUNITY_SELECT,
     });
@@ -213,6 +248,7 @@ export class CommunityService {
       prisma.communityMember.deleteMany({ where: { communityId } }),
       prisma.post.updateMany({ where: { communityId }, data: { communityId: null } }),
       prisma.draft.updateMany({ where: { communityId }, data: { communityId: null } }),
+      prisma.primer.updateMany({ where: { communityId }, data: { communityId: null } }),
       prisma.proposition.updateMany({ where: { communityId }, data: { communityId: null } }),
       prisma.community.delete({ where: { id: communityId } }),
     ]);
@@ -221,11 +257,19 @@ export class CommunityService {
   async join(communityId: string, userId: string, inviteCode?: string) {
     const community = await prisma.community.findUnique({ where: { id: communityId } });
     if (!community) throw new AppError("Community not found", 404);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { location: true, region: true, nationality: true, dateOfBirth: true },
+    });
+    if (!user) throw new AppError("User not found", 404);
 
     const existing = await prisma.communityMember.findUnique({
       where: { communityId_userId: { communityId, userId } },
     });
-    if (existing) throw new AppError("Already a member", 400);
+    if (existing) {
+      if (existing.status === "PENDING") return { status: "PENDING" };
+      throw new AppError("Already a member", 400);
+    }
 
     if (!community.isPublic) {
       if (!inviteCode || inviteCode.toUpperCase() !== community.inviteCode) {
@@ -233,10 +277,37 @@ export class CommunityService {
       }
     }
 
+    const allowedRegions = normalizedList(community.allowedRegions);
+    if (allowedRegions.length) {
+      const userRegions = normalizedList([user.region ?? "", user.location ?? ""]);
+      if (!userRegions.some((value) => allowedRegions.includes(value))) {
+        throw new AppError("This community is restricted to approved regions", 403);
+      }
+    }
+
+    const allowedNationalities = normalizedList(community.allowedNationalities);
+    if (allowedNationalities.length) {
+      const nationality = user.nationality?.trim().toLowerCase();
+      if (!nationality || !allowedNationalities.includes(nationality)) {
+        throw new AppError("This community is restricted to approved nationalities", 403);
+      }
+    }
+
+    if (community.minAge !== null || community.maxAge !== null) {
+      if (!user.dateOfBirth) throw new AppError("Date of birth is required to join this community", 403);
+      const age = calculateAge(user.dateOfBirth);
+      if (community.minAge !== null && age < community.minAge) throw new AppError("You do not meet this community's minimum age requirement", 403);
+      if (community.maxAge !== null && age > community.maxAge) throw new AppError("You do not meet this community's maximum age requirement", 403);
+    }
+
+    const status = community.requiresApproval ? "PENDING" : "APPROVED";
     await prisma.$transaction([
-      prisma.communityMember.create({ data: { communityId, userId, role: "MEMBER" } }),
-      prisma.community.update({ where: { id: communityId }, data: { memberCount: { increment: 1 } } }),
+      prisma.communityMember.create({ data: { communityId, userId, role: "MEMBER", status } }),
+      ...(status === "APPROVED"
+        ? [prisma.community.update({ where: { id: communityId }, data: { memberCount: { increment: 1 } } })]
+        : []),
     ]);
+    return { status };
   }
 
   async leave(communityId: string, userId: string) {
@@ -249,7 +320,9 @@ export class CommunityService {
     }
     await prisma.$transaction([
       prisma.communityMember.delete({ where: { communityId_userId: { communityId, userId } } }),
-      prisma.community.update({ where: { id: communityId }, data: { memberCount: { decrement: 1 } } }),
+      ...(membership.status === "APPROVED"
+        ? [prisma.community.update({ where: { id: communityId }, data: { memberCount: { decrement: 1 } } })]
+        : []),
     ]);
   }
 
@@ -276,16 +349,22 @@ export class CommunityService {
 
   async getMembers(communityId: string, userId: string, page = 1, limit = 30) {
     await this.assertAccess(communityId, userId);
+    const viewer = await prisma.communityMember.findUnique({
+      where: { communityId_userId: { communityId, userId } },
+      select: { role: true, status: true },
+    });
+    const canAdmin = viewer?.role === "ADMIN" && viewer.status === "APPROVED";
     const skip = (page - 1) * limit;
+    const where = canAdmin ? { communityId } : { communityId, status: "APPROVED" };
     const [data, total] = await Promise.all([
       prisma.communityMember.findMany({
-        where: { communityId },
+        where,
         select: MEMBER_SELECT,
-        orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
+        orderBy: [{ status: "desc" }, { role: "asc" }, { joinedAt: "asc" }],
         skip,
         take: limit,
       }),
-      prisma.communityMember.count({ where: { communityId } }),
+      prisma.communityMember.count({ where }),
     ]);
     return { data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit), hasMore: skip + data.length < total } };
   }
@@ -297,6 +376,27 @@ export class CommunityService {
       where: { communityId_userId: { communityId, userId: targetUserId } },
       data: { role },
     });
+  }
+
+  async updateMemberStatus(communityId: string, userId: string, targetUserId: string, status: string) {
+    await this.assertMember(communityId, userId, "ADMIN");
+    if (!["APPROVED", "PENDING", "REJECTED"].includes(status)) throw new AppError("Invalid status", 400);
+    const existing = await prisma.communityMember.findUnique({
+      where: { communityId_userId: { communityId, userId: targetUserId } },
+    });
+    if (!existing) throw new AppError("Membership not found", 404);
+    await prisma.$transaction([
+      prisma.communityMember.update({
+        where: { communityId_userId: { communityId, userId: targetUserId } },
+        data: { status },
+      }),
+      ...(existing.status !== "APPROVED" && status === "APPROVED"
+        ? [prisma.community.update({ where: { id: communityId }, data: { memberCount: { increment: 1 } } })]
+        : []),
+      ...(existing.status === "APPROVED" && status !== "APPROVED"
+        ? [prisma.community.update({ where: { id: communityId }, data: { memberCount: { decrement: 1 } } })]
+        : []),
+    ]);
   }
 
   async removeMember(communityId: string, userId: string, targetUserId: string) {
@@ -347,6 +447,69 @@ export class CommunityService {
     });
     if (community) blockchain.postCreated(post.id, userId, post.content.slice(0, 80), [], community);
     return post;
+  }
+
+  async getPrimers(communityId: string, userId: string, page = 1, limit = 20) {
+    await this.assertMember(communityId, userId);
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      prisma.primer.findMany({
+        where: { communityId, status: "ACTIVE", isArchived: false },
+        include: {
+          author: { select: { id: true, username: true, displayName: true, avatar: true, isVerified: true } },
+          _count: { select: { yays: true, nays: true, comments: true } },
+          yays: { where: { userId }, select: { id: true } },
+          nays: { where: { userId }, select: { id: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit,
+      }),
+      prisma.primer.count({ where: { communityId, status: "ACTIVE", isArchived: false } }),
+    ]);
+    const annotated = data.map(({ yays, nays, ...p }) => ({
+      ...p,
+      hasYayed: yays.length > 0,
+      hasNayed: nays.length > 0,
+    }));
+    return { data: annotated, pagination: { page, limit, total, totalPages: Math.ceil(total / limit), hasMore: skip + data.length < total } };
+  }
+
+  async createPrimer(communityId: string, userId: string, data: {
+    title?: string;
+    content: string;
+    mediaUrls?: string[];
+    mediaTypes?: string[];
+    category?: string;
+    tags?: string[];
+    options?: string[];
+    allowTextResponse?: boolean;
+    isAnonymous?: boolean;
+  }) {
+    await this.assertMember(communityId, userId);
+    const community = await prisma.community.findUnique({ where: { id: communityId }, select: { id: true, name: true } });
+    const primer = await prisma.primer.create({
+      data: {
+        authorId: userId,
+        communityId,
+        title: data.title?.trim() || "Untitled",
+        content: data.content.trim(),
+        mediaUrls: data.mediaUrls ?? [],
+        mediaTypes: data.mediaTypes ?? [],
+        category: data.category,
+        tags: data.tags ?? [],
+        options: data.options ?? [],
+        allowTextResponse: data.allowTextResponse ?? false,
+        isAnonymous: data.isAnonymous ?? false,
+        visibility: "COMMUNITY",
+      },
+      include: {
+        author: { select: { id: true, username: true, displayName: true, avatar: true, isVerified: true } },
+        _count: { select: { yays: true, nays: true, comments: true } },
+      },
+    });
+    if (community) blockchain.primerCreated(primer.id, userId, primer.title, community);
+    return primer;
   }
 
   async getDrafts(communityId: string, userId: string, page = 1, limit = 20) {

@@ -210,7 +210,7 @@ export class FeedService {
   async getHomeFeed(userId: string, page?: number, limit?: number) {
     const { skip, take, page: currentPage, limit: currentLimit } = parsePagination(page, limit);
 
-    const [following, associates] = await Promise.all([
+    const [following, associates, communityMemberships] = await Promise.all([
       prisma.follow.findMany({
         where: { followerId: userId },
         select: { followingId: true },
@@ -222,6 +222,10 @@ export class FeedService {
         },
         select: { initiatorId: true, receiverId: true },
       }),
+      prisma.communityMember.findMany({
+        where: { userId, status: "APPROVED" },
+        select: { communityId: true },
+      }),
     ]);
 
     const followingIds = following.map((f) => f.followingId);
@@ -232,6 +236,7 @@ export class FeedService {
           .filter((id) => id && id !== userId)
       )
     );
+    const communityIds = communityMemberships.map((m) => m.communityId);
 
     const postOr: any[] = [{ authorId: userId }];
     if (followingIds.length) {
@@ -251,9 +256,10 @@ export class FeedService {
       prisma.post.findMany({
         where: {
           isArchived: false,
-          communityId: null,
-          visibility: { not: "COMMUNITY" as any },
-          OR: postOr,
+          OR: [
+            { communityId: null, visibility: { not: "COMMUNITY" as any }, OR: postOr },
+            ...(communityIds.length ? [{ communityId: { in: communityIds }, visibility: "COMMUNITY" as any }] : []),
+          ],
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
@@ -263,7 +269,10 @@ export class FeedService {
         where: {
           status: "ACTIVE" as any,
           isArchived: false,
-          OR: postOr,
+          OR: [
+            { communityId: null, visibility: { not: "COMMUNITY" as any }, OR: postOr },
+            ...(communityIds.length ? [{ communityId: { in: communityIds }, visibility: "COMMUNITY" as any }] : []),
+          ],
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
@@ -273,9 +282,10 @@ export class FeedService {
         where: {
           status: "ACTIVE" as any,
           isArchived: false,
-          communityId: null,
-          visibility: { not: "COMMUNITY" as any },
-          OR: postOr,
+          OR: [
+            { communityId: null, visibility: { not: "COMMUNITY" as any }, OR: postOr },
+            ...(communityIds.length ? [{ communityId: { in: communityIds }, visibility: "COMMUNITY" as any }] : []),
+          ],
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
         orderBy: { createdAt: "desc" },
@@ -284,9 +294,10 @@ export class FeedService {
       prisma.proposition.findMany({
         where: {
           status: "VOTING" as any,
-          communityId: null,
-          visibility: { not: "COMMUNITY" as any },
-          OR: postOr,
+          OR: [
+            { communityId: null, visibility: { not: "COMMUNITY" as any }, OR: postOr },
+            ...(communityIds.length ? [{ communityId: { in: communityIds }, visibility: "COMMUNITY" as any }] : []),
+          ],
         },
         include: {
           author: true,
@@ -353,6 +364,7 @@ export class FeedService {
         where: {
           authorId: { in: associateIds },
           isArchived: false,
+          communityId: null,
           OR: [
             { visibility: "PUBLIC" as any },
             { visibility: "ASSOCIATES_ONLY" as any },
@@ -367,6 +379,7 @@ export class FeedService {
           authorId: { in: associateIds },
           status: "ACTIVE" as any,
           isArchived: false,
+          communityId: null,
           OR: [
             { visibility: "PUBLIC" as any },
             { visibility: "ASSOCIATES_ONLY" as any },
@@ -381,6 +394,7 @@ export class FeedService {
           authorId: { in: associateIds },
           status: "ACTIVE" as any,
           isArchived: false,
+          communityId: null,
           OR: [
             { visibility: "PUBLIC" as any },
             { visibility: "ASSOCIATES_ONLY" as any },
@@ -596,6 +610,7 @@ export class FeedService {
           visibility: "PUBLIC" as any,
           status: "ACTIVE" as any,
           isArchived: false,
+          communityId: null,
           ...whereCategory,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -607,6 +622,7 @@ export class FeedService {
           visibility: "PUBLIC" as any,
           status: "ACTIVE" as any,
           isArchived: false,
+          communityId: null,
           ...whereCategory,
         },
         include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
@@ -614,7 +630,7 @@ export class FeedService {
         take: fetchTake,
       }),
       prisma.proposition.findMany({
-        where: { visibility: "PUBLIC" as any, ...whereCategory } as any,
+        where: { visibility: "PUBLIC" as any, communityId: null, ...whereCategory } as any,
         include: {
           author: true,
           options: { orderBy: { order: "asc" } },
@@ -674,7 +690,7 @@ export class FeedService {
     const [posts, primers, drafts, propositions] = await Promise.all([
       postIds.length
         ? prisma.post.findMany({
-            where: { id: { in: postIds }, visibility: "PUBLIC" as any, isArchived: false },
+            where: { id: { in: postIds }, visibility: "PUBLIC" as any, isArchived: false, communityId: null },
             include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
             orderBy: { createdAt: "desc" },
             take: fetchTake,
@@ -687,6 +703,7 @@ export class FeedService {
               visibility: "PUBLIC" as any,
               status: "ACTIVE" as any,
               isArchived: false,
+              communityId: null,
             },
             include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
             orderBy: { createdAt: "desc" },
@@ -700,6 +717,7 @@ export class FeedService {
               visibility: "PUBLIC" as any,
               status: "ACTIVE" as any,
               isArchived: false,
+              communityId: null,
             },
             include: { author: true, _count: { select: { yays: true, nays: true, comments: true, shares: true } } },
             orderBy: { createdAt: "desc" },
@@ -708,7 +726,7 @@ export class FeedService {
         : Promise.resolve([]),
       propositionIds.length
         ? prisma.proposition.findMany({
-            where: { id: { in: propositionIds }, visibility: "PUBLIC" as any } as any,
+            where: { id: { in: propositionIds }, visibility: "PUBLIC" as any, communityId: null } as any,
             include: {
               author: true,
               options: { orderBy: { order: "asc" } },
