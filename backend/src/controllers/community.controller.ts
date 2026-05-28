@@ -103,8 +103,8 @@ export const communityController = {
 
   async updateMemberRole(req: Request, res: Response, next: NextFunction) {
     try {
-      await communityService.updateMemberRole(req.params.id, req.user!.userId, req.params.userId, req.body.role);
-      res.json(ApiResponse.success(null, "Role updated"));
+      const data = await communityService.updateMemberRole(req.params.id, req.user!.userId, req.params.userId, req.body.role);
+      res.json(ApiResponse.success(data, "Role updated"));
     } catch (e) { next(e); }
   },
 
@@ -112,6 +112,14 @@ export const communityController = {
     try {
       await communityService.updateMemberStatus(req.params.id, req.user!.userId, req.params.userId, req.body.status);
       res.json(ApiResponse.success(null, "Membership status updated"));
+    } catch (e) { next(e); }
+  },
+
+  async updatePrimerSuperuser(req: Request, res: Response, next: NextFunction) {
+    try {
+      const targetUserId = req.body.userId ? String(req.body.userId) : null;
+      const data = await communityService.updatePrimerSuperuser(req.params.id, req.user!.userId, targetUserId);
+      res.json(ApiResponse.success(data, targetUserId ? "Clerk updated" : "Clerk removed"));
     } catch (e) { next(e); }
   },
 

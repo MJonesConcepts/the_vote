@@ -59,6 +59,8 @@ const COMMUNITY_SELECT = {
   isPublic: true,
   inviteCode: true,
   memberCount: true,
+  primerSuperuserId: true,
+  primerSuperuser: { select: { id: true, username: true, displayName: true, avatar: true } },
   requiresApproval: true,
   minAge: true,
   maxAge: true,
@@ -127,7 +129,9 @@ export class CommunityService {
       include: { community: { select: COMMUNITY_SELECT } },
       orderBy: { joinedAt: "desc" },
     });
-    return memberships.map((m) => ({ ...m.community, role: m.role, membershipStatus: m.status }));
+    return Promise.all(memberships.map(async (m) => {
+      return { ...m.community, role: m.role, membershipStatus: m.status, hasPrimerSuperuser: !!m.community.primerSuperuserId };
+    }));
   }
 
   async getById(communityId: string, userId?: string) {
@@ -160,6 +164,7 @@ export class CommunityService {
       role: membership?.status === "APPROVED" ? membership.role : null,
       isMember: membership?.status === "APPROVED",
       membershipStatus: membership?.status ?? null,
+      hasPrimerSuperuser: !!community.primerSuperuserId,
     };
   }
 
@@ -376,6 +381,22 @@ export class CommunityService {
       where: { communityId_userId: { communityId, userId: targetUserId } },
       data: { role },
     });
+    return this.getById(communityId, userId);
+  }
+
+  async updatePrimerSuperuser(communityId: string, userId: string, targetUserId: string | null) {
+    await this.assertMember(communityId, userId, "ADMIN");
+    if (targetUserId) {
+      const membership = await prisma.communityMember.findUnique({
+        where: { communityId_userId: { communityId, userId: targetUserId } },
+      });
+      if (!membership || membership.status !== "APPROVED") throw new AppError("Clerk must be an approved community member", 400);
+    }
+    await prisma.community.update({
+      where: { id: communityId },
+      data: { primerSuperuserId: targetUserId },
+    });
+    return this.getById(communityId, userId);
   }
 
   async updateMemberStatus(communityId: string, userId: string, targetUserId: string, status: string) {
@@ -487,7 +508,8 @@ export class CommunityService {
     isAnonymous?: boolean;
   }) {
     await this.assertMember(communityId, userId);
-    const community = await prisma.community.findUnique({ where: { id: communityId }, select: { id: true, name: true } });
+    const community = await prisma.community.findUnique({ where: { id: communityId }, select: { id: true, name: true, primerSuperuserId: true } });
+    if (community?.primerSuperuserId !== userId) throw new AppError("Only the community Clerk can create primers", 403);
     const primer = await prisma.primer.create({
       data: {
         authorId: userId,

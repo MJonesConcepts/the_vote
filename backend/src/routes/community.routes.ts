@@ -23,6 +23,7 @@ router.delete("/:id/join",authenticate, communityController.leave);
 router.get("/:id/members",authenticate, communityController.getMembers);
 router.patch("/:id/members/:userId/role", authenticate, communityController.updateMemberRole);
 router.patch("/:id/members/:userId/status", authenticate, communityController.updateMemberStatus);
+router.patch("/:id/primer-superuser", authenticate, communityController.updatePrimerSuperuser);
 router.delete("/:id/members/:userId",     authenticate, communityController.removeMember);
 
 // Discussion (Posts)

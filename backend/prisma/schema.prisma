@@ -90,6 +90,7 @@ model User {
   groupsCreated           Group[]
   groupMemberships        GroupMember[]
   communitiesCreated      Community[]      @relation("CommunityCreator")
+  communitiesPrimerLead   Community[]      @relation("CommunityPrimerSuperuser")
   communityMemberships    CommunityMember[]
 }
 
@@ -858,6 +859,8 @@ model Community {
   id          String    @id @default(cuid())
   creatorId   String
   creator     User      @relation("CommunityCreator", fields: [creatorId], references: [id])
+  primerSuperuserId String?
+  primerSuperuser   User?     @relation("CommunityPrimerSuperuser", fields: [primerSuperuserId], references: [id])
   name        String
   slug        String    @unique
   description String?

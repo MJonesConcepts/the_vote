@@ -246,7 +246,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <p className="px-3 pt-1 pb-0.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Manage</p>
               {[
                 { label: 'Drafts', href: `?tab=drafts`, icon: Vote },
-                { label: 'Primers', href: `?tab=primers`, icon: Info },
+                ...((activeCommunity as any).hasPrimerSuperuser ? [{ label: 'Primers', href: `?tab=primers`, icon: Info }] : []),
                 { label: 'Propositions', href: `?tab=propositions`, icon: Vote },
                 { label: 'Members', href: `?tab=members`, icon: Users },
               ].map(({ label, href, icon: Icon }) => (

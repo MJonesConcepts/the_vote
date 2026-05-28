@@ -46,6 +46,7 @@ function timeAgo(iso: string) {
 function RoleBadge({ role }: { role: string }) {
   const colours: Record<string, string> = {
     ADMIN: 'bg-primary/10 text-primary',
+    SUPERUSER: 'bg-emerald-500/10 text-emerald-500',
     MODERATOR: 'bg-yellow-500/10 text-yellow-400',
     MEMBER: 'bg-muted text-muted-foreground',
   };
@@ -250,7 +251,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
     try {
       const [postsRes, primersRes, draftsRes, propsRes] = await Promise.all([
         communities.getPosts(communityId),
-        isMember ? communities.getPrimers(communityId) : Promise.resolve({ data: [] }),
+        isMember && community.hasPrimerSuperuser ? communities.getPrimers(communityId) : Promise.resolve({ data: [] }),
         isMember ? communities.getDrafts(communityId) : Promise.resolve({ data: [] }),
         isMember ? communities.getPropositions(communityId) : Promise.resolve({ data: [] }),
       ]);
@@ -260,7 +261,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
       setCProps(Array.isArray((propsRes as any).data) ? (propsRes as any).data : []);
     } catch { /* */ }
     finally { setIsLoading(false); }
-  }, [communityId, isMember]);
+  }, [communityId, isMember, community.hasPrimerSuperuser]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -436,7 +437,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
 }
 
 // ─── Vote System Tab ──────────────────────────────────────────────────────────
-function VotesTab({ communityId, isMember, mode }: { communityId: string; isMember: boolean; role?: string | null; mode: 'drafts' | 'primers' | 'propositions' }) {
+function VotesTab({ communityId, isMember, canCreatePrimer, mode }: { communityId: string; isMember: boolean; role?: string | null; canCreatePrimer?: boolean; mode: 'drafts' | 'primers' | 'propositions' }) {
   const [primers, setPrimers] = useState<CommunityPrimer[]>([]);
   const [drafts, setDrafts] = useState<CommunityDraft[]>([]);
   const [props, setProps] = useState<CommunityProposition[]>([]);
@@ -470,7 +471,7 @@ function VotesTab({ communityId, isMember, mode }: { communityId: string; isMemb
     <div>
       {mode === 'primers' && (
         <div className="space-y-4">
-          {isMember && (
+          {canCreatePrimer && (
             <Link href={`/create?type=primer&community=${communityId}`}>
               <Button variant="ghost" size="sm" className="w-full border border-dashed border-border">
                 <Plus className="w-4 h-4 mr-1" /> Create community primer
@@ -564,7 +565,7 @@ function VotesTab({ communityId, isMember, mode }: { communityId: string; isMemb
 }
 
 // ─── Members Tab ──────────────────────────────────────────────────────────────
-function MembersTab({ communityId, canAdmin = false }: { communityId: string; canAdmin?: boolean }) {
+function MembersTab({ communityId, canAdmin = false, primerSuperuserId, onCommunityUpdate }: { communityId: string; canAdmin?: boolean; primerSuperuserId?: string | null; onCommunityUpdate?: (c: Community) => void }) {
   const [members, setMembers] = useState<CommunityMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -580,6 +581,12 @@ function MembersTab({ communityId, canAdmin = false }: { communityId: string; ca
     loadMembers();
   }
 
+  async function setPrimerSuperuser(userId: string | null) {
+    const res = await communities.updatePrimerSuperuser(communityId, userId);
+    onCommunityUpdate?.(res.data);
+    loadMembers();
+  }
+
   if (isLoading) return <div className="space-y-3">{[1,2,3,4,5].map((i) => <div key={i} className="h-14 bg-muted/40 rounded-xl animate-pulse" />)}</div>;
 
   return (
@@ -592,12 +599,20 @@ function MembersTab({ communityId, canAdmin = false }: { communityId: string; ca
             <p className="text-xs text-muted-foreground">@{m.user.username}{m.status && m.status !== 'APPROVED' ? ` · ${m.status.toLowerCase()}` : ''}</p>
           </div>
           {canAdmin && m.status === 'PENDING' ? (
-            <div className="flex gap-2">
+            <div className="flex gap-2 shrink-0">
               <Button size="sm" onClick={() => setStatus(m.userId, 'APPROVED')}>Approve</Button>
               <Button size="sm" variant="ghost" onClick={() => setStatus(m.userId, 'REJECTED')}>Reject</Button>
             </div>
           ) : (
-            <RoleBadge role={m.role} />
+            <div className="flex items-center gap-2 shrink-0">
+              {canAdmin && m.status === 'APPROVED' && primerSuperuserId !== m.userId && (
+                <Button size="sm" variant="ghost" onClick={() => setPrimerSuperuser(m.userId)}>Make Clerk</Button>
+              )}
+              {canAdmin && m.status === 'APPROVED' && primerSuperuserId === m.userId && (
+                <Button size="sm" variant="ghost" onClick={() => setPrimerSuperuser(null)}>Remove Clerk</Button>
+              )}
+              <RoleBadge role={m.role} />
+            </div>
           )}
         </Card>
       ))}
@@ -652,11 +667,14 @@ function AdminPanel({ community, onUpdate }: { community: Community; onUpdate: (
         </div>
         <Input value={form.allowedNationalities} onChange={(e) => setForm((f) => ({ ...f, allowedNationalities: e.target.value }))} placeholder="Allowed nationalities, comma-separated" />
         <Input value={form.allowedRegions} onChange={(e) => setForm((f) => ({ ...f, allowedRegions: e.target.value }))} placeholder="Allowed regions, comma-separated" />
+        <div className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm text-muted-foreground">
+          Clerk: {community.primerSuperuser ? (community.primerSuperuser.displayName || `@${community.primerSuperuser.username}`) : 'None assigned'}
+        </div>
         <div className="flex justify-end">
           <Button onClick={save} isLoading={saving}>Save settings</Button>
         </div>
       </Card>
-      <MembersTab communityId={community.id} canAdmin />
+      <MembersTab communityId={community.id} canAdmin primerSuperuserId={community.primerSuperuserId} onCommunityUpdate={onUpdate} />
     </div>
   );
 }
@@ -793,11 +811,12 @@ export default function CommunityPage() {
   const isMember = community.isMember ?? false;
   const role = community.role;
   const canEdit = role === 'ADMIN';
+  const canCreatePrimer = community.primerSuperuserId === user?.id;
 
   const tabs = [
     { id: 'discussion' as Tab, label: 'Discussion' },
     { id: 'drafts'     as Tab, label: 'Drafts' },
-    { id: 'primers'    as Tab, label: 'Primers' },
+    ...(community.hasPrimerSuperuser ? [{ id: 'primers' as Tab, label: 'Primers' }] : []),
     { id: 'propositions' as Tab, label: 'Propositions' },
     { id: 'members'    as Tab, label: 'Members' },
     { id: 'about'      as Tab, label: 'About' },
@@ -994,11 +1013,11 @@ export default function CommunityPage() {
             {tab === 'discussion' && (
               <DiscussionTab communityId={community.id} isMember={isMember} community={community} onUpdate={setCommunity} canEdit={canEdit} />
             )}
-            {(tab === 'drafts' || tab === 'primers' || tab === 'propositions') && (
-              <VotesTab communityId={community.id} isMember={isMember} role={role} mode={tab} />
+            {(tab === 'drafts' || (tab === 'primers' && community.hasPrimerSuperuser) || tab === 'propositions') && (
+              <VotesTab communityId={community.id} isMember={isMember} role={role} canCreatePrimer={canCreatePrimer} mode={tab} />
             )}
             {tab === 'members' && (
-              <MembersTab communityId={community.id} canAdmin={canEdit} />
+              <MembersTab communityId={community.id} canAdmin={canEdit} primerSuperuserId={community.primerSuperuserId} onCommunityUpdate={setCommunity} />
             )}
             {tab === 'about' && (
               <div className="max-w-2xl">
