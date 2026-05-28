@@ -9,3 +9,10 @@ export async function clearLegacyApiCache() {
     )
   );
 }
+
+export async function updateActiveServiceWorker() {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+
+  const registration = await navigator.serviceWorker.ready.catch(() => null);
+  await registration?.update().catch(() => undefined);
+}

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/auth';
 import AppThemeController from '@/components/ui/AppThemeController';
 import { idbPersister, CACHE_MAX_AGE } from '@/lib/queryPersist';
-import { clearLegacyApiCache } from '@/lib/clearLegacyApiCache';
+import { clearLegacyApiCache, updateActiveServiceWorker } from '@/lib/clearLegacyApiCache';
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const checkAuth = useAuthStore((s) => s.checkAuth);
@@ -27,6 +27,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    void updateActiveServiceWorker();
     void clearLegacyApiCache();
     void checkAuth();
   }, [checkAuth]);
