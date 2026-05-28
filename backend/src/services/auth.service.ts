@@ -119,19 +119,15 @@ export class AuthService {
    * POST /auth/login
    */
   async login(input: LoginInput) {
-    const key = (input.emailOrUsername ?? input.email ?? input.username ?? "").trim();
-    const normalizedKey = key.toLowerCase();
+    const key = (input.emailOrUsername ?? input.email ?? input.username ?? "")
+      .trim()
+      .toLowerCase();
 
     if (!key) throw new AppError("Email or username is required", 400);
     if (!input.password) throw new AppError("Password is required", 400);
 
     const user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email: { equals: normalizedKey, mode: "insensitive" } },
-          { username: { equals: normalizedKey, mode: "insensitive" } },
-        ],
-      },
+      where: { OR: [{ email: key }, { username: key }] },
     });
 
     if (!user) throw new AppError("Invalid credentials", 401);
