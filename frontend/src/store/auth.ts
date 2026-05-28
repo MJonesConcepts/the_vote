@@ -57,6 +57,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (emailOrUsername: string, password: string) => {
     authSessionVersion += 1;
     const sessionVersion = authSessionVersion;
+    checkAuthInFlight = null;
+    clearTokens();
+    storeUser(null);
     set({ isLoading: true });
 
     const response = await auth.login(emailOrUsername, password);

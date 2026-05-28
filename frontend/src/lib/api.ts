@@ -194,24 +194,30 @@ async function refreshAccessToken(): Promise<boolean> {
   return refreshInFlight;
 }
 
-export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+type FetchAPIOptions = RequestInit & {
+  skipAuth?: boolean;
+  skipRefresh?: boolean;
+};
+
+export async function fetchAPI<T>(endpoint: string, options: FetchAPIOptions = {}): Promise<T> {
   const url = `${API_URL}${endpoint}`;
+  const { skipAuth, skipRefresh, ...requestOptions } = options;
 
   const isFormData =
-    typeof FormData !== "undefined" && options.body instanceof FormData;
+    typeof FormData !== "undefined" && requestOptions.body instanceof FormData;
 
   const makeHeaders = () => {
-    const token = getToken();
+    const token = skipAuth ? null : getToken();
     return {
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
+      ...(requestOptions.headers || {}),
     } as HeadersInit;
   };
 
   let res: Response;
   try {
-    res = await fetch(url, { ...options, headers: makeHeaders() });
+    res = await fetch(url, { ...requestOptions, headers: makeHeaders() });
   } catch (error: any) {
     const networkMessage = String(error?.message || "Network request failed");
     throw new ApiError(0, networkMessage, {
@@ -222,11 +228,11 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
   }
 
   // retry once if unauthorized
-  if (res.status === 401) {
+  if (res.status === 401 && !skipRefresh) {
     const ok = await refreshAccessToken();
     if (ok) {
       try {
-        res = await fetch(url, { ...options, headers: makeHeaders() });
+        res = await fetch(url, { ...requestOptions, headers: makeHeaders() });
       } catch (error: any) {
         const networkMessage = String(error?.message || "Network request failed");
         throw new ApiError(0, networkMessage, {
@@ -655,12 +661,16 @@ export const auth = {
     fetchAPI<ApiResponse<AuthPayload>>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ emailOrUsername, password }),
+      skipAuth: true,
+      skipRefresh: true,
     }),
 
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) =>
     fetchAPI<ApiResponse<AuthPayload>>("/auth/register", {
       method: "POST",
       body: JSON.stringify({ email, username, displayName, location, timeZone, password }),
+      skipAuth: true,
+      skipRefresh: true,
     }),
 
   verifyEmail: (token: string) =>
@@ -677,7 +687,7 @@ export const auth = {
 
   me: () => fetchAPI<ApiResponse<User>>("/auth/me"),
 
-  logout: () => fetchAPI<ApiResponse<null>>("/auth/logout", { method: "POST" }),
+  logout: () => fetchAPI<ApiResponse<null>>("/auth/logout", { method: "POST", skipRefresh: true }),
 
   changePassword: (currentPassword: string, newPassword: string) =>
     fetchAPI<ApiResponse<null>>("/auth/change-password", {
