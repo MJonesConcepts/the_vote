@@ -703,6 +703,7 @@ export interface Community {
   isPublic: boolean;
   inviteCode?: string | null;
   memberCount: number;
+  primerSuperuserId?: string | null;
   requiresApproval?: boolean;
   minAge?: number | null;
   maxAge?: number | null;
@@ -713,6 +714,8 @@ export interface Community {
   role?: string | null;
   isMember?: boolean;
   membershipStatus?: string | null;
+  hasPrimerSuperuser?: boolean;
+  primerSuperuser?: { id: string; username: string; displayName?: string | null; avatar?: string | null } | null;
 }
 
 export interface CommunityMember {
@@ -848,6 +851,21 @@ export const communities = {
       method: "PATCH",
       body: JSON.stringify({ status }),
     }),
+
+  updateMemberRole: (id: string, userId: string, role: string) =>
+    fetchAPI<ApiResponse<Community>>(`/communities/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }),
+
+  updatePrimerSuperuser: (id: string, userId: string | null) =>
+    fetchAPI<ApiResponse<Community>>(`/communities/${encodeURIComponent(id)}/primer-superuser`, {
+      method: "PATCH",
+      body: JSON.stringify({ userId }),
+    }),
+
+  updateClerk: (id: string, userId: string | null) =>
+    communities.updatePrimerSuperuser(id, userId),
 
   getPosts: (id: string, page = 1) =>
     fetchAPI<PaginatedResponse<CommunityPost>>(`/communities/${encodeURIComponent(id)}/posts?page=${page}`),
