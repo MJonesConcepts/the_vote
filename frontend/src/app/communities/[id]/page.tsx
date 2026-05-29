@@ -820,7 +820,7 @@ export default function CommunityPage() {
       {/* ── Full-width cover ── */}
       <div className="h-[450px] w-full bg-muted relative shrink-0 group">
         {community.coverImage
-          ? <img src={community.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          ? <img src={community.coverImage} alt="" className="absolute inset-0 w-full h-full object-contain" />
           : <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/10" />
         }
         {canEdit && (
