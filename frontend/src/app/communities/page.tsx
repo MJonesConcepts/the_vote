@@ -6,7 +6,15 @@ import { useRouter } from 'next/navigation';
 import { Users, Globe, Lock, MessageSquare } from 'lucide-react';
 import { Card, Avatar } from '@/components/ui';
 import { FeedItem } from '@/components/feed';
-import { communities, feed, type Community, type FeedItem as FeedItemType } from '@/lib/api';
+import {
+  communities,
+  type Community,
+  type CommunityDraft,
+  type CommunityPost,
+  type CommunityPrimer,
+  type CommunityProposition,
+  type FeedItem as FeedItemType,
+} from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 function CommunityCard({ c }: { c: Community }) {
@@ -44,6 +52,33 @@ function ActivityPlaceholder() {
   );
 }
 
+function asActivityItem(
+  type: FeedItemType['type'],
+  item: CommunityPost | CommunityPrimer | CommunityDraft | CommunityProposition
+): FeedItemType {
+  const count = (item as any)._count ?? {};
+  const data = {
+    ...(item as any),
+    visibility: 'COMMUNITY',
+    yayCount: count.yays ?? 0,
+    nayCount: count.nays ?? 0,
+    commentCount: count.comments ?? 0,
+    shareCount: 0,
+    hasYayed: (item as any).hasYayed ?? false,
+    hasNayed: (item as any).hasNayed ?? false,
+    hasBookmarked: false,
+    totalVotes: type === 'proposition' ? count.votes ?? 0 : undefined,
+  };
+
+  return {
+    type,
+    id: item.id,
+    author: item.author as any,
+    createdAt: item.createdAt,
+    data,
+  } as FeedItemType;
+}
+
 export default function CommunitiesPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
@@ -52,11 +87,6 @@ export default function CommunitiesPage() {
   const [mine, setMine] = useState<Community[]>([]);
   const [activityItems, setActivityItems] = useState<FeedItemType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  function getFeedItemCommunityId(item: FeedItemType) {
-    const data = (item as any).data ?? (item as any).item ?? item;
-    return data?.communityId ?? (item as any).communityId ?? null;
-  }
 
   useEffect(() => {
     async function load() {
@@ -71,14 +101,28 @@ export default function CommunitiesPage() {
         setMine(myCommunities);
 
         if (myCommunities.length > 0) {
-          const communityIds = new Set(myCommunities.map((c) => c.id));
-          const activityRes = await feed.getHome(1, 30);
+          const activityGroups = await Promise.all(
+            myCommunities.map(async (community) => {
+              const [posts, primers, drafts, propositions] = await Promise.allSettled([
+                communities.getPosts(community.id),
+                communities.getPrimers(community.id),
+                communities.getDrafts(community.id),
+                communities.getPropositions(community.id),
+              ]);
+
+              return [
+                ...(posts.status === 'fulfilled' ? posts.value.data.map((item) => asActivityItem('post', item)) : []),
+                ...(primers.status === 'fulfilled' ? primers.value.data.map((item) => asActivityItem('primer', item)) : []),
+                ...(drafts.status === 'fulfilled' ? drafts.value.data.map((item) => asActivityItem('draft', item)) : []),
+                ...(propositions.status === 'fulfilled' ? propositions.value.data.map((item) => asActivityItem('proposition', item)) : []),
+              ];
+            })
+          );
+
           setActivityItems(
-            (activityRes.data ?? [])
-              .filter((item) => {
-                const communityId = getFeedItemCommunityId(item);
-                return communityId && communityIds.has(communityId);
-              })
+            activityGroups
+              .flat()
+              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
               .slice(0, 10)
           );
         } else {
