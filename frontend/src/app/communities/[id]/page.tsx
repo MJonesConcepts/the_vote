@@ -859,14 +859,14 @@ export default function CommunityPage() {
 
       {/* ── Sticky compact bar (visible when scrolled past identity) ── */}
       {isScrolled && (
-        <div className="sticky top-0 z-20 bg-card border-b border-border px-4 py-2 flex items-center gap-3 min-w-0">
+        <div className="sticky top-0 z-20 bg-card border-b border-border px-4 py-2 flex items-center gap-3 min-w-0 overflow-hidden">
           {/* Tabs on the left */}
-          <div className="flex gap-0 shrink-0">
+          <div className="flex gap-0 min-w-0 max-w-full overflow-x-auto overscroll-x-contain scrollbar-hide sm:shrink-0">
             {tabs.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`px-3 py-1.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                className={`shrink-0 px-3 py-1.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
                   tab === t.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -963,12 +963,12 @@ export default function CommunityPage() {
         </div>
 
         {/* Tab bar (full) */}
-        <div className="max-w-5xl mx-auto flex gap-0 -mb-px">
+        <div className="max-w-5xl mx-auto flex gap-0 -mb-px overflow-x-auto overscroll-x-contain scrollbar-hide">
           {tabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`px-5 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
+              className={`shrink-0 px-5 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
                 tab === t.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
