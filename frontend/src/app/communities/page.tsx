@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { Users, Globe, Lock, MessageSquare } from 'lucide-react';
 import { Card, Avatar } from '@/components/ui';
@@ -119,6 +119,64 @@ function DiscoverCommunitiesSection({
   );
 }
 
+function MyCommunitiesSection({
+  managed,
+  joined,
+  isLoading,
+}: {
+  managed: Community[];
+  joined: Community[];
+  isLoading: boolean;
+}) {
+  const hasCommunities = managed.length > 0 || joined.length > 0;
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-lg font-bold text-foreground mb-1">Your communities</h2>
+        <p className="text-sm text-muted-foreground">Groups you manage or have joined.</p>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => <div key={i} className="h-16 bg-muted/40 rounded-lg animate-pulse" />)}
+        </div>
+      ) : !hasCommunities ? (
+        <Card className="p-8 text-center">
+          <Users className="w-10 h-10 mx-auto mb-3 text-muted-foreground/30" />
+          <p className="font-medium text-foreground mb-1">No communities yet</p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Explore public communities to find groups to join.
+          </p>
+          <Link href="/communities" className="text-sm font-semibold text-primary hover:underline">
+            Explore communities
+          </Link>
+        </Card>
+      ) : (
+        <>
+          {managed.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-1">Communities you manage</p>
+              <div className="space-y-0.5">
+                {managed.map((c) => <CommunityCard key={c.id} c={c} />)}
+              </div>
+            </div>
+          )}
+
+          {joined.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-1">Communities you&apos;ve joined</p>
+              <div className="space-y-0.5">
+                {joined.map((c) => <CommunityCard key={c.id} c={c} />)}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 function asActivityItem(
   type: FeedItemType['type'],
   item: CommunityPost | CommunityPrimer | CommunityDraft | CommunityProposition
@@ -166,6 +224,7 @@ function stripUrlsFromContent(content?: string | null) {
 
 export default function CommunitiesPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { isAuthenticated } = useAuthStore();
 
   const [allCommunities, setAllCommunities] = useState<Community[]>([]);
@@ -221,6 +280,7 @@ export default function CommunitiesPage() {
 
   const managed = mine.filter((c) => c.role === 'ADMIN');
   const joined  = mine.filter((c) => c.role !== 'ADMIN');
+  const isMineView = searchParams.get('view') === 'mine';
 
   // Communities not in mine list (for discovery)
   const myIds = new Set(mine.map((c) => c.id));
@@ -278,20 +338,22 @@ export default function CommunitiesPage() {
           </div>
         )}
 
-        <DiscoverCommunitiesSection
-          mine={mine}
-          discover={discover}
-          isLoading={isLoading}
-          isAuthenticated={isAuthenticated}
-          onCreate={() => router.push('/communities/new')}
-          gridClassName="grid gap-4"
-        />
+        {!isMineView && (
+          <DiscoverCommunitiesSection
+            mine={mine}
+            discover={discover}
+            isLoading={isLoading}
+            isAuthenticated={isAuthenticated}
+            onCreate={() => router.push('/communities/new')}
+            gridClassName="grid gap-4"
+          />
+        )}
 
         {managed.length > 0 && (
           <div>
             <div className="flex items-center justify-between px-3 mb-1">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Communities you manage</p>
-              <Link href="/communities" className="text-xs text-primary hover:underline">See all</Link>
+              <Link href="/communities?view=mine" className="text-xs text-primary hover:underline">See all</Link>
             </div>
             <div className="space-y-0.5">
               {managed.map((c) => <CommunityCard key={c.id} c={c} />)}
@@ -321,18 +383,22 @@ export default function CommunitiesPage() {
               Create new community
             </button>
           )}
-          <DiscoverCommunitiesSection
-            mine={mine}
-            discover={discover}
-            isLoading={isLoading}
-            isAuthenticated={isAuthenticated}
-            onCreate={() => router.push('/communities/new')}
-            gridClassName="grid gap-4"
-          />
+          {!isMineView && (
+            <DiscoverCommunitiesSection
+              mine={mine}
+              discover={discover}
+              isLoading={isLoading}
+              isAuthenticated={isAuthenticated}
+              onCreate={() => router.push('/communities/new')}
+              gridClassName="grid gap-4"
+            />
+          )}
         </div>
 
         {/* Activity feed */}
-        {isAuthenticated && mine.length > 0 && (
+        {isMineView ? (
+          <MyCommunitiesSection managed={managed} joined={joined} isLoading={isLoading} />
+        ) : isAuthenticated && mine.length > 0 && (
           <div>
             <h2 className="text-lg font-bold text-foreground mb-3">Recent activity</h2>
             {isLoading ? (

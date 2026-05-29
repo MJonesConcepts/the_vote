@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Activity, BarChart2, ChevronDown, ChevronUp, Globe, HelpCircle,
   Home, Info, MoreHorizontal, Plus, Search, Settings, Shield, Users, Vote, X,
@@ -46,6 +46,7 @@ const DRAWER_NAV = [
 export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
@@ -68,6 +69,8 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const userRole = activeCommunity?.role ?? null;
   const isAdmin = userRole === 'ADMIN';
   const isMod = userRole === 'ADMIN' || userRole === 'MODERATOR';
+  const isCommunitiesRoot = pathname === '/communities' || pathname === '/communities/';
+  const communitiesView = searchParams.get('view');
 
   useEffect(() => {
     if (!isAuthenticated) { setUnreadCount(0); return; }
@@ -469,8 +472,8 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               {/* Primary nav — matches main LeftSidebar style */}
               {[
                 { label: 'Your feed',         href: '/feed',        active: false,                                                       icon: { active: '/nav/home_a.png',        inactive: '/nav/home_i.png',        darkInactive: '/nav/home_iw.png'        } },
-                { label: 'Explore',           href: '/communities', active: pathname === '/communities' || pathname === '/communities/',   icon: { active: '/nav/trend_a.png',       inactive: '/nav/trend_i.png',       darkInactive: '/nav/trend_iw.png'       } },
-                { label: 'Your Communities',  href: '/communities', active: false,                                                       icon: { active: '/nav/communities_a.png', inactive: '/nav/communities_i.png', darkInactive: '/nav/communities_iw.png' } },
+                { label: 'Explore',           href: '/communities',           active: isCommunitiesRoot && communitiesView !== 'mine', icon: { active: '/nav/trend_a.png',       inactive: '/nav/trend_i.png',       darkInactive: '/nav/trend_iw.png'       } },
+                { label: 'Your Communities',  href: '/communities?view=mine', active: isCommunitiesRoot && communitiesView === 'mine', icon: { active: '/nav/communities_a.png', inactive: '/nav/communities_i.png', darkInactive: '/nav/communities_iw.png' } },
               ].map(({ label, href, active, icon }) => {
                 const src = active ? icon.active : (isDark ? icon.darkInactive : icon.inactive);
                 return (
@@ -501,7 +504,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 <div className="pt-2">
                   <div className="flex items-center justify-between px-3 mb-1">
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Communities you manage</p>
-                    <Link href="/communities" className="text-xs text-primary hover:underline">See all</Link>
+                    <Link href="/communities?view=mine" className="text-xs text-primary hover:underline">See all</Link>
                   </div>
                   {myCommunities.filter((c) => c.role === 'ADMIN').map((c) => (
                     <Link key={c.id} href={`/communities/${c.id}`}
