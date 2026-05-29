@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity, BarChart2, ChevronDown, ChevronUp, Globe, HelpCircle,
-  Home, Info, Menu, Plus, Search, Settings, Shield, Users, Vote, X,
+  Home, Info, Menu, MoreHorizontal, Plus, Search, Settings, Shield, Users, Vote, X,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -113,8 +113,86 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       <AppThemeController />
+      <header className="lg:hidden shrink-0 bg-card/95 backdrop-blur border-b border-border/80 z-20">
+        <div className="h-14 px-3 flex items-center justify-between">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+            >
+              <MoreHorizontal className="w-5 h-5" />
+            </button>
+            <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
+              <img src="/icons/iswi_icon_50.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
+              <span>Iswi</span>
+            </Link>
+          </div>
+          <div className="flex items-center gap-1">
+            <Link
+              href="/ballot-box"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Ballot Box"
+            >
+              <img src={iconSrc('/nav/vote_i.png')} alt="Ballot Box" className="w-5 h-5" />
+            </Link>
+            <Link
+              href="/memos"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Memos"
+            >
+              <img src={iconSrc('/nav/messaging_i.png')} alt="Memos" className="w-5 h-5" />
+            </Link>
+            <Link
+              href="/search"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Search"
+            >
+              <Search className="w-5 h-5" />
+            </Link>
+            <Link
+              href="/create"
+              className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+              aria-label="Create"
+            >
+              <Plus className="w-5 h-5" />
+            </Link>
+          </div>
+        </div>
+        <div className="h-12 px-3 border-t border-border/70 flex items-center justify-between">
+          {CENTER_NAV.map((item) => {
+            const active = item.id === 'communities'
+              ? pathname.startsWith('/communities')
+              : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+                aria-label={item.label}
+              >
+                <img src={active ? item.activeIcon : iconSrc(item.icon)} alt={item.label} className="w-5 h-5" />
+              </Link>
+            );
+          })}
+          <Link
+            href="/notifications"
+            className="relative h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
+            aria-label="Notifications"
+          >
+            <img src={iconSrc('/nav/notifications_i.png')} alt="Notifications" className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
+        </div>
+      </header>
+
       {/* ── Header ── */}
-      <header className="h-14 shrink-0 bg-card border-b border-border flex items-center px-3 gap-2 z-20">
+      <header className="hidden lg:flex h-14 shrink-0 bg-card border-b border-border items-center px-3 gap-2 z-20">
 
         {/* Left: logo + search */}
         <div className="flex items-center gap-2 w-[260px] shrink-0">
