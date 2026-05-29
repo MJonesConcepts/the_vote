@@ -782,7 +782,7 @@ export default function CommunityPage() {
   if (isLoading || !community) {
     return (
       <div className="animate-pulse">
-        <div className="h-[300px] bg-muted/40 w-full" />
+        <div className="h-[450px] bg-muted/40 w-full" />
         <div className="max-w-5xl mx-auto px-5 py-4 space-y-3">
           <div className="h-8 bg-muted/40 rounded w-1/3" />
           <div className="h-4 bg-muted/40 rounded w-1/4" />
@@ -817,8 +817,8 @@ export default function CommunityPage() {
     {/* ── Main content column ── */}
     <div className="flex-1 min-w-0 flex flex-col overflow-y-auto">
 
-      {/* ── Full-width cover (25% taller: 240px → 300px) ── */}
-      <div className="h-[300px] w-full bg-muted relative shrink-0 group">
+      {/* ── Full-width cover ── */}
+      <div className="h-[450px] w-full bg-muted relative shrink-0 group">
         {community.coverImage
           ? <img src={community.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
           : <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/10" />
