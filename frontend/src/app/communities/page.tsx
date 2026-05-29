@@ -120,58 +120,32 @@ function DiscoverCommunitiesSection({
 }
 
 function MyCommunitiesSection({
-  managed,
-  joined,
+  mine,
   isLoading,
 }: {
-  managed: Community[];
-  joined: Community[];
+  mine: Community[];
   isLoading: boolean;
 }) {
-  const hasCommunities = managed.length > 0 || joined.length > 0;
-
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-bold text-foreground mb-1">Your communities</h2>
-        <p className="text-sm text-muted-foreground">Groups you manage or have joined.</p>
-      </div>
+      <h2 className="text-lg font-bold text-foreground">Your Communities</h2>
 
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => <div key={i} className="h-16 bg-muted/40 rounded-lg animate-pulse" />)}
         </div>
-      ) : !hasCommunities ? (
+      ) : mine.length === 0 ? (
         <Card className="p-8 text-center">
           <Users className="w-10 h-10 mx-auto mb-3 text-muted-foreground/30" />
           <p className="font-medium text-foreground mb-1">No communities yet</p>
-          <p className="text-sm text-muted-foreground mb-4">
-            Explore public communities to find groups to join.
-          </p>
           <Link href="/communities" className="text-sm font-semibold text-primary hover:underline">
             Explore communities
           </Link>
         </Card>
       ) : (
-        <>
-          {managed.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-1">Communities you manage</p>
-              <div className="space-y-0.5">
-                {managed.map((c) => <CommunityCard key={c.id} c={c} />)}
-              </div>
-            </div>
-          )}
-
-          {joined.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-1">Communities you&apos;ve joined</p>
-              <div className="space-y-0.5">
-                {joined.map((c) => <CommunityCard key={c.id} c={c} />)}
-              </div>
-            </div>
-          )}
-        </>
+        <div className="space-y-0.5">
+          {mine.map((c) => <CommunityCard key={c.id} c={c} />)}
+        </div>
       )}
     </div>
   );
@@ -320,6 +294,14 @@ export default function CommunitiesPage() {
     };
   });
 
+  if (isMineView) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-5">
+        <MyCommunitiesSection mine={mine} isLoading={isLoading} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex gap-5 max-w-5xl mx-auto px-4 py-5">
 
@@ -396,9 +378,7 @@ export default function CommunitiesPage() {
         </div>
 
         {/* Activity feed */}
-        {isMineView ? (
-          <MyCommunitiesSection managed={managed} joined={joined} isLoading={isLoading} />
-        ) : isAuthenticated && mine.length > 0 && (
+        {isAuthenticated && mine.length > 0 && (
           <div>
             <h2 className="text-lg font-bold text-foreground mb-3">Recent activity</h2>
             {isLoading ? (
