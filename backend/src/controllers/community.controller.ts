@@ -53,7 +53,7 @@ export const communityController = {
       if (!req.file) throw new AppError('No file uploaded', 400);
       const result = await new Promise<any>((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
-          { folder: 'iswi/community-covers', transformation: [{ width: 1600, height: 400, crop: 'fill', gravity: 'auto' }, { quality: 'auto:good' }] },
+          { folder: 'iswi/community-covers', transformation: [{ width: 1800, height: 900, crop: 'limit' }, { quality: 'auto:good' }] },
           (err, res) => err ? reject(err) : resolve(res)
         );
         stream.end(req.file!.buffer);
