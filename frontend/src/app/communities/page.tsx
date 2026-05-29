@@ -232,8 +232,30 @@ export default function CommunitiesPage() {
           ) : discover.length === 0 ? (
             <p className="px-3 text-xs text-muted-foreground">No more communities to discover.</p>
           ) : (
-            <div className="space-y-0.5">
-              {discover.map((c) => <CommunityCard key={c.id} c={c} />)}
+            <div className="space-y-3">
+              {discover.map((c) => (
+                <Link key={c.id} href={`/communities/${c.id}`}>
+                  <Card className="p-0 overflow-hidden hover:border-primary/40 transition-colors cursor-pointer">
+                    <div className="h-20 bg-muted relative">
+                      {c.coverImage && <img src={c.coverImage} alt="" className="w-full h-full object-cover" />}
+                      <div className="absolute bottom-0 translate-y-1/2 left-4">
+                        <Avatar src={c.avatar ?? undefined} name={c.name} size="md" className="ring-2 ring-card" />
+                      </div>
+                    </div>
+                    <div className="pt-8 px-4 pb-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-semibold text-foreground leading-tight line-clamp-1">{c.name}</h3>
+                        {c.isPublic ? <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" /> : <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />}
+                      </div>
+                      {c.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{c.description}</p>}
+                      <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {c.memberCount.toLocaleString()} members</span>
+                        {c.role && <span className="uppercase tracking-wide text-primary font-medium">{c.role}</span>}
+                      </div>
+                    </div>
+                  </Card>
+                </Link>
+              ))}
             </div>
           )}
         </div>
