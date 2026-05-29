@@ -855,6 +855,7 @@ export class FeedService {
 
         options: item.options,
         votingEndsAt: item.votingEndsAt,
+        totalVotes: type === "proposition" ? item?._count?.votes ?? 0 : undefined,
       },
       createdAt: item.createdAt,
     } as any;
