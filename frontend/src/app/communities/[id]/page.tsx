@@ -220,10 +220,12 @@ function asProposition(p: CommunityProposition): Proposition {
     allowTextResponse: (p as any).allowTextResponse ?? false,
     isAnonymous: (p as any).isAnonymous ?? false,
     hasVoted: p.hasVoted ?? false,
+    hasYayed: p.hasYayed ?? false,
+    hasNayed: p.hasNayed ?? false,
     userVoteOptionId: p.userVoteOptionId,
     userVote: p.userVote ?? null,
-    yayCount: 0,
-    nayCount: 0,
+    yayCount: p._count.yays ?? 0,
+    nayCount: p._count.nays ?? 0,
     commentCount: p._count.comments,
   } as Proposition;
 }
@@ -376,8 +378,15 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
                     prev.map(p => p.id === updated.id ? ({
                       ...p,
                       options: (updated.options as any) ?? p.options,
-                      _count: { ...p._count, votes: (updated as any).totalVotes ?? p._count.votes },
+                      _count: {
+                        ...p._count,
+                        votes: (updated as any).totalVotes ?? p._count.votes,
+                        yays: updated.yayCount ?? p._count.yays,
+                        nays: updated.nayCount ?? p._count.nays,
+                      },
                       hasVoted: updated.hasVoted ?? p.hasVoted,
+                      hasYayed: updated.hasYayed ?? p.hasYayed,
+                      hasNayed: updated.hasNayed ?? p.hasNayed,
                       userVoteOptionId: updated.userVoteOptionId ?? p.userVoteOptionId,
                       userVote: (updated.userVote as any) ?? p.userVote,
                     } as CommunityProposition) : p)

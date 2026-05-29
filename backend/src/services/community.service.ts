@@ -669,8 +669,10 @@ export class CommunityService {
         include: {
           author: { select: { id: true, username: true, displayName: true, avatar: true } },
           options: { orderBy: { order: "asc" } },
-          _count: { select: { votes: true, comments: true } },
+          _count: { select: { votes: true, yays: true, nays: true, comments: true } },
           votes: { where: { userId }, select: { optionId: true, isAnonymous: true } },
+          yays: { where: { userId }, select: { id: true } },
+          nays: { where: { userId }, select: { id: true } },
         },
         orderBy: { createdAt: "desc" },
         skip,
@@ -678,13 +680,15 @@ export class CommunityService {
       }),
       prisma.proposition.count({ where: { communityId } }),
     ]);
-    const annotated = data.map(({ votes, ...p }) => {
+    const annotated = data.map(({ votes, yays, nays, ...p }) => {
       const userVote = votes[0] ?? null;
       return {
         ...p,
         hasVoted: !!userVote,
         userVoteOptionId: userVote?.optionId ?? undefined,
         userVote: userVote ?? null,
+        hasYayed: yays.length > 0,
+        hasNayed: nays.length > 0,
       };
     });
     return { data: annotated, pagination: { page, limit, total, totalPages: Math.ceil(total / limit), hasMore: skip + data.length < total } };

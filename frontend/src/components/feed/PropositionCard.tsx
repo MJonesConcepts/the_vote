@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow, differenceInDays, differenceInHours } from 'date-fns';
 import { clsx } from 'clsx';
-import { Clock, Users, CheckCircle2, MessageCircle, Share2 } from 'lucide-react';
+import { Clock, Users, CheckCircle2, MessageCircle, Share2, ThumbsUp, ThumbsDown } from 'lucide-react';
 
 import { Avatar, Card } from '@/components/ui';
 import { propositions, type Proposition, API_URL } from '@/lib/api';
@@ -27,6 +27,8 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
   const [localProp, setLocalProp] = useState<Proposition>(proposition);
   const [isVoting, setIsVoting] = useState(false);
+  const [isYaying, setIsYaying] = useState(false);
+  const [isNaying, setIsNaying] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const mediaContainerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
@@ -43,12 +45,18 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     // Don't overwrite local state while a vote is in flight — the feed re-renders
     // frequently (notification counts, scroll events) and creates new prop references
     // even when the underlying data hasn't changed.
-    if (isVoting) return;
+    if (isVoting || isYaying || isNaying) return;
 
     setLocalProp((current) => {
       // If the user has already voted locally but the incoming prop is stale (feed
       // hasn't refreshed yet), keep the voted state rather than regressing.
       if (current.hasVoted && !proposition.hasVoted && current.id === proposition.id) {
+        return current;
+      }
+      if (
+        current.id === proposition.id &&
+        ((current.hasYayed && !proposition.hasYayed) || (current.hasNayed && !proposition.hasNayed))
+      ) {
         return current;
       }
       return proposition;
@@ -59,7 +67,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       return incoming;
     });
     setTextResponse('');
-  }, [proposition, isVoting]);
+  }, [proposition, isVoting, isYaying, isNaying]);
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -140,6 +148,93 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       error?.error ||
       'Failed to vote'
     );
+  };
+
+  const requireInteractionAuth = (message: string) => {
+    showToast(message);
+    window.setTimeout(() => {
+      if (mountedRef.current) router.push('/auth/login');
+    }, 1500);
+  };
+
+  const handleYay = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAuthenticated) return requireInteractionAuth('Please login to yay propositions');
+    if (isYaying) return;
+
+    setIsYaying(true);
+    const previous = localProp;
+    const wasYayed = !!localProp.hasYayed;
+    const wasNayed = !!localProp.hasNayed;
+    const optimistic: Proposition = {
+      ...localProp,
+      hasYayed: !wasYayed,
+      hasNayed: false,
+      yayCount: Math.max(0, Number(localProp.yayCount || 0) + (wasYayed ? -1 : 1)),
+      nayCount: Math.max(0, Number(localProp.nayCount || 0) - (wasNayed ? 1 : 0)),
+    };
+
+    setLocalProp(optimistic);
+    onUpdate?.(optimistic);
+
+    try {
+      const response = wasYayed
+        ? await propositions.removeYay(localProp.id)
+        : await propositions.yay(localProp.id);
+      const next: Proposition = {
+        ...optimistic,
+        yayCount: response.data?.yayCount ?? optimistic.yayCount,
+      };
+      setLocalProp(next);
+      onUpdate?.(next);
+    } catch (error: any) {
+      setLocalProp(previous);
+      onUpdate?.(previous);
+      showToast(getErrorMessage(error));
+    } finally {
+      setIsYaying(false);
+    }
+  };
+
+  const handleNay = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAuthenticated) return requireInteractionAuth('Please login to nay propositions');
+    if (isNaying) return;
+
+    setIsNaying(true);
+    const previous = localProp;
+    const wasYayed = !!localProp.hasYayed;
+    const wasNayed = !!localProp.hasNayed;
+    const optimistic: Proposition = {
+      ...localProp,
+      hasNayed: !wasNayed,
+      hasYayed: false,
+      nayCount: Math.max(0, Number(localProp.nayCount || 0) + (wasNayed ? -1 : 1)),
+      yayCount: Math.max(0, Number(localProp.yayCount || 0) - (wasYayed ? 1 : 0)),
+    };
+
+    setLocalProp(optimistic);
+    onUpdate?.(optimistic);
+
+    try {
+      const response = wasNayed
+        ? await propositions.removeNay(localProp.id)
+        : await propositions.nay(localProp.id);
+      const next: Proposition = {
+        ...optimistic,
+        nayCount: response.data?.nayCount ?? optimistic.nayCount,
+      };
+      setLocalProp(next);
+      onUpdate?.(next);
+    } catch (error: any) {
+      setLocalProp(previous);
+      onUpdate?.(previous);
+      showToast(getErrorMessage(error));
+    } finally {
+      setIsNaying(false);
+    }
   };
 
   const handleVote = async (optionId: string) => {
@@ -534,7 +629,39 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       )}
 
       <div className="flex items-center justify-between pt-4 border-t border-border">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1 sm:gap-3 flex-wrap">
+          <button
+            type="button"
+            onClick={handleYay}
+            disabled={isYaying}
+            className={clsx(
+              'flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200',
+              localProp.hasYayed
+                ? 'bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30'
+                : 'text-muted-foreground hover:bg-emerald-500/10 hover:text-emerald-500',
+              isYaying && 'opacity-60 cursor-not-allowed'
+            )}
+          >
+            <ThumbsUp className={clsx('w-4 h-4', localProp.hasYayed && 'fill-current')} />
+            <span className="text-sm font-medium">{Number(localProp.yayCount || 0)}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNay}
+            disabled={isNaying}
+            className={clsx(
+              'flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200',
+              localProp.hasNayed
+                ? 'bg-rose-500/20 text-rose-500 ring-1 ring-rose-500/30'
+                : 'text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500',
+              isNaying && 'opacity-60 cursor-not-allowed'
+            )}
+          >
+            <ThumbsDown className={clsx('w-4 h-4', localProp.hasNayed && 'fill-current')} />
+            <span className="text-sm font-medium">{Number(localProp.nayCount || 0)}</span>
+          </button>
+
           <div className="flex items-center gap-2 text-muted-foreground">
             <Users className="w-4 h-4" />
             <span className="text-sm">{localProp.totalVotes} votes</span>

@@ -793,8 +793,10 @@ export interface CommunityProposition {
   createdAt: string;
   author: { id: string; username: string; displayName?: string | null; avatar?: string | null };
   options: { id: string; text: string; order: number; voteCount: number; percentage: number }[];
-  _count: { votes: number; comments: number };
+  _count: { votes: number; yays?: number; nays?: number; comments: number };
   hasVoted?: boolean;
+  hasYayed?: boolean;
+  hasNayed?: boolean;
   userVoteOptionId?: string;
   userVote?: { optionId: string; isAnonymous: boolean } | null;
 }
@@ -1989,6 +1991,30 @@ export const propositions = {
     );
     return normalizeVoteResult(raw);
   },
+
+  yay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayed?: boolean; yayCount: number }>>(
+      `/propositions/${encodeURIComponent(id)}/yay`,
+      { method: "POST" }
+    ),
+
+  removeYay: (id: string) =>
+    fetchAPI<ApiResponse<{ yayCount: number }>>(
+      `/propositions/${encodeURIComponent(id)}/yay`,
+      { method: "DELETE" }
+    ),
+
+  nay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayed?: boolean; nayCount: number }>>(
+      `/propositions/${encodeURIComponent(id)}/nay`,
+      { method: "POST" }
+    ),
+
+  removeNay: (id: string) =>
+    fetchAPI<ApiResponse<{ nayCount: number }>>(
+      `/propositions/${encodeURIComponent(id)}/nay`,
+      { method: "DELETE" }
+    ),
 
   getFeed: (page = 1, limit = 20, category?: string, status?: string) =>
     fetchAPI<PaginatedResponse<Proposition>>(
