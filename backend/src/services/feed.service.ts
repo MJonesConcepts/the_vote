@@ -830,6 +830,7 @@ export class FeedService {
         author,
         content: item.content,
         title: item.title,
+        communityId: item.communityId,
         propositionCode: item.propositionCode,
         postType: item.postType,
         mediaUrls: item.mediaUrls,
