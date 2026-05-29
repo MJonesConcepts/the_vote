@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Users, Globe, Lock, MessageSquare } from 'lucide-react';
 import { Card, Avatar } from '@/components/ui';
-import { communities, type Community } from '@/lib/api';
+import { FeedItem } from '@/components/feed';
+import { communities, feed, type Community, type FeedItem as FeedItemType } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 function CommunityCard({ c }: { c: Community }) {
@@ -49,7 +50,13 @@ export default function CommunitiesPage() {
 
   const [allCommunities, setAllCommunities] = useState<Community[]>([]);
   const [mine, setMine] = useState<Community[]>([]);
+  const [activityItems, setActivityItems] = useState<FeedItemType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  function getFeedItemCommunityId(item: FeedItemType) {
+    const data = (item as any).data ?? (item as any).item ?? item;
+    return data?.communityId ?? (item as any).communityId ?? null;
+  }
 
   useEffect(() => {
     async function load() {
@@ -59,8 +66,24 @@ export default function CommunitiesPage() {
           communities.list(1, 30),
           isAuthenticated ? communities.getMine() : Promise.resolve(null),
         ]);
+        const myCommunities = mineRes?.data ?? [];
         setAllCommunities(discoverRes.data);
-        if (mineRes) setMine(mineRes.data);
+        setMine(myCommunities);
+
+        if (myCommunities.length > 0) {
+          const communityIds = new Set(myCommunities.map((c) => c.id));
+          const activityRes = await feed.getHome(1, 30);
+          setActivityItems(
+            (activityRes.data ?? [])
+              .filter((item) => {
+                const communityId = getFeedItemCommunityId(item);
+                return communityId && communityIds.has(communityId);
+              })
+              .slice(0, 10)
+          );
+        } else {
+          setActivityItems([]);
+        }
       } catch { /* */ }
       finally { setIsLoading(false); }
     }
@@ -121,7 +144,34 @@ export default function CommunitiesPage() {
         {isAuthenticated && mine.length > 0 && (
           <div>
             <h2 className="text-lg font-bold text-foreground mb-3">Recent activity</h2>
-            <ActivityPlaceholder />
+            {isLoading ? (
+              <div className="space-y-3">
+                {[1, 2].map((i) => <div key={i} className="h-40 bg-muted/40 rounded-xl animate-pulse" />)}
+              </div>
+            ) : activityItems.length > 0 ? (
+              <div className="space-y-3">
+                {activityItems.map((item) => (
+                  <FeedItem
+                    key={`${item.type}-${item.id}`}
+                    item={item}
+                    onItemUpdate={(updated) => {
+                      setActivityItems((prev) =>
+                        prev.map((current) =>
+                          current.id === (updated as any).id
+                            ? { ...current, data: { ...(current as any).data, ...updated } }
+                            : current
+                        )
+                      );
+                    }}
+                    onItemRemove={() => {
+                      setActivityItems((prev) => prev.filter((current) => current.id !== item.id));
+                    }}
+                  />
+                ))}
+              </div>
+            ) : (
+              <ActivityPlaceholder />
+            )}
           </div>
         )}
 
