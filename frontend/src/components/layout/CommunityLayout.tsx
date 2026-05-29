@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity, BarChart2, ChevronDown, ChevronUp, Globe, HelpCircle,
-  Home, Info, Menu, MoreHorizontal, Plus, Search, Settings, Shield, Users, Vote, X,
+  Home, Info, MoreHorizontal, Plus, Search, Settings, Shield, Users, Vote, X,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -237,13 +237,13 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
 
         {/* Right: memos, notifications, avatar, hamburger — right to left in layout */}
         <div className="flex items-center gap-1 shrink-0">
-          {/* Hamburger */}
+          {/* Menu */}
           <button
             onClick={() => setDrawerOpen(true)}
             className="w-9 h-9 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors"
             title="Menu"
           >
-            <Menu className="w-5 h-5 text-foreground" />
+            <MoreHorizontal className="w-5 h-5 text-foreground" />
           </button>
 
           {/* Memos */}
