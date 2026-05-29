@@ -88,6 +88,10 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
   const votedOptionId = getVotedOptionId(localProp);
   const hasVoted = !!localProp.hasVoted || !!votedOptionId || !!localProp.userVote;
+  const voteCount =
+    typeof localProp.totalVotes === 'number'
+      ? localProp.totalVotes
+      : (localProp.options || []).reduce((sum, option) => sum + Number(option.voteCount || 0), 0);
 
   const createdAgo = useMemo(() => {
     const raw = (localProp as any)?.createdAt;
@@ -157,44 +161,11 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     }, 1500);
   };
 
-  const handleYay = async (e: React.MouseEvent) => {
+  const handleYay = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isAuthenticated) return requireInteractionAuth('Please login to yay propositions');
-    if (isYaying) return;
-
-    setIsYaying(true);
-    const previous = localProp;
-    const wasYayed = !!localProp.hasYayed;
-    const wasNayed = !!localProp.hasNayed;
-    const optimistic: Proposition = {
-      ...localProp,
-      hasYayed: !wasYayed,
-      hasNayed: false,
-      yayCount: Math.max(0, Number(localProp.yayCount || 0) + (wasYayed ? -1 : 1)),
-      nayCount: Math.max(0, Number(localProp.nayCount || 0) - (wasNayed ? 1 : 0)),
-    };
-
-    setLocalProp(optimistic);
-    onUpdate?.(optimistic);
-
-    try {
-      const response = wasYayed
-        ? await propositions.removeYay(localProp.id)
-        : await propositions.yay(localProp.id);
-      const next: Proposition = {
-        ...optimistic,
-        yayCount: response.data?.yayCount ?? optimistic.yayCount,
-      };
-      setLocalProp(next);
-      onUpdate?.(next);
-    } catch (error: any) {
-      setLocalProp(previous);
-      onUpdate?.(previous);
-      showToast(getErrorMessage(error));
-    } finally {
-      setIsYaying(false);
-    }
+    if (!isAuthenticated) return requireInteractionAuth('Please login to vote');
+    if (!hasVoted) showToast('Select an option to vote');
   };
 
   const handleNay = async (e: React.MouseEvent) => {
@@ -633,17 +604,16 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           <button
             type="button"
             onClick={handleYay}
-            disabled={isYaying}
             className={clsx(
               'flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200',
-              localProp.hasYayed
+              hasVoted
                 ? 'bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30'
                 : 'text-muted-foreground hover:bg-emerald-500/10 hover:text-emerald-500',
               isYaying && 'opacity-60 cursor-not-allowed'
             )}
           >
-            <ThumbsUp className={clsx('w-4 h-4', localProp.hasYayed && 'fill-current')} />
-            <span className="text-sm font-medium">{Number(localProp.yayCount || 0)}</span>
+            <ThumbsUp className={clsx('w-4 h-4', hasVoted && 'fill-current')} />
+            <span className="text-sm font-medium">{voteCount}</span>
           </button>
 
           <button
@@ -664,7 +634,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
           <div className="flex items-center gap-2 text-muted-foreground">
             <Users className="w-4 h-4" />
-            <span className="text-sm">{localProp.totalVotes} votes</span>
+            <span className="text-sm">{voteCount} votes</span>
           </div>
 
           <Link
