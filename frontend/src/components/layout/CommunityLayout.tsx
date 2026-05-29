@@ -10,6 +10,7 @@ import {
   Home, Info, Menu, Plus, Search, Settings, Shield, Users, Vote, X,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
+import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthStore } from '@/store/auth';
 import { useAppTheme } from '@/lib/appTheme';
@@ -52,6 +53,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
+  const [allCommunities, setAllCommunities] = useState<Community[]>([]);
   const [myCommunities, setMyCommunities] = useState<Community[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(true);
@@ -93,9 +95,19 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) { setMyCommunities([]); return; }
-    communities.getMine()
-      .then((res) => setMyCommunities(res.data || []))
+    if (!isAuthenticated) {
+      setAllCommunities([]);
+      setMyCommunities([]);
+      return;
+    }
+    Promise.all([
+      communities.list(1, 30),
+      communities.getMine(),
+    ])
+      .then(([allRes, mineRes]) => {
+        setAllCommunities(allRes.data || []);
+        setMyCommunities(mineRes.data || []);
+      })
       .catch(() => {});
   }, [isAuthenticated]);
 
@@ -109,6 +121,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
     if (!isDark) return base;
     return base.replace('_i.png', '_iw.png');
   }
+
+  const myCommunityIds = new Set(myCommunities.map((c) => c.id));
+  const discoverCommunities = allCommunities.filter((c) => !myCommunityIds.has(c.id));
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
@@ -416,6 +431,38 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                   <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 text-primary-foreground font-bold text-lg leading-none">+</div>
                   Create new community
                 </Link>
+              )}
+
+              {/* Discover communities */}
+              {discoverCommunities.length > 0 && (
+                <div className="pt-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-3 mb-2">Discover more communities</p>
+                  <div className="space-y-3">
+                    {discoverCommunities.map((c) => (
+                      <Link key={c.id} href={`/communities/${c.id}`}>
+                        <Card className="p-0 overflow-hidden hover:border-primary/40 transition-colors cursor-pointer">
+                          <div className="h-20 bg-muted relative">
+                            {c.coverImage && <img src={c.coverImage} alt="" className="w-full h-full object-cover" />}
+                            <div className="absolute bottom-0 translate-y-1/2 left-4">
+                              <Avatar src={c.avatar ?? undefined} name={c.name} size="md" className="ring-2 ring-card" />
+                            </div>
+                          </div>
+                          <div className="pt-8 px-4 pb-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="font-semibold text-foreground leading-tight line-clamp-1">{c.name}</h3>
+                              {c.isPublic ? <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" /> : <Shield className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />}
+                            </div>
+                            {c.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{c.description}</p>}
+                            <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {c.memberCount.toLocaleString()} members</span>
+                              {c.role && <span className="uppercase tracking-wide text-primary font-medium">{c.role}</span>}
+                            </div>
+                          </div>
+                        </Card>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               )}
 
               {/* Groups you manage */}
