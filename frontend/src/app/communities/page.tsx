@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { formatDistanceToNow } from 'date-fns';
 import { Users, Globe, Lock, MessageSquare } from 'lucide-react';
 import { Card, Avatar } from '@/components/ui';
-import { FeedItem } from '@/components/feed';
 import {
   communities,
   type Community,
@@ -79,6 +79,24 @@ function asActivityItem(
   } as FeedItemType;
 }
 
+function stripUrls(text: string) {
+  return text.replace(/https?:\/\/\S+/gi, '').trim();
+}
+
+function stripUrlsFromContent(content?: string | null) {
+  if (!content) return '';
+  const raw = String(content);
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed?.type === 'richtext') {
+      return stripUrls(typeof parsed.text === 'string' ? parsed.text : '');
+    }
+  } catch {
+    // Plain text content.
+  }
+  return stripUrls(raw);
+}
+
 export default function CommunitiesPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
@@ -140,6 +158,40 @@ export default function CommunitiesPage() {
   // Communities not in mine list (for discovery)
   const myIds = new Set(mine.map((c) => c.id));
   const discover = allCommunities.filter((c) => !myIds.has(c.id));
+  const communityNames = new Map(mine.map((c) => [c.id, c.name]));
+  const activityCards = activityItems.map((item) => {
+    const data = (item as any).data ?? item;
+    const author = data.author || item.author || {};
+    const type = String(item.type || data.type || '').toLowerCase();
+    const id = String(data.id || item.id || '');
+    const createdAt = data.createdAt || item.createdAt;
+    const content = stripUrlsFromContent(typeof data.content === 'string' ? data.content : '');
+    const href =
+      type === 'primer'
+        ? `/primers/${encodeURIComponent(id)}`
+        : type === 'draft'
+          ? `/drafts/${encodeURIComponent(id)}`
+          : type === 'proposition'
+            ? `/propositions/${encodeURIComponent(id)}`
+            : `/posts/${encodeURIComponent(id)}`;
+
+    return {
+      id: `${type}-${id}`,
+      href,
+      type,
+      label: type === 'primer' ? 'Primer' : type === 'draft' ? 'Draft' : type === 'proposition' ? 'Proposition' : 'Post',
+      authorId: String(author.id || author._id || ''),
+      authorName: author.displayName || author.username || 'Unknown',
+      authorUsername: author.username || '',
+      authorAvatar: author.avatar || '',
+      communityName: communityNames.get(data.communityId) ?? 'Community',
+      time: createdAt ? formatDistanceToNow(new Date(createdAt), { addSuffix: true }) : '',
+      yayCount: data.yayCount ?? 0,
+      nayCount: data.nayCount ?? 0,
+      voteCount: data.totalVotes ?? data._count?.votes ?? 0,
+      preview: type === 'post' ? content : data.title || content,
+    };
+  });
 
   return (
     <div className="flex gap-5 max-w-5xl mx-auto px-4 py-5">
@@ -194,23 +246,33 @@ export default function CommunitiesPage() {
               </div>
             ) : activityItems.length > 0 ? (
               <div className="space-y-3">
-                {activityItems.map((item) => (
-                  <FeedItem
-                    key={`${item.type}-${item.id}`}
-                    item={item}
-                    onItemUpdate={(updated) => {
-                      setActivityItems((prev) =>
-                        prev.map((current) =>
-                          current.id === (updated as any).id
-                            ? { ...current, data: { ...(current as any).data, ...updated } }
-                            : current
-                        )
-                      );
-                    }}
-                    onItemRemove={() => {
-                      setActivityItems((prev) => prev.filter((current) => current.id !== item.id));
-                    }}
-                  />
+                {activityCards.map((item) => (
+                  <div key={item.id} className="p-3 rounded-lg text-sm bg-muted space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Link href={item.authorUsername ? `/profile/${encodeURIComponent(item.authorUsername)}` : '#'} className="flex items-center gap-2 flex-1 min-w-0 hover:opacity-80 transition-opacity">
+                        <Avatar userId={item.authorId} src={item.authorAvatar} name={item.authorName} size="sm" className="w-7 h-7 shrink-0" />
+                        <p className="font-medium text-foreground truncate">{item.authorName}</p>
+                      </Link>
+                      {item.time ? <p className="text-muted-foreground text-xs shrink-0">{item.time}</p> : null}
+                    </div>
+                    <Link href={item.href} className="block hover:opacity-80 transition-opacity">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="uppercase tracking-wide text-[10px] text-primary/80">{item.label}</span>
+                        <span className="truncate">{item.communityName}</span>
+                        {item.type === 'proposition' ? (
+                          <>
+                            <span>|</span>
+                            <span>Votes {item.voteCount}</span>
+                          </>
+                        ) : null}
+                        <span>|</span>
+                        <span>Yay {item.yayCount}</span>
+                        <span>|</span>
+                        <span>Nay {item.nayCount}</span>
+                      </div>
+                      <p className="text-muted-foreground text-xs mt-0.5 line-clamp-2">{item.preview}</p>
+                    </Link>
+                  </div>
                 ))}
               </div>
             ) : (
