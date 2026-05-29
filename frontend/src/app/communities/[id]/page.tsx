@@ -294,9 +294,7 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
   }
 
   return (
-    <div className="flex gap-5 items-start">
-      {/* Left: feed */}
-      <div className="flex-1 min-w-0 space-y-4">
+    <div className="w-full max-w-3xl mx-auto space-y-4">
         {isMember && (
           <Card className="p-4">
             <form onSubmit={handlePost} className="flex gap-3 items-start">
@@ -418,12 +416,6 @@ function DiscussionTab({ communityId, isMember, community, onUpdate, canEdit }: 
             );
           })
         )}
-      </div>
-
-      {/* Right: About panel */}
-      <div className="w-72 shrink-0 hidden lg:block">
-        <AboutPanel community={community} onUpdate={onUpdate} canEdit={canEdit} />
-      </div>
     </div>
   );
 }
@@ -460,7 +452,7 @@ function VotesTab({ communityId, isMember, canCreatePrimer, mode }: { communityI
 
 
   return (
-    <div>
+    <div className="w-full max-w-3xl mx-auto">
       {mode === 'primers' && (
         <div className="space-y-4">
           {canCreatePrimer && (
@@ -922,42 +914,40 @@ export default function CommunityPage() {
             <span>{community.memberCount.toLocaleString()} members</span>
           </div>
 
-          {/* Overlapping member avatars */}
-          {memberPreviews.length > 0 && (
-            <div className="flex items-center gap-2 mt-2">
-              <div className="flex -space-x-2">
-                {memberPreviews.slice(0, 10).map((m: any) => (
-                  <Avatar key={m.id} src={m.user?.avatar ?? undefined} name={m.user?.displayName ?? m.user?.username ?? ''} size="sm" className="ring-2 ring-background w-7 h-7" />
-                ))}
-                {community.memberCount > 10 && (
-                  <div className="w-7 h-7 rounded-full bg-muted ring-2 ring-background flex items-center justify-center text-[10px] font-semibold text-muted-foreground shrink-0">
-                    +{(community.memberCount - 10).toLocaleString()}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          <div className="flex items-center gap-3 mt-2 pb-3">
+            {memberPreviews.length > 0 && (
+              <div className="flex -space-x-2 min-w-0">
+                  {memberPreviews.slice(0, 10).map((m: any) => (
+                    <Avatar key={m.id} src={m.user?.avatar ?? undefined} name={m.user?.displayName ?? m.user?.username ?? ''} size="sm" className="ring-2 ring-background w-7 h-7" />
+                  ))}
+                  {community.memberCount > 10 && (
+                    <div className="w-7 h-7 rounded-full bg-muted ring-2 ring-background flex items-center justify-center text-[10px] font-semibold text-muted-foreground shrink-0">
+                      +{(community.memberCount - 10).toLocaleString()}
+                    </div>
+                  )}
+                </div>
+            )}
 
-          {/* Action buttons */}
-          <div className="flex items-center gap-2 mt-3 flex-wrap pb-3">
-            {isAuthenticated && isMember && (
-              <Button size="sm" onClick={() => setShowInviteModal(true)}>
-                <UserPlus className="w-4 h-4 mr-1.5" /> Invite
+            <div className="flex items-center gap-2 ml-auto shrink-0 flex-wrap justify-end">
+              {isAuthenticated && isMember && (
+                <Button size="sm" onClick={() => setShowInviteModal(true)}>
+                  <UserPlus className="w-4 h-4 mr-1.5" /> Invite
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={() => setShowShareDialog(true)}>
+                <Share2 className="w-4 h-4 mr-1.5" /> Share
               </Button>
-            )}
-            <Button variant="outline" size="sm" onClick={() => setShowShareDialog(true)}>
-              <Share2 className="w-4 h-4 mr-1.5" /> Share
-            </Button>
-            {isAuthenticated && !isMember && (
-              <Button size="sm" onClick={handleJoin} isLoading={joining}>
-                Join group
-              </Button>
-            )}
-            {isAuthenticated && isMember && role !== 'ADMIN' && (
-              <Button variant="ghost" size="sm" onClick={handleLeave} isLoading={joining} className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                Leave group
-              </Button>
-            )}
+              {isAuthenticated && !isMember && (
+                <Button size="sm" onClick={handleJoin} isLoading={joining}>
+                  Join group
+                </Button>
+              )}
+              {isAuthenticated && isMember && role !== 'ADMIN' && (
+                <Button variant="ghost" size="sm" onClick={handleLeave} isLoading={joining} className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                  Leave group
+                </Button>
+              )}
+            </div>
           </div>
 
           {showInvitePrompt && (
@@ -1001,23 +991,32 @@ export default function CommunityPage() {
             )}
           </div>
         ) : (
-          <div className="max-w-5xl mx-auto px-5 py-5">
-            {tab === 'discussion' && (
-              <DiscussionTab communityId={community.id} isMember={isMember} community={community} onUpdate={setCommunity} canEdit={canEdit} />
-            )}
-            {(tab === 'drafts' || (tab === 'primers' && community.hasPrimerSuperuser) || tab === 'propositions') && (
-              <VotesTab communityId={community.id} isMember={isMember} role={role} canCreatePrimer={canCreatePrimer} mode={tab} />
-            )}
-            {tab === 'members' && (
-              <MembersTab communityId={community.id} canAdmin={canEdit} primerSuperuserId={community.primerSuperuserId} onCommunityUpdate={setCommunity} />
+          <div className="max-w-[1120px] mx-auto px-5 py-5">
+            {(tab === 'discussion' || tab === 'drafts' || (tab === 'primers' && community.hasPrimerSuperuser) || tab === 'propositions' || tab === 'members') && (
+              <div className="flex justify-center gap-5 items-start">
+                <div className="w-full max-w-3xl min-w-0">
+                  {tab === 'discussion' && (
+                    <DiscussionTab communityId={community.id} isMember={isMember} community={community} onUpdate={setCommunity} canEdit={canEdit} />
+                  )}
+                  {(tab === 'drafts' || (tab === 'primers' && community.hasPrimerSuperuser) || tab === 'propositions') && (
+                    <VotesTab communityId={community.id} isMember={isMember} role={role} canCreatePrimer={canCreatePrimer} mode={tab} />
+                  )}
+                  {tab === 'members' && (
+                    <MembersTab communityId={community.id} canAdmin={canEdit} primerSuperuserId={community.primerSuperuserId} onCommunityUpdate={setCommunity} />
+                  )}
+                </div>
+                <div className="w-72 shrink-0 hidden lg:block sticky top-16 self-start">
+                  <AboutPanel community={community} onUpdate={setCommunity} canEdit={canEdit} />
+                </div>
+              </div>
             )}
             {tab === 'about' && (
-              <div className="max-w-2xl">
+              <div className="max-w-2xl mx-auto">
                 <AboutPanel community={community} onUpdate={setCommunity} canEdit={canEdit} />
               </div>
             )}
             {tab === 'admin' && canEdit && (
-              <div className="max-w-2xl">
+              <div className="max-w-2xl mx-auto">
                 <AdminPanel community={community} onUpdate={setCommunity} />
               </div>
             )}
