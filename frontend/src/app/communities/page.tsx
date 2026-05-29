@@ -52,6 +52,73 @@ function ActivityPlaceholder() {
   );
 }
 
+function DiscoverCommunitiesSection({
+  mine,
+  discover,
+  isLoading,
+  isAuthenticated,
+  onCreate,
+  gridClassName,
+}: {
+  mine: Community[];
+  discover: Community[];
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  onCreate: () => void;
+  gridClassName: string;
+}) {
+  return (
+    <div>
+      <h2 className="text-lg font-bold text-foreground mb-3">
+        {mine.length > 0 ? 'Discover more communities' : 'Communities'}
+      </h2>
+
+      {isLoading ? (
+        <div className={gridClassName}>
+          {[1, 2, 3, 4].map((i) => <div key={i} className="h-36 bg-muted/40 rounded-xl animate-pulse" />)}
+        </div>
+      ) : discover.length === 0 && mine.length === 0 ? (
+        <Card className="p-8 text-center text-muted-foreground">
+          <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <p className="font-medium">No communities yet.</p>
+          {isAuthenticated && (
+            <button onClick={onCreate} className="mt-3 text-sm text-primary hover:underline">
+              Create the first one
+            </button>
+          )}
+        </Card>
+      ) : (
+        <div className={gridClassName}>
+          {(discover.length > 0 ? discover : mine).map((c) => (
+            <Link key={c.id} href={`/communities/${c.id}`}>
+              <Card className="p-0 overflow-hidden hover:border-primary/40 transition-colors cursor-pointer h-full">
+                {/* Cover strip */}
+                <div className="h-20 bg-muted relative">
+                  {c.coverImage && <img src={c.coverImage} alt="" className="w-full h-full object-cover" />}
+                  <div className="absolute bottom-0 translate-y-1/2 left-4">
+                    <Avatar src={c.avatar ?? undefined} name={c.name} size="md" className="ring-2 ring-card" />
+                  </div>
+                </div>
+                <div className="pt-8 px-4 pb-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-semibold text-foreground leading-tight line-clamp-1">{c.name}</h3>
+                    {c.isPublic ? <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" /> : <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />}
+                  </div>
+                  {c.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{c.description}</p>}
+                  <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {c.memberCount.toLocaleString()} members</span>
+                    {c.role && <span className="uppercase tracking-wide text-primary font-medium">{c.role}</span>}
+                  </div>
+                </div>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function asActivityItem(
   type: FeedItemType['type'],
   item: CommunityPost | CommunityPrimer | CommunityDraft | CommunityProposition
@@ -211,55 +278,14 @@ export default function CommunitiesPage() {
           </div>
         )}
 
-        {/* Discover */}
-        <div>
-          <h2 className="text-lg font-bold text-foreground mb-3">
-            {mine.length > 0 ? 'Discover more communities' : 'Communities'}
-          </h2>
-
-          {isLoading ? (
-            <div className="grid gap-4">
-              {[1, 2, 3, 4].map((i) => <div key={i} className="h-36 bg-muted/40 rounded-xl animate-pulse" />)}
-            </div>
-          ) : discover.length === 0 && mine.length === 0 ? (
-            <Card className="p-8 text-center text-muted-foreground">
-              <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
-              <p className="font-medium">No communities yet.</p>
-              {isAuthenticated && (
-                <button onClick={() => router.push('/communities/new')} className="mt-3 text-sm text-primary hover:underline">
-                  Create the first one
-                </button>
-              )}
-            </Card>
-          ) : (
-            <div className="grid gap-4">
-              {(discover.length > 0 ? discover : mine).map((c) => (
-                <Link key={c.id} href={`/communities/${c.id}`}>
-                  <Card className="p-0 overflow-hidden hover:border-primary/40 transition-colors cursor-pointer h-full">
-                    {/* Cover strip */}
-                    <div className="h-20 bg-muted relative">
-                      {c.coverImage && <img src={c.coverImage} alt="" className="w-full h-full object-cover" />}
-                      <div className="absolute bottom-0 translate-y-1/2 left-4">
-                        <Avatar src={c.avatar ?? undefined} name={c.name} size="md" className="ring-2 ring-card" />
-                      </div>
-                    </div>
-                    <div className="pt-8 px-4 pb-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-semibold text-foreground leading-tight line-clamp-1">{c.name}</h3>
-                        {c.isPublic ? <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" /> : <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />}
-                      </div>
-                      {c.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{c.description}</p>}
-                      <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {c.memberCount.toLocaleString()} members</span>
-                        {c.role && <span className="uppercase tracking-wide text-primary font-medium">{c.role}</span>}
-                      </div>
-                    </div>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+        <DiscoverCommunitiesSection
+          mine={mine}
+          discover={discover}
+          isLoading={isLoading}
+          isAuthenticated={isAuthenticated}
+          onCreate={() => router.push('/communities/new')}
+          gridClassName="grid gap-4"
+        />
 
         {managed.length > 0 && (
           <div>
@@ -285,6 +311,25 @@ export default function CommunitiesPage() {
 
       {/* ── Main: activity feed + discovery ── */}
       <div className="flex-1 min-w-0 space-y-6">
+        <div className="md:hidden space-y-5">
+          {isAuthenticated && (
+            <button
+              onClick={() => router.push('/communities/new')}
+              className="w-full flex items-center gap-3 px-3 py-2.5 bg-muted hover:bg-muted/80 text-foreground rounded-lg text-sm font-semibold transition-colors"
+            >
+              <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-lg font-bold shrink-0">+</span>
+              Create new community
+            </button>
+          )}
+          <DiscoverCommunitiesSection
+            mine={mine}
+            discover={discover}
+            isLoading={isLoading}
+            isAuthenticated={isAuthenticated}
+            onCreate={() => router.push('/communities/new')}
+            gridClassName="grid gap-4"
+          />
+        </div>
 
         {/* Activity feed */}
         {isAuthenticated && mine.length > 0 && (
