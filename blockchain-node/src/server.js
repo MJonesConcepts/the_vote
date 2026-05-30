@@ -11,6 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'chain.db');
 const PORT = process.env.BLOCKCHAIN_PORT || 4444;
+const HOST = process.env.HOST || '0.0.0.0';
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -363,7 +364,7 @@ app.get('/stats', (_req, res) => {
   res.json({ totalBlocks: total, latestBlock: last ? parseBlock(last) : null, byType });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`\n🔗 Iswi Blockchain Node v2`);
   console.log(`   Port    : ${PORT}`);
   console.log(`   DB      : ${DB_PATH}`);
