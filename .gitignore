@@ -37,6 +37,7 @@ mempalace.yaml
 entities.json
 
 # Local session/dev files
+local-dumps/
 knowledge_graph.sqlite3
 knowledge_graph.sqlite3-shm
 knowledge_graph.sqlite3-wal
