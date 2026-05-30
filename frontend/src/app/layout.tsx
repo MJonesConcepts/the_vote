@@ -98,9 +98,9 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: '/icons/iswi_icon_50.png',
-    shortcut: '/icons/iswi_icon_50.png',
-    apple: '/icons/iswi_icon_50.png',
+    icon: '/icons/iscp_icon_a.png',
+    shortcut: '/icons/iscp_icon_a.png',
+    apple: '/icons/iscp_icon_a.png',
   },
 
   manifest: '/manifest.json',
@@ -157,7 +157,7 @@ export default function RootLayout({
       '@type': 'Organization',
       name: 'Iswi',
       url: BASE_URL,
-      logo: { '@type': 'ImageObject', url: `${BASE_URL}/icons/iswi_logo.png` },
+      logo: { '@type': 'ImageObject', url: `${BASE_URL}/icons/iscp_logo_a.png` },
       sameAs: ['https://iswi.africa', 'https://iswi.co.za'],
     },
   };

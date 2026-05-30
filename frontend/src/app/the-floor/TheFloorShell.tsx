@@ -230,7 +230,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
                   <Link href="/feed" className="p-2 rounded-lg hover:bg-emerald-900/40 text-emerald-200/70" aria-label="Exit">
                     <LogOut className="w-4 h-4" />
                   </Link>
-                  <img src="/icons/iswi_logo.png" alt="Iswi" className="w-8 h-auto object-contain opacity-60" />
+                  <img src="/icons/iscp_logo_a.png" alt="Iswi" className="w-8 h-auto object-contain opacity-60" />
                 </div>
               </div>
             ) : (
@@ -282,7 +282,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
                     <LogOut className="w-4 h-4" /> Exit
                   </Link>
                   <div className="px-3 pt-4">
-                    <img src="/icons/iswi_logo.png" alt="Iswi" className="w-full h-auto object-contain opacity-60" />
+                    <img src="/icons/iscp_logo_a.png" alt="Iswi" className="w-full h-auto object-contain opacity-60" />
                   </div>
                 </div>
               </div>

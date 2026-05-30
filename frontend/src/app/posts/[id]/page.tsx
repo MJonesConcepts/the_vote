@@ -64,7 +64,7 @@ export default async function PostDetailPage({ params }: { params: { id: string 
           '@type': 'Organization',
           name: 'Iswi',
           url: 'https://home.iswi.co.za',
-          logo: { '@type': 'ImageObject', url: 'https://home.iswi.co.za/icons/iswi_logo.png' },
+          logo: { '@type': 'ImageObject', url: 'https://home.iswi.co.za/icons/iscp_logo_a.png' },
         },
         image: post.coverImage ?? 'https://home.iswi.co.za/share/iswi-og.png',
         mainEntityOfPage: { '@type': 'WebPage', '@id': `https://home.iswi.co.za/posts/${params.id}` },
