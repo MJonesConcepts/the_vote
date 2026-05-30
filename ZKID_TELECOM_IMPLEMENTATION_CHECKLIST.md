@@ -37,9 +37,17 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - `POST /api/v1/zkid/session/verify`
   - `POST /api/v1/zkid/session/activity`
   - `POST /api/v1/zkid/logout`
+- [x] Add local DB-backed ZKID service flow:
+  - enrollment challenge issuance.
+  - nullifier uniqueness enforcement.
+  - identity creation with helper data only.
+  - session challenge issuance.
+  - 15-minute session token issuance/activity/logout.
+  - audit event hashes without raw proof or biometric payload storage.
 - [ ] Test:
   - [x] validation smoke test for ZKID request schemas.
-  - [ ] DB migration applies cleanly.
+  - [x] DB migration applies cleanly against restored local clone.
+  - [x] DB-backed ZKID local flow smoke test passes.
   - [x] backend build passes with password auth unchanged while `ZKID_ENABLED=false`.
 
 ## ZKID Phase 2: Mobile Enrollment Gate
@@ -80,6 +88,10 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - PLONK/UltraPLONK only for upgradeable governance-sensitive circuits.
 - [ ] Implement fuzzy extractor proof path for fingerprint/iris commitment.
 - [ ] Store only public helper/error-correction data, commitment, nullifier, and approved Layer 1 claims.
+- [x] Add backend placeholder proof boundary:
+  - accepts proof-shaped payloads only for local plumbing tests.
+  - records proof/public-signal hashes only.
+  - marks audit status as `ACCEPTED_PLACEHOLDER`.
 - [ ] Add chain registry support for:
   - nullifier uniqueness.
   - commitment.

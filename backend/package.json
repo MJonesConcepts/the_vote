@@ -16,7 +16,8 @@
     "db:cleanup": "tsx scripts/cleanup-duplicates.ts",
     "lint": "eslint src --ext .ts",
     "test": "jest",
-    "test:zkid": "tsx scripts/check-zkid-validation.ts"
+    "test:zkid": "tsx scripts/check-zkid-validation.ts",
+    "test:zkid-flow": "tsx scripts/check-zkid-flow.ts"
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.19",

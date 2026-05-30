@@ -1,0 +1,312 @@
+import crypto from "node:crypto";
+import prisma from "../config/database.js";
+import config from "../config/index.js";
+import { AppError } from "../utils/helpers.js";
+
+type Platform = "android" | "ios";
+
+type EnrollmentChallengeInput = {
+  deviceAttestation: string;
+  platform: Platform;
+};
+
+type EnrollmentSubmitInput = {
+  nullifier: string;
+  commitment: string;
+  proof: unknown;
+  publicSignals: string[];
+  nationality: string;
+  region: string;
+  helperData: string;
+  challengeId: string;
+};
+
+type SessionVerifyInput = {
+  nullifier: string;
+  proof: unknown;
+  publicSignals: string[];
+  challengeId: string;
+  timestamp: number;
+};
+
+const ZKID_TOKEN_PREFIX = "zkid_";
+
+function addSeconds(date: Date, seconds: number) {
+  return new Date(date.getTime() + seconds * 1000);
+}
+
+function hashValue(value: unknown) {
+  return crypto
+    .createHash("sha256")
+    .update(typeof value === "string" ? value : JSON.stringify(value))
+    .digest("hex");
+}
+
+function newChallengeId(prefix: string) {
+  return `${prefix}_${crypto.randomUUID()}`;
+}
+
+function newSessionToken() {
+  return `${ZKID_TOKEN_PREFIX}${crypto.randomBytes(32).toString("base64url")}`;
+}
+
+function verifyProofPlaceholder(proof: unknown, publicSignals: string[]) {
+  return Boolean(proof) && Array.isArray(publicSignals) && publicSignals.length > 0;
+}
+
+export class ZkidService {
+  getStatus() {
+    return {
+      enabled: config.zkid.enabled,
+      enrollmentRequired: config.zkid.enrollmentRequired,
+      allowPasswordFallback: config.zkid.allowPasswordFallback,
+      sessionTtlSeconds: config.zkid.sessionTtlSeconds,
+      mobileEnrollmentRequired: true,
+      supportedPlatforms: ["android", "ios"],
+      proofVerification: "placeholder",
+    };
+  }
+
+  async createEnrollmentChallenge(input: EnrollmentChallengeInput) {
+    const challengeId = newChallengeId("enroll");
+    const now = new Date();
+    const expiresAt = addSeconds(now, config.zkid.sessionTtlSeconds);
+
+    await prisma.zkidProofAuditEvent.create({
+      data: {
+        eventType: "ENROLLMENT_CHALLENGE_ISSUED",
+        status: "ISSUED",
+        challengeId,
+        reason: `platform=${input.platform}; attestationHash=${hashValue(input.deviceAttestation)}`,
+      },
+    });
+
+    return {
+      challengeId,
+      expiresAt,
+      serverNonce: crypto.randomBytes(32).toString("hex"),
+      proofVerification: "placeholder",
+    };
+  }
+
+  async submitEnrollment(input: EnrollmentSubmitInput) {
+    if (!verifyProofPlaceholder(input.proof, input.publicSignals)) {
+      await this.auditEnrollmentFailure(input, "Proof payload missing");
+      throw new AppError("Invalid ZKID proof", 400);
+    }
+
+    const existing = await prisma.zkidIdentity.findUnique({
+      where: { nullifier: input.nullifier },
+      select: { id: true },
+    });
+    if (existing) {
+      await this.auditEnrollmentFailure(input, "Duplicate nullifier");
+      throw new AppError("ZKID identity already enrolled", 409);
+    }
+
+    const identity = await prisma.zkidIdentity.create({
+      data: {
+        nullifier: input.nullifier,
+        commitment: input.commitment,
+        helperData: input.helperData,
+        nationality: input.nationality.toUpperCase(),
+        region: input.region.trim(),
+        identityLayer: 1,
+        status: "ACTIVE",
+        auditEvents: {
+          create: {
+            eventType: "ENROLLMENT_PROOF_VERIFIED",
+            status: "ACCEPTED_PLACEHOLDER",
+            challengeId: input.challengeId,
+            proofHash: hashValue(input.proof),
+            publicSignalsHash: hashValue(input.publicSignals),
+            reason: "Proof verifier not wired yet",
+          },
+        },
+      },
+    });
+
+    return {
+      identityId: identity.id,
+      nullifier: identity.nullifier,
+      identityLayer: identity.identityLayer,
+      status: identity.status,
+      proofVerification: "placeholder",
+    };
+  }
+
+  async createSessionChallenge(nullifier: string) {
+    const identity = await prisma.zkidIdentity.findUnique({
+      where: { nullifier },
+      select: { id: true, status: true },
+    });
+    if (!identity || identity.status !== "ACTIVE") {
+      throw new AppError("ZKID identity not found", 404);
+    }
+
+    const now = new Date();
+    const expiresAt = addSeconds(now, config.zkid.sessionTtlSeconds);
+    const challengeId = newChallengeId("session");
+
+    const session = await prisma.zkidSession.create({
+      data: {
+        identityId: identity.id,
+        challengeId,
+        lastActivityAt: now,
+        expiresAt,
+        auditEvents: {
+          create: {
+            identityId: identity.id,
+            eventType: "SESSION_CHALLENGE_ISSUED",
+            status: "ISSUED",
+            challengeId,
+          },
+        },
+      },
+    });
+
+    return {
+      challengeId: session.challengeId,
+      expiresAt: session.expiresAt,
+      serverNonce: crypto.randomBytes(32).toString("hex"),
+    };
+  }
+
+  async verifySession(input: SessionVerifyInput) {
+    const session = await prisma.zkidSession.findUnique({
+      where: { challengeId: input.challengeId },
+      include: { identity: true },
+    });
+
+    if (!session || session.identity.nullifier !== input.nullifier) {
+      throw new AppError("Invalid ZKID session challenge", 401);
+    }
+    if (session.revokedAt) throw new AppError("ZKID session revoked", 401);
+    if (session.expiresAt.getTime() < Date.now()) throw new AppError("ZKID session challenge expired", 401);
+    if (Math.abs(Date.now() - input.timestamp) > config.zkid.sessionTtlSeconds * 1000) {
+      throw new AppError("ZKID proof timestamp is stale", 401);
+    }
+    if (!verifyProofPlaceholder(input.proof, input.publicSignals)) {
+      await this.auditSessionFailure(session.id, session.identityId, input, "Proof payload missing");
+      throw new AppError("Invalid ZKID proof", 400);
+    }
+
+    const token = newSessionToken();
+    const now = new Date();
+    const expiresAt = addSeconds(now, config.zkid.sessionTtlSeconds);
+
+    await prisma.zkidSession.update({
+      where: { id: session.id },
+      data: {
+        sessionTokenHash: hashValue(token),
+        lastActivityAt: now,
+        expiresAt,
+        auditEvents: {
+          create: {
+            identityId: session.identityId,
+            eventType: "SESSION_PROOF_VERIFIED",
+            status: "ACCEPTED_PLACEHOLDER",
+            challengeId: input.challengeId,
+            proofHash: hashValue(input.proof),
+            publicSignalsHash: hashValue(input.publicSignals),
+            reason: "Proof verifier not wired yet",
+          },
+        },
+      },
+    });
+
+    return {
+      zkidSessionToken: token,
+      expiresAt,
+      identity: {
+        identityLayer: session.identity.identityLayer,
+        nationality: session.identity.nationality,
+        region: session.identity.region,
+      },
+      proofVerification: "placeholder",
+    };
+  }
+
+  async recordActivity(token: string, lastActivityAt: number) {
+    const session = await this.findActiveSessionByToken(token);
+    const now = new Date();
+    const clientActivity = new Date(lastActivityAt);
+    const nextActivity = clientActivity.getTime() > now.getTime() ? now : clientActivity;
+    const expiresAt = addSeconds(now, config.zkid.sessionTtlSeconds);
+
+    await prisma.zkidSession.update({
+      where: { id: session.id },
+      data: {
+        lastActivityAt: nextActivity,
+        expiresAt,
+      },
+    });
+
+    return { expiresAt };
+  }
+
+  async logout(token: string) {
+    const session = await this.findActiveSessionByToken(token);
+    await prisma.zkidSession.update({
+      where: { id: session.id },
+      data: {
+        revokedAt: new Date(),
+        auditEvents: {
+          create: {
+            identityId: session.identityId,
+            eventType: "SESSION_LOGOUT",
+            status: "REVOKED",
+            challengeId: session.challengeId,
+          },
+        },
+      },
+    });
+    return { revoked: true };
+  }
+
+  private async findActiveSessionByToken(token: string) {
+    if (!token.startsWith(ZKID_TOKEN_PREFIX)) throw new AppError("Invalid ZKID session token", 401);
+
+    const session = await prisma.zkidSession.findUnique({
+      where: { sessionTokenHash: hashValue(token) },
+    });
+    if (!session || session.revokedAt) throw new AppError("Invalid ZKID session token", 401);
+    if (session.expiresAt.getTime() < Date.now()) throw new AppError("ZKID session expired", 401);
+    return session;
+  }
+
+  private async auditEnrollmentFailure(input: EnrollmentSubmitInput, reason: string) {
+    await prisma.zkidProofAuditEvent.create({
+      data: {
+        eventType: "ENROLLMENT_PROOF_VERIFIED",
+        status: "REJECTED",
+        challengeId: input.challengeId,
+        proofHash: hashValue(input.proof),
+        publicSignalsHash: hashValue(input.publicSignals),
+        reason,
+      },
+    });
+  }
+
+  private async auditSessionFailure(
+    sessionId: string,
+    identityId: string,
+    input: SessionVerifyInput,
+    reason: string
+  ) {
+    await prisma.zkidProofAuditEvent.create({
+      data: {
+        identityId,
+        sessionId,
+        eventType: "SESSION_PROOF_VERIFIED",
+        status: "REJECTED",
+        challengeId: input.challengeId,
+        proofHash: hashValue(input.proof),
+        publicSignalsHash: hashValue(input.publicSignals),
+        reason,
+      },
+    });
+  }
+}
+
+export const zkidService = new ZkidService();

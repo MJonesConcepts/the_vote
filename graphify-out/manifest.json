@@ -10,8 +10,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\package.json": {
-    "mtime": 1780164193.8097944,
-    "ast_hash": "929c65bc9635b8e52d89b3b9d0d8edcb",
+    "mtime": 1780172940.5643673,
+    "ast_hash": "cf6ac8552f303743ffba80ccc4050836",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\prisma-keys.js": {
@@ -2200,18 +2200,18 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780167883.55435,
+    "mtime": 1780173084.7737484,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\ZKID_TELECOM_IMPLEMENTATION_CHECKLIST.md": {
-    "mtime": 1780164220.808946,
-    "ast_hash": "f710e1c132993a1b42faef9c7ac9ad08",
+    "mtime": 1780173067.2073977,
+    "ast_hash": "7e2431085420e9d2644bc34b1d383552",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\controllers\\zkid.controller.ts": {
-    "mtime": 1780162414.1773567,
-    "ast_hash": "dd2548a059c7069fb3a608d53464bb44",
+    "mtime": 1780172940.2657466,
+    "ast_hash": "b472cd3f3d7584cd3f1f6cdfe20396b1",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\routes\\zkid.routes.ts": {
@@ -2305,7 +2305,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\scripts\\check-zkid-validation.ts": {
-    "mtime": 1780164193.9210215,
+    "mtime": 1780172940.3690245,
     "ast_hash": "3908e73496d6a633c675658fb28098af",
     "semantic_hash": ""
   },
@@ -2327,6 +2327,16 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\prisma\\migrations\\20260129_add_drafts\\migration.sql": {
     "mtime": 1780167783.6973598,
     "ast_hash": "d9abe4cae0f5171b196411b32c0fd2a0",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\scripts\\check-zkid-flow.ts": {
+    "mtime": 1780172998.4814196,
+    "ast_hash": "860a1adc4ca8fc5bfbfaac22c2c2ae81",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\services\\zkid.service.ts": {
+    "mtime": 1780172940.162177,
+    "ast_hash": "4cfcca7a8477c7906fb3496240d95d83",
     "semantic_hash": ""
   }
 }

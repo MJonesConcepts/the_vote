@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import config from "../config/index.js";
-import { ApiResponse } from "../utils/helpers.js";
+import { zkidService } from "../services/zkid.service.js";
+import { ApiResponse, AppError } from "../utils/helpers.js";
 
 const disabled = {
   enabled: false,
@@ -16,102 +17,79 @@ function requireZkidEnabled(res: Response) {
 export const zkidController = {
   async status(_req: Request, res: Response, next: NextFunction) {
     try {
-      res.json(
-        ApiResponse.success({
-          enabled: config.zkid.enabled,
-          enrollmentRequired: config.zkid.enrollmentRequired,
-          allowPasswordFallback: config.zkid.allowPasswordFallback,
-          sessionTtlSeconds: config.zkid.sessionTtlSeconds,
-          mobileEnrollmentRequired: true,
-          supportedPlatforms: ["android", "ios"],
-        })
-      );
+      res.json(ApiResponse.success(zkidService.getStatus()));
     } catch (error) {
       next(error);
     }
   },
 
-  async enrollmentChallenge(_req: Request, res: Response, next: NextFunction) {
+  async enrollmentChallenge(req: Request, res: Response, next: NextFunction) {
     try {
       if (!requireZkidEnabled(res)) return;
-      res.status(501).json(
-        ApiResponse.success(
-          { implemented: false },
-          "ZKID enrollment challenge is not implemented yet"
-        )
-      );
+      const challenge = await zkidService.createEnrollmentChallenge(req.body);
+      res.status(201).json(ApiResponse.success(challenge, "ZKID enrollment challenge issued"));
     } catch (error) {
       next(error);
     }
   },
 
-  async enrollmentSubmit(_req: Request, res: Response, next: NextFunction) {
+  async enrollmentSubmit(req: Request, res: Response, next: NextFunction) {
     try {
       if (!requireZkidEnabled(res)) return;
-      res.status(501).json(
-        ApiResponse.success(
-          { implemented: false },
-          "ZKID enrollment submission is not implemented yet"
-        )
-      );
+      const identity = await zkidService.submitEnrollment(req.body);
+      res.status(201).json(ApiResponse.success(identity, "ZKID enrollment accepted"));
     } catch (error) {
       next(error);
     }
   },
 
-  async sessionChallenge(_req: Request, res: Response, next: NextFunction) {
+  async sessionChallenge(req: Request, res: Response, next: NextFunction) {
     try {
       if (!requireZkidEnabled(res)) return;
-      res.status(501).json(
-        ApiResponse.success(
-          { implemented: false },
-          "ZKID session challenge is not implemented yet"
-        )
-      );
+      const challenge = await zkidService.createSessionChallenge(req.body.nullifier);
+      res.status(201).json(ApiResponse.success(challenge, "ZKID session challenge issued"));
     } catch (error) {
       next(error);
     }
   },
 
-  async sessionVerify(_req: Request, res: Response, next: NextFunction) {
+  async sessionVerify(req: Request, res: Response, next: NextFunction) {
     try {
       if (!requireZkidEnabled(res)) return;
-      res.status(501).json(
-        ApiResponse.success(
-          { implemented: false },
-          "ZKID session verification is not implemented yet"
-        )
-      );
+      const session = await zkidService.verifySession(req.body);
+      res.json(ApiResponse.success(session, "ZKID session verified"));
     } catch (error) {
       next(error);
     }
   },
 
-  async activity(_req: Request, res: Response, next: NextFunction) {
+  async activity(req: Request, res: Response, next: NextFunction) {
     try {
       if (!requireZkidEnabled(res)) return;
-      res.status(501).json(
-        ApiResponse.success(
-          { implemented: false },
-          "ZKID session activity tracking is not implemented yet"
-        )
-      );
+      const token = readBearerToken(req);
+      const result = await zkidService.recordActivity(token, req.body.lastActivityAt);
+      res.json(ApiResponse.success(result, "ZKID session activity recorded"));
     } catch (error) {
       next(error);
     }
   },
 
-  async logout(_req: Request, res: Response, next: NextFunction) {
+  async logout(req: Request, res: Response, next: NextFunction) {
     try {
       if (!requireZkidEnabled(res)) return;
-      res.status(501).json(
-        ApiResponse.success(
-          { implemented: false },
-          "ZKID logout is not implemented yet"
-        )
-      );
+      const token = readBearerToken(req);
+      const result = await zkidService.logout(token);
+      res.json(ApiResponse.success(result, "ZKID session logged out"));
     } catch (error) {
       next(error);
     }
   },
 };
+
+function readBearerToken(req: Request) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    throw new AppError("ZKID session token is required", 401);
+  }
+  return authHeader.slice("Bearer ".length).trim();
+}
