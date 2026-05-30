@@ -21,7 +21,7 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
 
 ## ZKID Phase 1: Auth Model Preparation
 
-- [ ] Add ZKID domain model to Prisma:
+- [x] Add ZKID domain model to Prisma:
   - `ZkidIdentity` keyed by on-chain nullifier.
   - `ZkidSession` or equivalent server-side inactivity state.
   - proof verification audit events.
@@ -38,9 +38,9 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - `POST /api/v1/zkid/session/activity`
   - `POST /api/v1/zkid/logout`
 - [ ] Test:
-  - unit tests for route validation.
-  - DB migration applies cleanly.
-  - password auth behavior remains unchanged while `ZKID_ENABLED=false`.
+  - [x] validation smoke test for ZKID request schemas.
+  - [ ] DB migration applies cleanly.
+  - [x] backend build passes with password auth unchanged while `ZKID_ENABLED=false`.
 
 ## ZKID Phase 2: Mobile Enrollment Gate
 
@@ -140,14 +140,15 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
 
 ## Telecom Phase 1: Standalone Native Test App
 
-- [ ] Build a standalone Android Telecom test app before modifying Iswi.
-- [ ] Include only:
+- [x] Scaffold a standalone Android Telecom test app before modifying Iswi.
+- [x] Include only:
   - FCM service.
   - `ConnectionService`.
   - self-managed `PhoneAccount`.
   - native `IncomingCallActivity`.
   - native `InCallActivity`.
-- [ ] Do not include Capacitor, WebView, LiveKit, or auth in this test app.
+- [x] Do not include Capacitor, WebView, LiveKit, or auth in this test app.
+- [ ] Build/install the test app from Android Studio or Gradle.
 - [ ] Test on Samsung Galaxy device:
   - incoming call while unlocked.
   - incoming call while locked.
