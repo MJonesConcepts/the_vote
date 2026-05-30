@@ -1,0 +1,31 @@
+format_version: "13"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: android
+
+workflows:
+  run_tests:
+    steps:
+      - activate-ssh-key@4: {}
+      - git-clone@8: {}
+      - restore-gradle-cache@3: {}
+      - script@1:
+          title: Install Capacitor dependencies
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+
+                cd "$BITRISE_SOURCE_DIR/frontend"
+                node --version
+                npm --version
+                npm ci
+                npx cap sync android
+      - install-missing-android-tools@3:
+          inputs:
+            - gradlew_path: "$BITRISE_SOURCE_DIR/frontend/android/gradlew"
+      - android-unit-test@1:
+          inputs:
+            - project_location: "$BITRISE_SOURCE_DIR/frontend/android"
+      - save-gradle-cache@1: {}
+      - deploy-to-bitrise-io@2:
+          is_always_run: true

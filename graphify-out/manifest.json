@@ -2200,7 +2200,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780179487.036724,
+    "mtime": 1780179838.9311686,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2662,6 +2662,11 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\apps_e9c4fa28-6c6a-45b9-aa25-68b7584ae356_822f7301-77eb-4951-ba98-0a58cd58ef14-full.txt": {
     "mtime": 1780179346.1624472,
     "ast_hash": "ebc3b61d875be9b929c4a212133c176d",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\bitrise.yml": {
+    "mtime": 1780179833.2655482,
+    "ast_hash": "f26fac4ea5f6f9d07b73e9b0a86bd0dc",
     "semantic_hash": ""
   }
 }
