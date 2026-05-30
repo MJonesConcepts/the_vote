@@ -50,6 +50,7 @@ entities.json
 
 # Local session/dev files
 local-dumps/
+apps_*-full.txt
 knowledge_graph.sqlite3
 knowledge_graph.sqlite3-shm
 knowledge_graph.sqlite3-wal
