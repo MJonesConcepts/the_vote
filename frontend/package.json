@@ -7,11 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "cap:sync": "cap sync",
+    "cap:android": "cap run android",
+    "cap:ios": "cap run ios",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri:build:signed": "APPIMAGE_EXTRACT_AND_RUN=1 PATH=$HOME/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin TAURI_SIGNING_PRIVATE_KEY_PATH=./src-tauri/keys/iswi_pw.key TAURI_SIGNING_PRIVATE_KEY_PASSWORD=Jan272005 npx tauri build"
   },
   "dependencies": {
+    "@capacitor/core": "^8.3.4",
+    "@capacitor/device": "^8.0.2",
     "@ducanh2912/next-pwa": "^10.2.9",
     "@livekit/components-react": "1.1.1",
     "@livekit/components-styles": "0.2.0",
@@ -73,6 +78,9 @@
     "zustand": "^5.0.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/cli": "^8.3.4",
+    "@capacitor/ios": "^8.3.4",
     "@tauri-apps/cli": "^2.0.0",
     "@types/node": "^22.9.0",
     "@types/react": "^18.3.12",

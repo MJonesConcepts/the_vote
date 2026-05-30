@@ -18,6 +18,11 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - Do not rely on desktop, browser-only, or emulator enrollment.
 - [x] Create a mobile architecture decision record covering Capacitor vs React Native vs Tauri.
 - [ ] Test: build a minimal Android and iOS shell that opens the existing app and can call one native plugin method.
+  - [x] Capacitor Android/iOS shell projects scaffolded.
+  - [x] Shell can load the existing Next app via `CAPACITOR_SERVER_URL`.
+  - [x] Web runtime calls native `Device.getInfo()` through Capacitor and exposes `window.__iswiMobileShell`.
+  - [ ] Android debug build/run on physical device. Blocked locally until Java/JDK or Android Studio is installed and `JAVA_HOME` is set.
+  - [ ] iOS debug build/run on physical device with Xcode.
 
 ## ZKID Phase 1: Auth Model Preparation
 
