@@ -226,7 +226,12 @@ export default function PrimersPage() {
             className="animate-fade-in"
             style={{ animationDelay: `${index * 0.05}s` }}
           >
-            <PrimerCard primer={item} />
+            <PrimerCard
+              primer={item}
+              onUpdate={(updated) =>
+                setItems((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+              }
+            />
           </div>
         ))}
 
