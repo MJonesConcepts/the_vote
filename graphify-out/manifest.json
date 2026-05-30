@@ -2200,13 +2200,13 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780173084.7737484,
+    "mtime": 1780173460.3174486,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\ZKID_TELECOM_IMPLEMENTATION_CHECKLIST.md": {
-    "mtime": 1780173067.2073977,
-    "ast_hash": "7e2431085420e9d2644bc34b1d383552",
+    "mtime": 1780173297.5356734,
+    "ast_hash": "50e59030b89e56d02c2846f17afd31a4",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\controllers\\zkid.controller.ts": {
@@ -2220,13 +2220,13 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\ZkidEnrollmentGate.tsx": {
-    "mtime": 1780162522.6273615,
-    "ast_hash": "37ff21b8528628fb551fbc64acbbd5e0",
+    "mtime": 1780173297.33489,
+    "ast_hash": "169fa9b4d6c310407878490b48c14a21",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\zkid.ts": {
-    "mtime": 1780162522.5106885,
-    "ast_hash": "8979139402b54833f3419b90cac4f303",
+    "mtime": 1780173297.2474625,
+    "ast_hash": "8c7089ae31b251be19e1cd5f4fed89d0",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\build.gradle": {
@@ -2337,6 +2337,11 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\services\\zkid.service.ts": {
     "mtime": 1780172940.162177,
     "ast_hash": "4cfcca7a8477c7906fb3496240d95d83",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\ZKID_NATIVE_BRIDGE_CONTRACT.md": {
+    "mtime": 1780173297.4349375,
+    "ast_hash": "350cf1bb846013617864a406125d8505",
     "semantic_hash": ""
   }
 }

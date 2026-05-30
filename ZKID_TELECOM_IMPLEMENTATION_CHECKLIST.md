@@ -57,8 +57,9 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - camera availability.
   - biometric availability and enrollment.
   - minimum OS: Android 10+, iOS 14+.
+- [x] Define the native bridge capability contract for Android/iOS.
 - [x] Block enrollment on desktop/web when ZKID is enabled; native Android/iOS capability checks still need implementation.
-- [ ] Add clear UX explaining why mobile hardware is required.
+- [x] Add clear UX explaining why mobile hardware is required.
 - [ ] Test:
   - physical Android pass.
   - physical iOS pass.

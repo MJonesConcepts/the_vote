@@ -4,22 +4,41 @@ import { useEffect, useState } from "react";
 import { ShieldCheck, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui";
 import { ENABLE_ZKID } from "@/lib/flags";
-import { getZkidCapabilityStatus, type ZkidCapabilityStatus } from "@/lib/zkid";
+import {
+  fetchZkidStatus,
+  getZkidCapabilityStatus,
+  type ZkidBackendStatus,
+  type ZkidCapabilityStatus,
+} from "@/lib/zkid";
 
 type ZkidEnrollmentGateProps = {
   onReadyChange?: (ready: boolean) => void;
 };
 
 export default function ZkidEnrollmentGate({ onReadyChange }: ZkidEnrollmentGateProps) {
+  const [backendStatus, setBackendStatus] = useState<ZkidBackendStatus | null>(null);
   const [status, setStatus] = useState<ZkidCapabilityStatus | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const checkReadiness = async () => {
     setLoading(true);
+    setError(null);
     try {
+      const zkidStatus = await fetchZkidStatus();
+      setBackendStatus(zkidStatus.data);
+
+      if (!zkidStatus.data.enabled || !zkidStatus.data.enrollmentRequired) {
+        onReadyChange?.(true);
+        return;
+      }
+
       const nextStatus = await getZkidCapabilityStatus();
       setStatus(nextStatus);
       onReadyChange?.(nextStatus.supported);
+    } catch {
+      setError("Unable to check ZKID readiness.");
+      onReadyChange?.(false);
     } finally {
       setLoading(false);
     }
@@ -36,7 +55,11 @@ export default function ZkidEnrollmentGate({ onReadyChange }: ZkidEnrollmentGate
 
   if (!ENABLE_ZKID) return null;
 
+  const enrollmentRequired = Boolean(backendStatus?.enabled && backendStatus.enrollmentRequired);
   const ready = Boolean(status?.supported);
+  const backendAllowsSignup = backendStatus ? !backendStatus.enabled || !backendStatus.enrollmentRequired : false;
+
+  if (backendAllowsSignup) return null;
 
   return (
     <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
@@ -47,12 +70,12 @@ export default function ZkidEnrollmentGate({ onReadyChange }: ZkidEnrollmentGate
         <div className="min-w-0">
           <p className="font-semibold text-foreground">ZKID mobile enrollment</p>
           <p className="text-sm text-muted-foreground mt-1">
-            Signup requires the Iswi mobile app on a physical Android or iOS device with camera and biometrics.
+            Signup requires the Iswi mobile app on a physical Android or iOS device with camera, biometrics, and device attestation.
           </p>
         </div>
       </div>
 
-      {status ? (
+      {enrollmentRequired && status ? (
         <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
           <ReadinessItem label="Physical device" ok={status.isPhysicalDevice} />
           <ReadinessItem label="Camera" ok={status.hasCamera} />
@@ -62,6 +85,8 @@ export default function ZkidEnrollmentGate({ onReadyChange }: ZkidEnrollmentGate
           <ReadinessItem label={status.platform ? status.platform.toUpperCase() : "Mobile app"} ok={ready} />
         </div>
       ) : null}
+
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       {!ready && status?.reason ? (
         <p className="text-sm text-destructive">{status.reason}</p>

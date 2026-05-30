@@ -13,6 +13,16 @@ export type ZkidCapabilityStatus = {
   reason?: string;
 };
 
+export type ZkidBackendStatus = {
+  enabled: boolean;
+  enrollmentRequired: boolean;
+  allowPasswordFallback: boolean;
+  sessionTtlSeconds: number;
+  mobileEnrollmentRequired: boolean;
+  supportedPlatforms: ZkidPlatform[];
+  proofVerification?: "placeholder" | "enabled";
+};
+
 export type ZkidNativeBridge = {
   getCapabilityStatus?: () => ZkidCapabilityStatus | string | Promise<ZkidCapabilityStatus | string>;
 };
@@ -52,12 +62,5 @@ export async function getZkidCapabilityStatus(): Promise<ZkidCapabilityStatus> {
 export async function fetchZkidStatus() {
   const response = await fetch(`${API_URL}/zkid/status`);
   if (!response.ok) throw new Error("Unable to load ZKID status");
-  return (await response.json()) as ApiResponse<{
-    enabled: boolean;
-    enrollmentRequired: boolean;
-    allowPasswordFallback: boolean;
-    sessionTtlSeconds: number;
-    mobileEnrollmentRequired: boolean;
-    supportedPlatforms: ZkidPlatform[];
-  }>;
+  return (await response.json()) as ApiResponse<ZkidBackendStatus>;
 }
