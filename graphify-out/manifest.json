@@ -10,8 +10,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\package.json": {
-    "mtime": 1779083266.589161,
-    "ast_hash": "e1c5c4272a6ca386c7ad854fee2ded07",
+    "mtime": 1780164193.8097944,
+    "ast_hash": "929c65bc9635b8e52d89b3b9d0d8edcb",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\prisma-keys.js": {
@@ -490,8 +490,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\blockchain-node\\src\\server.js": {
-    "mtime": 1778135120.3358452,
-    "ast_hash": "213e1190f396fe9c86a9d20bf4678d4b",
+    "mtime": 1780164745.8096378,
+    "ast_hash": "9c4d1555107de08d6d84df9f2cb4f708",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\chain-explorer\\.eslintrc.json": {
@@ -2200,13 +2200,13 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780162593.5611575,
+    "mtime": 1780164804.0276322,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\ZKID_TELECOM_IMPLEMENTATION_CHECKLIST.md": {
-    "mtime": 1780162522.8614967,
-    "ast_hash": "e5f031d120e1ce8b402a44700db76e95",
+    "mtime": 1780164220.808946,
+    "ast_hash": "f710e1c132993a1b42faef9c7ac9ad08",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\controllers\\zkid.controller.ts": {
@@ -2219,16 +2219,6 @@
     "ast_hash": "8c15645836a17882520e32188040600a",
     "semantic_hash": ""
   },
-  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\sw.js": {
-    "mtime": 1780162578.4696715,
-    "ast_hash": "2c9dfb1fb2cd6055378304760651c189",
-    "semantic_hash": ""
-  },
-  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\workbox-be70015f.js": {
-    "mtime": 1780162578.4696715,
-    "ast_hash": "83c2bcd9473b60291c342cd65be8e55f",
-    "semantic_hash": ""
-  },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\ZkidEnrollmentGate.tsx": {
     "mtime": 1780162522.6273615,
     "ast_hash": "37ff21b8528628fb551fbc64acbbd5e0",
@@ -2237,6 +2227,101 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\zkid.ts": {
     "mtime": 1780162522.5106885,
     "ast_hash": "8979139402b54833f3419b90cac4f303",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\build.gradle": {
+    "mtime": 1780163720.9526463,
+    "ast_hash": "09a2951f7074504c3cfc8caa56a6663f",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\settings.gradle": {
+    "mtime": 1780163720.8498561,
+    "ast_hash": "fe835d809763121e42ef28fbc8de86a2",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\build.gradle": {
+    "mtime": 1780163721.1243722,
+    "ast_hash": "7149db1029906779e77a562399d4f163",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\BaseCallActivity.java": {
+    "mtime": 1780163721.8525784,
+    "ast_hash": "c530a188d1d4ba7d05bbd15ba33d65cb",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\CallState.java": {
+    "mtime": 1780163721.6260128,
+    "ast_hash": "c98cda9b850d5bb54d43d551d1c2f83d",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\InCallActivity.java": {
+    "mtime": 1780163721.9426315,
+    "ast_hash": "a2764f29c2e2117f73644c24bdeb3714",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\IncomingCallActivity.java": {
+    "mtime": 1780163750.4533224,
+    "ast_hash": "6e92a87834dd81229154df77449bf719",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\IncomingCallLauncher.java": {
+    "mtime": 1780163750.6535573,
+    "ast_hash": "5d44594777e0af0c526010802f42ddae",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\MainActivity.java": {
+    "mtime": 1780163750.5442407,
+    "ast_hash": "fc4f1dc31e3dd33c1b214153f05d242d",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\PhoneAccountRegistrar.java": {
+    "mtime": 1780163750.3558376,
+    "ast_hash": "131815b4add5645c60480e4c2c4e5b58",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\TestConnection.java": {
+    "mtime": 1780163722.260075,
+    "ast_hash": "1debcf66b71743b26f0bec72e697ca50",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\TestFcmService.java": {
+    "mtime": 1780163750.7625823,
+    "ast_hash": "5d204c159664f9fe671aa468c189bb57",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\app\\src\\main\\java\\co\\za\\iswi\\telecomtest\\VoiceConnectionService.java": {
+    "mtime": 1780163750.8586705,
+    "ast_hash": "8ca29e0cb6808be47baa6ae659f658b0",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\telecom-test-android\\README.md": {
+    "mtime": 1780163720.745873,
+    "ast_hash": "9a82a5ae4d0de9220ae3ea1d67239bb4",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\prisma\\migrations\\20260530_add_zkid_identity\\migration.sql": {
+    "mtime": 1780164088.8297465,
+    "ast_hash": "5ef98ce8f59739109cd15924c6c2d435",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\scripts\\check-zkid-validation.ts": {
+    "mtime": 1780164193.9210215,
+    "ast_hash": "3908e73496d6a633c675658fb28098af",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\local-dev-info.ps1": {
+    "mtime": 1780164736.010841,
+    "ast_hash": "a8dd2d3615cf78895181d61576239813",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\docker-compose.local.yml": {
+    "mtime": 1780164735.5429418,
+    "ast_hash": "e54043cfc8cea19ab841876cc6ed992f",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\LOCAL_DEVELOPMENT.md": {
+    "mtime": 1780164783.093888,
+    "ast_hash": "16205bc305569c0900e7badd8ea1e2e2",
     "semantic_hash": ""
   }
 }
