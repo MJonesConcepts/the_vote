@@ -110,6 +110,54 @@ export const resendVerificationSchema = z.object({
   }),
 });
 
+const zkidHex = z
+  .string()
+  .regex(/^0x[a-fA-F0-9]+$/, 'Expected a 0x-prefixed hex value')
+  .min(10)
+  .max(4096);
+
+export const zkidEnrollmentChallengeSchema = z.object({
+  body: z.object({
+    deviceAttestation: z.string().min(10).max(10000),
+    platform: z.enum(['android', 'ios']),
+  }),
+});
+
+export const zkidEnrollmentSubmitSchema = z.object({
+  body: z.object({
+    nullifier: zkidHex,
+    commitment: zkidHex,
+    proof: z.unknown(),
+    publicSignals: z.array(z.string()).min(1),
+    nationality: z.string().length(2),
+    region: z.string().min(1).max(120),
+    helperData: zkidHex,
+    challengeId: z.string().min(1).max(120),
+  }),
+});
+
+export const zkidSessionChallengeSchema = z.object({
+  body: z.object({
+    nullifier: zkidHex,
+  }),
+});
+
+export const zkidSessionVerifySchema = z.object({
+  body: z.object({
+    nullifier: zkidHex,
+    proof: z.unknown(),
+    publicSignals: z.array(z.string()).min(1),
+    challengeId: z.string().min(1).max(120),
+    timestamp: z.number().int().positive(),
+  }),
+});
+
+export const zkidActivitySchema = z.object({
+  body: z.object({
+    lastActivityAt: z.number().int().positive(),
+  }),
+});
+
 // Post schemas
 export const createPostSchema = z.object({
   body: z.object({

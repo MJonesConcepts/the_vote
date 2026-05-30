@@ -83,6 +83,14 @@ export const config = {
   // CORS
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
 
+  // ZKID
+  zkid: {
+    enabled: (process.env.ZKID_ENABLED || '').toLowerCase() === 'true',
+    enrollmentRequired: (process.env.ZKID_ENROLLMENT_REQUIRED || '').toLowerCase() === 'true',
+    allowPasswordFallback: (process.env.ZKID_ALLOW_PASSWORD_FALLBACK || '').toLowerCase() === 'true',
+    sessionTtlSeconds: parseInt(process.env.ZKID_SESSION_TTL_SECONDS || '900', 10),
+  },
+
   // Stories
   storyExpirationHours: 24,
 

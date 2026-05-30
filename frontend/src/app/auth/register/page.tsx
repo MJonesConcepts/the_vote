@@ -8,7 +8,9 @@ import { Mail, Lock, User, AtSign, Eye, EyeOff, Camera } from 'lucide-react';
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { useAuthStore } from '@/store/auth';
 import { ApiError } from '@/lib/api';
+import { ENABLE_ZKID } from '@/lib/flags';
 import { TermsModal } from '@/components/auth/TermsModal';
+import ZkidEnrollmentGate from '@/components/auth/ZkidEnrollmentGate';
 
 const PENDING_AVATAR_KEY = 'iswi_pending_avatar';
 const PENDING_AVATAR_TYPE_KEY = 'iswi_pending_avatar_type';
@@ -70,6 +72,7 @@ export default function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [zkidReady, setZkidReady] = useState(!ENABLE_ZKID);
 
   useEffect(() => {
     try {
@@ -139,6 +142,10 @@ export default function RegisterPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (ENABLE_ZKID && !zkidReady) {
+      setError('ZKID enrollment requires a ready physical mobile device.');
+      return;
+    }
     if (validateFields()) setShowTerms(true);
   };
 
@@ -226,6 +233,8 @@ export default function RegisterPage() {
                 )}
               </div>
             )}
+
+            <ZkidEnrollmentGate onReadyChange={setZkidReady} />
 
             {/* Avatar Upload */}
             <div className="flex flex-col items-center gap-3 py-4">
