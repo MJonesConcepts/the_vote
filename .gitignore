@@ -10,6 +10,7 @@ blockchain-node/data/
 dist/
 iswi-node/dist/
 iswi-desktop/dist/
+frontend/src-tauri/target/
 
 # Electron build artifacts
 *.blockmap
