@@ -150,7 +150,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
     try {
       const url = new URL(repostUrl);
       const parts = url.pathname.split('/').filter(Boolean);
-      const type = parts[0] as 'posts' | 'primers' | 'propositions' | 'the-floor' | undefined;
+      const type = parts[0] as 'posts' | 'primers' | 'propositions' | 'the-floor' | 'communities' | undefined;
       const id = parts[1];
       const maybeVideoId = parts[2];
       if (!type || !id) return;

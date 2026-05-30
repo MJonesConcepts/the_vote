@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import PropositionDetailClient from './PropositionDetailClient';
+import { shouldSkipLocalServerFetch } from '@/lib/serverFetch';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.iswi.co.za/api/v1';
 
@@ -7,7 +8,9 @@ export async function generateMetadata(
   { params }: { params: { id: string } }
 ): Promise<Metadata> {
   try {
-    const res  = await fetch(`${API}/propositions/${params.id}`, { next: { revalidate: 1800 } });
+    const url = `${API}/propositions/${params.id}`;
+    if (shouldSkipLocalServerFetch(url)) return { title: 'Proposition | Iswi' };
+    const res  = await fetch(url, { next: { revalidate: 1800 } });
     if (!res.ok) throw new Error();
     const json = await res.json();
     const prop = json.data ?? json;
@@ -43,7 +46,9 @@ export async function generateMetadata(
 export default async function PropositionDetailPage({ params }: { params: { id: string } }) {
   let jsonLd = null;
   try {
-    const res  = await fetch(`${API}/propositions/${params.id}`, { next: { revalidate: 1800 } });
+    const url = `${API}/propositions/${params.id}`;
+    if (!shouldSkipLocalServerFetch(url)) {
+    const res  = await fetch(url, { next: { revalidate: 1800 } });
     if (res.ok) {
       const json = await res.json();
       const prop = json.data ?? json;
@@ -70,6 +75,7 @@ export default async function PropositionDetailPage({ params }: { params: { id: 
           url: 'https://home.iswi.co.za',
         },
       };
+    }
     }
   } catch { /* non-critical */ }
 

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import ProfileClient from './ProfileClient';
+import { shouldSkipLocalServerFetch } from '@/lib/serverFetch';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.iswi.co.za/api/v1';
 
@@ -7,7 +8,9 @@ export async function generateMetadata(
   { params }: { params: { username: string } }
 ): Promise<Metadata> {
   try {
-    const res  = await fetch(`${API}/users/username/${params.username}`, { next: { revalidate: 3600 } });
+    const url = `${API}/users/username/${params.username}`;
+    if (shouldSkipLocalServerFetch(url)) return { title: `@${params.username} | Iswi` };
+    const res  = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error();
     const json = await res.json();
     const user = json.data ?? json;

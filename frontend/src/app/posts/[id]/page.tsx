@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import PostDetailClient from './PostDetailClient';
+import { shouldSkipLocalServerFetch } from '@/lib/serverFetch';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.iswi.co.za/api/v1';
 
@@ -7,7 +8,9 @@ export async function generateMetadata(
   { params }: { params: { id: string } }
 ): Promise<Metadata> {
   try {
-    const res  = await fetch(`${API}/posts/${params.id}`, { next: { revalidate: 3600 } });
+    const url = `${API}/posts/${params.id}`;
+    if (shouldSkipLocalServerFetch(url)) return { title: 'Post | Iswi' };
+    const res  = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error();
     const json = await res.json();
     const post = json.data ?? json;
@@ -46,7 +49,9 @@ export async function generateMetadata(
 export default async function PostDetailPage({ params }: { params: { id: string } }) {
   let jsonLd = null;
   try {
-    const res  = await fetch(`${API}/posts/${params.id}`, { next: { revalidate: 3600 } });
+    const url = `${API}/posts/${params.id}`;
+    if (!shouldSkipLocalServerFetch(url)) {
+    const res  = await fetch(url, { next: { revalidate: 3600 } });
     if (res.ok) {
       const json = await res.json();
       const post = json.data ?? json;
@@ -69,6 +74,7 @@ export default async function PostDetailPage({ params }: { params: { id: string 
         image: post.coverImage ?? 'https://home.iswi.co.za/share/iswi-og.png',
         mainEntityOfPage: { '@type': 'WebPage', '@id': `https://home.iswi.co.za/posts/${params.id}` },
       };
+    }
     }
   } catch { /* non-critical */ }
 

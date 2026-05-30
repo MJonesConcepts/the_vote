@@ -1,9 +1,11 @@
 import { MetadataRoute } from 'next';
+import { shouldSkipLocalServerFetch } from '@/lib/serverFetch';
 
 const BASE     = 'https://home.iswi.co.za';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.iswi.co.za/api/v1';
 
 async function fetchJson(url: string) {
+  if (shouldSkipLocalServerFetch(url)) return null;
   try {
     const res = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) return null;

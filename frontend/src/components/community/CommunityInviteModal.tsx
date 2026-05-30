@@ -52,7 +52,7 @@ export default function CommunityInviteModal({ communityId, communityName, open,
     if (selected.size === 0) return;
     setSending(true);
     try {
-      const res = await communities.inviteUsers(communityId, [...selected]);
+      const res = await communities.inviteUsers(communityId, Array.from(selected));
       showToast(`${res.data.invited} invite${res.data.invited !== 1 ? 's' : ''} sent`);
       onClose();
     } catch {

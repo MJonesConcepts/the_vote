@@ -141,7 +141,7 @@ export default function AssociatesPage() {
       setPendingUserId(targetId);
       await users.sendAssociateRequest(targetId);
       showToast('Associate request sent');
-      setSentRequestIds(prev => new Set([...prev, targetId]));
+      setSentRequestIds(prev => new Set([...Array.from(prev), targetId]));
     } catch (error) {
       console.error('Failed to send associate request:', error);
       showToast('Unable to send associate request');
