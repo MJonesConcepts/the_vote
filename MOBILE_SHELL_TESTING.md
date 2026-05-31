@@ -83,6 +83,18 @@ The `run_tests` workflow builds and deploys a debug APK named:
 iswi-debug.apk
 ```
 
+To serve the APK from the local HTTPS frontend, place it here:
+
+```text
+frontend/public/downloads/iswi-debug.apk
+```
+
+Then open this page on the Android phone:
+
+```text
+https://10.0.0.28:3000/android-download
+```
+
 For an APK that opens the app on a physical device, set this Bitrise env var before running the workflow:
 
 ```text
