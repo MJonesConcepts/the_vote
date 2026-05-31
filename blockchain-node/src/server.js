@@ -380,6 +380,7 @@ const server = USE_HTTPS
 
 server.listen(PORT, HOST, () => {
   console.log(`\n🔗 Iswi Blockchain Node v2`);
+  console.log(`   Scheme  : ${USE_HTTPS ? 'https' : 'http'}`);
   console.log(`   Port    : ${PORT}`);
   console.log(`   DB      : ${DB_PATH}`);
   console.log(`   Chain   : ${db.prepare('SELECT COUNT(*) as n FROM blocks').get().n} blocks`);

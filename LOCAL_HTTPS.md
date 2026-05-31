@@ -60,12 +60,17 @@ npm run dev
 ## 5. Start Blockchain Over HTTPS
 
 ```powershell
-cd D:\SSDOffload\Downloads\Iswi\iswi\blockchain-node
-$env:SSL_CERT_PATH="D:\SSDOffload\Downloads\Iswi\iswi\dev-certs\local-dev.pem"
-$env:SSL_KEY_PATH="D:\SSDOffload\Downloads\Iswi\iswi\dev-certs\local-dev-key.pem"
-$env:BLOCKCHAIN_PORT="4445"
-$env:API_URL="https://10.0.0.28:3001/api/v1"
-npm run dev
+cd D:\SSDOffload\Downloads\Iswi\iswi
+docker compose -f docker-compose.local.yml up -d --force-recreate blockchain
+```
+
+Use the Docker blockchain for local development. It uses the restored `iswi-blockchain-data` volume. Running `npm run dev` inside `blockchain-node/` uses `blockchain-node/data/chain.db`, which may be an older or tiny local chain.
+
+Verify the restored HTTPS chain:
+
+```powershell
+Invoke-WebRequest https://localhost:4445/verify -UseBasicParsing
+Invoke-WebRequest https://localhost:4445/stats -UseBasicParsing
 ```
 
 ## 6. Start Frontend Over HTTPS

@@ -1,16 +1,16 @@
 # Graph Report - iswi  (2026-05-31)
 
 ## Corpus Check
-- 389 files · ~659,014 words
+- 389 files · ~659,146 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2557 nodes · 4873 edges · 190 communities (152 shown, 38 thin omitted)
+- 2557 nodes · 4873 edges · 190 communities (151 shown, 39 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `109aa955`
+- Built from commit: `b278cb82`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -195,7 +195,7 @@
 - `CommunityPage()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/communities/[id]/page.tsx → frontend/src/store/auth.ts
 
-## Communities (190 total, 38 thin omitted)
+## Communities (190 total, 39 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.09
@@ -215,7 +215,7 @@ Nodes (21): HomePage(), AuthLayout(), AppLayout(), CENTER_NAV, CommunityLayout()
 
 ### Community 5 - "Community 5"
 Cohesion: 0.06
-Nodes (26): cacheHelpers, CallPayload, getApp(), sendCallInvitePush(), MessagingService, AuthRequest, AuthResponse, Category (+18 more)
+Nodes (27): cacheHelpers, CallPayload, getApp(), sendCallInvitePush(), MessagingService, AuthRequest, AuthResponse, Category (+19 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.06
@@ -226,8 +226,8 @@ Cohesion: 0.06
 Nodes (40): useIsMobile(), Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay(), SheetTitle() (+32 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.11
-Nodes (16): errorHandler(), notFound(), app, limiter, sslCertPath, sslKeyPath, startServer(), useHttps (+8 more)
+Cohesion: 0.19
+Nodes (10): errorHandler(), notFound(), app, limiter, sslCertPath, sslKeyPath, startServer(), useHttps (+2 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.09
@@ -262,8 +262,8 @@ Cohesion: 0.06
 Nodes (23): Badge(), badgeVariants, Button(), buttonVariants, FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue (+15 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.10
-Nodes (19): config, CreateAdPostPayload, blockchain, BlockType, Community, getChainUrl(), record(), ChannelInput (+11 more)
+Cohesion: 0.13
+Nodes (15): config, blockchain, BlockType, Community, getChainUrl(), record(), ChannelInput, CommentResponse (+7 more)
 
 ### Community 18 - "Community 18"
 Cohesion: 0.08
@@ -297,10 +297,6 @@ Nodes (28): Android Manifest Configuration, Android Telecom VoIP Implementation 
 Cohesion: 0.08
 Nodes (26): dependencies, bcryptjs, cloudinary, cors, dotenv, express, express-rate-limit, express-validator (+18 more)
 
-### Community 26 - "Community 26"
-Cohesion: 0.31
-Nodes (8): clamp(), decodeCursor(), encodeCursor(), FeedType, makeRng(), safeNum(), scoreItem(), weightedSample()
-
 ### Community 27 - "Community 27"
 Cohesion: 0.19
 Nodes (15): approveAdPost, createAdPost, getAdPostAnalytics, getAdPostById, listAllAdPostsForAdmin, listApprovedAdPosts, listMyAdPosts, recordAdPostEvent (+7 more)
@@ -323,7 +319,7 @@ Nodes (14): SelfStatus, SelfStatusDot(), statusColorClass(), DropdownMenu(), Dro
 
 ### Community 32 - "Community 32"
 Cohesion: 0.09
-Nodes (3): NotificationService, SocketService, NotificationResponse
+Nodes (4): CreateAdPostPayload, NotificationService, SocketService, NotificationResponse
 
 ### Community 33 - "Community 33"
 Cohesion: 0.10
@@ -386,8 +382,8 @@ Cohesion: 0.29
 Nodes (6): Circuit Upgrade Process, Device Loss & Account Recovery, Governance Architecture, Governance Domains, Recovery Flow, Recovery Security Parameters
 
 ### Community 54 - "Community 54"
-Cohesion: 0.11
-Nodes (18): FRONTEND_URL, router, AuthService, buildVerificationLink(), LoginInput, normalizeEmail(), normalizeUsername(), RegisterInput (+10 more)
+Cohesion: 0.10
+Nodes (19): FRONTEND_URL, router, AuthService, buildVerificationLink(), LoginInput, normalizeEmail(), normalizeUsername(), RegisterInput (+11 more)
 
 ### Community 57 - "Community 57"
 Cohesion: 0.10
@@ -422,8 +418,8 @@ Cohesion: 0.20
 Nodes (9): ChartConfig, ChartContainer(), ChartContext, ChartContextProps, ChartLegendContent(), ChartTooltipContent(), ChartTooltipContentProps, THEMES (+1 more)
 
 ### Community 66 - "Community 66"
-Cohesion: 0.26
-Nodes (4): Override, Connection, TestConnection, TestConnection
+Cohesion: 0.29
+Nodes (3): Override, Connection, TestConnection
 
 ### Community 67 - "Community 67"
 Cohesion: 0.23
@@ -454,12 +450,12 @@ Cohesion: 0.21
 Nodes (11): actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTargetHref(), Stats, TransparencyPage() (+3 more)
 
 ### Community 75 - "Community 75"
-Cohesion: 0.43
-Nodes (5): ConnectionRequest, ConnectionService, Override, PhoneAccountHandle, VoiceConnectionService
+Cohesion: 0.33
+Nodes (6): ConnectionRequest, ConnectionService, Override, PhoneAccountHandle, VoiceConnectionService, TestConnection
 
 ### Community 76 - "Community 76"
 Cohesion: 0.15
-Nodes (7): PropositionService, SearchService, CreatePropositionRequest, FeedItem, SearchResults, makeAnonymousUser(), sanitizeUserWithContext()
+Nodes (15): clamp(), decodeCursor(), encodeCursor(), FeedType, makeRng(), safeNum(), scoreItem(), weightedSample() (+7 more)
 
 ### Community 77 - "Community 77"
 Cohesion: 0.24
@@ -502,7 +498,7 @@ Cohesion: 0.33
 Nodes (3): Node, TYPE_COLOURS, TYPE_LABELS
 
 ### Community 91 - "Community 91"
-Cohesion: 0.31
+Cohesion: 0.36
 Nodes (3): Bundle, Override, IncomingCallActivity
 
 ### Community 92 - "Community 92"
@@ -642,8 +638,8 @@ Cohesion: 0.40
 Nodes (4): images, info, author, version
 
 ### Community 163 - "Community 163"
-Cohesion: 0.19
-Nodes (4): StoryResponse, StoryService, UserStoriesResponse, CreateStoryRequest
+Cohesion: 0.11
+Nodes (10): StoryResponse, StoryService, UserStoriesResponse, CreateStoryRequest, blockchainSnapshot, cleanupExpiredStories, cleanupExpiredTokens, closeExpiredPropositions (+2 more)
 
 ### Community 164 - "Community 164"
 Cohesion: 0.33
@@ -668,7 +664,7 @@ Nodes (3): name, private, version
 ## Knowledge Gaps
 - **776 isolated node(s):** `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer`, `PreToolUse`, `name` (+771 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

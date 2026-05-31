@@ -40,15 +40,17 @@ services:
     environment:
       HOST: 0.0.0.0
       BLOCKCHAIN_PORT: 4445
-      API_URL: http://host.docker.internal:3001/api/v1
+      API_URL: https://host.docker.internal:3001/api/v1
+      SSL_CERT_PATH: /certs/local-dev.pem
+      SSL_KEY_PATH: /certs/local-dev-key.pem
     ports:
       - "4445:4445"
     volumes:
       - ./blockchain-node:/app
+      - ./dev-certs:/certs:ro
       - iswi-blockchain-data:/app/data
 
 volumes:
   iswi-postgres-data:
   iswi-redis-data:
   iswi-blockchain-data:
-
