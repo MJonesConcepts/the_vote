@@ -1,5 +1,5 @@
 const isProd = process.env.NODE_ENV === 'production';
-const internalHost = process.env.TAURI_DEV_HOST || 'localhost';
+const internalHost = process.env.TAURI_DEV_HOST?.trim();
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const withPWA = require('@ducanh2912/next-pwa').default({
@@ -84,7 +84,7 @@ const nextConfig = {
       },
     ],
   },
-  assetPrefix: isProd ? undefined : `http://${internalHost}:3000`,
+  assetPrefix: !isProd && internalHost ? `http://${internalHost}:3000` : undefined,
 };
 
 module.exports = withPWA(nextConfig);
