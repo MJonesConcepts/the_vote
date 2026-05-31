@@ -1,10 +1,23 @@
-$addresses = Get-NetIPAddress -AddressFamily IPv4 |
+$adapters = Get-NetIPConfiguration |
   Where-Object {
-    $_.IPAddress -notlike '127.*' -and
-    $_.IPAddress -notlike '169.254.*' -and
-    $_.PrefixOrigin -ne 'WellKnown'
+    $_.IPv4Address -and
+    $_.NetAdapter.Status -eq 'Up' -and
+    $_.InterfaceAlias -notmatch 'vEthernet|WSL|Hyper-V|Loopback|Bluetooth|Virtual|VMware|VirtualBox'
   } |
-  Select-Object -ExpandProperty IPAddress
+  Sort-Object @{
+    Expression = {
+      if ($_.InterfaceAlias -match 'Wi-Fi|Wireless') { 0 }
+      elseif ($_.InterfaceAlias -match 'Ethernet') { 1 }
+      else { 2 }
+    }
+  }
+
+$addresses = $adapters |
+  ForEach-Object { $_.IPv4Address.IPAddress } |
+  Where-Object {
+    $_ -notlike '127.*' -and
+    $_ -notlike '169.254.*'
+  }
 
 if (-not $addresses) {
   Write-Host "No LAN IPv4 address found."
