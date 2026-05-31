@@ -15,17 +15,21 @@ workflows:
                 #!/usr/bin/env bash
                 set -euo pipefail
 
-                export NVM_DIR="$HOME/.nvm"
-                if [ -s "$NVM_DIR/nvm.sh" ]; then
+                if command -v asdf >/dev/null 2>&1; then
+                  asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git || true
+                  asdf install nodejs 22.22.3
+                  asdf shell nodejs 22.22.3
+                  asdf reshim nodejs
+                elif [ -s "$HOME/.nvm/nvm.sh" ]; then
                   # shellcheck source=/dev/null
-                  . "$NVM_DIR/nvm.sh"
-                  nvm install 22
-                  nvm use 22
+                  . "$HOME/.nvm/nvm.sh"
+                  nvm install 22.22.3
+                  nvm use 22.22.3
                 else
-                  npm install -g n
-                  n 22
-                  hash -r
+                  echo "No supported Node version manager found. Bitrise must provide Node >=22." >&2
+                  exit 1
                 fi
+                hash -r
 
                 cd "$BITRISE_SOURCE_DIR/frontend"
                 node --version
