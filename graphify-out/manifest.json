@@ -490,8 +490,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\blockchain-node\\src\\server.js": {
-    "mtime": 1780164745.8096378,
-    "ast_hash": "9c4d1555107de08d6d84df9f2cb4f708",
+    "mtime": 1780249181.2574005,
+    "ast_hash": "ea2f57bb8caf03d34c63aaffd52ee504",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\chain-explorer\\.eslintrc.json": {
@@ -2200,7 +2200,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780248777.384622,
+    "mtime": 1780249295.3372867,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2667,6 +2667,21 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\bitrise.yml": {
     "mtime": 1780210381.2607992,
     "ast_hash": "df6be37852d089b1365a68e6c20e418c",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\local-https-info.ps1": {
+    "mtime": 1780249117.2520058,
+    "ast_hash": "dc01e93c9dcaf12920e43f7938a3d88b",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\new-local-https-cert.ps1": {
+    "mtime": 1780249117.1525567,
+    "ast_hash": "e139d8dc6efb37d0af11542361c93656",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\LOCAL_HTTPS.md": {
+    "mtime": 1780249214.5032394,
+    "ast_hash": "7c29260f5fc9b661af38e8ba8148a0e3",
     "semantic_hash": ""
   }
 }
