@@ -10,6 +10,9 @@ workflows:
     steps:
       - activate-ssh-key@4: {}
       - git-clone@8: {}
+      - set-java-version@1:
+          inputs:
+            - set_java_version: "21"
       - restore-gradle-cache@3: {}
       - dependency-installer@1:
           inputs:
