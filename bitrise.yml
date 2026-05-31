@@ -2,34 +2,24 @@ format_version: "13"
 default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
 project_type: android
 
+tools:
+  nodejs: 22.22.3
+
 workflows:
   run_tests:
     steps:
       - activate-ssh-key@4: {}
       - git-clone@8: {}
       - restore-gradle-cache@3: {}
+      - dependency-installer@1:
+          inputs:
+            - tool_version_file: "$BITRISE_SOURCE_DIR/.tool-versions"
       - script@1:
           title: Install Capacitor dependencies
           inputs:
             - content: |-
                 #!/usr/bin/env bash
                 set -euo pipefail
-
-                if command -v asdf >/dev/null 2>&1; then
-                  asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git || true
-                  asdf install nodejs 22.22.3
-                  asdf shell nodejs 22.22.3
-                  asdf reshim nodejs
-                elif [ -s "$HOME/.nvm/nvm.sh" ]; then
-                  # shellcheck source=/dev/null
-                  . "$HOME/.nvm/nvm.sh"
-                  nvm install 22.22.3
-                  nvm use 22.22.3
-                else
-                  echo "No supported Node version manager found. Bitrise must provide Node >=22." >&2
-                  exit 1
-                fi
-                hash -r
 
                 cd "$BITRISE_SOURCE_DIR/frontend"
                 node --version
