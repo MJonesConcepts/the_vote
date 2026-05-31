@@ -21,6 +21,10 @@ workflows:
                   . "$NVM_DIR/nvm.sh"
                   nvm install 22
                   nvm use 22
+                else
+                  npm install -g n
+                  n 22
+                  hash -r
                 fi
 
                 cd "$BITRISE_SOURCE_DIR/frontend"
