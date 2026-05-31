@@ -75,6 +75,28 @@ window.__iswiMobileShell
 
 It should contain native device info.
 
+## Bitrise Debug APK
+
+The `run_tests` workflow builds and deploys a debug APK named:
+
+```text
+iswi-debug.apk
+```
+
+For an APK that opens the app on a physical device, set this Bitrise env var before running the workflow:
+
+```text
+CAPACITOR_SERVER_URL=http://YOUR-LAN-IP:3000
+```
+
+Use the same LAN IP printed by:
+
+```powershell
+.\scripts\local-dev-info.ps1
+```
+
+The phone must be on the same Wi-Fi as the local frontend/backend. If `CAPACITOR_SERVER_URL` is not set, the APK still builds, but it opens the packaged placeholder instead of the live app.
+
 ## iOS
 
 Requirements:
@@ -103,4 +125,3 @@ window.__iswiMobileShell
 - The checked-in `capacitor-web/index.html` is only a packaging placeholder.
 - During development the shell opens `CAPACITOR_SERVER_URL`.
 - iOS cannot be built or run from Windows.
-

@@ -28,6 +28,12 @@ workflows:
                 node --version
                 npm --version
                 node -e "const major = Number(process.versions.node.split('.')[0]); if (major < 22) process.exit(1)"
+                if [ -z "${CAPACITOR_SERVER_URL:-}" ]; then
+                  echo "CAPACITOR_SERVER_URL is not set; debug APK will open the packaged placeholder."
+                  echo "Set CAPACITOR_SERVER_URL to your LAN frontend URL, for example http://192.168.1.20:3000, before building a device-test APK."
+                else
+                  echo "Building Capacitor shell for $CAPACITOR_SERVER_URL"
+                fi
                 npm ci
                 npx cap sync android
       - install-missing-android-tools@3:
