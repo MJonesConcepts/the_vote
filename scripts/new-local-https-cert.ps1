@@ -27,11 +27,33 @@ if (-not $ip) {
   exit 1
 }
 
-$mkcert = Get-Command mkcert -ErrorAction SilentlyContinue
-if (-not $mkcert) {
+$mkcertCommand = Get-Command mkcert -ErrorAction SilentlyContinue
+$mkcertPath = if ($mkcertCommand) { $mkcertCommand.Source } else { $null }
+
+if (-not $mkcertPath) {
+  $candidatePaths = @(
+    (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\mkcert.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\mkcert.exe')
+  )
+
+  $mkcertPath = $candidatePaths |
+    Where-Object { Test-Path -LiteralPath $_ } |
+    Select-Object -First 1
+}
+
+if (-not $mkcertPath) {
+  $mkcertPath = Get-ChildItem `
+    -Path (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') `
+    -Recurse `
+    -Filter 'mkcert*.exe' `
+    -ErrorAction SilentlyContinue |
+    Select-Object -First 1 -ExpandProperty FullName
+}
+
+if (-not $mkcertPath) {
   Write-Host "mkcert is required for trusted local HTTPS certificates."
   Write-Host ""
-  Write-Host "Install it, then rerun this script:"
+  Write-Host "Install it, then open a new PowerShell and rerun this script:"
   Write-Host "  winget install FiloSottile.mkcert"
   Write-Host "  mkcert -install"
   exit 1
@@ -43,8 +65,8 @@ $keyPath = Join-Path $certDir 'local-dev-key.pem'
 
 New-Item -ItemType Directory -Force -Path $certDir | Out-Null
 
-mkcert -install
-mkcert -key-file $keyPath -cert-file $certPath localhost 127.0.0.1 ::1 $ip
+& $mkcertPath -install
+& $mkcertPath -key-file $keyPath -cert-file $certPath localhost 127.0.0.1 ::1 $ip
 
 Write-Host ""
 Write-Host "Created local HTTPS certs:"
