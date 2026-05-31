@@ -20,15 +20,20 @@ window.__iswiMobileShell
 Find the LAN IP:
 
 ```powershell
-.\scripts\local-dev-info.ps1
+.\scripts\local-https-info.ps1
 ```
 
-Use the printed IP for backend/frontend env values, then start the dev servers.
+Use the printed IP and certificate paths for backend/frontend env values, then start the dev servers.
 
 Backend:
 
 ```powershell
 cd backend
+$env:SSL_CERT_PATH="D:\SSDOffload\Downloads\Iswi\iswi\dev-certs\local-dev.pem"
+$env:SSL_KEY_PATH="D:\SSDOffload\Downloads\Iswi\iswi\dev-certs\local-dev-key.pem"
+$env:FRONTEND_URL="https://10.0.0.28:3000"
+$env:ALLOWED_ORIGINS="https://10.0.0.28:3000,https://localhost:3000"
+$env:BLOCKCHAIN_URL="https://10.0.0.28:4445"
 npm run dev
 ```
 
@@ -36,8 +41,10 @@ Frontend:
 
 ```powershell
 cd frontend
-$env:TAURI_DEV_HOST="10.0.0.28"
-npm run dev -- -H 0.0.0.0
+$env:NEXT_PUBLIC_API_URL="https://10.0.0.28:3001/api/v1"
+$env:NEXT_PUBLIC_SOCKET_URL="https://10.0.0.28:3001"
+$env:NEXT_PUBLIC_BLOCKCHAIN_URL="https://10.0.0.28:4445"
+npm run dev -- -H 0.0.0.0 --experimental-https --experimental-https-key ../dev-certs/local-dev-key.pem --experimental-https-cert ../dev-certs/local-dev.pem
 ```
 
 ## Sync Capacitor For LAN
@@ -46,7 +53,7 @@ Replace `10.0.0.28` with the current LAN IP:
 
 ```powershell
 cd frontend
-$env:CAPACITOR_SERVER_URL="http://10.0.0.28:3000"
+$env:CAPACITOR_SERVER_URL="https://10.0.0.28:3000"
 npx cap sync
 ```
 
@@ -63,7 +70,7 @@ Build/run:
 
 ```powershell
 cd frontend
-$env:CAPACITOR_SERVER_URL="http://10.0.0.28:3000"
+$env:CAPACITOR_SERVER_URL="https://10.0.0.28:3000"
 npx cap run android
 ```
 
@@ -98,16 +105,18 @@ https://10.0.0.28:3000/android-download
 For an APK that opens the app on a physical device, set this Bitrise env var before running the workflow:
 
 ```text
-CAPACITOR_SERVER_URL=http://YOUR-LAN-IP:3000
+CAPACITOR_SERVER_URL=https://YOUR-LAN-IP:3000
 ```
 
 Use the same LAN IP printed by:
 
 ```powershell
-.\scripts\local-dev-info.ps1
+.\scripts\local-https-info.ps1
 ```
 
 The phone must be on the same Wi-Fi as the local frontend/backend. If `CAPACITOR_SERVER_URL` is not set, the APK still builds, but it opens the packaged placeholder instead of the live app.
+
+The debug Android build includes a debug-only network security config that trusts user-installed CA certificates. Install the mkcert `rootCA.pem` on the phone before opening an HTTPS local app URL.
 
 ## iOS
 
@@ -121,7 +130,7 @@ Build/run from macOS:
 
 ```bash
 cd frontend
-export CAPACITOR_SERVER_URL="http://10.0.0.28:3000"
+export CAPACITOR_SERVER_URL="https://10.0.0.28:3000"
 npx cap sync ios
 npx cap open ios
 ```
