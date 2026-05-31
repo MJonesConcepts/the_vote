@@ -36,6 +36,19 @@ workflows:
       - android-unit-test@1:
           inputs:
             - project_location: "$BITRISE_SOURCE_DIR/frontend/android"
+      - script@1:
+          title: Build Android debug APK
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+
+                cd "$BITRISE_SOURCE_DIR/frontend/android"
+                ./gradlew :app:assembleDebug
+
+                mkdir -p "$BITRISE_DEPLOY_DIR"
+                cp app/build/outputs/apk/debug/app-debug.apk "$BITRISE_DEPLOY_DIR/iswi-debug.apk"
+                ls -lh "$BITRISE_DEPLOY_DIR/iswi-debug.apk"
       - save-gradle-cache@1: {}
       - deploy-to-bitrise-io@2:
           is_always_run: true
