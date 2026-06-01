@@ -9,7 +9,14 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $resolvedPath = Join-Path $repoRoot $KeystorePath
 $keystoreDir = Split-Path -Parent $resolvedPath
 
-if (-not (Get-Command keytool -ErrorAction SilentlyContinue)) {
+$keytool = Get-Command keytool -ErrorAction SilentlyContinue
+if (-not $keytool) {
+  $keytool = Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Recurse -Filter keytool.exe -ErrorAction SilentlyContinue |
+    Sort-Object FullName -Descending |
+    Select-Object -First 1
+}
+
+if (-not $keytool) {
   throw "keytool was not found. Install a JDK and restart the shell."
 }
 
@@ -24,7 +31,7 @@ if (Test-Path -LiteralPath $resolvedPath) {
 Write-Host "Creating Android release keystore:"
 Write-Host $resolvedPath
 
-keytool -genkeypair `
+& $keytool.FullName -genkeypair `
   -v `
   -storetype JKS `
   -keystore $resolvedPath `
