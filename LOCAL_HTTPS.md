@@ -71,11 +71,8 @@ Invoke-WebRequest https://localhost:4445/stats -UseBasicParsing
 ## 6. Start Frontend Over HTTPS
 
 ```powershell
-cd D:\SSDOffload\Downloads\Iswi\iswi\frontend
-$env:NEXT_PUBLIC_API_URL="https://10.0.0.28:3001/api/v1"
-$env:NEXT_PUBLIC_SOCKET_URL="https://10.0.0.28:3001"
-$env:NEXT_PUBLIC_BLOCKCHAIN_URL="https://10.0.0.28:4445"
-npm run dev -- -H 0.0.0.0 --experimental-https --experimental-https-key ../dev-certs/local-dev-key.pem --experimental-https-cert ../dev-certs/local-dev.pem
+cd D:\SSDOffload\Downloads\Iswi\iswi
+.\scripts\start-local-frontend-https.ps1
 ```
 
 Open from the phone:
