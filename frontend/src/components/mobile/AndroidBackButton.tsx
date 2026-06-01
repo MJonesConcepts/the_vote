@@ -7,18 +7,23 @@ import { Capacitor } from "@capacitor/core";
 export default function AndroidBackButton() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") return;
+    if (!Capacitor.isPluginAvailable("App")) return;
 
     const listener = App.addListener("backButton", ({ canGoBack }) => {
-      if (canGoBack) {
-        window.history.back();
-        return;
-      }
+      try {
+        if (canGoBack) {
+          window.history.back();
+          return;
+        }
 
-      void App.minimizeApp();
+        void App.minimizeApp();
+      } catch {
+        window.history.back();
+      }
     });
 
     return () => {
-      void listener.then((handle) => handle.remove());
+      void listener.then((handle) => handle.remove()).catch(() => {});
     };
   }, []);
 
