@@ -8,6 +8,7 @@ import GlobalCallListener from '@/components/calls/GlobalCallListener';
 import PresenceManager from '@/components/presence/PresenceManager';
 import OfflineSyncManager from '@/components/offline/OfflineSyncManager';
 import AndroidBridge from '@/components/android/AndroidBridge';
+import AndroidBackButton from '@/components/mobile/AndroidBackButton';
 import MobileShellProbe from '@/components/mobile/MobileShellProbe';
 
 // This app is highly user-specific (auth, sockets, notifications). If Next marks
@@ -182,6 +183,7 @@ export default function RootLayout({
           <GlobalCallListener />
           <PresenceManager />
           <AndroidBridge />
+          <AndroidBackButton />
           <MobileShellProbe />
           {children}
           <ToastHost />

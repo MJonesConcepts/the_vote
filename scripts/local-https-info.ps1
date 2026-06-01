@@ -28,6 +28,7 @@ if (-not $ip) {
 $root = (Get-Location).Path
 $certPath = Join-Path $root 'dev-certs\local-dev.pem'
 $keyPath = Join-Path $root 'dev-certs\local-dev-key.pem'
+$caPath = Join-Path $env:LOCALAPPDATA 'mkcert\rootCA.pem'
 
 Write-Host "LAN IP: $ip"
 Write-Host ""
@@ -38,6 +39,8 @@ Write-Host ""
 Write-Host "Certificate:"
 Write-Host "SSL_CERT_PATH=$certPath"
 Write-Host "SSL_KEY_PATH=$keyPath"
+Write-Host "NODE_EXTRA_CA_CERTS=$caPath"
+Write-Host "BLOCKCHAIN_URL=https://$ip`:4445"
 Write-Host ""
 Write-Host "Frontend env:"
 Write-Host "NEXT_PUBLIC_API_URL=https://$ip`:3001/api/v1"

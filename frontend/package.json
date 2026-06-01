@@ -15,6 +15,7 @@
     "tauri:build:signed": "APPIMAGE_EXTRACT_AND_RUN=1 PATH=$HOME/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin TAURI_SIGNING_PRIVATE_KEY_PATH=./src-tauri/keys/iswi_pw.key TAURI_SIGNING_PRIVATE_KEY_PASSWORD=Jan272005 npx tauri build"
   },
   "dependencies": {
+    "@capacitor/app": "^8.1.0",
     "@capacitor/core": "^8.3.4",
     "@capacitor/device": "^8.0.2",
     "@ducanh2912/next-pwa": "^10.2.9",
