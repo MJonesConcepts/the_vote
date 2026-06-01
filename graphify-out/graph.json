@@ -14931,7 +14931,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_accordion_tsx",
-      "community": 147,
+      "community": 3,
       "norm_label": "accordion.tsx"
     },
     {
@@ -14940,7 +14940,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L9",
       "id": "ui_accordion_accordion",
-      "community": 147,
+      "community": 3,
       "norm_label": "accordion()"
     },
     {
@@ -14949,7 +14949,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L15",
       "id": "ui_accordion_accordionitem",
-      "community": 147,
+      "community": 3,
       "norm_label": "accordionitem()"
     },
     {
@@ -14958,7 +14958,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L28",
       "id": "ui_accordion_accordiontrigger",
-      "community": 147,
+      "community": 3,
       "norm_label": "accordiontrigger()"
     },
     {
@@ -14967,7 +14967,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L50",
       "id": "ui_accordion_accordioncontent",
-      "community": 147,
+      "community": 3,
       "norm_label": "accordioncontent()"
     },
     {
@@ -15363,7 +15363,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_button_group_tsx",
-      "community": 62,
+      "community": 147,
       "norm_label": "button-group.tsx"
     },
     {
@@ -15372,7 +15372,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L7",
       "id": "ui_button_group_buttongroupvariants",
-      "community": 62,
+      "community": 147,
       "norm_label": "buttongroupvariants"
     },
     {
@@ -15381,7 +15381,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L24",
       "id": "ui_button_group_buttongroup",
-      "community": 62,
+      "community": 147,
       "norm_label": "buttongroup()"
     },
     {
@@ -15390,7 +15390,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L40",
       "id": "ui_button_group_buttongrouptext",
-      "community": 62,
+      "community": 147,
       "norm_label": "buttongrouptext()"
     },
     {
@@ -15399,7 +15399,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L60",
       "id": "ui_button_group_buttongroupseparator",
-      "community": 62,
+      "community": 147,
       "norm_label": "buttongroupseparator()"
     },
     {
@@ -16452,7 +16452,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_field_tsx",
-      "community": 3,
+      "community": 147,
       "norm_label": "field.tsx"
     },
     {
@@ -16461,7 +16461,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L10",
       "id": "ui_field_fieldset",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldset()"
     },
     {
@@ -16470,7 +16470,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L24",
       "id": "ui_field_fieldlegend",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldlegend()"
     },
     {
@@ -16479,7 +16479,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L44",
       "id": "ui_field_fieldgroup",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldgroup()"
     },
     {
@@ -16488,7 +16488,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L57",
       "id": "ui_field_fieldvariants",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldvariants"
     },
     {
@@ -16497,7 +16497,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L81",
       "id": "ui_field_field",
-      "community": 3,
+      "community": 147,
       "norm_label": "field()"
     },
     {
@@ -16506,7 +16506,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L97",
       "id": "ui_field_fieldcontent",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldcontent()"
     },
     {
@@ -16515,7 +16515,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L110",
       "id": "ui_field_fieldlabel",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldlabel()"
     },
     {
@@ -16524,7 +16524,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L128",
       "id": "ui_field_fieldtitle",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldtitle()"
     },
     {
@@ -16533,7 +16533,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L141",
       "id": "ui_field_fielddescription",
-      "community": 3,
+      "community": 147,
       "norm_label": "fielddescription()"
     },
     {
@@ -16542,7 +16542,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L156",
       "id": "ui_field_fieldseparator",
-      "community": 3,
+      "community": 147,
       "norm_label": "fieldseparator()"
     },
     {
@@ -16551,7 +16551,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L186",
       "id": "ui_field_fielderror",
-      "community": 3,
+      "community": 147,
       "norm_label": "fielderror()"
     },
     {
@@ -16713,7 +16713,7 @@
       "source_file": "frontend/src/components/ui/input copy.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_input_copy_tsx",
-      "community": 16,
+      "community": 3,
       "norm_label": "input copy.tsx"
     },
     {
@@ -16722,7 +16722,7 @@
       "source_file": "frontend/src/components/ui/input copy.tsx",
       "source_location": "L5",
       "id": "ui_input_copy_input",
-      "community": 16,
+      "community": 3,
       "norm_label": "input()"
     },
     {
@@ -17622,7 +17622,7 @@
       "source_file": "frontend/src/components/ui/separator.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_separator_tsx",
-      "community": 62,
+      "community": 147,
       "norm_label": "separator.tsx"
     },
     {
@@ -17631,7 +17631,7 @@
       "source_file": "frontend/src/components/ui/separator.tsx",
       "source_location": "L8",
       "id": "ui_separator_separator",
-      "community": 62,
+      "community": 147,
       "norm_label": "separator()"
     },
     {
@@ -20207,6 +20207,15 @@
       "id": "frontend_src_types_css_d_ts",
       "community": 137,
       "norm_label": "css.d.ts"
+    },
+    {
+      "label": "check-android-apk.ps1",
+      "file_type": "code",
+      "source_file": "scripts/check-android-apk.ps1",
+      "source_location": "L1",
+      "id": "scripts_check_android_apk_ps1",
+      "community": 166,
+      "norm_label": "check-android-apk.ps1"
     },
     {
       "label": "local-dev-info.ps1",
@@ -74552,5 +74561,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "0898fe298db650144e02608210ef50cd5b9176c4"
+  "built_at_commit": "066e59fbca5818ddeedf9cebd53f581e0650e388"
 }

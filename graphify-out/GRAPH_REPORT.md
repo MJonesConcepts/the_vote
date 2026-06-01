@@ -1,16 +1,16 @@
-# Graph Report - iswi  (2026-05-31)
+# Graph Report - iswi  (2026-06-01)
 
 ## Corpus Check
-- 390 files · ~659,495 words
+- 391 files · ~659,627 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2561 nodes · 4877 edges · 189 communities (147 shown, 42 thin omitted)
+- 2562 nodes · 4877 edges · 190 communities (148 shown, 42 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0898fe29`
+- Built from commit: `066e59fb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -194,7 +194,7 @@
 - `CreatePage()` --calls--> `normalizeType()`  [INFERRED]
   frontend/src/app/create/page.tsx → frontend/src/components/feed/FeedItem.tsx
 
-## Communities (189 total, 42 thin omitted)
+## Communities (190 total, 42 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.07
@@ -210,7 +210,7 @@ Nodes (62): dependencies, @capacitor/core, @capacitor/device, class-variance-aut
 
 ### Community 3 - "Community 3"
 Cohesion: 0.05
-Nodes (53): cn(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis(), BreadcrumbItem(), BreadcrumbLink(), BreadcrumbList() (+45 more)
+Nodes (46): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis() (+38 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.21
@@ -257,8 +257,8 @@ Cohesion: 0.05
 Nodes (37): Additional Features, 📚 API Documentation, Authentication, Connection, Connection Issues, Content Types, Core Voting System, 📊 Database Schema Highlights (+29 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.06
-Nodes (23): Badge(), badgeVariants, Button(), buttonVariants, FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue (+15 more)
+Cohesion: 0.07
+Nodes (22): Badge(), badgeVariants, Button(), buttonVariants, FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue (+14 more)
 
 ### Community 17 - "Community 17"
 Cohesion: 0.07
@@ -405,8 +405,8 @@ Cohesion: 0.24
 Nodes (9): InputGroup(), InputGroupAddon(), inputGroupAddonVariants, InputGroupButton(), inputGroupButtonVariants, InputGroupInput(), InputGroupText(), InputGroupTextarea() (+1 more)
 
 ### Community 62 - "Community 62"
-Cohesion: 0.13
-Nodes (17): ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Item(), ItemActions(), ItemContent(), ItemDescription() (+9 more)
+Cohesion: 0.18
+Nodes (12): Item(), ItemActions(), ItemContent(), ItemDescription(), ItemFooter(), ItemGroup(), ItemHeader(), ItemMedia() (+4 more)
 
 ### Community 63 - "Community 63"
 Cohesion: 0.17
@@ -593,8 +593,8 @@ Cohesion: 0.50
 Nodes (4): Legal and Compliance Checkpoints, Non-Negotiable Rules, Recommended Security Practices, Security Best Practices & Hard Rules
 
 ### Community 147 - "Community 147"
-Cohesion: 0.40
-Nodes (3): AccordionContent(), AccordionItem(), AccordionTrigger()
+Cohesion: 0.13
+Nodes (16): ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Field(), FieldContent(), FieldDescription(), FieldError() (+8 more)
 
 ### Community 148 - "Community 148"
 Cohesion: 0.22
