@@ -48,14 +48,8 @@ Use the printed IP and certificate paths in the next commands.
 ## 4. Start Backend Over HTTPS
 
 ```powershell
-cd D:\SSDOffload\Downloads\Iswi\iswi\backend
-$env:SSL_CERT_PATH="D:\SSDOffload\Downloads\Iswi\iswi\dev-certs\local-dev.pem"
-$env:SSL_KEY_PATH="D:\SSDOffload\Downloads\Iswi\iswi\dev-certs\local-dev-key.pem"
-$env:NODE_EXTRA_CA_CERTS="$env:LOCALAPPDATA\mkcert\rootCA.pem"
-$env:FRONTEND_URL="https://10.0.0.28:3000"
-$env:ALLOWED_ORIGINS="https://10.0.0.28:3000,https://localhost:3000"
-$env:BLOCKCHAIN_URL="https://10.0.0.28:4445"
-npm run dev
+cd D:\SSDOffload\Downloads\Iswi\iswi
+.\scripts\start-local-backend-https.ps1
 ```
 
 ## 5. Start Blockchain Over HTTPS

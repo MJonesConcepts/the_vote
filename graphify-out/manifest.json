@@ -2200,7 +2200,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780341546.0397792,
+    "mtime": 1780341971.988948,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2680,8 +2680,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\LOCAL_HTTPS.md": {
-    "mtime": 1780341252.0631387,
-    "ast_hash": "bdc2249fff6f6b90a4996798a510db11",
+    "mtime": 1780341916.9290638,
+    "ast_hash": "ffe8d66dd714d35ed445bb2435dc6203",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\android-download\\page.tsx": {
@@ -2697,6 +2697,11 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\mobile\\AndroidBackButton.tsx": {
     "mtime": 1780341251.721063,
     "ast_hash": "29cbe4872da1ac63338359bfef147660",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\start-local-backend-https.ps1": {
+    "mtime": 1780341916.8305838,
+    "ast_hash": "93d30a81dc32dbb5f20aedd19d3dedf5",
     "semantic_hash": ""
   }
 }
