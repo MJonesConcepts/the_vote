@@ -51,6 +51,7 @@ entities.json
 
 # Local session/dev files
 local-dumps/
+android-release/
 dev-certs/
 apps_*-full.txt
 knowledge_graph.sqlite3

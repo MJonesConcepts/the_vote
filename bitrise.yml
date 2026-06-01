@@ -62,3 +62,63 @@ workflows:
       - save-gradle-cache@1: {}
       - deploy-to-bitrise-io@2:
           is_always_run: true
+  build_release:
+    steps:
+      - activate-ssh-key@4: {}
+      - git-clone@8: {}
+      - set-java-version@1:
+          inputs:
+            - set_java_version: "21"
+      - restore-gradle-cache@3: {}
+      - dependency-installer@1:
+          inputs:
+            - tool_version_file: "$BITRISE_SOURCE_DIR/.tool-versions"
+      - script@1:
+          title: Install Capacitor dependencies
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+
+                cd "$BITRISE_SOURCE_DIR/frontend"
+                node --version
+                npm --version
+                npm ci
+                npx cap sync android
+      - install-missing-android-tools@3:
+          inputs:
+            - gradlew_path: "$BITRISE_SOURCE_DIR/frontend/android/gradlew"
+      - script@1:
+          title: Build Android release APK and AAB
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+
+                : "${ANDROID_KEYSTORE_PATH:?ANDROID_KEYSTORE_PATH is required}"
+                : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is required}"
+                : "${ANDROID_KEY_ALIAS:?ANDROID_KEY_ALIAS is required}"
+                : "${ANDROID_KEY_PASSWORD:?ANDROID_KEY_PASSWORD is required}"
+
+                cd "$BITRISE_SOURCE_DIR/frontend/android"
+                ./gradlew :app:assembleRelease :app:bundleRelease
+
+                mkdir -p "$BITRISE_DEPLOY_DIR"
+                cp app/build/outputs/apk/release/app-release.apk "$BITRISE_DEPLOY_DIR/iswi-release.apk"
+                cp app/build/outputs/bundle/release/app-release.aab "$BITRISE_DEPLOY_DIR/iswi-release.aab"
+
+                unzip -l "$BITRISE_DEPLOY_DIR/iswi-release.apk" > /tmp/iswi-release-apk-files.txt
+                if grep -F "res/raw/iswi_local_ca.pem" /tmp/iswi-release-apk-files.txt; then
+                  echo "Release APK contains debug local CA resource."
+                  exit 1
+                fi
+
+                if unzip -p "$BITRISE_DEPLOY_DIR/iswi-release.apk" assets/capacitor.config.json | grep -F "10.0.0.28"; then
+                  echo "Release APK points at a local LAN URL."
+                  exit 1
+                fi
+
+                ls -lh "$BITRISE_DEPLOY_DIR/iswi-release.apk" "$BITRISE_DEPLOY_DIR/iswi-release.aab"
+      - save-gradle-cache@1: {}
+      - deploy-to-bitrise-io@2:
+          is_always_run: true

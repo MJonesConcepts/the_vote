@@ -2200,7 +2200,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780342794.3069472,
+    "mtime": 1780348119.9922445,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2380,8 +2380,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\build.gradle": {
-    "mtime": 1780174571.2316606,
-    "ast_hash": "47c14817c1aa9dbb13dc729145c05457",
+    "mtime": 1780348034.3508096,
+    "ast_hash": "f1fb2ef7245605337165362578ad7672",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\capacitor.build.gradle": {
@@ -2665,8 +2665,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\bitrise.yml": {
-    "mtime": 1780330853.6300023,
-    "ast_hash": "4836553cc6ddf9c672c50a10d95f7d24",
+    "mtime": 1780348079.652726,
+    "ast_hash": "db782959b08e2cd687647ac11a12887f",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\local-https-info.ps1": {
@@ -2707,6 +2707,21 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\start-local-frontend-https.ps1": {
     "mtime": 1780342391.3180408,
     "ast_hash": "64a088ccd74f49d599bcb62fb6faf281",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\check-android-release-apk.ps1": {
+    "mtime": 1780348034.5425208,
+    "ast_hash": "d7ee2d3e7b8ecf57bafae38f96e6234f",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\new-android-release-keystore.ps1": {
+    "mtime": 1780348034.4461384,
+    "ast_hash": "00630d87811bdaebf8cb5202557cbfae",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\ANDROID_RELEASE.md": {
+    "mtime": 1780348034.7321782,
+    "ast_hash": "a77df83a9416a306266069329a75eb9e",
     "semantic_hash": ""
   }
 }
