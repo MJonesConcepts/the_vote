@@ -28,6 +28,8 @@ workflows:
                 node --version
                 npm --version
                 node -e "const major = Number(process.versions.node.split('.')[0]); if (major < 22) process.exit(1)"
+                echo "Git commit: $(git -C "$BITRISE_SOURCE_DIR" rev-parse --short HEAD)"
+                test -f android/app/src/debug/res/raw/iswi_local_ca.pem
                 if [ -z "${CAPACITOR_SERVER_URL:-}" ]; then
                   echo "CAPACITOR_SERVER_URL is not set; debug APK will open the packaged placeholder."
                   echo "Set CAPACITOR_SERVER_URL to your LAN frontend URL, for example http://192.168.1.20:3000, before building a device-test APK."
@@ -54,6 +56,8 @@ workflows:
 
                 mkdir -p "$BITRISE_DEPLOY_DIR"
                 cp app/build/outputs/apk/debug/app-debug.apk "$BITRISE_DEPLOY_DIR/iswi-debug.apk"
+                unzip -l "$BITRISE_DEPLOY_DIR/iswi-debug.apk" | grep -q "res/raw/iswi_local_ca.pem"
+                unzip -p "$BITRISE_DEPLOY_DIR/iswi-debug.apk" assets/capacitor.config.json
                 ls -lh "$BITRISE_DEPLOY_DIR/iswi-debug.apk"
       - save-gradle-cache@1: {}
       - deploy-to-bitrise-io@2:
