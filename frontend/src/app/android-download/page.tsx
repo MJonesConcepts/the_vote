@@ -5,8 +5,18 @@ import { Download, FileWarning, ShieldCheck, Smartphone } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-const apkPath = path.join(process.cwd(), 'public', 'downloads', 'iswi-debug.apk');
-const apkHref = '/downloads/iswi-debug.apk';
+const apkCandidates = [
+  {
+    label: 'Release APK',
+    fileName: 'iswi-release.apk',
+    description: 'Staging release install',
+  },
+  {
+    label: 'Debug APK',
+    fileName: 'iswi-debug.apk',
+    description: 'Local debug install',
+  },
+];
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -16,10 +26,15 @@ function formatBytes(bytes: number) {
 }
 
 export default function AndroidDownloadPage() {
-  const exists = fs.existsSync(apkPath);
-  const stat = exists ? fs.statSync(apkPath) : null;
+  const apk = apkCandidates.find((candidate) =>
+    fs.existsSync(path.join(process.cwd(), 'public', 'downloads', candidate.fileName))
+  );
+  const apkPath = apk ? path.join(process.cwd(), 'public', 'downloads', apk.fileName) : null;
+  const apkHref = apk ? `/downloads/${apk.fileName}` : null;
+  const exists = Boolean(apkPath);
+  const stat = apkPath ? fs.statSync(apkPath) : null;
   const updated = stat ? stat.mtime.toLocaleString('en-ZA', { hour12: false }) : null;
-  const appUrl = process.env.CAPACITOR_SERVER_URL || 'https://10.0.0.28:3000';
+  const appUrl = process.env.CAPACITOR_SERVER_URL || 'https://staging.iswi.co.za';
 
   return (
     <main className="min-h-screen bg-[#0b0f0d] px-5 py-8 text-slate-100">
@@ -30,7 +45,7 @@ export default function AndroidDownloadPage() {
           </div>
           <div>
             <h1 className="text-2xl font-semibold">Iswi Android</h1>
-            <p className="text-sm text-slate-300">Local debug install</p>
+            <p className="text-sm text-slate-300">{apk?.description || 'APK install'}</p>
           </div>
         </div>
 
@@ -40,7 +55,7 @@ export default function AndroidDownloadPage() {
               <div className="flex items-start gap-3 text-emerald-200">
                 <ShieldCheck className="mt-0.5 h-5 w-5" aria-hidden="true" />
                 <div>
-                  <p className="font-medium">APK ready</p>
+                  <p className="font-medium">{apk?.label} ready</p>
                   <p className="mt-1 text-sm text-slate-300">
                     {formatBytes(stat?.size || 0)} · updated {updated}
                   </p>
@@ -48,7 +63,7 @@ export default function AndroidDownloadPage() {
               </div>
               <a
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-emerald-400 px-4 py-3 font-semibold text-slate-950"
-                href={apkHref}
+                href={apkHref || '#'}
                 download
               >
                 <Download className="h-5 w-5" aria-hidden="true" />
@@ -61,7 +76,7 @@ export default function AndroidDownloadPage() {
               <div>
                 <p className="font-medium">APK not found</p>
                 <p className="mt-1 text-sm text-slate-300">
-                  Place the debug APK at frontend/public/downloads/iswi-debug.apk.
+                  Place the APK at frontend/public/downloads/iswi-release.apk.
                 </p>
               </div>
             </div>
