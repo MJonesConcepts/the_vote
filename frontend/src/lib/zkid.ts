@@ -1,4 +1,5 @@
 import { API_URL, type ApiResponse } from "@/lib/api";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 
 export type ZkidPlatform = "android" | "ios";
 
@@ -27,6 +28,8 @@ export type ZkidNativeBridge = {
   getCapabilityStatus?: () => ZkidCapabilityStatus | string | Promise<ZkidCapabilityStatus | string>;
 };
 
+const IswiZkid = registerPlugin<Required<ZkidNativeBridge>>("IswiZkid");
+
 const missingNativeBridge: ZkidCapabilityStatus = {
   supported: false,
   reason: "ZKID enrollment must be completed in the Iswi mobile app on a physical Android or iOS device.",
@@ -36,10 +39,16 @@ export async function getZkidCapabilityStatus(): Promise<ZkidCapabilityStatus> {
   if (typeof window === "undefined") return missingNativeBridge;
 
   const native = (window as any).__iswiZkid as ZkidNativeBridge | undefined;
-  if (!native?.getCapabilityStatus) return missingNativeBridge;
+  const bridge = native?.getCapabilityStatus
+    ? native
+    : Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android"
+      ? IswiZkid
+      : null;
+
+  if (!bridge?.getCapabilityStatus) return missingNativeBridge;
 
   try {
-    const result = await native.getCapabilityStatus();
+    const result = await bridge.getCapabilityStatus();
     const parsed = typeof result === "string" ? JSON.parse(result) : result;
     return {
       supported: Boolean(parsed.supported),

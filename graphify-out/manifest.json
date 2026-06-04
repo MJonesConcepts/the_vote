@@ -645,13 +645,13 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\variables.gradle": {
-    "mtime": 1778618299.0,
-    "ast_hash": "4b3fce8ea2a515a9d2e47e74757172ec",
+    "mtime": 1780540975.6545813,
+    "ast_hash": "9f9c79f4ae662e052a42aff52a692c80",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\build.gradle": {
-    "mtime": 1780348034.3508096,
-    "ast_hash": "f1fb2ef7245605337165362578ad7672",
+    "mtime": 1780540981.721944,
+    "ast_hash": "f7fd549e8f54d164e0745341e015436a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\capacitor.build.gradle": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\MainActivity.java": {
-    "mtime": 1780174571.2190328,
-    "ast_hash": "395c3431690d5ec1ce626f352c46f36c",
+    "mtime": 1780541009.5518792,
+    "ast_hash": "dd0b5b097e56c8a2d01b2f5bc1af7a15",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\test\\java\\com\\getcapacitor\\myapp\\ExampleUnitTest.java": {
@@ -1310,8 +1310,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\mobile\\MobileShellProbe.tsx": {
-    "mtime": 1780174736.989661,
-    "ast_hash": "097ee7c31a6365c628db9f5fa8f1d3cb",
+    "mtime": 1780541030.2894857,
+    "ast_hash": "2107a79447ad046717222fbfe743c5ad",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\offline\\OfflineSyncManager.tsx": {
@@ -1770,8 +1770,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\zkid.ts": {
-    "mtime": 1780173297.2474625,
-    "ast_hash": "8c7089ae31b251be19e1cd5f4fed89d0",
+    "mtime": 1780541019.2178192,
+    "ast_hash": "c7790755eb3190e4699d9cb4f63c9fe6",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\store\\associates.ts": {
@@ -1945,7 +1945,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780540168.1776268,
+    "mtime": 1780541424.0005093,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -1955,8 +1955,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\ZKID_TELECOM_IMPLEMENTATION_CHECKLIST.md": {
-    "mtime": 1780540159.3994167,
-    "ast_hash": "f0d878c45a72bbb7882b3a8653e13f76",
+    "mtime": 1780541416.4730911,
+    "ast_hash": "3440b8e3c30c4c4aa90b4fd0b2d4e53a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\ARCHITECTURE_UPDATE.md": {
@@ -2737,6 +2737,11 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\staging-access-portal\\README.md": {
     "mtime": 1780536282.3685515,
     "ast_hash": "8e4414c8c3a60ba9d6a197ae37133e02",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiZkidPlugin.java": {
+    "mtime": 1780541009.462927,
+    "ast_hash": "c25a9743769611d775ef18922dcb029b",
     "semantic_hash": ""
   }
 }
