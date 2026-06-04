@@ -293,7 +293,8 @@ export class AuthService {
       where: { OR: [{ email: normalized }, { username: normalized }] },
     });
 
-    if (!user) throw new AppError("No account found with that email or username", 404);
+    // Do not reveal whether an email/username exists.
+    if (!user) return { sent: true };
     if (user.emailVerified) throw new AppError("This account is already verified", 400);
 
     // Delete any existing tokens for this user
