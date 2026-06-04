@@ -24,7 +24,7 @@ import { Card, Button, Avatar } from '@/components/ui';
 import { propositions, comments as commentsApi, type Proposition, type VoteOption, type Comment } from '@/lib/api';
 import ShareDialog from '@/components/share/ShareDialog';
 import { useAuthStore } from '@/store/auth';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText from '@/components/text/ExpandableText';
 
 export default function PropositionDetailClient() {
   const params = useParams();
@@ -330,11 +330,9 @@ export default function PropositionDetailClient() {
 
         <div className="space-y-3">
           <h1 className="text-2xl font-display font-bold text-foreground">{proposition?.title}</h1>
-          <RichTextRenderer
-            content={proposition?.content}
-            className="text-muted-foreground richtext-body detail-richtext"
-            liftColorsInDark
-          />
+          <p className="text-muted-foreground">
+            <ExpandableText text={proposition?.content} />
+          </p>
         </div>
 
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -461,7 +459,7 @@ export default function PropositionDetailClient() {
                       </div>
                     )}
                   </div>
-                  <div className="text-sm text-muted-foreground">{comment.content}</div>
+                  <div className="text-sm text-muted-foreground"><ExpandableText text={comment.content} /></div>
                   <div className="flex items-center gap-4 mt-1">
                     <button onClick={() => handleCommentYay(comment)} className={clsx('flex items-center gap-1 text-sm hover:text-accent transition-colors', cs.hasYayed ? 'text-accent' : 'text-muted-foreground')}>
                       <ThumbsUp className="w-3.5 h-3.5" />{cs.yayCount}
@@ -509,7 +507,7 @@ export default function PropositionDetailClient() {
                                 )}
                                 {rDate && <span className="text-xs text-muted-foreground">{formatDistanceToNow(rDate, { addSuffix: true })}</span>}
                               </div>
-                              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{reply.content}</p>
+                              <p className="text-sm text-muted-foreground"><ExpandableText text={reply.content} /></p>
                               <div className="flex items-center gap-3 mt-1.5">
                                 <button onClick={() => handleCommentYay(reply)} className={`flex items-center gap-1 text-xs transition-colors ${rs.hasYayed ? 'text-accent' : 'text-muted-foreground hover:text-accent'}`}>
                                   <ThumbsUp className="w-3 h-3" />{rs.yayCount > 0 && rs.yayCount}

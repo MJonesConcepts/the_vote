@@ -5,7 +5,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ExternalLink } from 'lucide-react';
 import { Card, Button } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText from '@/components/text/ExpandableText';
 import { adposts, API_URL, type AdPost } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import AdPostActionsMenu from './AdPostActionsMenu';
@@ -199,7 +199,9 @@ export default function AdPostCard({ ad }: Props) {
 
       {ad.title && <div className="text-lg font-semibold text-foreground mb-2">{ad.title}</div>}
 
-      <RichTextRenderer content={displayContent ?? ''} className="mb-4 richtext-body" />
+      <p className="mb-4 text-foreground">
+        <ExpandableText text={displayContent ?? ''} />
+      </p>
 
       {mediaSrc && (
         <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">

@@ -33,7 +33,7 @@ import {
   type Video,
 } from "@/lib/api";
 import ShareDialog from "@/components/share/ShareDialog";
-import RichTextRenderer from "@/components/richtext/RichTextRenderer";
+import ExpandableText from "@/components/text/ExpandableText";
 import { useAuthStore } from "@/store/auth";
 
 const safeNum = (n: any) => (typeof n === "number" && Number.isFinite(n) ? n : 0);
@@ -667,7 +667,9 @@ export default function PostDetailClient() {
           </button>
         </div>
 
-        <RichTextRenderer content={displayContent ?? ""} className="text-foreground text-lg whitespace-pre-wrap mb-4 richtext-body" />
+        <p className="text-foreground text-lg mb-4">
+          <ExpandableText text={displayContent ?? ""} />
+        </p>
 
         {repostUrl && repostItem && repostType && (
           <div className="mb-6 rounded-xl border border-border bg-muted/30 p-4">
@@ -991,7 +993,7 @@ export default function PostDetailClient() {
                       <span className="text-sm text-muted-foreground">{cTime}</span>
                     </div>
 
-                    <p className="text-muted-foreground whitespace-pre-wrap">{c.content}</p>
+                    <p className="text-muted-foreground"><ExpandableText text={c.content} /></p>
 
                     {(() => {
                       const cs = getCommentState(c);
@@ -1061,7 +1063,7 @@ export default function PostDetailClient() {
                                         )}
                                         {rDate && <span className="text-xs text-muted-foreground">{formatDistanceToNow(rDate, { addSuffix: true })}</span>}
                                       </div>
-                                      <p className="text-sm text-muted-foreground whitespace-pre-wrap">{reply.content}</p>
+                                      <p className="text-sm text-muted-foreground"><ExpandableText text={reply.content} /></p>
                                       <div className="flex items-center gap-3 mt-1.5">
                                         <button onClick={() => handleCommentYay(reply)} className={clsx("flex items-center gap-1 text-xs transition-colors", rs.hasYayed ? "text-accent" : "text-muted-foreground hover:text-accent")}>
                                           <ThumbsUp className="w-3 h-3" />{rs.yayCount > 0 && rs.yayCount}

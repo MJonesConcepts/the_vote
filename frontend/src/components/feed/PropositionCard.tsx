@@ -11,7 +11,7 @@ import { Avatar, Card } from '@/components/ui';
 import { propositions, type Proposition, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText from '@/components/text/ExpandableText';
 
 type VoteOption = NonNullable<Proposition['options']>[number];
 
@@ -458,11 +458,9 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           {localProp.title}
         </h3>
         {!compact && (
-          <RichTextRenderer
-            content={displayContent}
-            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-2 richtext-body feed-richtext"
-            liftColorsInDark
-          />
+          <p className="text-muted-foreground mb-4">
+            <ExpandableText text={displayContent} />
+          </p>
         )}
       </Link>
 

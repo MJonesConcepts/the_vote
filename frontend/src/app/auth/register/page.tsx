@@ -73,6 +73,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [zkidReady, setZkidReady] = useState(!ENABLE_ZKID);
+  const [zkidBlocksSignup, setZkidBlocksSignup] = useState(false);
 
   useEffect(() => {
     try {
@@ -142,7 +143,7 @@ export default function RegisterPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (ENABLE_ZKID && !zkidReady) {
+    if (ENABLE_ZKID && zkidBlocksSignup && !zkidReady) {
       setError('ZKID enrollment requires a ready physical mobile device.');
       return;
     }
@@ -205,8 +206,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
-        <Card className="p-8 max-w-xl mx-auto">
+    <div className="h-[100dvh] overflow-y-auto px-0 py-4 sm:px-4 sm:py-6 scrollbar-hide">
+        <Card className="w-screen max-w-none rounded-none border-x-0 p-5 sm:w-full sm:max-w-xl sm:rounded-xl sm:border sm:p-8 sm:mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-display font-bold text-foreground mb-2">
               Create your account
@@ -234,7 +235,10 @@ export default function RegisterPage() {
               </div>
             )}
 
-            <ZkidEnrollmentGate onReadyChange={setZkidReady} />
+            <ZkidEnrollmentGate
+              onReadyChange={setZkidReady}
+              onBlockingChange={setZkidBlocksSignup}
+            />
 
             {/* Avatar Upload */}
             <div className="flex flex-col items-center gap-3 py-4">

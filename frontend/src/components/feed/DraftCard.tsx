@@ -20,7 +20,7 @@ import { drafts, type Draft, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'next/navigation';
 import ShareDialog from '@/components/share/ShareDialog';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText from '@/components/text/ExpandableText';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 
 interface DraftCardProps {
@@ -529,11 +529,9 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
         <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-primary transition-colors">
           {localDraft.title}
         </h3>
-          <RichTextRenderer
-            content={displayContent}
-            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-3 richtext-body feed-richtext"
-            liftColorsInDark
-          />
+          <p className="text-muted-foreground mb-4">
+            <ExpandableText text={displayContent} />
+          </p>
       </Link>
 
         {mediaSrc && (

@@ -183,7 +183,7 @@ export default function GuestAuthTabsCard() {
   };
 
   return (
-    <Card className="p-6 md:p-8">
+    <Card className="w-screen max-w-none rounded-none border-x-0 p-5 sm:w-full sm:rounded-xl sm:border sm:p-6 md:p-8">
       <div className="text-center mb-6">
         <h2 className="text-2xl font-bold text-foreground">Welcome to Iswi</h2>
         <p className="text-muted-foreground text-sm mt-1">

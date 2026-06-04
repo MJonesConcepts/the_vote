@@ -99,8 +99,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
-    <Card className="p-8 max-w-xl mx-auto">
+    <div className="h-[100dvh] overflow-y-auto px-0 py-4 sm:px-4 sm:py-6 scrollbar-hide">
+    <Card className="w-screen max-w-none rounded-none border-x-0 p-5 sm:w-full sm:max-w-xl sm:rounded-xl sm:border sm:p-8 sm:mx-auto">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold text-foreground mb-2">Sign in to Iswi</h1>
         <p className="text-muted-foreground">Your voice. Your data. Your platform.</p>

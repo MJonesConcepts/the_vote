@@ -14,7 +14,7 @@ import type { Post, Primer, Proposition, Video, Community } from '@/lib/api';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText, { getPlainText } from '@/components/text/ExpandableText';
 import { showToast } from '@/lib/toast';
 
 interface PostCardProps {
@@ -533,7 +533,9 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       </div>
 
       <Link href={`/posts/${postId}`}>
-        <RichTextRenderer content={displayContent ?? ''} className="mb-4 richtext-body" />
+        <p className="mb-4 text-foreground">
+          <ExpandableText text={displayContent ?? ''} />
+        </p>
       </Link>
 
       {repostUrl && repostItem && repostType === 'community' && (
@@ -622,9 +624,13 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
           )}
 
           <div className="text-sm text-muted-foreground whitespace-pre-wrap mb-2">
-            {repostType === 'video'
-              ? stripUrls((repostItem as any).description ?? '')
-              : stripUrls((repostItem as any).content ?? '')}
+            <ExpandableText
+              text={
+                repostType === 'video'
+                  ? stripUrls((repostItem as any).description ?? '')
+                  : stripUrls((repostItem as any).content ?? '')
+              }
+            />
           </div>
 
           <div ref={repostMediaContainerRef}>
@@ -900,7 +906,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       <ShareDialog
         open={shareOpen}
         onClose={() => setShareOpen(false)}
-        itemTitle={localPost.content?.slice(0, 60) || 'Post'}
+        itemTitle={getPlainText(localPost.content).slice(0, 60) || 'Post'}
         itemUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}/posts/${encodeURIComponent(postId)}`}
       />
     </Card>
