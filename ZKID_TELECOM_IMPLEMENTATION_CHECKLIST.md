@@ -21,7 +21,7 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - [x] Capacitor Android/iOS shell projects scaffolded.
   - [x] Shell can load the existing Next app via `CAPACITOR_SERVER_URL`.
   - [x] Web runtime calls native `Device.getInfo()` through Capacitor and exposes `window.__iswiMobileShell`.
-  - [ ] Android debug build/run on physical device. Blocked locally until Java/JDK or Android Studio is installed and `JAVA_HOME` is set.
+  - [x] Android build/install/run on physical device via Bitrise APK against trusted staging HTTPS.
   - [ ] iOS debug build/run on physical device with Xcode.
 
 ## ZKID Phase 1: Auth Model Preparation
@@ -220,7 +220,7 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
 
 - [ ] Full frontend build passes.
 - [ ] Backend tests pass.
-- [ ] Mobile Android debug build passes on physical device.
+- [ ] Mobile Android native ZKID bridge build passes on physical device.
 - [ ] Mobile iOS debug build passes on physical device.
 - [ ] ZKID legal/audit gates completed.
 - [ ] Telecom lockscreen tests completed on Samsung and at least one non-Samsung Android.
