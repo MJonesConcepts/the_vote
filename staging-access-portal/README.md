@@ -7,6 +7,9 @@ The portal does not limit commands inside staging. The boundary is the Linux
 user and filesystem/service permissions: Codex gets a staging-only SSH user,
 not root and not production access.
 
+The app loads `.env` from this folder directly. Do not source the file with
+Bash; values such as `PORTAL_TITLE` and `CODEX_PUBLIC_KEY` contain spaces.
+
 ## Required Environment
 
 ```bash

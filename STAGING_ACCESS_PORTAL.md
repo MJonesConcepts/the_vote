@@ -84,10 +84,7 @@ openssl rand -base64 48
 
 ```bash
 cd /var/www/iswi-staging/iswi-mobile-lab/staging-access-portal
-set -a
-. ./.env
-set +a
-pm2 start server.mjs --name iswi-staging-access-portal --update-env
+pm2 start server.mjs --name iswi-staging-access-portal
 pm2 save
 ```
 
