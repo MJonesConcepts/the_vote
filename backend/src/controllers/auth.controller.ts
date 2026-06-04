@@ -83,8 +83,8 @@ export const authController = {
 
   async resendVerification(req: Request, res: Response, next: NextFunction) {
     try {
-      const { email } = req.body;
-      const result = await authService.resendVerification(email);
+      const { email, emailOrUsername } = req.body;
+      const result = await authService.resendVerification(email || emailOrUsername);
       res.json(ApiResponse.success(result, "Verification email sent"));
     } catch (error) {
       next(error);

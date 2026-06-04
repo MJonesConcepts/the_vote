@@ -645,6 +645,10 @@ export type AuthPayload = {
   refreshToken: string;
 };
 
+export type RegisterPendingPayload = {
+  pending: boolean;
+};
+
 export type RefreshPayload = {
   accessToken: string;
   refreshToken: string;
@@ -658,7 +662,7 @@ export const auth = {
     }),
 
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) =>
-    fetchAPI<ApiResponse<AuthPayload>>("/auth/register", {
+    fetchAPI<ApiResponse<RegisterPendingPayload>>("/auth/register", {
       method: "POST",
       body: JSON.stringify({ email, username, displayName, location, timeZone, password }),
     }),
@@ -672,7 +676,7 @@ export const auth = {
   resendVerification: (email: string) =>
     fetchAPI<ApiResponse<{ sent: boolean }>>("/auth/resend-verification", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ emailOrUsername: email }),
     }),
 
   me: () => fetchAPI<ApiResponse<User>>("/auth/me"),

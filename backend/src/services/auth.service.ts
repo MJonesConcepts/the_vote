@@ -287,11 +287,13 @@ export class AuthService {
   /**
    * POST /auth/resend-verification
    */
-  async resendVerification(email: string) {
-    const normalized = normalizeEmail(email);
-    const user = await prisma.user.findUnique({ where: { email: normalized } });
+  async resendVerification(identifier: string) {
+    const normalized = identifier.trim().toLowerCase();
+    const user = await prisma.user.findFirst({
+      where: { OR: [{ email: normalized }, { username: normalized }] },
+    });
 
-    if (!user) throw new AppError("No account found with that email", 404);
+    if (!user) throw new AppError("No account found with that email or username", 404);
     if (user.emailVerified) throw new AppError("This account is already verified", 400);
 
     // Delete any existing tokens for this user

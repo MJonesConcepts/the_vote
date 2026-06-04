@@ -105,9 +105,15 @@ export const verifyEmailSchema = z.object({
 });
 
 export const resendVerificationSchema = z.object({
-  body: z.object({
-    email: z.string().email("Valid email is required"),
-  }),
+  body: z
+    .object({
+      email: z.string().email("Valid email is required").optional(),
+      emailOrUsername: z.string().min(1, "Email or username is required").optional(),
+    })
+    .refine((value) => Boolean(value.email || value.emailOrUsername), {
+      message: "Email or username is required",
+      path: ["emailOrUsername"],
+    }),
 });
 
 const zkidHex = z
