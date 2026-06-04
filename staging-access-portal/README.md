@@ -20,7 +20,7 @@ PORTAL_SESSION_SECRET=random-long-secret
 CODEX_PUBLIC_KEY="ssh-ed25519 ..."
 TARGET_AUTHORIZED_KEYS=/home/iswi-staging-agent/.ssh/authorized_keys
 PORTAL_STATE_PATH=/var/lib/iswi-staging-access/access.json
-ACCESS_TTL_MINUTES=60
+ACCESS_TTL_MINUTES=240
 ```
 
 Generate `PORTAL_PASSWORD_HASH`:

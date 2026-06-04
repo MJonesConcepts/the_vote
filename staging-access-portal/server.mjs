@@ -46,7 +46,7 @@ const config = {
   statePath:
     process.env.PORTAL_STATE_PATH ||
     path.join(__dirname, 'state', 'access.json'),
-  ttlMinutes: Number(process.env.ACCESS_TTL_MINUTES || 60),
+  ttlMinutes: Number(process.env.ACCESS_TTL_MINUTES || 240),
 };
 
 const markerStart = '# ISWI_STAGING_PORTAL_BEGIN';

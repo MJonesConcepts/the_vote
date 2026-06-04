@@ -1945,7 +1945,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780608373.0235467,
+    "mtime": 1780609582.0440154,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2725,8 +2725,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\staging-access-portal\\server.mjs": {
-    "mtime": 1780536267.7403977,
-    "ast_hash": "ef2749802bf563209b37cd863e2745f5",
+    "mtime": 1780609565.742905,
+    "ast_hash": "b2ce6d1f0a14b0073be3e31432b07574",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\STAGING_ACCESS_PORTAL.md": {
@@ -2735,8 +2735,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\staging-access-portal\\README.md": {
-    "mtime": 1780536282.3685515,
-    "ast_hash": "8e4414c8c3a60ba9d6a197ae37133e02",
+    "mtime": 1780609572.8244777,
+    "ast_hash": "13c82b3c9ac8e713153d190f383c1167",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiZkidPlugin.java": {
@@ -2747,16 +2747,6 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\adopt-staging-services.sh": {
     "mtime": 1780603686.4591122,
     "ast_hash": "04bbfd3b605591a6a8f8231a7c02e51c",
-    "semantic_hash": ""
-  },
-  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\sw.js": {
-    "mtime": 1780608355.515489,
-    "ast_hash": "1e2b770cc728181d2c461620cb17d39c",
-    "semantic_hash": ""
-  },
-  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\workbox-be70015f.js": {
-    "mtime": 1780608355.515489,
-    "ast_hash": "83c2bcd9473b60291c342cd65be8e55f",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\text\\ExpandableText.tsx": {
