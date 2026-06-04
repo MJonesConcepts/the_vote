@@ -45,6 +45,22 @@ chown -R iswi-staging-agent:iswi-staging-agent /var/www/iswi-staging/iswi-mobile
 
 Production paths should not be owned by this user.
 
+## Move Staging PM2 Ownership
+
+The portal user must own the staging runtime too; otherwise Codex can edit files
+but cannot restart root-owned PM2 services.
+
+After pulling this repo on the VPS, run once as root:
+
+```bash
+cd /var/www/iswi-staging/iswi-mobile-lab
+bash scripts/adopt-staging-services.sh
+```
+
+This stops only root-owned `iswi-staging-*` PM2 processes and starts the same
+staging processes under `iswi-staging-agent`. Production process names are not
+touched.
+
 ## Portal Environment
 
 Create:
