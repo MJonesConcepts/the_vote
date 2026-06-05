@@ -62,7 +62,7 @@ workflows:
       - save-gradle-cache@1: {}
       - deploy-to-bitrise-io@2:
           is_always_run: true
-  build_release:
+  build_apk:
     steps:
       - activate-ssh-key@4: {}
       - git-clone@8: {}
