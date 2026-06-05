@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CheckCircle, FileText, Lock, Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui';
 import { privacyPolicyMarkdown } from './privacy-policy-content';
+import { termsAndConditionsMarkdown } from './terms-and-conditions-content';
 
 type PolicyTab = 'terms' | 'privacy' | 'deletion';
 
@@ -267,43 +268,7 @@ export default function CurrentPoliciesPage() {
                 </div>
               </div>
 
-              <Section title="Alpha Status">
-                <p>
-                  Iswi is currently an alpha platform. Features may break, change, or be removed.
-                  Profiles, posts, votes, blockchain records, and other platform data may be reset
-                  during alpha if structural changes require it.
-                </p>
-              </Section>
-
-              <Section title="Use in Good Faith">
-                <p>
-                  You agree not to impersonate others, manipulate votes, coordinate fake activity,
-                  abuse the platform, or use Iswi to harass, threaten, defraud, or mislead others.
-                </p>
-              </Section>
-
-              <Section title="Public Civic Record">
-                <p>
-                  Iswi is designed around transparent civic participation. Posts, votes, yays, nays,
-                  comments, and related civic actions may be recorded to Iswi-Linc, the public
-                  append-only ledger.
-                </p>
-              </Section>
-
-              <Section title="Content Ownership">
-                <p>
-                  You keep ownership of content you create. By submitting content to Iswi, you grant
-                  Iswi permission to display, archive, moderate, and operate that content as part of
-                  the platform.
-                </p>
-              </Section>
-
-              <Section title="No Guarantee of Permanence During Alpha">
-                <p>
-                  Alpha data is not guaranteed to remain available. Do not treat alpha records as
-                  official legal, financial, or civic determinations.
-                </p>
-              </Section>
+              <MarkdownPolicy markdown={termsAndConditionsMarkdown} />
             </div>
           )}
 
