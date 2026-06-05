@@ -760,8 +760,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\page.tsx": {
-    "mtime": 1780154652.8894887,
-    "ast_hash": "735a0c743fb678a2c2d3ffea2cf51a67",
+    "mtime": 1780636770.5988934,
+    "ast_hash": "52b1726418fe919312af68f0f7a3f066",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\providers.tsx": {
@@ -795,8 +795,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\auth\\layout.tsx": {
-    "mtime": 1780154652.7686863,
-    "ast_hash": "f61f07de7894f4c49c41e6d40194886d",
+    "mtime": 1780636784.2896192,
+    "ast_hash": "dad304f09e432d3e4f06bfab1f97ea4b",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\auth\\login\\page.tsx": {
@@ -1175,8 +1175,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\GuestAuthTabsCard.tsx": {
-    "mtime": 1780606596.9101985,
-    "ast_hash": "5be7997a5dea5d477d99c9455037395a",
+    "mtime": 1780636715.853237,
+    "ast_hash": "ef5297ff946123f2f44692728d3dccb3",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\index.ts": {
@@ -1945,7 +1945,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780610603.953551,
+    "mtime": 1780636891.0112808,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2752,6 +2752,11 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\text\\ExpandableText.tsx": {
     "mtime": 1780606424.9445457,
     "ast_hash": "5b69d49bea4d32615b9a106b2d1a1787",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\auth\\page.tsx": {
+    "mtime": 1780636745.1812966,
+    "ast_hash": "7ae746153bcc2de9079563e01e302ead",
     "semantic_hash": ""
   }
 }

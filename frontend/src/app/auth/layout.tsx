@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui';
 import { useAppTheme } from '@/lib/appTheme';
+import ExpandableText from '@/components/text/ExpandableText';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { theme } = useAppTheme();
@@ -68,7 +69,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">On-Chain Verified</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">Every vote cryptographically recorded and publicly verifiable. No one can alter the record.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">
+                    <ExpandableText text="Every vote cryptographically recorded and publicly verifiable. No one can alter the record." />
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -77,7 +80,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">Your Data Stays Yours</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">No data harvesting. No billionaire algorithms. No hidden governance.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">
+                    <ExpandableText text="No data harvesting. No billionaire algorithms. No hidden governance." />
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -86,7 +91,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">Real Civic Governance</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">Drafts become Propositions. Propositions go to a public vote. Communities decide; in public.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">
+                    <ExpandableText text="Drafts become Propositions. Propositions go to a public vote. Communities decide; in public." />
+                  </p>
                 </div>
               </div>
             </div>
@@ -94,8 +101,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         {/* Right — Auth form */}
-        <div className="flex-1 flex items-center justify-center p-8">
-          <div className="w-full max-w-md">
+        <div className="flex-1 flex items-center justify-center px-0 py-4 sm:p-8">
+          <div className="w-screen max-w-none sm:w-full sm:max-w-md">
             <div className="lg:hidden flex justify-center mb-8">
               <Link href="/" aria-label="Iswi home">
                 <img src={logoSrc} alt="Iswi" className="h-10 w-auto object-contain" />

@@ -5,7 +5,9 @@ import { clsx } from 'clsx';
 import { useRouter } from 'next/navigation';
 import { Card, Button, Input } from '@/components/ui';
 import { ApiError } from '@/lib/api';
+import { ENABLE_ZKID } from '@/lib/flags';
 import { useAuthStore } from '@/store/auth';
+import ZkidEnrollmentGate from '@/components/auth/ZkidEnrollmentGate';
 
 type GuestTab = 'login' | 'signup';
 type LoginField = 'emailOrUsername' | 'password';
@@ -54,6 +56,8 @@ export default function GuestAuthTabsCard() {
   });
   const [signupErrors, setSignupErrors] = useState<Partial<Record<SignupField, string>>>({});
   const [isSignupLoading, setIsSignupLoading] = useState(false);
+  const [zkidReady, setZkidReady] = useState(!ENABLE_ZKID);
+  const [zkidBlocksSignup, setZkidBlocksSignup] = useState(false);
 
   useEffect(() => {
     try {
@@ -118,6 +122,10 @@ export default function GuestAuthTabsCard() {
     clearGlobal();
     setSignupErrors({});
 
+    if (ENABLE_ZKID && zkidBlocksSignup && !zkidReady) {
+      setGlobalError('ZKID enrollment requires a ready physical mobile device.');
+      return;
+    }
     if (signupData.password !== signupData.confirmPassword) {
       setSignupErrors({ confirmPassword: 'Passwords do not match.' });
       setGlobalError('Please fix the highlighted field.');
@@ -154,7 +162,7 @@ export default function GuestAuthTabsCard() {
         signupData.timeZone,
         signupData.password
       );
-      router.push('/feed');
+      router.push(`/auth/verify?sent=1&email=${encodeURIComponent(signupData.email)}`);
     } catch (err) {
       if (err instanceof ApiError) {
         if (Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
@@ -256,6 +264,10 @@ export default function GuestAuthTabsCard() {
         </form>
       ) : (
         <form onSubmit={handleSignup} className="space-y-4">
+          <ZkidEnrollmentGate
+            onReadyChange={setZkidReady}
+            onBlockingChange={setZkidBlocksSignup}
+          />
           <Input
             label="Email"
             type="email"

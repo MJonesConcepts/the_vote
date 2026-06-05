@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useAuthStore } from '@/store/auth';
 import { useAppTheme } from '@/lib/appTheme';
 import { Button } from '@/components/ui';
+import ExpandableText from '@/components/text/ExpandableText';
 import LoginPage from './auth/login/page';
 
 export default function HomePage() {
@@ -96,8 +97,8 @@ export default function HomePage() {
 
         {/* Right — Login: natural height on mobile, independent scroll on desktop */}
         <div className="flex-1 lg:h-full lg:overflow-y-auto flex flex-col">
-          <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
-            <div className="w-full max-w-md [&>div:first-child]:h-auto [&>div:first-child]:overflow-visible">
+          <div className="flex-1 flex items-center justify-center px-0 py-4 sm:p-6 lg:p-12">
+            <div className="w-screen max-w-none sm:w-full sm:max-w-md [&>div:first-child]:h-auto [&>div:first-child]:overflow-visible">
               <LoginPage />
             </div>
           </div>
@@ -126,7 +127,7 @@ export default function HomePage() {
   );
 }
 
-function FeatureItem({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
+function FeatureItem({ n, title, children }: { n: string; title: string; children: string }) {
   return (
     <div className="flex items-start gap-4">
       <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
@@ -134,7 +135,9 @@ function FeatureItem({ n, title, children }: { n: string; title: string; childre
       </div>
       <div>
         <p className="text-foreground font-semibold">{title}</p>
-        <p className="text-muted-foreground text-sm mt-0.5">{children}</p>
+        <p className="text-muted-foreground text-sm mt-0.5">
+          <ExpandableText text={children} />
+        </p>
       </div>
     </div>
   );
