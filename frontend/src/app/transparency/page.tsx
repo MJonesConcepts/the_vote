@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle, FileText, Lock, Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui';
+import { privacyPolicyMarkdown } from './privacy-policy-content';
 
 type PolicyTab = 'terms' | 'privacy' | 'deletion';
 
@@ -26,6 +27,187 @@ function Section({
       <div className="space-y-3 text-sm leading-6 text-muted-foreground">{children}</div>
     </section>
   );
+}
+
+function renderInlineMarkdown(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={index} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+
+    if (part.startsWith('*') && part.endsWith('*')) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
+    }
+
+    return part;
+  });
+}
+
+function MarkdownTable({ lines }: { lines: string[] }) {
+  const rows = lines
+    .filter((line) => !/^\|\s*-/.test(line))
+    .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
+
+  const [headings, ...bodyRows] = rows;
+
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border">
+      <table className="min-w-full divide-y divide-border text-left text-sm">
+        <thead className="bg-muted/50">
+          <tr>
+            {headings.map((heading) => (
+              <th key={heading} className="px-3 py-2 font-semibold text-foreground">
+                {renderInlineMarkdown(heading)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {bodyRows.map((row, rowIndex) => (
+            <tr key={rowIndex}>
+              {row.map((cell, cellIndex) => (
+                <td key={`${rowIndex}-${cellIndex}`} className="px-3 py-2 align-top">
+                  {renderInlineMarkdown(cell)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MarkdownPolicy({ markdown }: { markdown: string }) {
+  const lines = markdown.split(/\r?\n/);
+  const nodes: React.ReactNode[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index].trim();
+
+    if (!line || line === '---') {
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith('|')) {
+      const tableLines: string[] = [];
+      while (index < lines.length && lines[index].trim().startsWith('|')) {
+        tableLines.push(lines[index].trim());
+        index += 1;
+      }
+      nodes.push(<MarkdownTable key={nodes.length} lines={tableLines} />);
+      continue;
+    }
+
+    if (line.startsWith('# ')) {
+      nodes.push(
+        <h2 key={nodes.length} className="text-xl font-semibold text-foreground">
+          {renderInlineMarkdown(line.slice(2))}
+        </h2>
+      );
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith('## ')) {
+      nodes.push(
+        <h3 key={nodes.length} className="pt-3 text-lg font-semibold text-foreground">
+          {renderInlineMarkdown(line.slice(3))}
+        </h3>
+      );
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith('### ')) {
+      nodes.push(
+        <h4 key={nodes.length} className="pt-2 text-base font-semibold text-foreground">
+          {renderInlineMarkdown(line.slice(4))}
+        </h4>
+      );
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith('> ')) {
+      const quoteLines: string[] = [];
+      while (index < lines.length && lines[index].trim().startsWith('> ')) {
+        quoteLines.push(lines[index].trim().slice(2));
+        index += 1;
+      }
+      nodes.push(
+        <blockquote key={nodes.length} className="rounded-lg border-l-4 border-primary bg-muted/40 px-4 py-3 italic">
+          {quoteLines.map((quote, quoteIndex) => (
+            <p key={quoteIndex}>{renderInlineMarkdown(quote)}</p>
+          ))}
+        </blockquote>
+      );
+      continue;
+    }
+
+    if (/^\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (index < lines.length && /^\d+\.\s+/.test(lines[index].trim())) {
+        items.push(lines[index].trim().replace(/^\d+\.\s+/, ''));
+        index += 1;
+      }
+      nodes.push(
+        <ol key={nodes.length} className="list-decimal space-y-2 pl-5">
+          {items.map((item) => (
+            <li key={item}>{renderInlineMarkdown(item)}</li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
+    if (line.startsWith('- ')) {
+      const items: string[] = [];
+      while (index < lines.length && lines[index].trim().startsWith('- ')) {
+        items.push(lines[index].trim().slice(2));
+        index += 1;
+      }
+      nodes.push(
+        <ul key={nodes.length} className="list-disc space-y-2 pl-5">
+          {items.map((item) => (
+            <li key={item}>{renderInlineMarkdown(item)}</li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    const paragraphLines: string[] = [];
+    while (
+      index < lines.length &&
+      lines[index].trim() &&
+      lines[index].trim() !== '---' &&
+      !lines[index].trim().startsWith('#') &&
+      !lines[index].trim().startsWith('> ') &&
+      !lines[index].trim().startsWith('|') &&
+      !lines[index].trim().startsWith('- ') &&
+      !/^\d+\.\s+/.test(lines[index].trim())
+    ) {
+      paragraphLines.push(lines[index].trim());
+      index += 1;
+    }
+
+    nodes.push(
+      <p key={nodes.length}>
+        {renderInlineMarkdown(paragraphLines.join(' '))}
+      </p>
+    );
+  }
+
+  return <div className="space-y-5 text-sm leading-6 text-muted-foreground">{nodes}</div>;
 }
 
 export default function CurrentPoliciesPage() {
@@ -135,43 +317,7 @@ export default function CurrentPoliciesPage() {
                 </div>
               </div>
 
-              <Section title="Information We Collect">
-                <p>
-                  Iswi collects the information needed to run the platform, including account details
-                  such as email, username, display name, location, time zone, profile image, content,
-                  interactions, votes, and security/session data.
-                </p>
-              </Section>
-
-              <Section title="How Data Is Used">
-                <p>
-                  Data is used to authenticate users, operate platform features, prevent abuse,
-                  support transparency, maintain Iswi-Linc records, and improve the service.
-                </p>
-              </Section>
-
-              <Section title="Public and On-Chain Data">
-                <p>
-                  Some activity is public by design. Iswi-Linc records are append-only and may remain
-                  available after account deletion in pseudonymous or historical form to preserve the
-                  integrity of the civic record.
-                </p>
-              </Section>
-
-              <Section title="Email and Notifications">
-                <p>
-                  Email is used for account verification, recovery, platform notices, and other
-                  operational messages. Iswi does not sell email addresses.
-                </p>
-              </Section>
-
-              <Section title="Third-Party Services">
-                <p>
-                  Iswi may use infrastructure, analytics, email, hosting, media, and security
-                  providers to operate the platform. These services are used to support the app, not
-                  to sell user profiles.
-                </p>
-              </Section>
+              <MarkdownPolicy markdown={privacyPolicyMarkdown} />
             </div>
           )}
 
