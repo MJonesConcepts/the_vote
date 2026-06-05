@@ -10,6 +10,7 @@ const config: CapacitorConfig = {
     ? {
         url: serverUrl,
         cleartext: serverUrl.startsWith('http://'),
+        errorPath: 'error.html',
       }
     : undefined,
 };
