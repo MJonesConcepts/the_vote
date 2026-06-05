@@ -13,14 +13,7 @@ function maskEmail(email: string) {
 export async function sendVerificationEmail(to: string, verifyUrl: string, displayName?: string) {
   const subject = "Verify your Iswi profile [Alpha]";
   const greeting = displayName ? `Hi ${displayName},` : "Hi there,";
-  const text = `${greeting}
-
-Your Iswi alpha account is pending. Open this link to verify your profile and activate your account:
-
-${verifyUrl}
-
-This link expires in 24 hours. If you did not create an Iswi account, you can safely ignore this email.
-`;
+  const policiesUrl = `${config.frontendUrl.replace(/\/$/, "")}/transparency`;
   const html = `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 520px; margin: 0 auto; color: #e2e8f0; background-color: #0f172a; padding: 24px; border-radius: 12px;">
 
@@ -46,7 +39,7 @@ This link expires in 24 hours. If you did not create an Iswi account, you can sa
       </p>
 
       <p style="font-size:12px;color:#6b7280;margin:0 0 8px 0;">This link expires in 24 hours. If you did not create an Iswi account, you can safely ignore this email.</p>
-      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi NPC · Cape Town, South Africa · <a href="https://iswi.co.za/transparency" style="color:#4b5563;">Current Policies</a></p>
+      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi NPC · Cape Town, South Africa · <a href="${policiesUrl}" style="color:#4b5563;">Current Policies</a></p>
     </div>
   `;
 
@@ -59,7 +52,6 @@ This link expires in 24 hours. If you did not create an Iswi account, you can sa
     from: config.email.from,
     to,
     subject,
-    text,
     html,
   });
 
