@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, Button } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
+import { auth as authApi } from "@/lib/api";
 
 export default function VerifyEmailPage() {
   const router = useRouter();
@@ -17,12 +18,15 @@ export default function VerifyEmailPage() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState<string>("");
   const [email, setEmail] = useState<string>(emailParam);
+  const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     setToken(params.get("token"));
-    setEmailParam(params.get("email") ?? "");
+    const nextEmail = params.get("email") ?? "";
+    setEmailParam(nextEmail);
+    setEmail(nextEmail);
     setSent(params.get("sent") === "1");
   }, []);
 
@@ -82,9 +86,36 @@ export default function VerifyEmailPage() {
                 ? "We sent you a verification link. Open it to finish creating your account."
                 : "Open your verification email to finish creating your account."}
             </p>
-            <Link href="/auth/login">
-              <Button type="button">Go to Login</Button>
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+              {email ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  isLoading={resendStatus === "sending"}
+                  disabled={resendStatus === "sent"}
+                  onClick={async () => {
+                    setResendStatus("sending");
+                    try {
+                      await authApi.resendVerification(email);
+                      setResendStatus("sent");
+                    } catch {
+                      setResendStatus("error");
+                    }
+                  }}
+                >
+                  {resendStatus === "sent" ? "Verification email sent" : "Resend verification email"}
+                </Button>
+              ) : null}
+              <Link href="/auth/login">
+                <Button type="button">Go to Login</Button>
+              </Link>
+            </div>
+            {resendStatus === "sent" ? (
+              <p className="mt-4 text-sm text-primary">Check your inbox and spam folder.</p>
+            ) : null}
+            {resendStatus === "error" ? (
+              <p className="mt-4 text-sm text-destructive">Unable to resend right now. Try again from login.</p>
+            ) : null}
           </>
         )}
       </Card>
