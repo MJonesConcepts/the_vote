@@ -647,6 +647,14 @@ export type AuthPayload = {
 
 export type RegisterPendingPayload = {
   pending: boolean;
+  emailId?: string;
+  verificationUrl?: string;
+};
+
+export type ResendVerificationPayload = {
+  sent: boolean;
+  emailId?: string;
+  verificationUrl?: string;
 };
 
 export type RefreshPayload = {
@@ -674,7 +682,7 @@ export const auth = {
     }),
 
   resendVerification: (email: string) =>
-    fetchAPI<ApiResponse<{ sent: boolean }>>("/auth/resend-verification", {
+    fetchAPI<ApiResponse<ResendVerificationPayload>>("/auth/resend-verification", {
       method: "POST",
       body: JSON.stringify({ emailOrUsername: email }),
     }),

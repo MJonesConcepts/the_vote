@@ -12,6 +12,7 @@ export default function VerifyEmailPage() {
   const [token, setToken] = useState<string | null>(null);
   const [emailParam, setEmailParam] = useState<string>("");
   const [sent, setSent] = useState(false);
+  const [debugVerificationUrl, setDebugVerificationUrl] = useState("");
 
   const verifyEmail = useAuthStore((s) => s.verifyEmail);
 
@@ -28,6 +29,7 @@ export default function VerifyEmailPage() {
     setEmailParam(nextEmail);
     setEmail(nextEmail);
     setSent(params.get("sent") === "1");
+    setDebugVerificationUrl(params.get("debugVerificationUrl") ?? "");
   }, []);
 
   useEffect(() => {
@@ -96,7 +98,8 @@ export default function VerifyEmailPage() {
                   onClick={async () => {
                     setResendStatus("sending");
                     try {
-                      await authApi.resendVerification(email);
+                      const response = await authApi.resendVerification(email);
+                      setDebugVerificationUrl(response.data?.verificationUrl ?? "");
                       setResendStatus("sent");
                     } catch {
                       setResendStatus("error");
@@ -112,6 +115,15 @@ export default function VerifyEmailPage() {
             </div>
             {resendStatus === "sent" ? (
               <p className="mt-4 text-sm text-primary">Check your inbox and spam folder.</p>
+            ) : null}
+            {debugVerificationUrl ? (
+              <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-left text-sm">
+                <p className="font-medium text-amber-600 dark:text-amber-300">Staging verification link</p>
+                <p className="mt-1 break-all text-muted-foreground">{debugVerificationUrl}</p>
+                <Link href={debugVerificationUrl} className="mt-2 inline-flex text-primary underline underline-offset-2">
+                  Open verification link
+                </Link>
+              </div>
             ) : null}
             {resendStatus === "error" ? (
               <p className="mt-4 text-sm text-destructive">Unable to resend right now. Try again from login.</p>

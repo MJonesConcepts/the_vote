@@ -99,8 +99,9 @@ export class AuthService {
     });
 
     const verifyUrl = buildVerificationLink(verificationToken);
+    let emailId: string | undefined;
     try {
-      await sendVerificationEmail(user.email, verifyUrl, user.displayName ?? undefined);
+      emailId = await sendVerificationEmail(user.email, verifyUrl, user.displayName ?? undefined);
     } catch (error) {
       console.error("Failed to send verification email:", error);
       console.log("\n[dev] Verification link:", verifyUrl, "\n");
@@ -112,7 +113,11 @@ export class AuthService {
       console.error("Failed to link superuser follows:", error);
     }
 
-    return { pending: true };
+    return {
+      pending: true,
+      ...(emailId ? { emailId } : {}),
+      ...(config.email.debugVerificationLinks ? { verificationUrl: verifyUrl } : {}),
+    };
   }
 
   /**
@@ -307,14 +312,19 @@ export class AuthService {
     });
 
     const verifyUrl = buildVerificationLink(verificationToken);
+    let emailId: string | undefined;
     try {
-      await sendVerificationEmail(user.email, verifyUrl, user.displayName ?? undefined);
+      emailId = await sendVerificationEmail(user.email, verifyUrl, user.displayName ?? undefined);
     } catch (error) {
       console.error("Failed to resend verification email:", error);
       console.log("\n[dev] Verification link:", verifyUrl, "\n");
     }
 
-    return { sent: true };
+    return {
+      sent: true,
+      ...(emailId ? { emailId } : {}),
+      ...(config.email.debugVerificationLinks ? { verificationUrl: verifyUrl } : {}),
+    };
   }
 
   /**

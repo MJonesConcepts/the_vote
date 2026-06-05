@@ -46,7 +46,7 @@ This link expires in 24 hours. If you did not create an Iswi account, you can sa
       </p>
 
       <p style="font-size:12px;color:#6b7280;margin:0 0 8px 0;">This link expires in 24 hours. If you did not create an Iswi account, you can safely ignore this email.</p>
-      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi NPC · Cape Town, South Africa · <a href="https://iswi.app/terms" style="color:#4b5563;">Terms &amp; Conditions</a></p>
+      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi NPC · Cape Town, South Africa · <a href="https://iswi.co.za/transparency" style="color:#4b5563;">Current Policies</a></p>
     </div>
   `;
 
@@ -77,4 +77,6 @@ This link expires in 24 hours. If you did not create an Iswi account, you can sa
     from: config.email.from,
     id: data?.id,
   });
+
+  return data?.id;
 }

@@ -60,6 +60,7 @@ export const config = {
   resendApiKey: process.env.RESEND_API_KEY || '',
   email: {
     from: process.env.EMAIL_FROM || 'noreply@iswi.co.za',
+    debugVerificationLinks: (process.env.EMAIL_DEBUG_VERIFICATION_LINKS || '').toLowerCase() === 'true',
   },
 
   // Push Notifications

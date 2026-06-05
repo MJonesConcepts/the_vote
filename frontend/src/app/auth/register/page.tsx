@@ -153,7 +153,7 @@ export default function RegisterPage() {
   const handleAgree = async () => {
     setIsLoading(true);
     try {
-      await register(
+      const result = await register(
         formData.email,
         formData.username,
         formData.displayName,
@@ -176,7 +176,14 @@ export default function RegisterPage() {
       }
 
       setShowTerms(false);
-      router.push(`/auth/verify?sent=1&email=${encodeURIComponent(formData.email)}`);
+      const verifyParams = new URLSearchParams({
+        sent: '1',
+        email: formData.email,
+      });
+      if (result?.verificationUrl) {
+        verifyParams.set('debugVerificationUrl', result.verificationUrl);
+      }
+      router.push(`/auth/verify?${verifyParams.toString()}`);
     } catch (err) {
       setShowTerms(false);
       if (err instanceof ApiError) {
