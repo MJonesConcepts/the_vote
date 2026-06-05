@@ -457,40 +457,44 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
         />
       </div>
 
-      <div className="flex items-start justify-between mb-4 pt-2">
+      <div className="flex flex-col gap-3 mb-4 pt-2 sm:flex-row sm:items-start sm:justify-between">
         {authorHref ? (
-          <Link href={authorHref} className="flex items-center gap-3">
-            <Avatar
-              userId={localDraft.author?.id ?? null}
-              src={localDraft.author?.avatar}
-              name={localDraft.author?.displayName || 'User'}
-              size="md"
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-foreground hover:underline">
+          <Link href={authorHref} className="flex min-w-0 items-start gap-3">
+            <span className="shrink-0">
+              <Avatar
+                userId={localDraft.author?.id ?? null}
+                src={localDraft.author?.avatar}
+                name={localDraft.author?.displayName || 'User'}
+                size="md"
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="truncate font-semibold text-foreground hover:underline">
                   {localDraft.author?.displayName || 'User'}
                 </span>
-                {localDraft.author?.isVerified && <span className="text-primary">✓</span>}
+                {localDraft.author?.isVerified && <span className="shrink-0 text-primary">✓</span>}
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>@{localDraft.author?.username}</span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+                <span className="truncate">@{localDraft.author?.username}</span>
                 <span>·</span>
                 <span>{timeAgo}</span>
               </div>
             </div>
           </Link>
         ) : (
-          <div className="flex items-center gap-3 cursor-default">
-            <Avatar src={null} name="Anonymous" size="md" />
-            <div>
+          <div className="flex min-w-0 items-start gap-3 cursor-default">
+            <span className="shrink-0">
+              <Avatar src={null} name="Anonymous" size="md" />
+            </span>
+            <div className="min-w-0">
               <div className="font-semibold text-foreground">Anonymous</div>
               <div className="text-sm text-muted-foreground">{timeAgo}</div>
             </div>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
           <span className="badge badge-primary flex items-center gap-1">
             <Lightbulb className="w-3 h-3" />
             Draft

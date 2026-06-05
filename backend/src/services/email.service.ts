@@ -3,9 +3,24 @@ import config from "../config/index.js";
 
 const resend = config.resendApiKey ? new Resend(config.resendApiKey) : null;
 
+function maskEmail(email: string) {
+  const [name = '', domain = ''] = email.split('@');
+  if (!domain) return 'unknown';
+  const visible = name.slice(0, 2);
+  return `${visible}${name.length > 2 ? '***' : '*'}@${domain}`;
+}
+
 export async function sendVerificationEmail(to: string, verifyUrl: string, displayName?: string) {
   const subject = "Verify your Iswi profile [Alpha]";
   const greeting = displayName ? `Hi ${displayName},` : "Hi there,";
+  const text = `${greeting}
+
+Your Iswi alpha account is pending. Open this link to verify your profile and activate your account:
+
+${verifyUrl}
+
+This link expires in 24 hours. If you did not create an Iswi account, you can safely ignore this email.
+`;
   const html = `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 520px; margin: 0 auto; color: #e2e8f0; background-color: #0f172a; padding: 24px; border-radius: 12px;">
 
@@ -40,14 +55,26 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, displ
     return;
   }
 
-  const { error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from: config.email.from,
     to,
     subject,
+    text,
     html,
   });
 
   if (error) {
+    console.error("[email] Resend verification failed", {
+      to: maskEmail(to),
+      from: config.email.from,
+      error,
+    });
     throw new Error(`Resend error: ${error.message}`);
   }
+
+  console.log("[email] Verification email accepted by Resend", {
+    to: maskEmail(to),
+    from: config.email.from,
+    id: data?.id,
+  });
 }
