@@ -410,9 +410,9 @@ export default function RegisterPage() {
 
           <p className="mt-6 text-xs text-muted-foreground text-center">
             By creating an account, you agree to our{' '}
-            <Link href="/terms" className="text-muted-foreground hover:text-muted-foreground">Terms of Service</Link>
+            <Link href="/transparency" className="text-muted-foreground hover:text-muted-foreground">Terms of Service</Link>
             {' '}and{' '}
-            <Link href="/privacy" className="text-muted-foreground hover:text-muted-foreground">Privacy Policy</Link>.
+            <Link href="/transparency" className="text-muted-foreground hover:text-muted-foreground">Privacy Policy</Link>.
           </p>
         </Card>
 

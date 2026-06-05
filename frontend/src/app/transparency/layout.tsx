@@ -2,21 +2,21 @@ import { Metadata } from 'next';
 import AppLayout from '@/components/layout/AppLayout';
 
 export const metadata: Metadata = {
-  title: 'The Chain | Transparent Blockchain Ledger',
+  title: 'Current Policies | Iswi',
   description:
-    'Every vote, post, and civic action on Iswi is cryptographically recorded on a public blockchain. Browse the full audit trail and independently verify that no record has ever been altered.',
+    'Current Iswi policies, including Terms and Conditions, Privacy Policy, and account and data deletion instructions.',
   openGraph: {
-    title: 'The Chain | Iswi | Transparent Civic Blockchain',
-    description: 'Publicly verifiable record of all civic actions on Iswi. Every vote anchored on-chain; browse and verify independently.',
-    url: 'https://home.iswi.co.za/transparency',
-    images: [{ url: '/share/iswi-og.png', alt: 'Iswi blockchain transparency ledger' }],
+    title: 'Current Policies | Iswi',
+    description: 'Terms, privacy, and account deletion information for Iswi users.',
+    url: 'https://iswi.co.za/transparency',
+    images: [{ url: '/share/iswi-og.png', alt: 'Iswi current policies' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'The Chain | Iswi',
-    description: 'Publicly verifiable civic blockchain | every vote recorded and tamper-proof.',
+    title: 'Current Policies | Iswi',
+    description: 'Terms, privacy, and account deletion information for Iswi users.',
   },
-  alternates: { canonical: 'https://home.iswi.co.za/transparency' },
+  alternates: { canonical: 'https://iswi.co.za/transparency' },
 };
 
 export default function TransparencyLayout({

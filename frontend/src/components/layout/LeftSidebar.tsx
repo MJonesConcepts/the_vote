@@ -80,7 +80,7 @@ const primaryNavItems = [
 const secondaryNavItems = [
   { id: 'notifications', label: 'Notifications', href: '/notifications' },
   { id: 'primers', label: 'Primers', href: '/primers' },
-  { id: 'transparency', label: 'The Chain', href: '/transparency' },
+  { id: 'transparency', label: 'The Chain', href: '/iswi-linc' },
   { id: 'activity_map', label: 'Activity Map', href: 'https://map.iswi.co.za', external: true },
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];

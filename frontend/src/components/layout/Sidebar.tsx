@@ -52,8 +52,8 @@ export function Sidebar() {
       {/* Footer Links */}
       <div className="text-xs text-muted-foreground space-x-3">
         <Link href="/about" className="hover:text-muted-foreground">About</Link>
-        <Link href="/privacy" className="hover:text-muted-foreground">Privacy</Link>
-        <Link href="/terms" className="hover:text-muted-foreground">Terms</Link>
+        <Link href="/transparency" className="hover:text-muted-foreground">Privacy</Link>
+        <Link href="/transparency" className="hover:text-muted-foreground">Terms</Link>
         <span>© 2024 Iswi</span>
       </div>
     </aside>

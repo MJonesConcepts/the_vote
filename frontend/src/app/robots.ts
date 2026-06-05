@@ -15,6 +15,7 @@ export default function robots(): MetadataRoute.Robots {
           '/the-floor',
           '/primers',
           '/transparency',
+          '/iswi-linc',
           '/search',
           '/profile/',
           '/posts/',

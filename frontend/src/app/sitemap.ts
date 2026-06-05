@@ -27,7 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/drafts`,            lastModified: now, changeFrequency: 'daily',   priority: 0.8 },
     { url: `${BASE}/the-floor`,         lastModified: now, changeFrequency: 'daily',   priority: 0.7 },
     { url: `${BASE}/primers`,           lastModified: now, changeFrequency: 'daily',   priority: 0.7 },
-    { url: `${BASE}/transparency`,      lastModified: now, changeFrequency: 'hourly',  priority: 0.7 },
+    { url: `${BASE}/transparency`,      lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${BASE}/iswi-linc`,         lastModified: now, changeFrequency: 'hourly',  priority: 0.7 },
     { url: `${BASE}/search`,            lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
   ];
 
