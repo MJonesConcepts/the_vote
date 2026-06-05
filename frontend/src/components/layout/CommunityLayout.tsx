@@ -40,6 +40,7 @@ const DRAWER_NAV = [
   { label: 'Communities',   href: '/communities',   icon: '/nav/communities_i.png'   },
   { label: 'Notifications', href: '/notifications', icon: '/nav/notifications_i.png' },
   { label: 'The Chain',     href: '/iswi-linc',     icon: '/nav/blockchain_i.png'    },
+  { label: 'Current Policies', href: '/transparency', icon: '/nav/help_w.png'         },
   { label: 'Settings',      href: '/settings',      icon: '/nav/settings_i.png'      },
 ];
 

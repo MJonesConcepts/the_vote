@@ -61,7 +61,8 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   communities: { inactive: '/nav/communities_i.png', active: '/nav/communities_a.png', darkInactive: '/nav/communities_iw.png' },
   search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
   notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
-  transparency: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
+  iswi_linc: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
+  transparency: { inactive: '/nav/help_w.png', active: '/nav/help_a.png', darkInactive: '/nav/help_w.png' },
   activity_map: { inactive: '/nav/ram_i.png', active: '/nav/ram_a.png', darkInactive: '/nav/ram_iw.png' },
 };
 
@@ -80,7 +81,8 @@ const primaryNavItems = [
 const secondaryNavItems = [
   { id: 'notifications', label: 'Notifications', href: '/notifications' },
   { id: 'primers', label: 'Primers', href: '/primers' },
-  { id: 'transparency', label: 'The Chain', href: '/iswi-linc' },
+  { id: 'iswi_linc', label: 'The Chain', href: '/iswi-linc' },
+  { id: 'transparency', label: 'Current Policies', href: '/transparency' },
   { id: 'activity_map', label: 'Activity Map', href: 'https://map.iswi.co.za', external: true },
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];
