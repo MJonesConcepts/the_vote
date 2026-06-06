@@ -85,7 +85,8 @@ tasks.register("generateIswiBuildInfo") {
 }
 
 tasks.configureEach { task ->
-    if (task.name == "mergeDebugAssets" || task.name == "mergeReleaseAssets") {
+    def lowerName = task.name.toLowerCase()
+    if (task.name == "mergeDebugAssets" || task.name == "mergeReleaseAssets" || lowerName.contains("lint")) {
         task.dependsOn("generateIswiBuildInfo")
     }
 }
