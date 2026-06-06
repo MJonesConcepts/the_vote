@@ -23,6 +23,18 @@ export const zkidController = {
     }
   },
 
+  async deviceCheck(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = zkidService.recordDeviceCheck(req.body, {
+        userAgent: req.get("user-agent") ?? undefined,
+        forwardedFor: req.get("x-forwarded-for") ?? undefined,
+      });
+      res.json(ApiResponse.success(result, "ZKID device check recorded"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async enrollmentChallenge(req: Request, res: Response, next: NextFunction) {
     try {
       if (!requireZkidEnabled(res)) return;

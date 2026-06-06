@@ -215,8 +215,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\controllers\\zkid.controller.ts": {
-    "mtime": 1780172940.2657466,
-    "ast_hash": "b472cd3f3d7584cd3f1f6cdfe20396b1",
+    "mtime": 1780716954.2029285,
+    "ast_hash": "79a69577e7120abda8f74285b3d8af5a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\middleware\\auth.ts": {
@@ -235,8 +235,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\middleware\\validation.ts": {
-    "mtime": 1780608244.7643816,
-    "ast_hash": "d2469fff0038e2385e645cfafbf6767a",
+    "mtime": 1780716953.9897697,
+    "ast_hash": "15a079f63f6184249a16ed9dcc184789",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\models\\index.ts": {
@@ -355,8 +355,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\routes\\zkid.routes.ts": {
-    "mtime": 1780162414.2939718,
-    "ast_hash": "8c15645836a17882520e32188040600a",
+    "mtime": 1780716954.099771,
+    "ast_hash": "067e1e049d906a81995a519d4eb89f50",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\services\\adpost.service.ts": {
@@ -495,8 +495,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\services\\zkid.service.ts": {
-    "mtime": 1780172940.162177,
-    "ast_hash": "4cfcca7a8477c7906fb3496240d95d83",
+    "mtime": 1780716954.3139298,
+    "ast_hash": "b914da90fdd3608ba1db5bde116d4d24",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\types\\index.ts": {
@@ -1190,8 +1190,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\ZkidEnrollmentGate.tsx": {
-    "mtime": 1780606469.1790037,
-    "ast_hash": "b829c07d3f1c09db0279099f8ffeffbe",
+    "mtime": 1780716954.52807,
+    "ast_hash": "f52da623bf1be8dba264fcdadc6bc733",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\calls\\GlobalCallListener.tsx": {
@@ -1770,8 +1770,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\zkid.ts": {
-    "mtime": 1780541019.2178192,
-    "ast_hash": "c7790755eb3190e4699d9cb4f63c9fe6",
+    "mtime": 1780716954.42093,
+    "ast_hash": "f9725b67b2022eda1d139d558378692f",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\store\\associates.ts": {
@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1780715626.0547047,
+    "mtime": 1780717004.5363376,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },

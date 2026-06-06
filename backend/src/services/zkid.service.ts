@@ -29,6 +29,24 @@ type SessionVerifyInput = {
   timestamp: number;
 };
 
+type DeviceCheckInput = {
+  checkedAt?: string;
+  platform?: Platform;
+  supported: boolean;
+  isPhysicalDevice?: boolean;
+  hasCamera?: boolean;
+  hasBiometricHardware?: boolean;
+  hasBiometricEnrollment?: boolean;
+  attestationAvailable?: boolean;
+  reason?: string;
+  source?: string;
+};
+
+type DeviceCheckRequestMeta = {
+  userAgent?: string;
+  forwardedFor?: string;
+};
+
 const ZKID_TOKEN_PREFIX = "zkid_";
 
 function addSeconds(date: Date, seconds: number) {
@@ -64,6 +82,32 @@ export class ZkidService {
       mobileEnrollmentRequired: true,
       supportedPlatforms: ["android", "ios"],
       proofVerification: "placeholder",
+    };
+  }
+
+  recordDeviceCheck(input: DeviceCheckInput, meta: DeviceCheckRequestMeta = {}) {
+    const recordedAt = new Date();
+    const payload = {
+      checkedAt: input.checkedAt ?? recordedAt.toISOString(),
+      platform: input.platform ?? "unknown",
+      supported: input.supported,
+      isPhysicalDevice: Boolean(input.isPhysicalDevice),
+      hasCamera: Boolean(input.hasCamera),
+      hasBiometricHardware: Boolean(input.hasBiometricHardware),
+      hasBiometricEnrollment: Boolean(input.hasBiometricEnrollment),
+      attestationAvailable: Boolean(input.attestationAvailable),
+      reason: input.reason ?? "",
+      source: input.source ?? "unknown",
+      userAgent: meta.userAgent ?? "",
+      forwardedFor: meta.forwardedFor ? hashValue(meta.forwardedFor) : "",
+      recordedAt: recordedAt.toISOString(),
+    };
+
+    console.info("[zkid] Device readiness check", payload);
+
+    return {
+      recorded: true,
+      recordedAt,
     };
   }
 

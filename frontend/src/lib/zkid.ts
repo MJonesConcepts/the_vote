@@ -73,3 +73,17 @@ export async function fetchZkidStatus() {
   if (!response.ok) throw new Error("Unable to load ZKID status");
   return (await response.json()) as ApiResponse<ZkidBackendStatus>;
 }
+
+export async function reportZkidDeviceCheck(status: ZkidCapabilityStatus) {
+  const response = await fetch(`${API_URL}/zkid/device-check`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...status,
+      checkedAt: new Date().toISOString(),
+      source: "signup-readiness-gate",
+    }),
+  });
+
+  if (!response.ok) throw new Error("Unable to record ZKID device check");
+}

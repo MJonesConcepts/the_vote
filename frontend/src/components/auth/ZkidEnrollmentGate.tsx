@@ -8,6 +8,7 @@ import ExpandableText from "@/components/text/ExpandableText";
 import {
   fetchZkidStatus,
   getZkidCapabilityStatus,
+  reportZkidDeviceCheck,
   type ZkidBackendStatus,
   type ZkidCapabilityStatus,
 } from "@/lib/zkid";
@@ -45,6 +46,9 @@ export default function ZkidEnrollmentGate({ onReadyChange, onBlockingChange }: 
 
       const nextStatus = await getZkidCapabilityStatus();
       setStatus(nextStatus);
+      reportZkidDeviceCheck(nextStatus).catch((telemetryError) => {
+        console.warn("Unable to report ZKID device check", telemetryError);
+      });
       onReadyChange?.(nextStatus.supported || zkidStatus.data.allowPasswordFallback);
       setLastCheckedAt(new Date().toLocaleTimeString());
     } catch (err) {

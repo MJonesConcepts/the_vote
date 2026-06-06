@@ -164,6 +164,21 @@ export const zkidActivitySchema = z.object({
   }),
 });
 
+export const zkidDeviceCheckSchema = z.object({
+  body: z.object({
+    checkedAt: z.string().datetime().optional(),
+    platform: z.enum(['android', 'ios']).optional(),
+    supported: z.boolean(),
+    isPhysicalDevice: z.boolean().optional(),
+    hasCamera: z.boolean().optional(),
+    hasBiometricHardware: z.boolean().optional(),
+    hasBiometricEnrollment: z.boolean().optional(),
+    attestationAvailable: z.boolean().optional(),
+    reason: z.string().max(500).optional(),
+    source: z.string().max(80).optional(),
+  }),
+});
+
 // Post schemas
 export const createPostSchema = z.object({
   body: z.object({
