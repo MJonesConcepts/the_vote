@@ -1269,7 +1269,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L1",
       "id": "backend_src_config_redis_ts",
-      "community": 23,
+      "community": 214,
       "norm_label": "redis.ts"
     },
     {
@@ -1278,7 +1278,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L6",
       "id": "config_redis_getredisclient",
-      "community": 23,
+      "community": 214,
       "norm_label": "getredisclient()"
     },
     {
@@ -1287,7 +1287,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L33",
       "id": "config_redis_cachehelpers",
-      "community": 23,
+      "community": 214,
       "norm_label": "cachehelpers"
     },
     {
@@ -2781,7 +2781,7 @@
       "source_file": "backend/src/controllers/user.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_user_controller_ts",
-      "community": 23,
+      "community": 214,
       "norm_label": "user.controller.ts"
     },
     {
@@ -3121,7 +3121,7 @@
       "label": "readBearerToken()",
       "file_type": "code",
       "source_file": "backend/src/controllers/zkid.controller.ts",
-      "source_location": "L101",
+      "source_location": "L105",
       "id": "controllers_zkid_controller_readbearertoken",
       "community": 110,
       "norm_label": "readbearertoken()"
@@ -7560,7 +7560,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_user_service_ts",
-      "community": 23,
+      "community": 214,
       "norm_label": "user.service.ts"
     },
     {
@@ -7569,7 +7569,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L11",
       "id": "services_user_service_userservice",
-      "community": 23,
+      "community": 214,
       "norm_label": "userservice"
     },
     {
@@ -7578,7 +7578,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L13",
       "id": "services_user_service_userservice_getbyid",
-      "community": 23,
+      "community": 214,
       "norm_label": ".getbyid()"
     },
     {
@@ -7587,7 +7587,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L130",
       "id": "services_user_service_userservice_getbyusername",
-      "community": 23,
+      "community": 214,
       "norm_label": ".getbyusername()"
     },
     {
@@ -7596,7 +7596,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L143",
       "id": "services_user_service_userservice_getbymatrixuserid",
-      "community": 23,
+      "community": 214,
       "norm_label": ".getbymatrixuserid()"
     },
     {
@@ -7605,7 +7605,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L156",
       "id": "services_user_service_userservice_updateprofile",
-      "community": 23,
+      "community": 214,
       "norm_label": ".updateprofile()"
     },
     {
@@ -7614,7 +7614,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L180",
       "id": "services_user_service_userservice_follow",
-      "community": 23,
+      "community": 214,
       "norm_label": ".follow()"
     },
     {
@@ -7623,7 +7623,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L213",
       "id": "services_user_service_userservice_unfollow",
-      "community": 23,
+      "community": 214,
       "norm_label": ".unfollow()"
     },
     {
@@ -7650,7 +7650,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L263",
       "id": "services_user_service_userservice_sendassociaterequest",
-      "community": 23,
+      "community": 214,
       "norm_label": ".sendassociaterequest()"
     },
     {
@@ -7659,7 +7659,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L298",
       "id": "services_user_service_userservice_acceptassociaterequest",
-      "community": 23,
+      "community": 214,
       "norm_label": ".acceptassociaterequest()"
     },
     {
@@ -7668,7 +7668,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L322",
       "id": "services_user_service_userservice_rejectassociaterequest",
-      "community": 23,
+      "community": 214,
       "norm_label": ".rejectassociaterequest()"
     },
     {
@@ -7677,7 +7677,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L329",
       "id": "services_user_service_userservice_removeassociate",
-      "community": 23,
+      "community": 214,
       "norm_label": ".removeassociate()"
     },
     {
@@ -7695,7 +7695,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L374",
       "id": "services_user_service_userservice_getpendingrequests",
-      "community": 23,
+      "community": 214,
       "norm_label": ".getpendingrequests()"
     },
     {
@@ -7704,7 +7704,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L388",
       "id": "services_user_service_userservice_getsentpendingrequests",
-      "community": 23,
+      "community": 214,
       "norm_label": ".getsentpendingrequests()"
     },
     {
@@ -7713,7 +7713,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L401",
       "id": "services_user_service_userservice_blockuser",
-      "community": 23,
+      "community": 214,
       "norm_label": ".blockuser()"
     },
     {
@@ -7722,7 +7722,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L426",
       "id": "services_user_service_userservice_unblockuser",
-      "community": 23,
+      "community": 214,
       "norm_label": ".unblockuser()"
     },
     {
@@ -7731,7 +7731,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L430",
       "id": "services_user_service_userservice_getblockedusers",
-      "community": 23,
+      "community": 214,
       "norm_label": ".getblockedusers()"
     },
     {
@@ -7740,7 +7740,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L440",
       "id": "services_user_service_userservice_updatefcmtoken",
-      "community": 23,
+      "community": 214,
       "norm_label": ".updatefcmtoken()"
     },
     {
@@ -7758,7 +7758,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L480",
       "id": "services_user_service_userservice_getsuggestedusers",
-      "community": 23,
+      "community": 214,
       "norm_label": ".getsuggestedusers()"
     },
     {
@@ -8280,7 +8280,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L133",
       "id": "types_index_safeuser",
-      "community": 23,
+      "community": 214,
       "norm_label": "safeuser"
     },
     {
@@ -8289,7 +8289,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L150",
       "id": "types_index_userprofile",
-      "community": 23,
+      "community": 214,
       "norm_label": "userprofile"
     },
     {
@@ -12735,7 +12735,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L34",
       "id": "drafts_page_draftspage",
-      "community": 41,
+      "community": 118,
       "norm_label": "draftspage()"
     },
     {
@@ -32551,9 +32551,9 @@
       "source_file": "backend/src/middleware/validation.ts",
       "source_location": "L167",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_src_middleware_validation_ts",
-      "target": "middleware_validation_zkiddevicecheckschema",
-      "confidence_score": 1.0
+      "target": "middleware_validation_zkiddevicecheckschema"
     },
     {
       "relation": "contains",
@@ -33052,9 +33052,9 @@
       "source_file": "backend/src/routes/zkid.routes.ts",
       "source_location": "L3",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_src_routes_zkid_routes_ts",
-      "target": "middleware_validation_zkiddevicecheckschema",
-      "confidence_score": 1.0
+      "target": "middleware_validation_zkiddevicecheckschema"
     },
     {
       "relation": "imports",
@@ -45015,9 +45015,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L32",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_src_services_zkid_service_ts",
-      "target": "services_zkid_service_devicecheckinput",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_devicecheckinput"
     },
     {
       "relation": "contains",
@@ -45025,9 +45025,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L45",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_src_services_zkid_service_ts",
-      "target": "services_zkid_service_devicecheckrequestmeta",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_devicecheckrequestmeta"
     },
     {
       "relation": "contains",
@@ -45225,9 +45225,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L102",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_zkid_service_zkidservice_recorddevicecheck",
-      "target": "services_zkid_service_hashvalue",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_hashvalue"
     },
     {
       "relation": "calls",
@@ -45392,9 +45392,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L88",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_zkid_service_zkidservice",
-      "target": "services_zkid_service_zkidservice_recorddevicecheck",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_zkidservice_recorddevicecheck"
     },
     {
       "relation": "method",
@@ -59390,9 +59390,9 @@
       "source_file": "frontend/src/components/auth/ZkidEnrollmentGate.tsx",
       "source_location": "L8",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "frontend_src_components_auth_zkidenrollmentgate_tsx",
-      "target": "lib_zkid_reportzkiddevicecheck",
-      "confidence_score": 1.0
+      "target": "lib_zkid_reportzkiddevicecheck"
     },
     {
       "relation": "imports",
@@ -74240,9 +74240,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L77",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "frontend_src_lib_zkid_ts",
-      "target": "lib_zkid_reportzkiddevicecheck",
-      "confidence_score": 1.0
+      "target": "lib_zkid_reportzkiddevicecheck"
     },
     {
       "relation": "contains",
@@ -79342,5 +79342,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "f67f2fc4cf1bd6570196e488a3b1af326f45d289"
+  "built_at_commit": "e6e3e2e26811695d7519721cbace8391b846a16f"
 }

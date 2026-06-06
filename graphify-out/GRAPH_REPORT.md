@@ -1,16 +1,16 @@
 # Graph Report - iswi  (2026-06-05)
 
 ## Corpus Check
-- 413 files · ~685,789 words
+- 413 files · ~685,804 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2774 nodes · 5154 edges · 214 communities (164 shown, 50 thin omitted)
+- 2774 nodes · 5154 edges · 215 communities (165 shown, 50 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f67f2fc4`
+- Built from commit: `e6e3e2e2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -189,6 +189,7 @@
 - [[_COMMUNITY_Community 211|Community 211]]
 - [[_COMMUNITY_Community 212|Community 212]]
 - [[_COMMUNITY_Community 213|Community 213]]
+- [[_COMMUNITY_Community 214|Community 214]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 263 edges
@@ -214,7 +215,7 @@
 - `CommunitiesPage()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/communities/page.tsx → frontend/src/store/auth.ts
 
-## Communities (214 total, 50 thin omitted)
+## Communities (215 total, 50 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.06
@@ -305,8 +306,8 @@ Cohesion: 0.12
 Nodes (8): calculateAge(), COMMUNITY_SELECT, CommunityService, MEMBER_SELECT, normalizedList(), prisma, slugify(), uniqueSlug()
 
 ### Community 23 - "Community 23"
-Cohesion: 0.05
-Nodes (9): cacheHelpers, authController, CommentController, DraftController, SearchController, StoryController, UserService, SafeUser (+1 more)
+Cohesion: 0.09
+Nodes (5): authController, CommentController, DraftController, SearchController, StoryController
 
 ### Community 24 - "Community 24"
 Cohesion: 0.07
@@ -369,8 +370,8 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 41 - "Community 41"
-Cohesion: 0.15
-Nodes (15): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, DraftsPage(), ExplorePage() (+7 more)
+Cohesion: 0.16
+Nodes (14): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, ExplorePage(), featuredPropositions (+6 more)
 
 ### Community 42 - "Community 42"
 Cohesion: 0.25
@@ -614,7 +615,7 @@ Nodes (4): appId, appName, packageClassList, webDir
 
 ### Community 118 - "Community 118"
 Cohesion: 0.07
-Nodes (44): stripUrls(), stripUrlsFromContent(), CreatePage(), categories, DraftsItem, AdPostCard(), Props, DraftCard() (+36 more)
+Nodes (45): stripUrls(), stripUrlsFromContent(), CreatePage(), categories, DraftsItem, DraftsPage(), AdPostCard(), Props (+37 more)
 
 ### Community 120 - "Community 120"
 Cohesion: 0.40
@@ -711,6 +712,10 @@ Nodes (8): channelAvatarUpload, storage, thumbnailUpload, uploadChannelAvatar(),
 ### Community 212 - "Community 212"
 Cohesion: 0.36
 Nodes (4): ContactPayload, MemoContactsService, normalizeField(), sanitizeContact()
+
+### Community 214 - "Community 214"
+Cohesion: 0.11
+Nodes (4): cacheHelpers, UserService, SafeUser, UserProfile
 
 ## Knowledge Gaps
 - **888 isolated node(s):** `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer`, `PreToolUse`, `name` (+883 more)

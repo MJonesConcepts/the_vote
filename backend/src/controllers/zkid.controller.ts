@@ -17,6 +17,10 @@ function requireZkidEnabled(res: Response) {
 export const zkidController = {
   async status(_req: Request, res: Response, next: NextFunction) {
     try {
+      console.info("[zkid] Status requested", {
+        userAgent: _req.get("user-agent") ?? "",
+        forwardedFor: _req.get("x-forwarded-for") ? "present" : "",
+      });
       res.json(ApiResponse.success(zkidService.getStatus()));
     } catch (error) {
       next(error);
