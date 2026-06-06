@@ -28,11 +28,14 @@ workflows:
                 node --version
                 npm --version
                 : "${CAPACITOR_SERVER_URL:?CAPACITOR_SERVER_URL is required, for example https://staging.iswi.co.za}"
-                echo "Git commit: $(git -C "$BITRISE_SOURCE_DIR" rev-parse --short HEAD)"
+                GIT_COMMIT="$(git -C "$BITRISE_SOURCE_DIR" rev-parse --short HEAD)"
+                echo "Git commit: $GIT_COMMIT"
                 echo "Capacitor server URL: $CAPACITOR_SERVER_URL"
                 npm ci
                 npx cap sync android
+                node -e "const fs=require('fs'); fs.writeFileSync('android/app/src/main/assets/iswi-build-info.json', JSON.stringify({gitCommit:process.env.GIT_COMMIT || '$GIT_COMMIT', capacitorServerUrl:process.env.CAPACITOR_SERVER_URL, builtAt:new Date().toISOString()}, null, 2));"
                 cat android/app/src/main/assets/capacitor.config.json
+                cat android/app/src/main/assets/iswi-build-info.json
       - install-missing-android-tools@3:
           inputs:
             - gradlew_path: "$BITRISE_SOURCE_DIR/frontend/android/gradlew"
@@ -62,10 +65,17 @@ workflows:
                 fi
 
                 RELEASE_CAP_CONFIG="$(unzip -p "$BITRISE_DEPLOY_DIR/iswi-release.apk" assets/capacitor.config.json)"
+                RELEASE_BUILD_INFO="$(unzip -p "$BITRISE_DEPLOY_DIR/iswi-release.apk" assets/iswi-build-info.json)"
                 echo "$RELEASE_CAP_CONFIG"
+                echo "$RELEASE_BUILD_INFO"
 
                 if ! echo "$RELEASE_CAP_CONFIG" | grep -F "$CAPACITOR_SERVER_URL"; then
                   echo "Release APK does not point at expected CAPACITOR_SERVER_URL: $CAPACITOR_SERVER_URL"
+                  exit 1
+                fi
+
+                if ! echo "$RELEASE_BUILD_INFO" | grep -F "$CAPACITOR_SERVER_URL"; then
+                  echo "Release APK build info does not contain expected CAPACITOR_SERVER_URL: $CAPACITOR_SERVER_URL"
                   exit 1
                 fi
 

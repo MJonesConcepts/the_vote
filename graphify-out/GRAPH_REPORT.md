@@ -1,16 +1,16 @@
 # Graph Report - iswi  (2026-06-05)
 
 ## Corpus Check
-- 413 files · ~685,238 words
+- 413 files · ~685,357 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2769 nodes · 5146 edges · 204 communities (163 shown, 41 thin omitted)
+- 2769 nodes · 5146 edges · 205 communities (163 shown, 42 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2bf12a27`
+- Built from commit: `5d625a3e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -157,6 +157,7 @@
 - [[_COMMUNITY_Community 139|Community 139]]
 - [[_COMMUNITY_Community 141|Community 141]]
 - [[_COMMUNITY_Community 142|Community 142]]
+- [[_COMMUNITY_Community 143|Community 143]]
 - [[_COMMUNITY_Community 144|Community 144]]
 - [[_COMMUNITY_Community 145|Community 145]]
 - [[_COMMUNITY_Community 147|Community 147]]
@@ -204,7 +205,7 @@
 - `PostDetailClient()` --calls--> `stripUrls()`  [INFERRED]
   frontend/src/app/posts/[id]/PostDetailClient.tsx → frontend/src/app/communities/page.tsx
 
-## Communities (204 total, 41 thin omitted)
+## Communities (205 total, 42 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.11
@@ -255,16 +256,16 @@ Cohesion: 0.14
 Nodes (15): TermsModal(), TermsModalProps, ApiResponse, PresenceManager(), RegisterField, RegisterPage(), TIME_ZONES, AssociatesState (+7 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.06
-Nodes (43): removeAvatar(), storage, upload, uploadAvatar(), uploadCoverImage(), communityController, DraftController, ACCESS_EXPIRES_IN (+35 more)
+Cohesion: 0.09
+Nodes (31): DraftController, ACCESS_EXPIRES_IN, authenticate(), JWT_REFRESH_SECRET, JWT_SECRET, optionalAuth(), REFRESH_EXPIRES_IN, blockSuperuserInteractions() (+23 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.13
 Nodes (16): ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Field(), FieldContent(), FieldDescription(), FieldError() (+8 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.05
-Nodes (25): CallPayload, getApp(), sendCallInvitePush(), MessagingService, ReportService, AuthRequest, AuthResponse, Category (+17 more)
+Cohesion: 0.06
+Nodes (24): createReportSchema, router, ReportService, StoryResponse, StoryService, UserStoriesResponse, AuthRequest, AuthResponse (+16 more)
 
 ### Community 15 - "Community 15"
 Cohesion: 0.06
@@ -363,8 +364,8 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 41 - "Community 41"
-Cohesion: 0.19
-Nodes (15): approveAdPost, createAdPost, getAdPostAnalytics, getAdPostById, listAllAdPostsForAdmin, listApprovedAdPosts, listMyAdPosts, recordAdPostEvent (+7 more)
+Cohesion: 0.13
+Nodes (7): CallPayload, getApp(), sendCallInvitePush(), MessagingService, CreateGroupRequest, MemoResponse, SendMemoRequest
 
 ### Community 42 - "Community 42"
 Cohesion: 0.25
@@ -463,8 +464,8 @@ Cohesion: 0.24
 Nodes (7): BaseItem, FeedItem, ResultItem, ResultOption, resultsData, postsData, propositionsData
 
 ### Community 74 - "Community 74"
-Cohesion: 0.19
-Nodes (4): StoryResponse, StoryService, UserStoriesResponse, CreateStoryRequest
+Cohesion: 0.21
+Nodes (9): removeAvatar(), storage, upload, uploadAvatar(), uploadCoverImage(), communityController, updateProfileSchema, router (+1 more)
 
 ### Community 76 - "Community 76"
 Cohesion: 0.29
@@ -579,12 +580,12 @@ Cohesion: 0.40
 Nodes (4): images, info, author, version
 
 ### Community 109 - "Community 109"
-Cohesion: 0.07
-Nodes (4): CommentController, FeedController, NotificationController, SearchController
+Cohesion: 0.08
+Nodes (6): CommentController, FeedController, SearchController, disabled, zkidController, ApiResponse
 
 ### Community 110 - "Community 110"
-Cohesion: 0.07
-Nodes (37): authController, memoUpload, storage, uploadMemoMedia(), disabled, zkidController, addPlaylistItemSchema, callInviteSchema (+29 more)
+Cohesion: 0.06
+Nodes (50): approveAdPost, createAdPost, getAdPostAnalytics, getAdPostById, listAllAdPostsForAdmin, listApprovedAdPosts, listMyAdPosts, recordAdPostEvent (+42 more)
 
 ### Community 111 - "Community 111"
 Cohesion: 0.40
@@ -701,7 +702,7 @@ Nodes (3): Iswi Staging Access Portal, Required Environment, VPS Setup Shape
 ## Knowledge Gaps
 - **886 isolated node(s):** `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer`, `PreToolUse`, `name` (+881 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **41 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

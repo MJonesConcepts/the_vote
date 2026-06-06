@@ -1,6 +1,6 @@
 # Android Release Builds
 
-Use release builds for non-developer installs. Debug APKs are for local testing only.
+Use release builds for all Android user testing and non-developer installs.
 
 ## Create A Release Keystore
 
@@ -23,29 +23,25 @@ ANDROID_KEY_ALIAS
 ANDROID_KEY_PASSWORD
 ```
 
-For direct APK distribution, build:
+Use the Bitrise `build_apk` workflow for direct APK distribution. Set:
 
-```bash
-cd "$BITRISE_SOURCE_DIR/frontend"
-npm ci
-npx cap sync android
-cd android
-./gradlew :app:assembleRelease
+```text
+CAPACITOR_SERVER_URL=https://staging.iswi.co.za
 ```
 
-For Google Play internal or closed testing, prefer an AAB:
+The workflow builds both:
 
-```bash
-cd "$BITRISE_SOURCE_DIR/frontend/android"
-./gradlew :app:bundleRelease
+```text
+iswi-release.apk
+iswi-release.aab
 ```
 
-Release artifacts must not contain the local mkcert CA and must not point at a local LAN URL.
+Release artifacts must not contain the local mkcert CA, must not point at a local LAN URL, and must include `assets/iswi-build-info.json` proving the Git commit and `CAPACITOR_SERVER_URL`.
 
 ## Local Verification
 
-After creating a release APK:
+After downloading a release APK:
 
 ```powershell
-.\scripts\check-android-release-apk.ps1
+.\scripts\check-android-release-apk.ps1 -ApkPath "D:\path\to\iswi-release.apk" -ExpectedServerUrl "https://staging.iswi.co.za"
 ```
