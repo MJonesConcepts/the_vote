@@ -62,8 +62,12 @@ workflows:
                 cd "$BITRISE_SOURCE_DIR/frontend"
                 node --version
                 npm --version
+                : "${CAPACITOR_SERVER_URL:?CAPACITOR_SERVER_URL is required, for example https://staging.iswi.co.za}"
+                echo "Git commit: $(git -C "$BITRISE_SOURCE_DIR" rev-parse --short HEAD)"
+                echo "Capacitor server URL: $CAPACITOR_SERVER_URL"
                 npm ci
                 npx cap sync android
+                cat android/app/src/main/assets/capacitor.config.json
       - install-missing-android-tools@3:
           inputs:
             - gradlew_path: "$BITRISE_SOURCE_DIR/frontend/android/gradlew"
@@ -92,7 +96,15 @@ workflows:
                   exit 1
                 fi
 
-                if unzip -p "$BITRISE_DEPLOY_DIR/iswi-release.apk" assets/capacitor.config.json | grep -F "10.0.0.28"; then
+                RELEASE_CAP_CONFIG="$(unzip -p "$BITRISE_DEPLOY_DIR/iswi-release.apk" assets/capacitor.config.json)"
+                echo "$RELEASE_CAP_CONFIG"
+
+                if ! echo "$RELEASE_CAP_CONFIG" | grep -F "$CAPACITOR_SERVER_URL"; then
+                  echo "Release APK does not point at expected CAPACITOR_SERVER_URL: $CAPACITOR_SERVER_URL"
+                  exit 1
+                fi
+
+                if echo "$RELEASE_CAP_CONFIG" | grep -F "10.0.0.28"; then
                   echo "Release APK points at a local LAN URL."
                   exit 1
                 fi
