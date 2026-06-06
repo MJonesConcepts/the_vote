@@ -29,6 +29,8 @@ Use the Bitrise `build_apk` workflow for direct APK distribution. Set:
 CAPACITOR_SERVER_URL=https://staging.iswi.co.za
 ```
 
+The Bitrise app config should not define `run_tests`, `run_instrumented_tests`, pipelines, or automatic push triggers for Android staging APKs.
+
 The workflow builds both:
 
 ```text

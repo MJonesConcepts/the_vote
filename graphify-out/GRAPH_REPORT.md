@@ -1,16 +1,16 @@
 # Graph Report - iswi  (2026-06-05)
 
 ## Corpus Check
-- 413 files · ~685,357 words
+- 413 files · ~685,484 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2769 nodes · 5146 edges · 205 communities (163 shown, 42 thin omitted)
+- 2769 nodes · 5146 edges · 206 communities (164 shown, 42 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5d625a3e`
+- Built from commit: `0e1e92b7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -160,6 +160,7 @@
 - [[_COMMUNITY_Community 143|Community 143]]
 - [[_COMMUNITY_Community 144|Community 144]]
 - [[_COMMUNITY_Community 145|Community 145]]
+- [[_COMMUNITY_Community 146|Community 146]]
 - [[_COMMUNITY_Community 147|Community 147]]
 - [[_COMMUNITY_Community 148|Community 148]]
 - [[_COMMUNITY_Community 149|Community 149]]
@@ -205,11 +206,11 @@
 - `PostDetailClient()` --calls--> `stripUrls()`  [INFERRED]
   frontend/src/app/posts/[id]/PostDetailClient.tsx → frontend/src/app/communities/page.tsx
 
-## Communities (205 total, 42 thin omitted)
+## Communities (206 total, 42 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.11
-Nodes (12): DraftDetailClient(), safeDate(), safeNum(), PrimerDetailClient(), safeDate(), safeNum(), PropositionDetailClient(), WatchVideoClient() (+4 more)
+Cohesion: 0.08
+Nodes (22): DraftCardProps, DraftDetailClient(), safeDate(), safeNum(), PostDetailClient(), safeDate(), safeNum(), PrimerDetailClient() (+14 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.07
@@ -220,8 +221,8 @@ Cohesion: 0.05
 Nodes (50): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis() (+42 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.03
-Nodes (60): CreateChannelPage(), ChannelDetailClient(), PlaylistDetailClient(), AuthPayload, CallPreflight, Channel, channels, clearTokens() (+52 more)
+Cohesion: 0.06
+Nodes (25): CreateChannelPage(), SettingsTab, ChannelDetailClient(), PlaylistDetailClient(), Channel, channels, Playlist, PlaylistItem (+17 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.03
@@ -252,8 +253,8 @@ Cohesion: 0.04
 Nodes (39): GlobalCallListener(), IncomingCall, AppLayoutProps, ProfileCounts, LeftSidebar(), LeftSidebarProps, navIcons, primaryNavItems (+31 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.14
-Nodes (15): TermsModal(), TermsModalProps, ApiResponse, PresenceManager(), RegisterField, RegisterPage(), TIME_ZONES, AssociatesState (+7 more)
+Cohesion: 0.09
+Nodes (21): GuestAuthTabsCard(), GuestTab, LoginField, SignupField, TIME_ZONES, TermsModal(), TermsModalProps, ApiError (+13 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.09
@@ -324,8 +325,8 @@ Cohesion: 0.08
 Nodes (26): dependencies, bcryptjs, cloudinary, cors, dotenv, express, express-rate-limit, express-validator (+18 more)
 
 ### Community 30 - "Community 30"
-Cohesion: 0.07
-Nodes (26): GuestAuthTabsCard(), GuestTab, LoginField, SignupField, TIME_ZONES, SettingsTab, SettingsTab, NotificationDetailClient() (+18 more)
+Cohesion: 0.09
+Nodes (21): SettingsTab, NotificationDetailClient(), adposts, auth, clearTokens(), Notification, notifications, RegisterPendingPayload (+13 more)
 
 ### Community 31 - "Community 31"
 Cohesion: 0.06
@@ -388,8 +389,8 @@ Cohesion: 0.12
 Nodes (17): devDependencies, mongodb, prisma, tsx, @types/bcryptjs, @types/cors, @types/express, @types/jsonwebtoken (+9 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.06
-Nodes (45): AndroidBridge(), CommunityInviteModal(), Props, Props, DraftCardProps, FeedItemProps, Props, PostCardProps (+37 more)
+Cohesion: 0.08
+Nodes (35): AndroidBridge(), CommunityInviteModal(), Props, Props, FeedItemProps, Props, PostCardProps, PrimerCardProps (+27 more)
 
 ### Community 49 - "Community 49"
 Cohesion: 0.12
@@ -691,6 +692,10 @@ Nodes (3): name, private, version
 Cohesion: 0.47
 Nodes (4): MainActivity, BridgeActivity, Bundle, Override
 
+### Community 146 - "Community 146"
+Cohesion: 0.06
+Nodes (34): AuthPayload, CallPreflight, CreateAdPostPayload, CreateChannelPayload, CreateDraftPayload, CreatePostPayload, CreatePrimerPayload, CreatePropositionPayload (+26 more)
+
 ### Community 152 - "Community 152"
 Cohesion: 0.22
 Nodes (8): How Access Works, Move Staging PM2 Ownership, Nginx, Portal Environment, Staging Access Portal, Start With PM2, Target URLs, VPS Setup
@@ -716,7 +721,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer` to the rest of the system?**
   _886 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.10869565217391304 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07564102564102564 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.06818181818181818 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
