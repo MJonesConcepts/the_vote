@@ -23,6 +23,11 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    sourceSets {
+        main {
+            assets.srcDirs += "$buildDir/generated/iswiBuildInfo/assets"
+        }
+    }
     signingConfigs {
         release {
             if (hasReleaseSigning) {
@@ -41,6 +46,47 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+def iswiBuildInfoDir = file("$buildDir/generated/iswiBuildInfo/assets")
+
+tasks.register("generateIswiBuildInfo") {
+    def buildInfoFile = file("$iswiBuildInfoDir/iswi-build-info.json")
+    outputs.file(buildInfoFile)
+    outputs.upToDateWhen { false }
+
+    doLast {
+        iswiBuildInfoDir.mkdirs()
+
+        def serverUrl = System.getenv("CAPACITOR_SERVER_URL") ?: ""
+        def gitCommit = System.getenv("GIT_CLONE_COMMIT_HASH") ?: System.getenv("BITRISE_GIT_COMMIT") ?: ""
+
+        if (!gitCommit) {
+            def repoRoot = rootProject.projectDir.parentFile.parentFile
+            def stdout = new ByteArrayOutputStream()
+            def result = exec {
+                commandLine "git", "-C", repoRoot.absolutePath, "rev-parse", "--short", "HEAD"
+                standardOutput = stdout
+                errorOutput = new ByteArrayOutputStream()
+                ignoreExitValue = true
+            }
+            if (result.exitValue == 0) {
+                gitCommit = stdout.toString().trim()
+            }
+        }
+
+        buildInfoFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+            gitCommit: gitCommit ?: "unknown",
+            capacitorServerUrl: serverUrl,
+            builtAt: new Date().format("yyyy-MM-dd'T'HH:mm:ssXXX", TimeZone.getTimeZone("UTC"))
+        ]))
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == "mergeDebugAssets" || task.name == "mergeReleaseAssets") {
+        task.dependsOn("generateIswiBuildInfo")
     }
 }
 

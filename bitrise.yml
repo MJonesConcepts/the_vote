@@ -33,9 +33,7 @@ workflows:
                 echo "Capacitor server URL: $CAPACITOR_SERVER_URL"
                 npm ci
                 npx cap sync android
-                node -e "const fs=require('fs'); fs.writeFileSync('android/app/src/main/assets/iswi-build-info.json', JSON.stringify({gitCommit:process.env.GIT_COMMIT || '$GIT_COMMIT', capacitorServerUrl:process.env.CAPACITOR_SERVER_URL, builtAt:new Date().toISOString()}, null, 2));"
                 cat android/app/src/main/assets/capacitor.config.json
-                cat android/app/src/main/assets/iswi-build-info.json
       - install-missing-android-tools@3:
           inputs:
             - gradlew_path: "$BITRISE_SOURCE_DIR/frontend/android/gradlew"
