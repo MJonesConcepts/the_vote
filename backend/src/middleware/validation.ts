@@ -174,6 +174,8 @@ export const zkidDeviceCheckSchema = z.object({
     hasBiometricHardware: z.boolean().optional(),
     hasBiometricEnrollment: z.boolean().optional(),
     attestationAvailable: z.boolean().optional(),
+    attestationNonce: z.string().min(16).max(500).optional(),
+    attestationToken: z.string().min(100).max(20000).optional(),
     reason: z.string().max(500).optional(),
     source: z.string().max(80).optional(),
   }),

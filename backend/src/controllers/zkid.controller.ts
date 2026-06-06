@@ -29,7 +29,7 @@ export const zkidController = {
 
   async deviceCheck(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = zkidService.recordDeviceCheck(req.body, {
+      const result = await zkidService.recordDeviceCheck(req.body, {
         userAgent: req.get("user-agent") ?? undefined,
         forwardedFor: req.get("x-forwarded-for") ?? undefined,
       });

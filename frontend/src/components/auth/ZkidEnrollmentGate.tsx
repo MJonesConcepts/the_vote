@@ -45,11 +45,16 @@ export default function ZkidEnrollmentGate({ onReadyChange, onBlockingChange }: 
       }
 
       const nextStatus = await getZkidCapabilityStatus();
-      setStatus(nextStatus);
-      reportZkidDeviceCheck(nextStatus).catch((telemetryError) => {
-        console.warn("Unable to report ZKID device check", telemetryError);
-      });
-      onReadyChange?.(nextStatus.supported || zkidStatus.data.allowPasswordFallback);
+      const deviceCheck = await reportZkidDeviceCheck(nextStatus);
+      const verifiedStatus: ZkidCapabilityStatus = {
+        ...nextStatus,
+        supported: deviceCheck.data.supported,
+        attestationAvailable: deviceCheck.data.attestationAvailable,
+        attestationVerified: Boolean(deviceCheck.data.attestation?.verified),
+        reason: deviceCheck.data.reason || deviceCheck.data.attestation?.reason || nextStatus.reason,
+      };
+      setStatus(verifiedStatus);
+      onReadyChange?.(verifiedStatus.supported || zkidStatus.data.allowPasswordFallback);
       setLastCheckedAt(new Date().toLocaleTimeString());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to check ZKID readiness.");

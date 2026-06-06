@@ -90,6 +90,12 @@ export const config = {
     enrollmentRequired: (process.env.ZKID_ENROLLMENT_REQUIRED || '').toLowerCase() === 'true',
     allowPasswordFallback: (process.env.ZKID_ALLOW_PASSWORD_FALLBACK || '').toLowerCase() === 'true',
     sessionTtlSeconds: parseInt(process.env.ZKID_SESSION_TTL_SECONDS || '900', 10),
+    playIntegrity: {
+      packageName: process.env.ZKID_PLAY_INTEGRITY_PACKAGE_NAME || 'co.za.iswi.app',
+      requiredDeviceVerdict: process.env.ZKID_PLAY_INTEGRITY_REQUIRED_DEVICE_VERDICT || 'MEETS_DEVICE_INTEGRITY',
+      credentialsJson: process.env.ZKID_PLAY_INTEGRITY_CREDENTIALS_JSON || '',
+      credentialsFile: process.env.ZKID_PLAY_INTEGRITY_CREDENTIALS_FILE || process.env.GOOGLE_APPLICATION_CREDENTIALS || '',
+    },
   },
 
   // Stories

@@ -364,10 +364,19 @@
       "norm_label": "firebase-admin"
     },
     {
-      "label": "helmet",
+      "label": "google-auth-library",
       "file_type": "code",
       "source_file": "backend/package.json",
       "source_location": "L34",
+      "id": "backend_package_dependencies_google_auth_library",
+      "community": 29,
+      "norm_label": "google-auth-library"
+    },
+    {
+      "label": "helmet",
+      "file_type": "code",
+      "source_file": "backend/package.json",
+      "source_location": "L35",
       "id": "backend_package_dependencies_helmet",
       "community": 29,
       "norm_label": "helmet"
@@ -376,7 +385,7 @@
       "label": "ioredis",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L35",
+      "source_location": "L36",
       "id": "backend_package_dependencies_ioredis",
       "community": 29,
       "norm_label": "ioredis"
@@ -385,7 +394,7 @@
       "label": "jsonwebtoken",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L36",
+      "source_location": "L37",
       "id": "backend_package_dependencies_jsonwebtoken",
       "community": 29,
       "norm_label": "jsonwebtoken"
@@ -394,7 +403,7 @@
       "label": "livekit-client",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L37",
+      "source_location": "L38",
       "id": "backend_package_dependencies_livekit_client",
       "community": 29,
       "norm_label": "livekit-client"
@@ -403,7 +412,7 @@
       "label": "multer",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L38",
+      "source_location": "L39",
       "id": "backend_package_dependencies_multer",
       "community": 29,
       "norm_label": "multer"
@@ -412,7 +421,7 @@
       "label": "node-cron",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L39",
+      "source_location": "L40",
       "id": "backend_package_dependencies_node_cron",
       "community": 29,
       "norm_label": "node-cron"
@@ -421,7 +430,7 @@
       "label": "nodemailer",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L40",
+      "source_location": "L41",
       "id": "backend_package_dependencies_nodemailer",
       "community": 29,
       "norm_label": "nodemailer"
@@ -430,7 +439,7 @@
       "label": "passport",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L41",
+      "source_location": "L42",
       "id": "backend_package_dependencies_passport",
       "community": 29,
       "norm_label": "passport"
@@ -439,7 +448,7 @@
       "label": "passport-github2",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L42",
+      "source_location": "L43",
       "id": "backend_package_dependencies_passport_github2",
       "community": 29,
       "norm_label": "passport-github2"
@@ -448,7 +457,7 @@
       "label": "passport-google-oauth20",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L43",
+      "source_location": "L44",
       "id": "backend_package_dependencies_passport_google_oauth20",
       "community": 29,
       "norm_label": "passport-google-oauth20"
@@ -457,7 +466,7 @@
       "label": "resend",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L44",
+      "source_location": "L45",
       "id": "backend_package_dependencies_resend",
       "community": 29,
       "norm_label": "resend"
@@ -466,7 +475,7 @@
       "label": "socket.io",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L45",
+      "source_location": "L46",
       "id": "backend_package_dependencies_socket_io",
       "community": 29,
       "norm_label": "socket.io"
@@ -475,7 +484,7 @@
       "label": "uuid",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L46",
+      "source_location": "L47",
       "id": "backend_package_dependencies_uuid",
       "community": 29,
       "norm_label": "uuid"
@@ -484,7 +493,7 @@
       "label": "zod",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L47",
+      "source_location": "L48",
       "id": "backend_package_dependencies_zod",
       "community": 29,
       "norm_label": "zod"
@@ -493,7 +502,7 @@
       "label": "devDependencies",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L49",
+      "source_location": "L50",
       "id": "backend_package_devdependencies",
       "community": 47,
       "norm_label": "devdependencies"
@@ -502,7 +511,7 @@
       "label": "@types/bcryptjs",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L50",
+      "source_location": "L51",
       "id": "backend_package_devdependencies_types_bcryptjs",
       "community": 47,
       "norm_label": "@types/bcryptjs"
@@ -511,7 +520,7 @@
       "label": "@types/cors",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L51",
+      "source_location": "L52",
       "id": "backend_package_devdependencies_types_cors",
       "community": 47,
       "norm_label": "@types/cors"
@@ -520,7 +529,7 @@
       "label": "@types/express",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L52",
+      "source_location": "L53",
       "id": "backend_package_devdependencies_types_express",
       "community": 47,
       "norm_label": "@types/express"
@@ -529,7 +538,7 @@
       "label": "@types/jsonwebtoken",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L53",
+      "source_location": "L54",
       "id": "backend_package_devdependencies_types_jsonwebtoken",
       "community": 47,
       "norm_label": "@types/jsonwebtoken"
@@ -538,7 +547,7 @@
       "label": "@types/multer",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L54",
+      "source_location": "L55",
       "id": "backend_package_devdependencies_types_multer",
       "community": 47,
       "norm_label": "@types/multer"
@@ -547,7 +556,7 @@
       "label": "@types/node",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L55",
+      "source_location": "L56",
       "id": "backend_package_devdependencies_types_node",
       "community": 47,
       "norm_label": "@types/node"
@@ -556,7 +565,7 @@
       "label": "@types/node-cron",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L56",
+      "source_location": "L57",
       "id": "backend_package_devdependencies_types_node_cron",
       "community": 47,
       "norm_label": "@types/node-cron"
@@ -565,7 +574,7 @@
       "label": "@types/nodemailer",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L57",
+      "source_location": "L58",
       "id": "backend_package_devdependencies_types_nodemailer",
       "community": 47,
       "norm_label": "@types/nodemailer"
@@ -574,7 +583,7 @@
       "label": "@types/passport",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L58",
+      "source_location": "L59",
       "id": "backend_package_devdependencies_types_passport",
       "community": 47,
       "norm_label": "@types/passport"
@@ -583,7 +592,7 @@
       "label": "@types/passport-github2",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L59",
+      "source_location": "L60",
       "id": "backend_package_devdependencies_types_passport_github2",
       "community": 47,
       "norm_label": "@types/passport-github2"
@@ -592,7 +601,7 @@
       "label": "@types/passport-google-oauth20",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L60",
+      "source_location": "L61",
       "id": "backend_package_devdependencies_types_passport_google_oauth20",
       "community": 47,
       "norm_label": "@types/passport-google-oauth20"
@@ -601,7 +610,7 @@
       "label": "@types/uuid",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L61",
+      "source_location": "L62",
       "id": "backend_package_devdependencies_types_uuid",
       "community": 47,
       "norm_label": "@types/uuid"
@@ -610,7 +619,7 @@
       "label": "mongodb",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L62",
+      "source_location": "L63",
       "id": "backend_package_devdependencies_mongodb",
       "community": 47,
       "norm_label": "mongodb"
@@ -619,7 +628,7 @@
       "label": "prisma",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L63",
+      "source_location": "L64",
       "id": "backend_package_devdependencies_prisma",
       "community": 47,
       "norm_label": "prisma"
@@ -628,7 +637,7 @@
       "label": "tsx",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L64",
+      "source_location": "L65",
       "id": "backend_package_devdependencies_tsx",
       "community": 47,
       "norm_label": "tsx"
@@ -637,7 +646,7 @@
       "label": "typescript",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L65",
+      "source_location": "L66",
       "id": "backend_package_devdependencies_typescript",
       "community": 47,
       "norm_label": "typescript"
@@ -646,7 +655,7 @@
       "label": "engines",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L67",
+      "source_location": "L68",
       "id": "backend_package_engines",
       "community": 85,
       "norm_label": "engines"
@@ -655,7 +664,7 @@
       "label": "node",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L68",
+      "source_location": "L69",
       "id": "backend_package_engines_node",
       "community": 85,
       "norm_label": "node"
@@ -664,7 +673,7 @@
       "label": "author",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L70",
+      "source_location": "L71",
       "id": "backend_package_author",
       "community": 85,
       "norm_label": "author"
@@ -673,7 +682,7 @@
       "label": "license",
       "file_type": "code",
       "source_file": "backend/package.json",
-      "source_location": "L71",
+      "source_location": "L72",
       "id": "backend_package_license",
       "community": 85,
       "norm_label": "license"
@@ -999,7 +1008,7 @@
       "source_file": "backend/scripts/check-zkid-validation.ts",
       "source_location": "L1",
       "id": "backend_scripts_check_zkid_validation_ts",
-      "community": 110,
+      "community": 38,
       "norm_label": "check-zkid-validation.ts"
     },
     {
@@ -1008,7 +1017,7 @@
       "source_file": "backend/scripts/check-zkid-validation.ts",
       "source_location": "L12",
       "id": "scripts_check_zkid_validation_accepts",
-      "community": 110,
+      "community": 38,
       "norm_label": "accepts()"
     },
     {
@@ -1017,7 +1026,7 @@
       "source_file": "backend/scripts/check-zkid-validation.ts",
       "source_location": "L16",
       "id": "scripts_check_zkid_validation_rejects",
-      "community": 110,
+      "community": 38,
       "norm_label": "rejects()"
     },
     {
@@ -1269,7 +1278,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L1",
       "id": "backend_src_config_redis_ts",
-      "community": 214,
+      "community": 14,
       "norm_label": "redis.ts"
     },
     {
@@ -1278,7 +1287,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L6",
       "id": "config_redis_getredisclient",
-      "community": 214,
+      "community": 14,
       "norm_label": "getredisclient()"
     },
     {
@@ -1287,7 +1296,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L33",
       "id": "config_redis_cachehelpers",
-      "community": 214,
+      "community": 14,
       "norm_label": "cachehelpers"
     },
     {
@@ -1296,7 +1305,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_adpost_controller_ts",
-      "community": 110,
+      "community": 3,
       "norm_label": "adpost.controller.ts"
     },
     {
@@ -1305,7 +1314,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L5",
       "id": "controllers_adpost_controller_createadpost",
-      "community": 110,
+      "community": 3,
       "norm_label": "createadpost"
     },
     {
@@ -1314,7 +1323,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L10",
       "id": "controllers_adpost_controller_listmyadposts",
-      "community": 110,
+      "community": 3,
       "norm_label": "listmyadposts"
     },
     {
@@ -1323,7 +1332,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L15",
       "id": "controllers_adpost_controller_listapprovedadposts",
-      "community": 110,
+      "community": 3,
       "norm_label": "listapprovedadposts"
     },
     {
@@ -1332,7 +1341,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L27",
       "id": "controllers_adpost_controller_getadpostbyid",
-      "community": 110,
+      "community": 3,
       "norm_label": "getadpostbyid"
     },
     {
@@ -1341,7 +1350,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L32",
       "id": "controllers_adpost_controller_approveadpost",
-      "community": 110,
+      "community": 3,
       "norm_label": "approveadpost"
     },
     {
@@ -1350,7 +1359,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L37",
       "id": "controllers_adpost_controller_rejectadpost",
-      "community": 110,
+      "community": 3,
       "norm_label": "rejectadpost"
     },
     {
@@ -1359,7 +1368,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L42",
       "id": "controllers_adpost_controller_recordadpostevent",
-      "community": 110,
+      "community": 3,
       "norm_label": "recordadpostevent"
     },
     {
@@ -1368,7 +1377,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L48",
       "id": "controllers_adpost_controller_updateadpost",
-      "community": 110,
+      "community": 3,
       "norm_label": "updateadpost"
     },
     {
@@ -1377,7 +1386,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L53",
       "id": "controllers_adpost_controller_getadpostanalytics",
-      "community": 110,
+      "community": 3,
       "norm_label": "getadpostanalytics"
     },
     {
@@ -1386,7 +1395,7 @@
       "source_file": "backend/src/controllers/adpost.controller.ts",
       "source_location": "L59",
       "id": "controllers_adpost_controller_listalladpostsforadmin",
-      "community": 110,
+      "community": 3,
       "norm_label": "listalladpostsforadmin"
     },
     {
@@ -1692,7 +1701,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_feed_controller_ts",
-      "community": 1,
+      "community": 23,
       "norm_label": "feed.controller.ts"
     },
     {
@@ -1701,7 +1710,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L5",
       "id": "controllers_feed_controller_feedcontroller",
-      "community": 109,
+      "community": 23,
       "norm_label": "feedcontroller"
     },
     {
@@ -1710,7 +1719,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L10",
       "id": "controllers_feed_controller_feedcontroller_gethomefeed",
-      "community": 109,
+      "community": 23,
       "norm_label": ".gethomefeed()"
     },
     {
@@ -1719,7 +1728,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L28",
       "id": "controllers_feed_controller_feedcontroller_getexplorefeed",
-      "community": 109,
+      "community": 23,
       "norm_label": ".getexplorefeed()"
     },
     {
@@ -1728,7 +1737,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L46",
       "id": "controllers_feed_controller_feedcontroller_getcategoryfeed",
-      "community": 109,
+      "community": 23,
       "norm_label": ".getcategoryfeed()"
     },
     {
@@ -1737,7 +1746,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L65",
       "id": "controllers_feed_controller_feedcontroller_gethashtagfeed",
-      "community": 109,
+      "community": 23,
       "norm_label": ".gethashtagfeed()"
     },
     {
@@ -1746,7 +1755,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L84",
       "id": "controllers_feed_controller_feedcontroller_gettrendinghashtags",
-      "community": 109,
+      "community": 23,
       "norm_label": ".gettrendinghashtags()"
     },
     {
@@ -1926,7 +1935,7 @@
       "source_file": "backend/src/controllers/memoMedia.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_memomedia_controller_ts",
-      "community": 110,
+      "community": 11,
       "norm_label": "memomedia.controller.ts"
     },
     {
@@ -1935,7 +1944,7 @@
       "source_file": "backend/src/controllers/memoMedia.controller.ts",
       "source_location": "L14",
       "id": "controllers_memomedia_controller_storage",
-      "community": 110,
+      "community": 11,
       "norm_label": "storage"
     },
     {
@@ -1944,7 +1953,7 @@
       "source_file": "backend/src/controllers/memoMedia.controller.ts",
       "source_location": "L16",
       "id": "controllers_memomedia_controller_memoupload",
-      "community": 110,
+      "community": 11,
       "norm_label": "memoupload"
     },
     {
@@ -1953,7 +1962,7 @@
       "source_file": "backend/src/controllers/memoMedia.controller.ts",
       "source_location": "L34",
       "id": "controllers_memomedia_controller_uploadtocloudinary",
-      "community": 110,
+      "community": 11,
       "norm_label": "uploadtocloudinary()"
     },
     {
@@ -1962,7 +1971,7 @@
       "source_file": "backend/src/controllers/memoMedia.controller.ts",
       "source_location": "L55",
       "id": "controllers_memomedia_controller_uploadmemomedia",
-      "community": 110,
+      "community": 11,
       "norm_label": "uploadmemomedia()"
     },
     {
@@ -2115,7 +2124,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L6",
       "id": "controllers_notification_controller_notificationcontroller",
-      "community": 143,
+      "community": 23,
       "norm_label": "notificationcontroller"
     },
     {
@@ -2124,7 +2133,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L11",
       "id": "controllers_notification_controller_notificationcontroller_getnotifications",
-      "community": 143,
+      "community": 23,
       "norm_label": ".getnotifications()"
     },
     {
@@ -2133,7 +2142,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L36",
       "id": "controllers_notification_controller_notificationcontroller_getbyid",
-      "community": 143,
+      "community": 23,
       "norm_label": ".getbyid()"
     },
     {
@@ -2142,7 +2151,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L49",
       "id": "controllers_notification_controller_notificationcontroller_getunreadcount",
-      "community": 143,
+      "community": 23,
       "norm_label": ".getunreadcount()"
     },
     {
@@ -2151,7 +2160,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L62",
       "id": "controllers_notification_controller_notificationcontroller_markasread",
-      "community": 143,
+      "community": 23,
       "norm_label": ".markasread()"
     },
     {
@@ -2160,7 +2169,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L75",
       "id": "controllers_notification_controller_notificationcontroller_markallasread",
-      "community": 143,
+      "community": 23,
       "norm_label": ".markallasread()"
     },
     {
@@ -2169,7 +2178,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L88",
       "id": "controllers_notification_controller_notificationcontroller_delete",
-      "community": 143,
+      "community": 23,
       "norm_label": ".delete()"
     },
     {
@@ -2178,7 +2187,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L101",
       "id": "controllers_notification_controller_notificationcontroller_clearall",
-      "community": 143,
+      "community": 23,
       "norm_label": ".clearall()"
     },
     {
@@ -2187,7 +2196,7 @@
       "source_file": "backend/src/controllers/notification.controller.ts",
       "source_location": "L114",
       "id": "controllers_notification_controller_notificationcontroller_admincreate",
-      "community": 143,
+      "community": 23,
       "norm_label": ".admincreate()"
     },
     {
@@ -2709,7 +2718,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_story_controller_ts",
-      "community": 23,
+      "community": 211,
       "norm_label": "story.controller.ts"
     },
     {
@@ -2718,7 +2727,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L5",
       "id": "controllers_story_controller_storycontroller",
-      "community": 23,
+      "community": 211,
       "norm_label": "storycontroller"
     },
     {
@@ -2727,7 +2736,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L10",
       "id": "controllers_story_controller_storycontroller_create",
-      "community": 23,
+      "community": 211,
       "norm_label": ".create()"
     },
     {
@@ -2736,7 +2745,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L23",
       "id": "controllers_story_controller_storycontroller_getfeed",
-      "community": 23,
+      "community": 211,
       "norm_label": ".getfeed()"
     },
     {
@@ -2745,7 +2754,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L36",
       "id": "controllers_story_controller_storycontroller_getuserstories",
-      "community": 23,
+      "community": 211,
       "norm_label": ".getuserstories()"
     },
     {
@@ -2754,7 +2763,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L52",
       "id": "controllers_story_controller_storycontroller_viewstory",
-      "community": 23,
+      "community": 211,
       "norm_label": ".viewstory()"
     },
     {
@@ -2763,7 +2772,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L65",
       "id": "controllers_story_controller_storycontroller_getviewers",
-      "community": 23,
+      "community": 211,
       "norm_label": ".getviewers()"
     },
     {
@@ -2772,7 +2781,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L78",
       "id": "controllers_story_controller_storycontroller_delete",
-      "community": 23,
+      "community": 211,
       "norm_label": ".delete()"
     },
     {
@@ -2781,7 +2790,7 @@
       "source_file": "backend/src/controllers/user.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_user_controller_ts",
-      "community": 214,
+      "community": 23,
       "norm_label": "user.controller.ts"
     },
     {
@@ -3087,7 +3096,7 @@
       "source_file": "backend/src/controllers/zkid.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_zkid_controller_ts",
-      "community": 110,
+      "community": 25,
       "norm_label": "zkid.controller.ts"
     },
     {
@@ -3096,7 +3105,7 @@
       "source_file": "backend/src/controllers/zkid.controller.ts",
       "source_location": "L6",
       "id": "controllers_zkid_controller_disabled",
-      "community": 110,
+      "community": 25,
       "norm_label": "disabled"
     },
     {
@@ -3105,7 +3114,7 @@
       "source_file": "backend/src/controllers/zkid.controller.ts",
       "source_location": "L11",
       "id": "controllers_zkid_controller_requirezkidenabled",
-      "community": 110,
+      "community": 25,
       "norm_label": "requirezkidenabled()"
     },
     {
@@ -3114,7 +3123,7 @@
       "source_file": "backend/src/controllers/zkid.controller.ts",
       "source_location": "L17",
       "id": "controllers_zkid_controller_zkidcontroller",
-      "community": 110,
+      "community": 25,
       "norm_label": "zkidcontroller"
     },
     {
@@ -3123,7 +3132,7 @@
       "source_file": "backend/src/controllers/zkid.controller.ts",
       "source_location": "L105",
       "id": "controllers_zkid_controller_readbearertoken",
-      "community": 110,
+      "community": 25,
       "norm_label": "readbearertoken()"
     },
     {
@@ -3357,7 +3366,7 @@
       "source_file": "backend/src/middleware/validation.ts",
       "source_location": "L125",
       "id": "middleware_validation_zkidenrollmentchallengeschema",
-      "community": 110,
+      "community": 38,
       "norm_label": "zkidenrollmentchallengeschema"
     },
     {
@@ -3366,7 +3375,7 @@
       "source_file": "backend/src/middleware/validation.ts",
       "source_location": "L132",
       "id": "middleware_validation_zkidenrollmentsubmitschema",
-      "community": 110,
+      "community": 38,
       "norm_label": "zkidenrollmentsubmitschema"
     },
     {
@@ -3375,7 +3384,7 @@
       "source_file": "backend/src/middleware/validation.ts",
       "source_location": "L145",
       "id": "middleware_validation_zkidsessionchallengeschema",
-      "community": 110,
+      "community": 38,
       "norm_label": "zkidsessionchallengeschema"
     },
     {
@@ -3384,7 +3393,7 @@
       "source_file": "backend/src/middleware/validation.ts",
       "source_location": "L151",
       "id": "middleware_validation_zkidsessionverifyschema",
-      "community": 110,
+      "community": 38,
       "norm_label": "zkidsessionverifyschema"
     },
     {
@@ -3393,7 +3402,7 @@
       "source_file": "backend/src/middleware/validation.ts",
       "source_location": "L161",
       "id": "middleware_validation_zkidactivityschema",
-      "community": 110,
+      "community": 38,
       "norm_label": "zkidactivityschema"
     },
     {
@@ -3402,14 +3411,14 @@
       "source_file": "backend/src/middleware/validation.ts",
       "source_location": "L167",
       "id": "middleware_validation_zkiddevicecheckschema",
-      "community": 110,
+      "community": 38,
       "norm_label": "zkiddevicecheckschema"
     },
     {
       "label": "createPostSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L183",
+      "source_location": "L185",
       "id": "middleware_validation_createpostschema",
       "community": 110,
       "norm_label": "createpostschema"
@@ -3418,7 +3427,7 @@
       "label": "createPrimerSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L195",
+      "source_location": "L197",
       "id": "middleware_validation_createprimerschema",
       "community": 12,
       "norm_label": "createprimerschema"
@@ -3427,7 +3436,7 @@
       "label": "createPropositionSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L219",
+      "source_location": "L221",
       "id": "middleware_validation_createpropositionschema",
       "community": 110,
       "norm_label": "createpropositionschema"
@@ -3436,7 +3445,7 @@
       "label": "voteSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L242",
+      "source_location": "L244",
       "id": "middleware_validation_voteschema",
       "community": 110,
       "norm_label": "voteschema"
@@ -3445,7 +3454,7 @@
       "label": "createCommentSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L251",
+      "source_location": "L253",
       "id": "middleware_validation_createcommentschema",
       "community": 12,
       "norm_label": "createcommentschema"
@@ -3454,61 +3463,61 @@
       "label": "sendMemoSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L261",
+      "source_location": "L263",
       "id": "middleware_validation_sendmemoschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "sendmemoschema"
     },
     {
       "label": "createGroupSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L274",
+      "source_location": "L276",
       "id": "middleware_validation_creategroupschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "creategroupschema"
     },
     {
       "label": "callTokenSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L284",
+      "source_location": "L286",
       "id": "middleware_validation_calltokenschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "calltokenschema"
     },
     {
       "label": "callInviteSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L290",
+      "source_location": "L292",
       "id": "middleware_validation_callinviteschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "callinviteschema"
     },
     {
       "label": "createMemoContactSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L299",
+      "source_location": "L301",
       "id": "middleware_validation_creatememocontactschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "creatememocontactschema"
     },
     {
       "label": "updateMemoContactSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L313",
+      "source_location": "L315",
       "id": "middleware_validation_updatememocontactschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "updatememocontactschema"
     },
     {
       "label": "adminNotificationSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L333",
+      "source_location": "L335",
       "id": "middleware_validation_adminnotificationschema",
       "community": 110,
       "norm_label": "adminnotificationschema"
@@ -3517,7 +3526,7 @@
       "label": "createChannelSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L351",
+      "source_location": "L353",
       "id": "middleware_validation_createchannelschema",
       "community": 57,
       "norm_label": "createchannelschema"
@@ -3526,7 +3535,7 @@
       "label": "createVideoSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L360",
+      "source_location": "L362",
       "id": "middleware_validation_createvideoschema",
       "community": 28,
       "norm_label": "createvideoschema"
@@ -3535,7 +3544,7 @@
       "label": "updateVideoSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L374",
+      "source_location": "L376",
       "id": "middleware_validation_updatevideoschema",
       "community": 28,
       "norm_label": "updatevideoschema"
@@ -3544,7 +3553,7 @@
       "label": "createPlaylistSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L385",
+      "source_location": "L387",
       "id": "middleware_validation_createplaylistschema",
       "community": 110,
       "norm_label": "createplaylistschema"
@@ -3553,7 +3562,7 @@
       "label": "updatePlaylistSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L393",
+      "source_location": "L395",
       "id": "middleware_validation_updateplaylistschema",
       "community": 110,
       "norm_label": "updateplaylistschema"
@@ -3562,7 +3571,7 @@
       "label": "addPlaylistItemSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L401",
+      "source_location": "L403",
       "id": "middleware_validation_addplaylistitemschema",
       "community": 110,
       "norm_label": "addplaylistitemschema"
@@ -3571,7 +3580,7 @@
       "label": "reorderPlaylistSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L407",
+      "source_location": "L409",
       "id": "middleware_validation_reorderplaylistschema",
       "community": 110,
       "norm_label": "reorderplaylistschema"
@@ -3580,7 +3589,7 @@
       "label": "createStorySchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L414",
+      "source_location": "L416",
       "id": "middleware_validation_createstoryschema",
       "community": 110,
       "norm_label": "createstoryschema"
@@ -3589,16 +3598,16 @@
       "label": "createAdPostSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L424",
+      "source_location": "L426",
       "id": "middleware_validation_createadpostschema",
-      "community": 110,
+      "community": 3,
       "norm_label": "createadpostschema"
     },
     {
       "label": "adPostEventSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L436",
+      "source_location": "L438",
       "id": "middleware_validation_adposteventschema",
       "community": 110,
       "norm_label": "adposteventschema"
@@ -3607,16 +3616,16 @@
       "label": "adPostAnalyticsSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L445",
+      "source_location": "L447",
       "id": "middleware_validation_adpostanalyticsschema",
-      "community": 110,
+      "community": 3,
       "norm_label": "adpostanalyticsschema"
     },
     {
       "label": "updateAdPostSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L451",
+      "source_location": "L453",
       "id": "middleware_validation_updateadpostschema",
       "community": 110,
       "norm_label": "updateadpostschema"
@@ -3625,7 +3634,7 @@
       "label": "updateProfileSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L467",
+      "source_location": "L469",
       "id": "middleware_validation_updateprofileschema",
       "community": 12,
       "norm_label": "updateprofileschema"
@@ -3634,7 +3643,7 @@
       "label": "createReportSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L481",
+      "source_location": "L483",
       "id": "middleware_validation_createreportschema",
       "community": 110,
       "norm_label": "createreportschema"
@@ -3643,25 +3652,25 @@
       "label": "paginationSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L497",
+      "source_location": "L499",
       "id": "middleware_validation_paginationschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "paginationschema"
     },
     {
       "label": "idParamSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L505",
+      "source_location": "L507",
       "id": "middleware_validation_idparamschema",
-      "community": 110,
+      "community": 11,
       "norm_label": "idparamschema"
     },
     {
       "label": "searchSchema",
       "file_type": "code",
       "source_file": "backend/src/middleware/validation.ts",
-      "source_location": "L512",
+      "source_location": "L514",
       "id": "middleware_validation_searchschema",
       "community": 110,
       "norm_label": "searchschema"
@@ -3681,7 +3690,7 @@
       "source_file": "backend/src/routes/adpost.routes.ts",
       "source_location": "L1",
       "id": "backend_src_routes_adpost_routes_ts",
-      "community": 110,
+      "community": 3,
       "norm_label": "adpost.routes.ts"
     },
     {
@@ -3690,7 +3699,7 @@
       "source_file": "backend/src/routes/adpost.routes.ts",
       "source_location": "L18",
       "id": "routes_adpost_routes_router",
-      "community": 110,
+      "community": 3,
       "norm_label": "router"
     },
     {
@@ -3825,7 +3834,7 @@
       "source_file": "backend/src/routes/messaging.routes.ts",
       "source_location": "L1",
       "id": "backend_src_routes_messaging_routes_ts",
-      "community": 110,
+      "community": 11,
       "norm_label": "messaging.routes.ts"
     },
     {
@@ -3834,7 +3843,7 @@
       "source_file": "backend/src/routes/messaging.routes.ts",
       "source_location": "L21",
       "id": "routes_messaging_routes_router",
-      "community": 110,
+      "community": 11,
       "norm_label": "router"
     },
     {
@@ -3951,7 +3960,7 @@
       "source_file": "backend/src/routes/oauth.routes.ts",
       "source_location": "L1",
       "id": "backend_src_routes_oauth_routes_ts",
-      "community": 38,
+      "community": 34,
       "norm_label": "oauth.routes.ts"
     },
     {
@@ -3960,7 +3969,7 @@
       "source_file": "backend/src/routes/oauth.routes.ts",
       "source_location": "L8",
       "id": "routes_oauth_routes_router",
-      "community": 38,
+      "community": 34,
       "norm_label": "router"
     },
     {
@@ -3969,7 +3978,7 @@
       "source_file": "backend/src/routes/oauth.routes.ts",
       "source_location": "L10",
       "id": "routes_oauth_routes_frontend_url",
-      "community": 38,
+      "community": 34,
       "norm_label": "frontend_url"
     },
     {
@@ -4014,7 +4023,7 @@
       "source_file": "backend/src/routes/presence.routes.ts",
       "source_location": "L1",
       "id": "backend_src_routes_presence_routes_ts",
-      "community": 12,
+      "community": 65,
       "norm_label": "presence.routes.ts"
     },
     {
@@ -4023,7 +4032,7 @@
       "source_file": "backend/src/routes/presence.routes.ts",
       "source_location": "L5",
       "id": "routes_presence_routes_router",
-      "community": 12,
+      "community": 65,
       "norm_label": "router"
     },
     {
@@ -4032,7 +4041,7 @@
       "source_file": "backend/src/routes/presence.routes.ts",
       "source_location": "L9",
       "id": "routes_presence_routes_extractip",
-      "community": 12,
+      "community": 65,
       "norm_label": "extractip()"
     },
     {
@@ -4041,7 +4050,7 @@
       "source_file": "backend/src/routes/presence.routes.ts",
       "source_location": "L13",
       "id": "routes_presence_routes_isprivateip",
-      "community": 12,
+      "community": 65,
       "norm_label": "isprivateip()"
     },
     {
@@ -4050,7 +4059,7 @@
       "source_file": "backend/src/routes/presence.routes.ts",
       "source_location": "L22",
       "id": "routes_presence_routes_geolocateip",
-      "community": 12,
+      "community": 65,
       "norm_label": "geolocateip()"
     },
     {
@@ -4185,7 +4194,7 @@
       "source_file": "backend/src/routes/zkid.routes.ts",
       "source_location": "L1",
       "id": "backend_src_routes_zkid_routes_ts",
-      "community": 110,
+      "community": 38,
       "norm_label": "zkid.routes.ts"
     },
     {
@@ -4194,7 +4203,7 @@
       "source_file": "backend/src/routes/zkid.routes.ts",
       "source_location": "L13",
       "id": "routes_zkid_routes_router",
-      "community": 110,
+      "community": 38,
       "norm_label": "router"
     },
     {
@@ -4905,7 +4914,7 @@
       "source_file": "backend/src/services/community.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_community_service_ts",
-      "community": 22,
+      "community": 6,
       "norm_label": "community.service.ts"
     },
     {
@@ -4914,7 +4923,7 @@
       "source_file": "backend/src/services/community.service.ts",
       "source_location": "L6",
       "id": "services_community_service_prisma",
-      "community": 22,
+      "community": 6,
       "norm_label": "prisma"
     },
     {
@@ -4959,7 +4968,7 @@
       "source_file": "backend/src/services/community.service.ts",
       "source_location": "L42",
       "id": "services_community_service_member_select",
-      "community": 22,
+      "community": 6,
       "norm_label": "member_select"
     },
     {
@@ -4968,7 +4977,7 @@
       "source_file": "backend/src/services/community.service.ts",
       "source_location": "L51",
       "id": "services_community_service_community_select",
-      "community": 22,
+      "community": 6,
       "norm_label": "community_select"
     },
     {
@@ -6327,7 +6336,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L23",
       "id": "services_notification_service_notificationservice",
-      "community": 62,
+      "community": 81,
       "norm_label": "notificationservice"
     },
     {
@@ -6336,7 +6345,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L28",
       "id": "services_notification_service_notificationservice_backfillassociaterequestid",
-      "community": 62,
+      "community": 81,
       "norm_label": ".backfillassociaterequestid()"
     },
     {
@@ -6354,7 +6363,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L114",
       "id": "services_notification_service_notificationservice_getbyid",
-      "community": 62,
+      "community": 81,
       "norm_label": ".getbyid()"
     },
     {
@@ -6363,7 +6372,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L137",
       "id": "services_notification_service_notificationservice_markasread",
-      "community": 62,
+      "community": 81,
       "norm_label": ".markasread()"
     },
     {
@@ -6372,7 +6381,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L145",
       "id": "services_notification_service_notificationservice_markallasread",
-      "community": 62,
+      "community": 81,
       "norm_label": ".markallasread()"
     },
     {
@@ -6381,7 +6390,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L153",
       "id": "services_notification_service_notificationservice_delete",
-      "community": 62,
+      "community": 81,
       "norm_label": ".delete()"
     },
     {
@@ -6390,7 +6399,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L160",
       "id": "services_notification_service_notificationservice_clearall",
-      "community": 62,
+      "community": 81,
       "norm_label": ".clearall()"
     },
     {
@@ -6399,7 +6408,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L165",
       "id": "services_notification_service_notificationservice_getunreadcount",
-      "community": 62,
+      "community": 81,
       "norm_label": ".getunreadcount()"
     },
     {
@@ -6408,7 +6417,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L172",
       "id": "services_notification_service_notificationservice_createandsend",
-      "community": 62,
+      "community": 81,
       "norm_label": ".createandsend()"
     },
     {
@@ -6417,7 +6426,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_oauth_service_ts",
-      "community": 38,
+      "community": 34,
       "norm_label": "oauth.service.ts"
     },
     {
@@ -6426,7 +6435,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L8",
       "id": "services_oauth_service_signaccesstoken",
-      "community": 38,
+      "community": 34,
       "norm_label": "signaccesstoken()"
     },
     {
@@ -6435,7 +6444,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L12",
       "id": "services_oauth_service_signrefreshtoken",
-      "community": 38,
+      "community": 34,
       "norm_label": "signrefreshtoken()"
     },
     {
@@ -6444,7 +6453,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L16",
       "id": "services_oauth_service_findorcreateoauthuser",
-      "community": 38,
+      "community": 34,
       "norm_label": "findorcreateoauthuser()"
     },
     {
@@ -7227,7 +7236,7 @@
       "source_file": "backend/src/services/search.service.ts",
       "source_location": "L13",
       "id": "services_search_service_searchservice_search",
-      "community": 6,
+      "community": 14,
       "norm_label": ".search()"
     },
     {
@@ -7452,7 +7461,7 @@
       "source_file": "backend/src/services/story.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_story_service_ts",
-      "community": 6,
+      "community": 211,
       "norm_label": "story.service.ts"
     },
     {
@@ -7461,7 +7470,7 @@
       "source_file": "backend/src/services/story.service.ts",
       "source_location": "L6",
       "id": "services_story_service_storyresponse",
-      "community": 6,
+      "community": 211,
       "norm_label": "storyresponse"
     },
     {
@@ -7470,7 +7479,7 @@
       "source_file": "backend/src/services/story.service.ts",
       "source_location": "L18",
       "id": "services_story_service_userstoriesresponse",
-      "community": 6,
+      "community": 211,
       "norm_label": "userstoriesresponse"
     },
     {
@@ -7560,7 +7569,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_user_service_ts",
-      "community": 214,
+      "community": 14,
       "norm_label": "user.service.ts"
     },
     {
@@ -7605,7 +7614,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L156",
       "id": "services_user_service_userservice_updateprofile",
-      "community": 214,
+      "community": 14,
       "norm_label": ".updateprofile()"
     },
     {
@@ -7927,7 +7936,7 @@
       "label": "Platform",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L6",
+      "source_location": "L7",
       "id": "services_zkid_service_platform",
       "community": 25,
       "norm_label": "platform"
@@ -7936,7 +7945,7 @@
       "label": "EnrollmentChallengeInput",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L8",
+      "source_location": "L9",
       "id": "services_zkid_service_enrollmentchallengeinput",
       "community": 25,
       "norm_label": "enrollmentchallengeinput"
@@ -7945,7 +7954,7 @@
       "label": "EnrollmentSubmitInput",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L13",
+      "source_location": "L14",
       "id": "services_zkid_service_enrollmentsubmitinput",
       "community": 25,
       "norm_label": "enrollmentsubmitinput"
@@ -7954,7 +7963,7 @@
       "label": "SessionVerifyInput",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L24",
+      "source_location": "L25",
       "id": "services_zkid_service_sessionverifyinput",
       "community": 25,
       "norm_label": "sessionverifyinput"
@@ -7963,7 +7972,7 @@
       "label": "DeviceCheckInput",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L32",
+      "source_location": "L33",
       "id": "services_zkid_service_devicecheckinput",
       "community": 25,
       "norm_label": "devicecheckinput"
@@ -7972,16 +7981,34 @@
       "label": "DeviceCheckRequestMeta",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L45",
+      "source_location": "L48",
       "id": "services_zkid_service_devicecheckrequestmeta",
       "community": 25,
       "norm_label": "devicecheckrequestmeta"
     },
     {
+      "label": "PlayIntegrityTokenPayload",
+      "file_type": "code",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L56",
+      "id": "services_zkid_service_playintegritytokenpayload",
+      "community": 25,
+      "norm_label": "playintegritytokenpayload"
+    },
+    {
+      "label": "PlayIntegrityVerification",
+      "file_type": "code",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L76",
+      "id": "services_zkid_service_playintegrityverification",
+      "community": 25,
+      "norm_label": "playintegrityverification"
+    },
+    {
       "label": "addSeconds()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L52",
+      "source_location": "L85",
       "id": "services_zkid_service_addseconds",
       "community": 25,
       "norm_label": "addseconds()"
@@ -7990,7 +8017,7 @@
       "label": "hashValue()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L56",
+      "source_location": "L89",
       "id": "services_zkid_service_hashvalue",
       "community": 25,
       "norm_label": "hashvalue()"
@@ -7999,7 +8026,7 @@
       "label": "newChallengeId()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L63",
+      "source_location": "L96",
       "id": "services_zkid_service_newchallengeid",
       "community": 25,
       "norm_label": "newchallengeid()"
@@ -8008,7 +8035,7 @@
       "label": "newSessionToken()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L67",
+      "source_location": "L100",
       "id": "services_zkid_service_newsessiontoken",
       "community": 25,
       "norm_label": "newsessiontoken()"
@@ -8017,16 +8044,25 @@
       "label": "verifyProofPlaceholder()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L71",
+      "source_location": "L104",
       "id": "services_zkid_service_verifyproofplaceholder",
       "community": 25,
       "norm_label": "verifyproofplaceholder()"
     },
     {
+      "label": "getPlayIntegrityAuthOptions()",
+      "file_type": "code",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L108",
+      "id": "services_zkid_service_getplayintegrityauthoptions",
+      "community": 25,
+      "norm_label": "getplayintegrityauthoptions()"
+    },
+    {
       "label": "ZkidService",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L75",
+      "source_location": "L132",
       "id": "services_zkid_service_zkidservice",
       "community": 25,
       "norm_label": "zkidservice"
@@ -8035,7 +8071,7 @@
       "label": ".getStatus()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L76",
+      "source_location": "L133",
       "id": "services_zkid_service_zkidservice_getstatus",
       "community": 25,
       "norm_label": ".getstatus()"
@@ -8044,16 +8080,25 @@
       "label": ".recordDeviceCheck()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L88",
+      "source_location": "L146",
       "id": "services_zkid_service_zkidservice_recorddevicecheck",
       "community": 25,
       "norm_label": ".recorddevicecheck()"
     },
     {
+      "label": ".verifyPlayIntegrityAttestation()",
+      "file_type": "code",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L189",
+      "id": "services_zkid_service_zkidservice_verifyplayintegrityattestation",
+      "community": 25,
+      "norm_label": ".verifyplayintegrityattestation()"
+    },
+    {
       "label": ".createEnrollmentChallenge()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L114",
+      "source_location": "L298",
       "id": "services_zkid_service_zkidservice_createenrollmentchallenge",
       "community": 25,
       "norm_label": ".createenrollmentchallenge()"
@@ -8062,7 +8107,7 @@
       "label": ".submitEnrollment()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L136",
+      "source_location": "L320",
       "id": "services_zkid_service_zkidservice_submitenrollment",
       "community": 25,
       "norm_label": ".submitenrollment()"
@@ -8071,7 +8116,7 @@
       "label": ".createSessionChallenge()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L182",
+      "source_location": "L366",
       "id": "services_zkid_service_zkidservice_createsessionchallenge",
       "community": 25,
       "norm_label": ".createsessionchallenge()"
@@ -8080,7 +8125,7 @@
       "label": ".verifySession()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L219",
+      "source_location": "L403",
       "id": "services_zkid_service_zkidservice_verifysession",
       "community": 25,
       "norm_label": ".verifysession()"
@@ -8089,7 +8134,7 @@
       "label": ".recordActivity()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L274",
+      "source_location": "L458",
       "id": "services_zkid_service_zkidservice_recordactivity",
       "community": 25,
       "norm_label": ".recordactivity()"
@@ -8098,7 +8143,7 @@
       "label": ".logout()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L292",
+      "source_location": "L476",
       "id": "services_zkid_service_zkidservice_logout",
       "community": 25,
       "norm_label": ".logout()"
@@ -8107,7 +8152,7 @@
       "label": ".findActiveSessionByToken()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L311",
+      "source_location": "L495",
       "id": "services_zkid_service_zkidservice_findactivesessionbytoken",
       "community": 25,
       "norm_label": ".findactivesessionbytoken()"
@@ -8116,7 +8161,7 @@
       "label": ".auditEnrollmentFailure()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L322",
+      "source_location": "L506",
       "id": "services_zkid_service_zkidservice_auditenrollmentfailure",
       "community": 25,
       "norm_label": ".auditenrollmentfailure()"
@@ -8125,7 +8170,7 @@
       "label": ".auditSessionFailure()",
       "file_type": "code",
       "source_file": "backend/src/services/zkid.service.ts",
-      "source_location": "L335",
+      "source_location": "L519",
       "id": "services_zkid_service_zkidservice_auditsessionfailure",
       "community": 25,
       "norm_label": ".auditsessionfailure()"
@@ -8280,7 +8325,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L133",
       "id": "types_index_safeuser",
-      "community": 214,
+      "community": 14,
       "norm_label": "safeuser"
     },
     {
@@ -8343,7 +8388,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L245",
       "id": "types_index_notificationresponse",
-      "community": 62,
+      "community": 81,
       "norm_label": "notificationresponse"
     },
     {
@@ -8370,7 +8415,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L274",
       "id": "types_index_searchresults",
-      "community": 6,
+      "community": 14,
       "norm_label": "searchresults"
     },
     {
@@ -8424,7 +8469,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L1",
       "id": "backend_src_utils_cron_ts",
-      "community": 42,
+      "community": 211,
       "norm_label": "cron.ts"
     },
     {
@@ -8433,7 +8478,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L9",
       "id": "utils_cron_closeexpiredpropositions",
-      "community": 42,
+      "community": 211,
       "norm_label": "closeexpiredpropositions"
     },
     {
@@ -8442,7 +8487,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L38",
       "id": "utils_cron_cleanupexpiredstories",
-      "community": 42,
+      "community": 211,
       "norm_label": "cleanupexpiredstories"
     },
     {
@@ -8451,7 +8496,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L51",
       "id": "utils_cron_cleanupexpiredtokens",
-      "community": 42,
+      "community": 211,
       "norm_label": "cleanupexpiredtokens"
     },
     {
@@ -8460,7 +8505,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L66",
       "id": "utils_cron_sendvotereminders",
-      "community": 42,
+      "community": 211,
       "norm_label": "sendvotereminders"
     },
     {
@@ -8469,7 +8514,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L121",
       "id": "utils_cron_updatetrendingscores",
-      "community": 42,
+      "community": 211,
       "norm_label": "updatetrendingscores"
     },
     {
@@ -8478,7 +8523,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L147",
       "id": "utils_cron_blockchainsnapshot",
-      "community": 42,
+      "community": 211,
       "norm_label": "blockchainsnapshot"
     },
     {
@@ -8496,7 +8541,7 @@
       "source_file": "backend/src/utils/cron.ts",
       "source_location": "L177",
       "id": "utils_cron_stopcronjobs",
-      "community": 42,
+      "community": 211,
       "norm_label": "stopcronjobs()"
     },
     {
@@ -8730,7 +8775,7 @@
       "source_file": "backend/src/utils/superuser.ts",
       "source_location": "L1",
       "id": "backend_src_utils_superuser_ts",
-      "community": 38,
+      "community": 34,
       "norm_label": "superuser.ts"
     },
     {
@@ -8748,7 +8793,7 @@
       "source_file": "backend/src/utils/superuser.ts",
       "source_location": "L45",
       "id": "utils_superuser_ensuresuperuserconnectionsforuser",
-      "community": 38,
+      "community": 34,
       "norm_label": "ensuresuperuserconnectionsforuser()"
     },
     {
@@ -8757,7 +8802,7 @@
       "source_file": "backend/src/utils/superuser.ts",
       "source_location": "L82",
       "id": "utils_superuser_ensuresuperuserfollowsall",
-      "community": 38,
+      "community": 34,
       "norm_label": "ensuresuperuserfollowsall()"
     },
     {
@@ -11077,7 +11122,7 @@
       "label": "IswiZkidPlugin",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L16",
+      "source_location": "L19",
       "id": "app_iswizkidplugin_iswizkidplugin",
       "community": 69,
       "norm_label": "iswizkidplugin"
@@ -11095,7 +11140,7 @@
       "label": ".getCapabilityStatus()",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L18",
+      "source_location": "L21",
       "id": "app_iswizkidplugin_iswizkidplugin_getcapabilitystatus",
       "community": 69,
       "norm_label": ".getcapabilitystatus()"
@@ -11104,7 +11149,7 @@
       "label": "PluginCall",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L18",
+      "source_location": "L21",
       "id": "plugincall",
       "community": 69,
       "norm_label": "plugincall"
@@ -11113,16 +11158,25 @@
       "label": "PluginMethod",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L18",
+      "source_location": "L21",
       "id": "pluginmethod",
       "community": 69,
       "norm_label": "pluginmethod"
     },
     {
+      "label": ".getPlayIntegrityAttestation()",
+      "file_type": "code",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L52",
+      "id": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation",
+      "community": 69,
+      "norm_label": ".getplayintegrityattestation()"
+    },
+    {
       "label": ".getBiometricStatus()",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L49",
+      "source_location": "L80",
       "id": "app_iswizkidplugin_iswizkidplugin_getbiometricstatus",
       "community": 69,
       "norm_label": ".getbiometricstatus()"
@@ -11131,7 +11185,7 @@
       "label": "Context",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L49",
+      "source_location": "L80",
       "id": "frontend_android_app_src_main_java_co_za_iswi_app_iswizkidplugin_java_context",
       "community": 69,
       "norm_label": "context"
@@ -11140,7 +11194,7 @@
       "label": "BiometricStatus",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L49",
+      "source_location": "L80",
       "id": "biometricstatus",
       "community": 69,
       "norm_label": "biometricstatus"
@@ -11149,16 +11203,34 @@
       "label": ".isPhysicalDevice()",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L73",
+      "source_location": "L104",
       "id": "app_iswizkidplugin_iswizkidplugin_isphysicaldevice",
       "community": 69,
       "norm_label": ".isphysicaldevice()"
     },
     {
+      "label": ".isPlayIntegrityAvailable()",
+      "file_type": "code",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L129",
+      "id": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable",
+      "community": 69,
+      "norm_label": ".isplayintegrityavailable()"
+    },
+    {
+      "label": "PackageManager",
+      "file_type": "code",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L129",
+      "id": "packagemanager",
+      "community": 69,
+      "norm_label": "packagemanager"
+    },
+    {
       "label": ".getReason()",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L98",
+      "source_location": "L139",
       "id": "app_iswizkidplugin_iswizkidplugin_getreason",
       "community": 69,
       "norm_label": ".getreason()"
@@ -11167,7 +11239,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L98",
+      "source_location": "L139",
       "id": "frontend_android_app_src_main_java_co_za_iswi_app_iswizkidplugin_java_string",
       "community": 69,
       "norm_label": "string"
@@ -11176,7 +11248,7 @@
       "label": "BiometricStatus",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L113",
+      "source_location": "L154",
       "id": "app_iswizkidplugin_biometricstatus",
       "community": 69,
       "norm_label": "biometricstatus"
@@ -11185,7 +11257,7 @@
       "label": ".BiometricStatus()",
       "file_type": "code",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
-      "source_location": "L118",
+      "source_location": "L159",
       "id": "app_iswizkidplugin_biometricstatus_biometricstatus",
       "community": 69,
       "norm_label": ".biometricstatus()"
@@ -11871,7 +11943,7 @@
       "source_file": "frontend/src/app/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_page_tsx",
-      "community": 30,
+      "community": 20,
       "norm_label": "page.tsx"
     },
     {
@@ -11880,7 +11952,7 @@
       "source_file": "frontend/src/app/page.tsx",
       "source_location": "L14",
       "id": "app_page_homepage",
-      "community": 30,
+      "community": 20,
       "norm_label": "homepage()"
     },
     {
@@ -11889,7 +11961,7 @@
       "source_file": "frontend/src/app/page.tsx",
       "source_location": "L130",
       "id": "app_page_featureitem",
-      "community": 30,
+      "community": 20,
       "norm_label": "featureitem()"
     },
     {
@@ -11997,7 +12069,7 @@
       "source_file": "frontend/src/app/associates/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_associates_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -12006,7 +12078,7 @@
       "source_file": "frontend/src/app/associates/layout.tsx",
       "source_location": "L5",
       "id": "associates_layout_associateslayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "associateslayout()"
     },
     {
@@ -12033,7 +12105,7 @@
       "source_file": "frontend/src/app/auth/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_auth_layout_tsx",
-      "community": 0,
+      "community": 20,
       "norm_label": "layout.tsx"
     },
     {
@@ -12042,7 +12114,7 @@
       "source_file": "frontend/src/app/auth/layout.tsx",
       "source_location": "L10",
       "id": "auth_layout_authlayout",
-      "community": 0,
+      "community": 20,
       "norm_label": "authlayout()"
     },
     {
@@ -12051,7 +12123,7 @@
       "source_file": "frontend/src/app/auth/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_auth_page_tsx",
-      "community": 11,
+      "community": 30,
       "norm_label": "page.tsx"
     },
     {
@@ -12060,7 +12132,7 @@
       "source_file": "frontend/src/app/auth/page.tsx",
       "source_location": "L5",
       "id": "auth_page_authpage",
-      "community": 11,
+      "community": 30,
       "norm_label": "authpage()"
     },
     {
@@ -12105,7 +12177,7 @@
       "source_file": "frontend/src/app/auth/oauth-callback/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_auth_oauth_callback_page_tsx",
-      "community": 30,
+      "community": 43,
       "norm_label": "page.tsx"
     },
     {
@@ -12114,7 +12186,7 @@
       "source_file": "frontend/src/app/auth/oauth-callback/page.tsx",
       "source_location": "L8",
       "id": "oauth_callback_page_oauthcallbackpage",
-      "community": 30,
+      "community": 43,
       "norm_label": "oauthcallbackpage()"
     },
     {
@@ -12123,7 +12195,7 @@
       "source_file": "frontend/src/app/auth/register/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_auth_register_page_tsx",
-      "community": 11,
+      "community": 30,
       "norm_label": "page.tsx"
     },
     {
@@ -12132,7 +12204,7 @@
       "source_file": "frontend/src/app/auth/register/page.tsx",
       "source_location": "L18",
       "id": "register_page_time_zones",
-      "community": 11,
+      "community": 30,
       "norm_label": "time_zones"
     },
     {
@@ -12141,7 +12213,7 @@
       "source_file": "frontend/src/app/auth/register/page.tsx",
       "source_location": "L45",
       "id": "register_page_registerfield",
-      "community": 11,
+      "community": 30,
       "norm_label": "registerfield"
     },
     {
@@ -12150,7 +12222,7 @@
       "source_file": "frontend/src/app/auth/register/page.tsx",
       "source_location": "L55",
       "id": "register_page_registerpage",
-      "community": 11,
+      "community": 30,
       "norm_label": "registerpage()"
     },
     {
@@ -12177,7 +12249,7 @@
       "source_file": "frontend/src/app/ballot-box/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_ballot_box_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -12186,7 +12258,7 @@
       "source_file": "frontend/src/app/ballot-box/layout.tsx",
       "source_location": "L5",
       "id": "ballot_box_layout_ballotboxlayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "ballotboxlayout()"
     },
     {
@@ -12330,7 +12402,7 @@
       "source_file": "frontend/src/app/communities/page.tsx",
       "source_location": "L181",
       "id": "communities_page_stripurls",
-      "community": 118,
+      "community": 41,
       "norm_label": "stripurls()"
     },
     {
@@ -12339,7 +12411,7 @@
       "source_file": "frontend/src/app/communities/page.tsx",
       "source_location": "L185",
       "id": "communities_page_stripurlsfromcontent",
-      "community": 118,
+      "community": 41,
       "norm_label": "stripurlsfromcontent()"
     },
     {
@@ -12357,7 +12429,7 @@
       "source_file": "frontend/src/app/communities/new/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_communities_new_page_tsx",
-      "community": 45,
+      "community": 30,
       "norm_label": "page.tsx"
     },
     {
@@ -12366,7 +12438,7 @@
       "source_file": "frontend/src/app/communities/new/page.tsx",
       "source_location": "L9",
       "id": "new_page_newcommunitypage",
-      "community": 45,
+      "community": 30,
       "norm_label": "newcommunitypage()"
     },
     {
@@ -12492,7 +12564,7 @@
       "source_file": "frontend/src/app/create/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_create_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -12501,7 +12573,7 @@
       "source_file": "frontend/src/app/create/layout.tsx",
       "source_location": "L5",
       "id": "create_layout_createlayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "createlayout()"
     },
     {
@@ -12564,7 +12636,7 @@
       "source_file": "frontend/src/app/create/page.tsx",
       "source_location": "L71",
       "id": "create_page_createpage",
-      "community": 118,
+      "community": 41,
       "norm_label": "createpage()"
     },
     {
@@ -12708,7 +12780,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_drafts_page_tsx",
-      "community": 118,
+      "community": 41,
       "norm_label": "page.tsx"
     },
     {
@@ -12717,7 +12789,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L17",
       "id": "drafts_page_draftsitem",
-      "community": 118,
+      "community": 41,
       "norm_label": "draftsitem"
     },
     {
@@ -12726,7 +12798,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L19",
       "id": "drafts_page_categories",
-      "community": 118,
+      "community": 41,
       "norm_label": "categories"
     },
     {
@@ -12735,7 +12807,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L34",
       "id": "drafts_page_draftspage",
-      "community": 118,
+      "community": 41,
       "norm_label": "draftspage()"
     },
     {
@@ -12807,7 +12879,7 @@
       "source_file": "frontend/src/app/feed/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_feed_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -12816,7 +12888,7 @@
       "source_file": "frontend/src/app/feed/layout.tsx",
       "source_location": "L3",
       "id": "feed_layout_feedlayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "feedlayout()"
     },
     {
@@ -12888,7 +12960,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/HashtagFeedClient.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_feed_hashtag_tag_hashtagfeedclient_tsx",
-      "community": 118,
+      "community": 30,
       "norm_label": "hashtagfeedclient.tsx"
     },
     {
@@ -12897,7 +12969,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/HashtagFeedClient.tsx",
       "source_location": "L11",
       "id": "tag_hashtagfeedclient_hashtagfeedclient",
-      "community": 118,
+      "community": 30,
       "norm_label": "hashtagfeedclient()"
     },
     {
@@ -12906,7 +12978,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_feed_hashtag_tag_page_tsx",
-      "community": 118,
+      "community": 30,
       "norm_label": "page.tsx"
     },
     {
@@ -12915,7 +12987,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/page.tsx",
       "source_location": "L5",
       "id": "tag_page_hashtagfeedpage",
-      "community": 118,
+      "community": 30,
       "norm_label": "hashtagfeedpage()"
     },
     {
@@ -13050,7 +13122,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L206",
       "id": "iswi_linc_page_iswilincpage",
-      "community": 30,
+      "community": 43,
       "norm_label": "iswilincpage()"
     },
     {
@@ -13059,7 +13131,7 @@
       "source_file": "frontend/src/app/memos/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_memos_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13068,7 +13140,7 @@
       "source_file": "frontend/src/app/memos/layout.tsx",
       "source_location": "L5",
       "id": "memos_layout_memoslayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "memoslayout()"
     },
     {
@@ -13131,7 +13203,7 @@
       "source_file": "frontend/src/app/memos/page.tsx",
       "source_location": "L219",
       "id": "memos_page_memospage",
-      "community": 30,
+      "community": 20,
       "norm_label": "memospage()"
     },
     {
@@ -13140,7 +13212,7 @@
       "source_file": "frontend/src/app/notifications/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_notifications_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13149,7 +13221,7 @@
       "source_file": "frontend/src/app/notifications/layout.tsx",
       "source_location": "L5",
       "id": "notifications_layout_notificationslayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "notificationslayout()"
     },
     {
@@ -13248,7 +13320,7 @@
       "source_file": "frontend/src/app/posts/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_posts_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13257,7 +13329,7 @@
       "source_file": "frontend/src/app/posts/layout.tsx",
       "source_location": "L5",
       "id": "posts_layout_postslayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "postslayout()"
     },
     {
@@ -13293,7 +13365,7 @@
       "source_file": "frontend/src/app/posts/[id]/PostDetailClient.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_posts_id_postdetailclient_tsx",
-      "community": 0,
+      "community": 118,
       "norm_label": "postdetailclient.tsx"
     },
     {
@@ -13302,7 +13374,7 @@
       "source_file": "frontend/src/app/posts/[id]/PostDetailClient.tsx",
       "source_location": "L39",
       "id": "id_postdetailclient_safenum",
-      "community": 0,
+      "community": 118,
       "norm_label": "safenum()"
     },
     {
@@ -13311,7 +13383,7 @@
       "source_file": "frontend/src/app/posts/[id]/PostDetailClient.tsx",
       "source_location": "L40",
       "id": "id_postdetailclient_safedate",
-      "community": 0,
+      "community": 118,
       "norm_label": "safedate()"
     },
     {
@@ -13320,7 +13392,7 @@
       "source_file": "frontend/src/app/posts/[id]/PostDetailClient.tsx",
       "source_location": "L45",
       "id": "id_postdetailclient_postdetailclient",
-      "community": 0,
+      "community": 118,
       "norm_label": "postdetailclient()"
     },
     {
@@ -13329,7 +13401,7 @@
       "source_file": "frontend/src/app/primers/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_primers_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13338,7 +13410,7 @@
       "source_file": "frontend/src/app/primers/layout.tsx",
       "source_location": "L5",
       "id": "primers_layout_primerslayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "primerslayout()"
     },
     {
@@ -13347,7 +13419,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_primers_page_tsx",
-      "community": 118,
+      "community": 41,
       "norm_label": "page.tsx"
     },
     {
@@ -13356,7 +13428,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L14",
       "id": "primers_page_categories",
-      "community": 118,
+      "community": 41,
       "norm_label": "categories"
     },
     {
@@ -13365,7 +13437,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L29",
       "id": "primers_page_primerspage",
-      "community": 118,
+      "community": 41,
       "norm_label": "primerspage()"
     },
     {
@@ -13437,7 +13509,7 @@
       "source_file": "frontend/src/app/profile/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_profile_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13446,7 +13518,7 @@
       "source_file": "frontend/src/app/profile/layout.tsx",
       "source_location": "L5",
       "id": "profile_layout_profilelayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "profilelayout()"
     },
     {
@@ -13482,7 +13554,7 @@
       "source_file": "frontend/src/app/profile/[username]/ProfileClient.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_profile_username_profileclient_tsx",
-      "community": 118,
+      "community": 10,
       "norm_label": "profileclient.tsx"
     },
     {
@@ -13491,7 +13563,7 @@
       "source_file": "frontend/src/app/profile/[username]/ProfileClient.tsx",
       "source_location": "L51",
       "id": "username_profileclient_tabtype",
-      "community": 118,
+      "community": 10,
       "norm_label": "tabtype"
     },
     {
@@ -13500,7 +13572,7 @@
       "source_file": "frontend/src/app/profile/[username]/ProfileClient.tsx",
       "source_location": "L52",
       "id": "username_profileclient_draftsitem",
-      "community": 118,
+      "community": 10,
       "norm_label": "draftsitem"
     },
     {
@@ -13509,7 +13581,7 @@
       "source_file": "frontend/src/app/profile/[username]/ProfileClient.tsx",
       "source_location": "L53",
       "id": "username_profileclient_profilecontentitem",
-      "community": 118,
+      "community": 10,
       "norm_label": "profilecontentitem"
     },
     {
@@ -13518,7 +13590,7 @@
       "source_file": "frontend/src/app/profile/[username]/ProfileClient.tsx",
       "source_location": "L55",
       "id": "username_profileclient_profilepage",
-      "community": 118,
+      "community": 10,
       "norm_label": "profilepage()"
     },
     {
@@ -13527,7 +13599,7 @@
       "source_file": "frontend/src/app/propositions/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_propositions_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13536,7 +13608,7 @@
       "source_file": "frontend/src/app/propositions/layout.tsx",
       "source_location": "L5",
       "id": "propositions_layout_propositionslayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "propositionslayout()"
     },
     {
@@ -13545,7 +13617,7 @@
       "source_file": "frontend/src/app/propositions/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_propositions_page_tsx",
-      "community": 118,
+      "community": 41,
       "norm_label": "page.tsx"
     },
     {
@@ -13554,7 +13626,7 @@
       "source_file": "frontend/src/app/propositions/page.tsx",
       "source_location": "L14",
       "id": "propositions_page_tabtype",
-      "community": 118,
+      "community": 41,
       "norm_label": "tabtype"
     },
     {
@@ -13563,7 +13635,7 @@
       "source_file": "frontend/src/app/propositions/page.tsx",
       "source_location": "L16",
       "id": "propositions_page_propositionspage",
-      "community": 118,
+      "community": 41,
       "norm_label": "propositionspage()"
     },
     {
@@ -13617,7 +13689,7 @@
       "source_file": "frontend/src/app/search/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_search_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13626,7 +13698,7 @@
       "source_file": "frontend/src/app/search/layout.tsx",
       "source_location": "L4",
       "id": "search_layout_searchlayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "searchlayout()"
     },
     {
@@ -13662,7 +13734,7 @@
       "source_file": "frontend/src/app/settings/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_settings_layout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "layout.tsx"
     },
     {
@@ -13671,7 +13743,7 @@
       "source_file": "frontend/src/app/settings/layout.tsx",
       "source_location": "L5",
       "id": "settings_layout_settingslayout",
-      "community": 20,
+      "community": 10,
       "norm_label": "settingslayout()"
     },
     {
@@ -13761,7 +13833,7 @@
       "source_file": "frontend/src/app/the-floor/TheFloorShell.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_thefloorshell_tsx",
-      "community": 20,
+      "community": 146,
       "norm_label": "thefloorshell.tsx"
     },
     {
@@ -13770,7 +13842,7 @@
       "source_file": "frontend/src/app/the-floor/TheFloorShell.tsx",
       "source_location": "L16",
       "id": "the_floor_thefloorshell_floornav",
-      "community": 20,
+      "community": 146,
       "norm_label": "floornav"
     },
     {
@@ -13779,7 +13851,7 @@
       "source_file": "frontend/src/app/the-floor/TheFloorShell.tsx",
       "source_location": "L27",
       "id": "the_floor_thefloorshell_getactiveid",
-      "community": 20,
+      "community": 146,
       "norm_label": "getactiveid()"
     },
     {
@@ -13788,7 +13860,7 @@
       "source_file": "frontend/src/app/the-floor/TheFloorShell.tsx",
       "source_location": "L37",
       "id": "the_floor_thefloorshell_thefloorshell",
-      "community": 20,
+      "community": 146,
       "norm_label": "thefloorshell()"
     },
     {
@@ -13824,7 +13896,7 @@
       "source_file": "frontend/src/app/the-floor/channel/create/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_channel_create_page_tsx",
-      "community": 0,
+      "community": 30,
       "norm_label": "page.tsx"
     },
     {
@@ -13833,7 +13905,7 @@
       "source_file": "frontend/src/app/the-floor/channel/create/page.tsx",
       "source_location": "L12",
       "id": "create_page_createchannelpage",
-      "community": 0,
+      "community": 30,
       "norm_label": "createchannelpage()"
     },
     {
@@ -13842,7 +13914,7 @@
       "source_file": "frontend/src/app/the-floor/channel/[id]/ChannelDetailClient.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_channel_id_channeldetailclient_tsx",
-      "community": 0,
+      "community": 146,
       "norm_label": "channeldetailclient.tsx"
     },
     {
@@ -13851,7 +13923,7 @@
       "source_file": "frontend/src/app/the-floor/channel/[id]/ChannelDetailClient.tsx",
       "source_location": "L13",
       "id": "id_channeldetailclient_channeldetailclient",
-      "community": 0,
+      "community": 146,
       "norm_label": "channeldetailclient()"
     },
     {
@@ -13860,7 +13932,7 @@
       "source_file": "frontend/src/app/the-floor/channel/[id]/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_channel_id_page_tsx",
-      "community": 0,
+      "community": 146,
       "norm_label": "page.tsx"
     },
     {
@@ -13869,7 +13941,7 @@
       "source_file": "frontend/src/app/the-floor/channel/[id]/page.tsx",
       "source_location": "L5",
       "id": "id_page_channeldetailpage",
-      "community": 0,
+      "community": 146,
       "norm_label": "channeldetailpage()"
     },
     {
@@ -13914,7 +13986,7 @@
       "source_file": "frontend/src/app/the-floor/playlists/CreatePlaylistView.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_playlists_createplaylistview_tsx",
-      "community": 20,
+      "community": 146,
       "norm_label": "createplaylistview.tsx"
     },
     {
@@ -13923,7 +13995,7 @@
       "source_file": "frontend/src/app/the-floor/playlists/CreatePlaylistView.tsx",
       "source_location": "L11",
       "id": "playlists_createplaylistview_navitem",
-      "community": 20,
+      "community": 146,
       "norm_label": "navitem"
     },
     {
@@ -13932,7 +14004,7 @@
       "source_file": "frontend/src/app/the-floor/playlists/CreatePlaylistView.tsx",
       "source_location": "L12",
       "id": "playlists_createplaylistview_floornav",
-      "community": 20,
+      "community": 146,
       "norm_label": "floornav"
     },
     {
@@ -13941,7 +14013,7 @@
       "source_file": "frontend/src/app/the-floor/playlists/CreatePlaylistView.tsx",
       "source_location": "L22",
       "id": "playlists_createplaylistview_createplaylistview",
-      "community": 20,
+      "community": 146,
       "norm_label": "createplaylistview()"
     },
     {
@@ -13968,7 +14040,7 @@
       "source_file": "frontend/src/app/the-floor/playlists/create/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_playlists_create_page_tsx",
-      "community": 20,
+      "community": 146,
       "norm_label": "page.tsx"
     },
     {
@@ -13977,7 +14049,7 @@
       "source_file": "frontend/src/app/the-floor/playlists/create/page.tsx",
       "source_location": "L3",
       "id": "create_page_createplaylistpage",
-      "community": 20,
+      "community": 146,
       "norm_label": "createplaylistpage()"
     },
     {
@@ -14022,7 +14094,7 @@
       "source_file": "frontend/src/app/the-floor/settings/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_settings_page_tsx",
-      "community": 3,
+      "community": 30,
       "norm_label": "page.tsx"
     },
     {
@@ -14031,7 +14103,7 @@
       "source_file": "frontend/src/app/the-floor/settings/page.tsx",
       "source_location": "L6",
       "id": "frontend_src_app_the_floor_settings_page_tsx_settings_page_settingstab",
-      "community": 3,
+      "community": 30,
       "norm_label": "settingstab"
     },
     {
@@ -14040,7 +14112,7 @@
       "source_file": "frontend/src/app/the-floor/settings/page.tsx",
       "source_location": "L7",
       "id": "settings_page_settingstabs",
-      "community": 3,
+      "community": 30,
       "norm_label": "settingstabs"
     },
     {
@@ -14049,7 +14121,7 @@
       "source_file": "frontend/src/app/the-floor/settings/page.tsx",
       "source_location": "L15",
       "id": "settings_page_thefloorsettingspage",
-      "community": 3,
+      "community": 30,
       "norm_label": "thefloorsettingspage()"
     },
     {
@@ -14058,7 +14130,7 @@
       "source_file": "frontend/src/app/the-floor/upload/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_upload_page_tsx",
-      "community": 0,
+      "community": 146,
       "norm_label": "page.tsx"
     },
     {
@@ -14067,7 +14139,7 @@
       "source_file": "frontend/src/app/the-floor/upload/page.tsx",
       "source_location": "L12",
       "id": "upload_page_categories",
-      "community": 0,
+      "community": 146,
       "norm_label": "categories"
     },
     {
@@ -14076,7 +14148,7 @@
       "source_file": "frontend/src/app/the-floor/upload/page.tsx",
       "source_location": "L14",
       "id": "upload_page_uploadvideopage",
-      "community": 0,
+      "community": 146,
       "norm_label": "uploadvideopage()"
     },
     {
@@ -14139,7 +14211,7 @@
       "source_file": "frontend/src/app/transparency/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_transparency_layout_tsx",
-      "community": 206,
+      "community": 201,
       "norm_label": "layout.tsx"
     },
     {
@@ -14148,7 +14220,7 @@
       "source_file": "frontend/src/app/transparency/layout.tsx",
       "source_location": "L4",
       "id": "transparency_layout_metadata",
-      "community": 206,
+      "community": 201,
       "norm_label": "metadata"
     },
     {
@@ -14157,7 +14229,7 @@
       "source_file": "frontend/src/app/transparency/layout.tsx",
       "source_location": "L22",
       "id": "transparency_layout_transparencylayout",
-      "community": 206,
+      "community": 201,
       "norm_label": "transparencylayout()"
     },
     {
@@ -14292,7 +14364,7 @@
       "source_file": "frontend/src/components/android/AndroidBridge.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_android_androidbridge_tsx",
-      "community": 10,
+      "community": 43,
       "norm_label": "androidbridge.tsx"
     },
     {
@@ -14301,7 +14373,7 @@
       "source_file": "frontend/src/components/android/AndroidBridge.tsx",
       "source_location": "L11",
       "id": "android_androidbridge_androidbridge",
-      "community": 10,
+      "community": 43,
       "norm_label": "androidbridge()"
     },
     {
@@ -14328,7 +14400,7 @@
       "source_file": "frontend/src/components/auth/GuestAuthTabsCard.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_auth_guestauthtabscard_tsx",
-      "community": 11,
+      "community": 30,
       "norm_label": "guestauthtabscard.tsx"
     },
     {
@@ -14337,7 +14409,7 @@
       "source_file": "frontend/src/components/auth/GuestAuthTabsCard.tsx",
       "source_location": "L12",
       "id": "auth_guestauthtabscard_guesttab",
-      "community": 11,
+      "community": 30,
       "norm_label": "guesttab"
     },
     {
@@ -14346,7 +14418,7 @@
       "source_file": "frontend/src/components/auth/GuestAuthTabsCard.tsx",
       "source_location": "L13",
       "id": "auth_guestauthtabscard_loginfield",
-      "community": 11,
+      "community": 30,
       "norm_label": "loginfield"
     },
     {
@@ -14355,7 +14427,7 @@
       "source_file": "frontend/src/components/auth/GuestAuthTabsCard.tsx",
       "source_location": "L14",
       "id": "auth_guestauthtabscard_signupfield",
-      "community": 11,
+      "community": 30,
       "norm_label": "signupfield"
     },
     {
@@ -14364,7 +14436,7 @@
       "source_file": "frontend/src/components/auth/GuestAuthTabsCard.tsx",
       "source_location": "L23",
       "id": "auth_guestauthtabscard_time_zones",
-      "community": 11,
+      "community": 30,
       "norm_label": "time_zones"
     },
     {
@@ -14373,7 +14445,7 @@
       "source_file": "frontend/src/components/auth/GuestAuthTabsCard.tsx",
       "source_location": "L35",
       "id": "auth_guestauthtabscard_guestauthtabscard",
-      "community": 11,
+      "community": 30,
       "norm_label": "guestauthtabscard()"
     },
     {
@@ -14391,7 +14463,7 @@
       "source_file": "frontend/src/components/auth/TermsModal.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_auth_termsmodal_tsx",
-      "community": 11,
+      "community": 30,
       "norm_label": "termsmodal.tsx"
     },
     {
@@ -14400,7 +14472,7 @@
       "source_file": "frontend/src/components/auth/TermsModal.tsx",
       "source_location": "L8",
       "id": "auth_termsmodal_termsmodalprops",
-      "community": 11,
+      "community": 30,
       "norm_label": "termsmodalprops"
     },
     {
@@ -14409,7 +14481,7 @@
       "source_file": "frontend/src/components/auth/TermsModal.tsx",
       "source_location": "L15",
       "id": "auth_termsmodal_termsmodal",
-      "community": 11,
+      "community": 30,
       "norm_label": "termsmodal()"
     },
     {
@@ -14443,7 +14515,7 @@
       "label": "ReadinessItem()",
       "file_type": "code",
       "source_file": "frontend/src/components/auth/ZkidEnrollmentGate.tsx",
-      "source_location": "L132",
+      "source_location": "L137",
       "id": "auth_zkidenrollmentgate_readinessitem",
       "community": 18,
       "norm_label": "readinessitem()"
@@ -14481,7 +14553,7 @@
       "source_file": "frontend/src/components/community/CommunityInviteModal.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_community_communityinvitemodal_tsx",
-      "community": 48,
+      "community": 45,
       "norm_label": "communityinvitemodal.tsx"
     },
     {
@@ -14490,7 +14562,7 @@
       "source_file": "frontend/src/components/community/CommunityInviteModal.tsx",
       "source_location": "L10",
       "id": "community_communityinvitemodal_props",
-      "community": 48,
+      "community": 45,
       "norm_label": "props"
     },
     {
@@ -14499,7 +14571,7 @@
       "source_file": "frontend/src/components/community/CommunityInviteModal.tsx",
       "source_location": "L17",
       "id": "community_communityinvitemodal_communityinvitemodal",
-      "community": 48,
+      "community": 45,
       "norm_label": "communityinvitemodal()"
     },
     {
@@ -14535,7 +14607,7 @@
       "source_file": "frontend/src/components/feed/AdPostCard.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_feed_adpostcard_tsx",
-      "community": 118,
+      "community": 30,
       "norm_label": "adpostcard.tsx"
     },
     {
@@ -14544,7 +14616,7 @@
       "source_file": "frontend/src/components/feed/AdPostCard.tsx",
       "source_location": "L13",
       "id": "feed_adpostcard_props",
-      "community": 118,
+      "community": 30,
       "norm_label": "props"
     },
     {
@@ -14553,7 +14625,7 @@
       "source_file": "frontend/src/components/feed/AdPostCard.tsx",
       "source_location": "L17",
       "id": "feed_adpostcard_adpostcard",
-      "community": 118,
+      "community": 41,
       "norm_label": "adpostcard()"
     },
     {
@@ -14580,7 +14652,7 @@
       "source_file": "frontend/src/components/feed/DraftCard.tsx",
       "source_location": "L32",
       "id": "feed_draftcard_draftcard",
-      "community": 118,
+      "community": 41,
       "norm_label": "draftcard()"
     },
     {
@@ -14607,7 +14679,7 @@
       "source_file": "frontend/src/components/feed/FeedItem.tsx",
       "source_location": "L28",
       "id": "feed_feeditem_normalizetype",
-      "community": 118,
+      "community": 41,
       "norm_label": "normalizetype()"
     },
     {
@@ -14616,7 +14688,7 @@
       "source_file": "frontend/src/components/feed/FeedItem.tsx",
       "source_location": "L39",
       "id": "feed_feeditem_feeditem",
-      "community": 118,
+      "community": 41,
       "norm_label": "feeditem()"
     },
     {
@@ -14625,7 +14697,7 @@
       "source_file": "frontend/src/components/feed/index.ts",
       "source_location": "L1",
       "id": "frontend_src_components_feed_index_ts",
-      "community": 118,
+      "community": 41,
       "norm_label": "index.ts"
     },
     {
@@ -14661,7 +14733,7 @@
       "source_file": "frontend/src/components/feed/PostCard.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_feed_postcard_tsx",
-      "community": 48,
+      "community": 118,
       "norm_label": "postcard.tsx"
     },
     {
@@ -14679,7 +14751,7 @@
       "source_file": "frontend/src/components/feed/PostCard.tsx",
       "source_location": "L28",
       "id": "feed_postcard_postcard",
-      "community": 118,
+      "community": 41,
       "norm_label": "postcard()"
     },
     {
@@ -14706,7 +14778,7 @@
       "source_file": "frontend/src/components/feed/PrimerCard.tsx",
       "source_location": "L32",
       "id": "feed_primercard_primercard",
-      "community": 118,
+      "community": 41,
       "norm_label": "primercard()"
     },
     {
@@ -14742,7 +14814,7 @@
       "source_file": "frontend/src/components/feed/PropositionCard.tsx",
       "source_location": "L24",
       "id": "feed_propositioncard_propositioncard",
-      "community": 118,
+      "community": 41,
       "norm_label": "propositioncard()"
     },
     {
@@ -14778,7 +14850,7 @@
       "source_file": "frontend/src/components/layout/AppLayout.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_layout_applayout_tsx",
-      "community": 20,
+      "community": 10,
       "norm_label": "applayout.tsx"
     },
     {
@@ -14787,7 +14859,7 @@
       "source_file": "frontend/src/components/layout/AppLayout.tsx",
       "source_location": "L18",
       "id": "layout_applayout_applayoutprops",
-      "community": 20,
+      "community": 10,
       "norm_label": "applayoutprops"
     },
     {
@@ -14796,7 +14868,7 @@
       "source_file": "frontend/src/components/layout/AppLayout.tsx",
       "source_location": "L28",
       "id": "layout_applayout_profilecounts",
-      "community": 20,
+      "community": 10,
       "norm_label": "profilecounts"
     },
     {
@@ -14805,7 +14877,7 @@
       "source_file": "frontend/src/components/layout/AppLayout.tsx",
       "source_location": "L35",
       "id": "layout_applayout_applayout",
-      "community": 30,
+      "community": 20,
       "norm_label": "applayout()"
     },
     {
@@ -14850,7 +14922,7 @@
       "source_file": "frontend/src/components/layout/CommunityLayout.tsx",
       "source_location": "L47",
       "id": "layout_communitylayout_communitylayout",
-      "community": 30,
+      "community": 20,
       "norm_label": "communitylayout()"
     },
     {
@@ -14886,7 +14958,7 @@
       "source_file": "frontend/src/components/layout/index.ts",
       "source_location": "L1",
       "id": "frontend_src_components_layout_index_ts",
-      "community": 30,
+      "community": 10,
       "norm_label": "index.ts"
     },
     {
@@ -14949,7 +15021,7 @@
       "source_file": "frontend/src/components/layout/LeftSidebar.tsx",
       "source_location": "L91",
       "id": "layout_leftsidebar_leftsidebar",
-      "community": 30,
+      "community": 10,
       "norm_label": "leftsidebar()"
     },
     {
@@ -14958,7 +15030,7 @@
       "source_file": "frontend/src/components/layout/MainLayout.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_layout_mainlayout_tsx",
-      "community": 30,
+      "community": 10,
       "norm_label": "mainlayout.tsx"
     },
     {
@@ -14967,7 +15039,7 @@
       "source_file": "frontend/src/components/layout/MainLayout.tsx",
       "source_location": "L9",
       "id": "layout_mainlayout_mainlayoutprops",
-      "community": 30,
+      "community": 10,
       "norm_label": "mainlayoutprops"
     },
     {
@@ -14976,7 +15048,7 @@
       "source_file": "frontend/src/components/layout/MainLayout.tsx",
       "source_location": "L14",
       "id": "layout_mainlayout_mainlayout",
-      "community": 30,
+      "community": 10,
       "norm_label": "mainlayout()"
     },
     {
@@ -14985,7 +15057,7 @@
       "source_file": "frontend/src/components/layout/RightSidebar.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_layout_rightsidebar_tsx",
-      "community": 30,
+      "community": 10,
       "norm_label": "rightsidebar.tsx"
     },
     {
@@ -14994,7 +15066,7 @@
       "source_file": "frontend/src/components/layout/RightSidebar.tsx",
       "source_location": "L14",
       "id": "layout_rightsidebar_rightsidebar",
-      "community": 30,
+      "community": 10,
       "norm_label": "rightsidebar()"
     },
     {
@@ -15003,7 +15075,7 @@
       "source_file": "frontend/src/components/layout/Sidebar.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_layout_sidebar_tsx",
-      "community": 30,
+      "community": 10,
       "norm_label": "sidebar.tsx"
     },
     {
@@ -15012,7 +15084,7 @@
       "source_file": "frontend/src/components/layout/Sidebar.tsx",
       "source_location": "L10",
       "id": "layout_sidebar_sidebar",
-      "community": 30,
+      "community": 10,
       "norm_label": "sidebar()"
     },
     {
@@ -15021,7 +15093,7 @@
       "source_file": "frontend/src/components/media/ImageGroup.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_media_imagegroup_tsx",
-      "community": 0,
+      "community": 118,
       "norm_label": "imagegroup.tsx"
     },
     {
@@ -15030,7 +15102,7 @@
       "source_file": "frontend/src/components/media/ImageGroup.tsx",
       "source_location": "L7",
       "id": "media_imagegroup_imageitem",
-      "community": 0,
+      "community": 118,
       "norm_label": "imageitem"
     },
     {
@@ -15039,7 +15111,7 @@
       "source_file": "frontend/src/components/media/ImageGroup.tsx",
       "source_location": "L12",
       "id": "media_imagegroup_imagegroupprops",
-      "community": 0,
+      "community": 118,
       "norm_label": "imagegroupprops"
     },
     {
@@ -15048,7 +15120,7 @@
       "source_file": "frontend/src/components/media/ImageGroup.tsx",
       "source_location": "L18",
       "id": "media_imagegroup_imagegroup",
-      "community": 0,
+      "community": 118,
       "norm_label": "imagegroup()"
     },
     {
@@ -15156,7 +15228,7 @@
       "source_file": "frontend/src/components/presence/PresenceManager.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_presence_presencemanager_tsx",
-      "community": 188,
+      "community": 0,
       "norm_label": "presencemanager.tsx"
     },
     {
@@ -15165,7 +15237,7 @@
       "source_file": "frontend/src/components/presence/PresenceManager.tsx",
       "source_location": "L9",
       "id": "presence_presencemanager_presencemanager",
-      "community": 188,
+      "community": 0,
       "norm_label": "presencemanager()"
     },
     {
@@ -15363,7 +15435,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_share_primershareform_tsx",
-      "community": 48,
+      "community": 45,
       "norm_label": "primershareform.tsx"
     },
     {
@@ -15372,7 +15444,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L13",
       "id": "share_primershareform_visibility",
-      "community": 48,
+      "community": 45,
       "norm_label": "visibility"
     },
     {
@@ -15381,7 +15453,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L15",
       "id": "share_primershareform_mediafile",
-      "community": 48,
+      "community": 45,
       "norm_label": "mediafile"
     },
     {
@@ -15390,7 +15462,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L21",
       "id": "share_primershareform_props",
-      "community": 48,
+      "community": 45,
       "norm_label": "props"
     },
     {
@@ -15399,7 +15471,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L26",
       "id": "share_primershareform_categories",
-      "community": 48,
+      "community": 45,
       "norm_label": "categories"
     },
     {
@@ -15408,7 +15480,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L39",
       "id": "share_primershareform_primershareform",
-      "community": 48,
+      "community": 45,
       "norm_label": "primershareform()"
     },
     {
@@ -15417,7 +15489,7 @@
       "source_file": "frontend/src/components/share/ShareDialog.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_share_sharedialog_tsx",
-      "community": 48,
+      "community": 118,
       "norm_label": "sharedialog.tsx"
     },
     {
@@ -15426,7 +15498,7 @@
       "source_file": "frontend/src/components/share/ShareDialog.tsx",
       "source_location": "L11",
       "id": "share_sharedialog_sharedialogprops",
-      "community": 48,
+      "community": 118,
       "norm_label": "sharedialogprops"
     },
     {
@@ -15435,7 +15507,7 @@
       "source_file": "frontend/src/components/share/ShareDialog.tsx",
       "source_location": "L21",
       "id": "share_sharedialog_sharedialog",
-      "community": 48,
+      "community": 118,
       "norm_label": "sharedialog()"
     },
     {
@@ -15444,7 +15516,7 @@
       "source_file": "frontend/src/components/text/ExpandableText.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_text_expandabletext_tsx",
-      "community": 0,
+      "community": 118,
       "norm_label": "expandabletext.tsx"
     },
     {
@@ -15453,7 +15525,7 @@
       "source_file": "frontend/src/components/text/ExpandableText.tsx",
       "source_location": "L6",
       "id": "text_expandabletext_expandabletextprops",
-      "community": 0,
+      "community": 118,
       "norm_label": "expandabletextprops"
     },
     {
@@ -15462,7 +15534,7 @@
       "source_file": "frontend/src/components/text/ExpandableText.tsx",
       "source_location": "L12",
       "id": "text_expandabletext_decodebasicentities",
-      "community": 0,
+      "community": 118,
       "norm_label": "decodebasicentities()"
     },
     {
@@ -15471,7 +15543,7 @@
       "source_file": "frontend/src/components/text/ExpandableText.tsx",
       "source_location": "L22",
       "id": "text_expandabletext_getplaintext",
-      "community": 0,
+      "community": 118,
       "norm_label": "getplaintext()"
     },
     {
@@ -15480,7 +15552,7 @@
       "source_file": "frontend/src/components/text/ExpandableText.tsx",
       "source_location": "L40",
       "id": "text_expandabletext_expandabletext",
-      "community": 0,
+      "community": 118,
       "norm_label": "expandabletext()"
     },
     {
@@ -15489,7 +15561,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_accordion_tsx",
-      "community": 2,
+      "community": 46,
       "norm_label": "accordion.tsx"
     },
     {
@@ -15498,7 +15570,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L9",
       "id": "ui_accordion_accordion",
-      "community": 2,
+      "community": 46,
       "norm_label": "accordion()"
     },
     {
@@ -15507,7 +15579,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L15",
       "id": "ui_accordion_accordionitem",
-      "community": 2,
+      "community": 46,
       "norm_label": "accordionitem()"
     },
     {
@@ -15516,7 +15588,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L28",
       "id": "ui_accordion_accordiontrigger",
-      "community": 2,
+      "community": 46,
       "norm_label": "accordiontrigger()"
     },
     {
@@ -15525,7 +15597,7 @@
       "source_file": "frontend/src/components/ui/accordion.tsx",
       "source_location": "L50",
       "id": "ui_accordion_accordioncontent",
-      "community": 2,
+      "community": 46,
       "norm_label": "accordioncontent()"
     },
     {
@@ -15759,7 +15831,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_avatar_tsx",
-      "community": 188,
+      "community": 0,
       "norm_label": "avatar.tsx"
     },
     {
@@ -15768,7 +15840,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L10",
       "id": "ui_avatar_avatarprops",
-      "community": 188,
+      "community": 0,
       "norm_label": "avatarprops"
     },
     {
@@ -15777,7 +15849,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L18",
       "id": "ui_avatar_normalizeavatarsrc",
-      "community": 188,
+      "community": 0,
       "norm_label": "normalizeavatarsrc()"
     },
     {
@@ -15786,7 +15858,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L31",
       "id": "ui_avatar_avatar",
-      "community": 188,
+      "community": 0,
       "norm_label": "avatar()"
     },
     {
@@ -15921,7 +15993,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_button_group_tsx",
-      "community": 13,
+      "community": 39,
       "norm_label": "button-group.tsx"
     },
     {
@@ -15930,7 +16002,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L7",
       "id": "ui_button_group_buttongroupvariants",
-      "community": 13,
+      "community": 39,
       "norm_label": "buttongroupvariants"
     },
     {
@@ -15939,7 +16011,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L24",
       "id": "ui_button_group_buttongroup",
-      "community": 13,
+      "community": 39,
       "norm_label": "buttongroup()"
     },
     {
@@ -15948,7 +16020,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L40",
       "id": "ui_button_group_buttongrouptext",
-      "community": 13,
+      "community": 39,
       "norm_label": "buttongrouptext()"
     },
     {
@@ -15957,7 +16029,7 @@
       "source_file": "frontend/src/components/ui/button-group.tsx",
       "source_location": "L60",
       "id": "ui_button_group_buttongroupseparator",
-      "community": 13,
+      "community": 39,
       "norm_label": "buttongroupseparator()"
     },
     {
@@ -16011,7 +16083,7 @@
       "source_file": "frontend/src/components/ui/button.tsx",
       "source_location": "L46",
       "id": "ui_button_button",
-      "community": 0,
+      "community": 30,
       "norm_label": "button"
     },
     {
@@ -16047,7 +16119,7 @@
       "source_file": "frontend/src/components/ui/card.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_card_tsx",
-      "community": 118,
+      "community": 30,
       "norm_label": "card.tsx"
     },
     {
@@ -16056,7 +16128,7 @@
       "source_file": "frontend/src/components/ui/card.tsx",
       "source_location": "L4",
       "id": "ui_card_cardprops",
-      "community": 118,
+      "community": 30,
       "norm_label": "cardprops"
     },
     {
@@ -16065,7 +16137,7 @@
       "source_file": "frontend/src/components/ui/card.tsx",
       "source_location": "L11",
       "id": "ui_card_card",
-      "community": 118,
+      "community": 30,
       "norm_label": "card()"
     },
     {
@@ -16074,7 +16146,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_carousel_tsx",
-      "community": 26,
+      "community": 13,
       "norm_label": "carousel.tsx"
     },
     {
@@ -16083,7 +16155,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L12",
       "id": "ui_carousel_carouselapi",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselapi"
     },
     {
@@ -16092,7 +16164,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L13",
       "id": "ui_carousel_usecarouselparameters",
-      "community": 26,
+      "community": 13,
       "norm_label": "usecarouselparameters"
     },
     {
@@ -16101,7 +16173,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L14",
       "id": "ui_carousel_carouseloptions",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouseloptions"
     },
     {
@@ -16110,7 +16182,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L15",
       "id": "ui_carousel_carouselplugin",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselplugin"
     },
     {
@@ -16119,7 +16191,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L17",
       "id": "ui_carousel_carouselprops",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselprops"
     },
     {
@@ -16128,7 +16200,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L24",
       "id": "ui_carousel_carouselcontextprops",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselcontextprops"
     },
     {
@@ -16137,7 +16209,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L33",
       "id": "ui_carousel_carouselcontext",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselcontext"
     },
     {
@@ -16146,7 +16218,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L35",
       "id": "ui_carousel_usecarousel",
-      "community": 26,
+      "community": 13,
       "norm_label": "usecarousel()"
     },
     {
@@ -16155,7 +16227,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L45",
       "id": "ui_carousel_carousel",
-      "community": 26,
+      "community": 13,
       "norm_label": "carousel()"
     },
     {
@@ -16164,7 +16236,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L135",
       "id": "ui_carousel_carouselcontent",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselcontent()"
     },
     {
@@ -16173,7 +16245,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L156",
       "id": "ui_carousel_carouselitem",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselitem()"
     },
     {
@@ -16182,7 +16254,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L174",
       "id": "ui_carousel_carouselprevious",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselprevious()"
     },
     {
@@ -16191,7 +16263,7 @@
       "source_file": "frontend/src/components/ui/carousel.tsx",
       "source_location": "L204",
       "id": "ui_carousel_carouselnext",
-      "community": 26,
+      "community": 13,
       "norm_label": "carouselnext()"
     },
     {
@@ -16308,7 +16380,7 @@
       "source_file": "frontend/src/components/ui/checkbox.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_checkbox_tsx",
-      "community": 20,
+      "community": 146,
       "norm_label": "checkbox.tsx"
     },
     {
@@ -16317,7 +16389,7 @@
       "source_file": "frontend/src/components/ui/checkbox.tsx",
       "source_location": "L9",
       "id": "ui_checkbox_checkbox",
-      "community": 20,
+      "community": 146,
       "norm_label": "checkbox()"
     },
     {
@@ -16641,7 +16713,7 @@
       "source_file": "frontend/src/components/ui/dialog.tsx",
       "source_location": "L33",
       "id": "ui_dialog_dialogoverlay",
-      "community": 2,
+      "community": 10,
       "norm_label": "dialogoverlay()"
     },
     {
@@ -16938,7 +17010,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_empty_tsx",
-      "community": 2,
+      "community": 42,
       "norm_label": "empty.tsx"
     },
     {
@@ -16947,7 +17019,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L5",
       "id": "ui_empty_empty",
-      "community": 2,
+      "community": 42,
       "norm_label": "empty()"
     },
     {
@@ -16956,7 +17028,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L18",
       "id": "ui_empty_emptyheader",
-      "community": 2,
+      "community": 42,
       "norm_label": "emptyheader()"
     },
     {
@@ -16965,7 +17037,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L31",
       "id": "ui_empty_emptymediavariants",
-      "community": 2,
+      "community": 42,
       "norm_label": "emptymediavariants"
     },
     {
@@ -16974,7 +17046,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L46",
       "id": "ui_empty_emptymedia",
-      "community": 2,
+      "community": 42,
       "norm_label": "emptymedia()"
     },
     {
@@ -16983,7 +17055,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L61",
       "id": "ui_empty_emptytitle",
-      "community": 2,
+      "community": 42,
       "norm_label": "emptytitle()"
     },
     {
@@ -16992,7 +17064,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L71",
       "id": "ui_empty_emptydescription",
-      "community": 2,
+      "community": 42,
       "norm_label": "emptydescription()"
     },
     {
@@ -17001,7 +17073,7 @@
       "source_file": "frontend/src/components/ui/empty.tsx",
       "source_location": "L84",
       "id": "ui_empty_emptycontent",
-      "community": 2,
+      "community": 42,
       "norm_label": "emptycontent()"
     },
     {
@@ -17010,7 +17082,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_field_tsx",
-      "community": 13,
+      "community": 2,
       "norm_label": "field.tsx"
     },
     {
@@ -17019,7 +17091,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L10",
       "id": "ui_field_fieldset",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldset()"
     },
     {
@@ -17028,7 +17100,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L24",
       "id": "ui_field_fieldlegend",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldlegend()"
     },
     {
@@ -17037,7 +17109,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L44",
       "id": "ui_field_fieldgroup",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldgroup()"
     },
     {
@@ -17046,7 +17118,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L57",
       "id": "ui_field_fieldvariants",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldvariants"
     },
     {
@@ -17055,7 +17127,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L81",
       "id": "ui_field_field",
-      "community": 13,
+      "community": 2,
       "norm_label": "field()"
     },
     {
@@ -17064,7 +17136,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L97",
       "id": "ui_field_fieldcontent",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldcontent()"
     },
     {
@@ -17073,7 +17145,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L110",
       "id": "ui_field_fieldlabel",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldlabel()"
     },
     {
@@ -17082,7 +17154,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L128",
       "id": "ui_field_fieldtitle",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldtitle()"
     },
     {
@@ -17091,7 +17163,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L141",
       "id": "ui_field_fielddescription",
-      "community": 13,
+      "community": 2,
       "norm_label": "fielddescription()"
     },
     {
@@ -17100,7 +17172,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L156",
       "id": "ui_field_fieldseparator",
-      "community": 13,
+      "community": 2,
       "norm_label": "fieldseparator()"
     },
     {
@@ -17109,7 +17181,7 @@
       "source_file": "frontend/src/components/ui/field.tsx",
       "source_location": "L186",
       "id": "ui_field_fielderror",
-      "community": 13,
+      "community": 2,
       "norm_label": "fielderror()"
     },
     {
@@ -17262,7 +17334,7 @@
       "source_file": "frontend/src/components/ui/index.ts",
       "source_location": "L1",
       "id": "frontend_src_components_ui_index_ts",
-      "community": 11,
+      "community": 30,
       "norm_label": "index.ts"
     },
     {
@@ -17370,7 +17442,7 @@
       "source_file": "frontend/src/components/ui/input-otp.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_input_otp_tsx",
-      "community": 90,
+      "community": 2,
       "norm_label": "input-otp.tsx"
     },
     {
@@ -17379,7 +17451,7 @@
       "source_file": "frontend/src/components/ui/input-otp.tsx",
       "source_location": "L9",
       "id": "ui_input_otp_inputotp",
-      "community": 90,
+      "community": 2,
       "norm_label": "inputotp()"
     },
     {
@@ -17388,7 +17460,7 @@
       "source_file": "frontend/src/components/ui/input-otp.tsx",
       "source_location": "L29",
       "id": "ui_input_otp_inputotpgroup",
-      "community": 90,
+      "community": 2,
       "norm_label": "inputotpgroup()"
     },
     {
@@ -17397,7 +17469,7 @@
       "source_file": "frontend/src/components/ui/input-otp.tsx",
       "source_location": "L39",
       "id": "ui_input_otp_inputotpslot",
-      "community": 90,
+      "community": 2,
       "norm_label": "inputotpslot()"
     },
     {
@@ -17406,7 +17478,7 @@
       "source_file": "frontend/src/components/ui/input-otp.tsx",
       "source_location": "L69",
       "id": "ui_input_otp_inputotpseparator",
-      "community": 90,
+      "community": 2,
       "norm_label": "inputotpseparator()"
     },
     {
@@ -17415,7 +17487,7 @@
       "source_file": "frontend/src/components/ui/input.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_input_tsx",
-      "community": 11,
+      "community": 30,
       "norm_label": "input.tsx"
     },
     {
@@ -17424,7 +17496,7 @@
       "source_file": "frontend/src/components/ui/input.tsx",
       "source_location": "L4",
       "id": "ui_input_inputprops",
-      "community": 11,
+      "community": 30,
       "norm_label": "inputprops"
     },
     {
@@ -17433,7 +17505,7 @@
       "source_file": "frontend/src/components/ui/input.tsx",
       "source_location": "L10",
       "id": "ui_input_input",
-      "community": 11,
+      "community": 30,
       "norm_label": "input"
     },
     {
@@ -17847,7 +17919,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_pagination_tsx",
-      "community": 46,
+      "community": 26,
       "norm_label": "pagination.tsx"
     },
     {
@@ -17856,7 +17928,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L11",
       "id": "ui_pagination_pagination",
-      "community": 46,
+      "community": 26,
       "norm_label": "pagination()"
     },
     {
@@ -17865,7 +17937,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L23",
       "id": "ui_pagination_paginationcontent",
-      "community": 46,
+      "community": 26,
       "norm_label": "paginationcontent()"
     },
     {
@@ -17874,7 +17946,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L36",
       "id": "ui_pagination_paginationitem",
-      "community": 46,
+      "community": 26,
       "norm_label": "paginationitem()"
     },
     {
@@ -17883,7 +17955,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L40",
       "id": "ui_pagination_paginationlinkprops",
-      "community": 46,
+      "community": 26,
       "norm_label": "paginationlinkprops"
     },
     {
@@ -17892,7 +17964,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L45",
       "id": "ui_pagination_paginationlink",
-      "community": 46,
+      "community": 26,
       "norm_label": "paginationlink()"
     },
     {
@@ -17901,7 +17973,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L68",
       "id": "ui_pagination_paginationprevious",
-      "community": 46,
+      "community": 26,
       "norm_label": "paginationprevious()"
     },
     {
@@ -17910,7 +17982,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L85",
       "id": "ui_pagination_paginationnext",
-      "community": 46,
+      "community": 26,
       "norm_label": "paginationnext()"
     },
     {
@@ -17919,7 +17991,7 @@
       "source_file": "frontend/src/components/ui/pagination.tsx",
       "source_location": "L102",
       "id": "ui_pagination_paginationellipsis",
-      "community": 46,
+      "community": 26,
       "norm_label": "paginationellipsis()"
     },
     {
@@ -18180,7 +18252,7 @@
       "source_file": "frontend/src/components/ui/separator.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_separator_tsx",
-      "community": 13,
+      "community": 39,
       "norm_label": "separator.tsx"
     },
     {
@@ -18189,7 +18261,7 @@
       "source_file": "frontend/src/components/ui/separator.tsx",
       "source_location": "L8",
       "id": "ui_separator_separator",
-      "community": 13,
+      "community": 39,
       "norm_label": "separator()"
     },
     {
@@ -18792,7 +18864,7 @@
       "source_file": "frontend/src/components/ui/ThemeToggleInline.tsx",
       "source_location": "L5",
       "id": "ui_themetoggleinline_themetoggleinline",
-      "community": 41,
+      "community": 20,
       "norm_label": "themetoggleinline()"
     },
     {
@@ -19269,7 +19341,7 @@
       "source_file": "frontend/src/hooks/useUnreadNotifications.ts",
       "source_location": "L1",
       "id": "frontend_src_hooks_useunreadnotifications_ts",
-      "community": 20,
+      "community": 41,
       "norm_label": "useunreadnotifications.ts"
     },
     {
@@ -19323,7 +19395,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L56",
       "id": "lib_api_api_url",
-      "community": 10,
+      "community": 43,
       "norm_label": "api_url"
     },
     {
@@ -19332,7 +19404,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L62",
       "id": "lib_api_apiresponse",
-      "community": 188,
+      "community": 18,
       "norm_label": "apiresponse"
     },
     {
@@ -19359,7 +19431,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L84",
       "id": "lib_api_apierror",
-      "community": 11,
+      "community": 30,
       "norm_label": "apierror"
     },
     {
@@ -19368,7 +19440,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L88",
       "id": "lib_api_apierror_constructor",
-      "community": 11,
+      "community": 30,
       "norm_label": ".constructor()"
     },
     {
@@ -19377,7 +19449,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L101",
       "id": "lib_api_gettoken",
-      "community": 10,
+      "community": 43,
       "norm_label": "gettoken()"
     },
     {
@@ -19395,7 +19467,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L111",
       "id": "lib_api_settokens",
-      "community": 30,
+      "community": 43,
       "norm_label": "settokens()"
     },
     {
@@ -19404,7 +19476,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L117",
       "id": "lib_api_cleartokens",
-      "community": 30,
+      "community": 43,
       "norm_label": "cleartokens()"
     },
     {
@@ -19458,7 +19530,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L269",
       "id": "lib_api_user",
-      "community": 30,
+      "community": 10,
       "norm_label": "user"
     },
     {
@@ -19467,7 +19539,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L288",
       "id": "lib_api_userprofile",
-      "community": 118,
+      "community": 10,
       "norm_label": "userprofile"
     },
     {
@@ -19485,7 +19557,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L317",
       "id": "lib_api_channel",
-      "community": 20,
+      "community": 146,
       "norm_label": "channel"
     },
     {
@@ -19494,7 +19566,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L336",
       "id": "lib_api_video",
-      "community": 0,
+      "community": 146,
       "norm_label": "video"
     },
     {
@@ -19674,7 +19746,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L648",
       "id": "lib_api_registerpendingpayload",
-      "community": 30,
+      "community": 43,
       "norm_label": "registerpendingpayload"
     },
     {
@@ -19710,7 +19782,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L707",
       "id": "lib_api_community",
-      "community": 45,
+      "community": 20,
       "norm_label": "community"
     },
     {
@@ -19773,7 +19845,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L923",
       "id": "lib_api_users",
-      "community": 48,
+      "community": 10,
       "norm_label": "users"
     },
     {
@@ -19791,7 +19863,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1065",
       "id": "lib_api_memos",
-      "community": 48,
+      "community": 45,
       "norm_label": "memos"
     },
     {
@@ -19818,7 +19890,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1271",
       "id": "lib_api_channels",
-      "community": 0,
+      "community": 146,
       "norm_label": "channels"
     },
     {
@@ -19827,7 +19899,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1335",
       "id": "lib_api_videos",
-      "community": 0,
+      "community": 146,
       "norm_label": "videos"
     },
     {
@@ -19863,7 +19935,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1534",
       "id": "lib_api_primers",
-      "community": 118,
+      "community": 41,
       "norm_label": "primers"
     },
     {
@@ -19899,7 +19971,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1728",
       "id": "lib_api_posts",
-      "community": 48,
+      "community": 118,
       "norm_label": "posts"
     },
     {
@@ -20043,7 +20115,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2259",
       "id": "lib_api_feed",
-      "community": 118,
+      "community": 41,
       "norm_label": "feed"
     },
     {
@@ -20097,7 +20169,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2426",
       "id": "lib_api_notifications",
-      "community": 20,
+      "community": 30,
       "norm_label": "notifications"
     },
     {
@@ -20151,7 +20223,7 @@
       "source_file": "frontend/src/lib/appTheme.ts",
       "source_location": "L33",
       "id": "lib_apptheme_useapptheme",
-      "community": 30,
+      "community": 20,
       "norm_label": "useapptheme()"
     },
     {
@@ -20241,7 +20313,7 @@
       "source_file": "frontend/src/lib/flags.ts",
       "source_location": "L1",
       "id": "frontend_src_lib_flags_ts",
-      "community": 188,
+      "community": 18,
       "norm_label": "flags.ts"
     },
     {
@@ -20358,7 +20430,7 @@
       "source_file": "frontend/src/lib/notificationEvents.ts",
       "source_location": "L1",
       "id": "frontend_src_lib_notificationevents_ts",
-      "community": 20,
+      "community": 30,
       "norm_label": "notificationevents.ts"
     },
     {
@@ -20529,7 +20601,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L1",
       "id": "frontend_src_lib_toast_ts",
-      "community": 48,
+      "community": 118,
       "norm_label": "toast.ts"
     },
     {
@@ -20538,7 +20610,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L1",
       "id": "lib_toast_toast",
-      "community": 48,
+      "community": 118,
       "norm_label": "toast"
     },
     {
@@ -20547,7 +20619,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L7",
       "id": "lib_toast_toastlistener",
-      "community": 48,
+      "community": 118,
       "norm_label": "toastlistener"
     },
     {
@@ -20556,7 +20628,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L9",
       "id": "lib_toast_listeners",
-      "community": 48,
+      "community": 118,
       "norm_label": "listeners"
     },
     {
@@ -20565,7 +20637,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L11",
       "id": "lib_toast_showtoast",
-      "community": 48,
+      "community": 118,
       "norm_label": "showtoast()"
     },
     {
@@ -20626,7 +20698,7 @@
       "label": "ZkidBackendStatus",
       "file_type": "code",
       "source_file": "frontend/src/lib/zkid.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "id": "lib_zkid_zkidbackendstatus",
       "community": 18,
       "norm_label": "zkidbackendstatus"
@@ -20635,7 +20707,7 @@
       "label": "ZkidNativeBridge",
       "file_type": "code",
       "source_file": "frontend/src/lib/zkid.ts",
-      "source_location": "L27",
+      "source_location": "L29",
       "id": "lib_zkid_zkidnativebridge",
       "community": 18,
       "norm_label": "zkidnativebridge"
@@ -20644,7 +20716,7 @@
       "label": "IswiZkid",
       "file_type": "code",
       "source_file": "frontend/src/lib/zkid.ts",
-      "source_location": "L31",
+      "source_location": "L36",
       "id": "lib_zkid_iswizkid",
       "community": 18,
       "norm_label": "iswizkid"
@@ -20653,7 +20725,7 @@
       "label": "missingNativeBridge",
       "file_type": "code",
       "source_file": "frontend/src/lib/zkid.ts",
-      "source_location": "L33",
+      "source_location": "L38",
       "id": "lib_zkid_missingnativebridge",
       "community": 18,
       "norm_label": "missingnativebridge"
@@ -20662,7 +20734,7 @@
       "label": "getZkidCapabilityStatus()",
       "file_type": "code",
       "source_file": "frontend/src/lib/zkid.ts",
-      "source_location": "L38",
+      "source_location": "L43",
       "id": "lib_zkid_getzkidcapabilitystatus",
       "community": 18,
       "norm_label": "getzkidcapabilitystatus()"
@@ -20686,12 +20758,39 @@
       "norm_label": "reportzkiddevicecheck()"
     },
     {
+      "label": "getPlayIntegrityAttestation()",
+      "file_type": "code",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L104",
+      "id": "lib_zkid_getplayintegrityattestation",
+      "community": 18,
+      "norm_label": "getplayintegrityattestation()"
+    },
+    {
+      "label": "getNativeBridge()",
+      "file_type": "code",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L135",
+      "id": "lib_zkid_getnativebridge",
+      "community": 18,
+      "norm_label": "getnativebridge()"
+    },
+    {
+      "label": "createNonce()",
+      "file_type": "code",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L142",
+      "id": "lib_zkid_createnonce",
+      "community": 18,
+      "norm_label": "createnonce()"
+    },
+    {
       "label": "associates.ts",
       "file_type": "code",
       "source_file": "frontend/src/store/associates.ts",
       "source_location": "L1",
       "id": "frontend_src_store_associates_ts",
-      "community": 188,
+      "community": 0,
       "norm_label": "associates.ts"
     },
     {
@@ -20700,7 +20799,7 @@
       "source_file": "frontend/src/store/associates.ts",
       "source_location": "L6",
       "id": "store_associates_associatesstate",
-      "community": 188,
+      "community": 0,
       "norm_label": "associatesstate"
     },
     {
@@ -20709,7 +20808,7 @@
       "source_file": "frontend/src/store/associates.ts",
       "source_location": "L14",
       "id": "store_associates_useassociatesstore",
-      "community": 188,
+      "community": 0,
       "norm_label": "useassociatesstore"
     },
     {
@@ -20718,7 +20817,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L1",
       "id": "frontend_src_store_auth_ts",
-      "community": 30,
+      "community": 43,
       "norm_label": "auth.ts"
     },
     {
@@ -20727,7 +20826,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L8",
       "id": "store_auth_uploadpendingavatar",
-      "community": 30,
+      "community": 43,
       "norm_label": "uploadpendingavatar()"
     },
     {
@@ -20736,7 +20835,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L24",
       "id": "store_auth_authstate",
-      "community": 30,
+      "community": 43,
       "norm_label": "authstate"
     },
     {
@@ -20745,7 +20844,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L42",
       "id": "store_auth_storeuser",
-      "community": 30,
+      "community": 43,
       "norm_label": "storeuser()"
     },
     {
@@ -20754,7 +20853,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L51",
       "id": "store_auth_useauthstore",
-      "community": 30,
+      "community": 41,
       "norm_label": "useauthstore"
     },
     {
@@ -20763,7 +20862,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L1",
       "id": "frontend_src_store_presence_ts",
-      "community": 188,
+      "community": 0,
       "norm_label": "presence.ts"
     },
     {
@@ -20772,7 +20871,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L6",
       "id": "store_presence_syncstate",
-      "community": 188,
+      "community": 0,
       "norm_label": "syncstate"
     },
     {
@@ -20781,7 +20880,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L8",
       "id": "store_presence_presencestate",
-      "community": 188,
+      "community": 0,
       "norm_label": "presencestate"
     },
     {
@@ -20790,7 +20889,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L17",
       "id": "store_presence_usepresencestore",
-      "community": 188,
+      "community": 0,
       "norm_label": "usepresencestore"
     },
     {
@@ -21725,7 +21824,7 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/TestFcmService.java",
       "source_location": "L1",
       "id": "telecom_test_android_app_src_main_java_co_za_iswi_telecomtest_testfcmservice_java",
-      "community": 105,
+      "community": 104,
       "norm_label": "testfcmservice.java"
     },
     {
@@ -21734,7 +21833,7 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/TestFcmService.java",
       "source_location": "L6",
       "id": "telecomtest_testfcmservice_testfcmservice",
-      "community": 105,
+      "community": 104,
       "norm_label": "testfcmservice"
     },
     {
@@ -21743,7 +21842,7 @@
       "source_file": "",
       "source_location": "",
       "id": "firebasemessagingservice",
-      "community": 105,
+      "community": 104,
       "norm_label": "firebasemessagingservice"
     },
     {
@@ -21752,7 +21851,7 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/TestFcmService.java",
       "source_location": "L7",
       "id": "telecomtest_testfcmservice_testfcmservice_onmessagereceived",
-      "community": 105,
+      "community": 104,
       "norm_label": ".onmessagereceived()"
     },
     {
@@ -21761,7 +21860,7 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/TestFcmService.java",
       "source_location": "L7",
       "id": "remotemessage",
-      "community": 105,
+      "community": 104,
       "norm_label": "remotemessage"
     },
     {
@@ -21770,7 +21869,7 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/TestFcmService.java",
       "source_location": "L7",
       "id": "telecom_test_android_app_src_main_java_co_za_iswi_telecomtest_testfcmservice_java_override",
-      "community": 105,
+      "community": 104,
       "norm_label": "override"
     },
     {
@@ -24955,7 +25054,7 @@
       "file_type": "code",
       "source_file": "frontend/src/app/transparency/page.tsx",
       "source_location": "L206",
-      "community": 30,
+      "community": 20,
       "norm_label": "transparencypage()",
       "id": "transparency_page_transparencypage"
     },
@@ -25358,6 +25457,16 @@
       "confidence_score": 1.0,
       "source": "backend_package_dependencies",
       "target": "backend_package_dependencies_firebase_admin"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/package.json",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "backend_package_dependencies",
+      "target": "backend_package_dependencies_google_auth_library",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -45053,6 +45162,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L108",
+      "weight": 1.0,
+      "source": "backend_src_services_zkid_service_ts",
+      "target": "services_zkid_service_getplayintegrityauthoptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L38",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -45088,6 +45207,26 @@
       "confidence_score": 1.0,
       "source": "backend_src_services_zkid_service_ts",
       "target": "services_zkid_service_platform"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L56",
+      "weight": 1.0,
+      "source": "backend_src_services_zkid_service_ts",
+      "target": "services_zkid_service_playintegritytokenpayload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "backend_src_services_zkid_service_ts",
+      "target": "services_zkid_service_playintegrityverification",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -45307,6 +45446,28 @@
       "target": "services_zkid_service_verifyproofplaceholder"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L141",
+      "weight": 1.0,
+      "source": "services_zkid_service_zkidservice_getstatus",
+      "target": "services_zkid_service_getplayintegrityauthoptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L208",
+      "weight": 1.0,
+      "source": "services_zkid_service_zkidservice_verifyplayintegrityattestation",
+      "target": "services_zkid_service_getplayintegrityauthoptions",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "backend/src/services/zkid.service.ts",
@@ -45410,11 +45571,32 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L189",
+      "weight": 1.0,
+      "source": "services_zkid_service_zkidservice",
+      "target": "services_zkid_service_zkidservice_verifyplayintegrityattestation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L175",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "services_zkid_service_zkidservice",
       "target": "services_zkid_service_zkidservice_verifysession"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/services/zkid.service.ts",
+      "source_location": "L148",
+      "weight": 1.0,
+      "source": "services_zkid_service_zkidservice_recorddevicecheck",
+      "target": "services_zkid_service_zkidservice_verifyplayintegrityattestation",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -48584,6 +48766,17 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "frontend_android_app_src_main_java_co_za_iswi_app_iswizkidplugin_java",
+      "target": "packagemanager",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
       "source_location": "L11",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -48636,6 +48829,16 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "app_iswizkidplugin_iswizkidplugin",
+      "target": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
       "source_location": "L98",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -48651,6 +48854,16 @@
       "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin",
       "target": "app_iswizkidplugin_iswizkidplugin_isphysicaldevice"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "app_iswizkidplugin_iswizkidplugin",
+      "target": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable",
+      "confidence_score": 1.0
     },
     {
       "relation": "inherits",
@@ -48696,6 +48909,17 @@
       "target": "app_iswizkidplugin_iswizkidplugin_isphysicaldevice"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "app_iswizkidplugin_iswizkidplugin_getcapabilitystatus",
+      "target": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
@@ -48716,6 +48940,28 @@
       "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin_getcapabilitystatus",
       "target": "pluginmethod"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L52",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation",
+      "target": "plugincall",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L52",
+      "weight": 1.0,
+      "context": "attribute",
+      "source": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation",
+      "target": "pluginmethod",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -48749,6 +48995,28 @@
       "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin_getreason",
       "target": "biometricstatus"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
+      "source_location": "L129",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable",
+      "target": "packagemanager",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/MainActivity.java",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "telecom_test_android_app_src_main_java_co_za_iswi_telecomtest_mainactivity_java",
+      "target": "packagemanager",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -74198,11 +74466,41 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L142",
+      "weight": 1.0,
+      "source": "frontend_src_lib_zkid_ts",
+      "target": "lib_zkid_createnonce",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L62",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "frontend_src_lib_zkid_ts",
       "target": "lib_zkid_fetchzkidstatus"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L135",
+      "weight": 1.0,
+      "source": "frontend_src_lib_zkid_ts",
+      "target": "lib_zkid_getnativebridge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "frontend_src_lib_zkid_ts",
+      "target": "lib_zkid_getplayintegrityattestation",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -74283,6 +74581,50 @@
       "confidence_score": 1.0,
       "source": "frontend_src_lib_zkid_ts",
       "target": "lib_zkid_zkidplatform"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "lib_zkid_getzkidcapabilitystatus",
+      "target": "lib_zkid_getnativebridge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "lib_zkid_reportzkiddevicecheck",
+      "target": "lib_zkid_getplayintegrityattestation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L118",
+      "weight": 1.0,
+      "source": "lib_zkid_getplayintegrityattestation",
+      "target": "lib_zkid_createnonce",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L115",
+      "weight": 1.0,
+      "source": "lib_zkid_getplayintegrityattestation",
+      "target": "lib_zkid_getnativebridge",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -79342,5 +79684,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e6e3e2e26811695d7519721cbace8391b846a16f"
+  "built_at_commit": "0de0998a309c83ac98085538ccc068eb6a439715"
 }

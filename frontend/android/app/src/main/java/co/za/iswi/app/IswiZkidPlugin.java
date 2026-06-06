@@ -12,6 +12,9 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.play.core.integrity.IntegrityManager;
+import com.google.android.play.core.integrity.IntegrityManagerFactory;
+import com.google.android.play.core.integrity.IntegrityTokenRequest;
 
 @CapacitorPlugin(name = "IswiZkid")
 public class IswiZkidPlugin extends Plugin {
@@ -24,7 +27,7 @@ public class IswiZkidPlugin extends Plugin {
         boolean hasCamera = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
 
         BiometricStatus biometricStatus = getBiometricStatus(context);
-        boolean attestationAvailable = false;
+        boolean attestationAvailable = isPlayIntegrityAvailable(packageManager);
 
         JSObject result = new JSObject();
         result.put("platform", "android");
@@ -44,6 +47,34 @@ public class IswiZkidPlugin extends Plugin {
         result.put("reason", getReason(physicalDevice, hasCamera, biometricStatus, attestationAvailable));
 
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void getPlayIntegrityAttestation(PluginCall call) {
+        String nonce = call.getString("nonce", "");
+        if (nonce.trim().length() < 16) {
+            call.reject("A nonce of at least 16 characters is required for Play Integrity attestation.");
+            return;
+        }
+
+        IntegrityManager integrityManager = IntegrityManagerFactory.create(getContext());
+        IntegrityTokenRequest request = IntegrityTokenRequest
+            .builder()
+            .setNonce(nonce)
+            .build();
+
+        integrityManager
+            .requestIntegrityToken(request)
+            .addOnSuccessListener(response -> {
+                JSObject result = new JSObject();
+                result.put("platform", "android");
+                result.put("token", response.token());
+                call.resolve(result);
+            })
+            .addOnFailureListener(error -> call.reject(
+                "Unable to request Android Play Integrity attestation.",
+                error
+            ));
     }
 
     private BiometricStatus getBiometricStatus(Context context) {
@@ -95,6 +126,16 @@ public class IswiZkidPlugin extends Plugin {
         );
     }
 
+    private boolean isPlayIntegrityAvailable(PackageManager packageManager) {
+        try {
+            packageManager.getPackageInfo("com.android.vending", 0);
+            packageManager.getPackageInfo("com.google.android.gms", 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException error) {
+            return false;
+        }
+    }
+
     private String getReason(
         boolean physicalDevice,
         boolean hasCamera,
@@ -106,7 +147,7 @@ public class IswiZkidPlugin extends Plugin {
         if (!biometricStatus.hasHardware || !biometricStatus.hasEnrollment) {
             return biometricStatus.reason;
         }
-        if (!attestationAvailable) return "Android Play Integrity attestation is not configured yet.";
+        if (!attestationAvailable) return "Android Play Integrity requires Google Play services and Play Store.";
         return "Ready";
     }
 

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { GoogleAuth, type GoogleAuthOptions } from "google-auth-library";
 import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { AppError } from "../utils/helpers.js";
@@ -38,6 +39,8 @@ type DeviceCheckInput = {
   hasBiometricHardware?: boolean;
   hasBiometricEnrollment?: boolean;
   attestationAvailable?: boolean;
+  attestationNonce?: string;
+  attestationToken?: string;
   reason?: string;
   source?: string;
 };
@@ -48,6 +51,36 @@ type DeviceCheckRequestMeta = {
 };
 
 const ZKID_TOKEN_PREFIX = "zkid_";
+const PLAY_INTEGRITY_SCOPE = "https://www.googleapis.com/auth/playintegrity";
+
+type PlayIntegrityTokenPayload = {
+  requestDetails?: {
+    requestPackageName?: string;
+    nonce?: string;
+    timestampMillis?: string;
+  };
+  appIntegrity?: {
+    appRecognitionVerdict?: string;
+    packageName?: string;
+    certificateSha256Digest?: string[];
+    versionCode?: string;
+  };
+  deviceIntegrity?: {
+    deviceRecognitionVerdict?: string[];
+  };
+  accountDetails?: {
+    appLicensingVerdict?: string;
+  };
+};
+
+type PlayIntegrityVerification = {
+  available: boolean;
+  verified: boolean;
+  reason: string;
+  requestPackageName?: string;
+  appRecognitionVerdict?: string;
+  deviceRecognitionVerdict: string[];
+};
 
 function addSeconds(date: Date, seconds: number) {
   return new Date(date.getTime() + seconds * 1000);
@@ -72,6 +105,30 @@ function verifyProofPlaceholder(proof: unknown, publicSignals: string[]) {
   return Boolean(proof) && Array.isArray(publicSignals) && publicSignals.length > 0;
 }
 
+function getPlayIntegrityAuthOptions(): GoogleAuthOptions | null {
+  const credentialsJson = config.zkid.playIntegrity.credentialsJson.trim();
+  if (credentialsJson) {
+    try {
+      return {
+        credentials: JSON.parse(credentialsJson),
+        scopes: [PLAY_INTEGRITY_SCOPE],
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  const keyFile = config.zkid.playIntegrity.credentialsFile.trim();
+  if (keyFile) {
+    return {
+      keyFile,
+      scopes: [PLAY_INTEGRITY_SCOPE],
+    };
+  }
+
+  return null;
+}
+
 export class ZkidService {
   getStatus() {
     return {
@@ -81,22 +138,31 @@ export class ZkidService {
       sessionTtlSeconds: config.zkid.sessionTtlSeconds,
       mobileEnrollmentRequired: true,
       supportedPlatforms: ["android", "ios"],
+      androidPlayIntegrityConfigured: Boolean(getPlayIntegrityAuthOptions()),
       proofVerification: "placeholder",
     };
   }
 
-  recordDeviceCheck(input: DeviceCheckInput, meta: DeviceCheckRequestMeta = {}) {
+  async recordDeviceCheck(input: DeviceCheckInput, meta: DeviceCheckRequestMeta = {}) {
     const recordedAt = new Date();
+    const attestation = await this.verifyPlayIntegrityAttestation(input);
+    const attestationAvailable = Boolean(input.attestationAvailable) && attestation.available;
+    const supported = Boolean(input.supported) && attestation.verified;
+    const reason = supported ? input.reason ?? "Ready" : attestation.reason || input.reason || "";
     const payload = {
       checkedAt: input.checkedAt ?? recordedAt.toISOString(),
       platform: input.platform ?? "unknown",
-      supported: input.supported,
+      supported,
       isPhysicalDevice: Boolean(input.isPhysicalDevice),
       hasCamera: Boolean(input.hasCamera),
       hasBiometricHardware: Boolean(input.hasBiometricHardware),
       hasBiometricEnrollment: Boolean(input.hasBiometricEnrollment),
-      attestationAvailable: Boolean(input.attestationAvailable),
-      reason: input.reason ?? "",
+      attestationAvailable,
+      attestationVerified: attestation.verified,
+      attestationReason: attestation.reason,
+      appRecognitionVerdict: attestation.appRecognitionVerdict ?? "",
+      deviceRecognitionVerdict: attestation.deviceRecognitionVerdict,
+      reason,
       source: input.source ?? "unknown",
       userAgent: meta.userAgent ?? "",
       forwardedFor: meta.forwardedFor ? hashValue(meta.forwardedFor) : "",
@@ -108,7 +174,125 @@ export class ZkidService {
     return {
       recorded: true,
       recordedAt,
+      supported,
+      attestationAvailable,
+      reason,
+      attestation: {
+        verified: attestation.verified,
+        reason: attestation.reason,
+        appRecognitionVerdict: attestation.appRecognitionVerdict,
+        deviceRecognitionVerdict: attestation.deviceRecognitionVerdict,
+      },
     };
+  }
+
+  private async verifyPlayIntegrityAttestation(input: DeviceCheckInput): Promise<PlayIntegrityVerification> {
+    if (input.platform !== "android") {
+      return {
+        available: Boolean(input.attestationAvailable),
+        verified: input.platform === "ios" ? Boolean(input.attestationAvailable) : false,
+        reason: input.reason ?? "Play Integrity verification only applies to Android.",
+        deviceRecognitionVerdict: [],
+      };
+    }
+
+    if (!input.attestationToken || !input.attestationNonce) {
+      return {
+        available: false,
+        verified: false,
+        reason: input.reason || "Android Play Integrity attestation token is missing.",
+        deviceRecognitionVerdict: [],
+      };
+    }
+
+    const authOptions = getPlayIntegrityAuthOptions();
+    if (!authOptions) {
+      return {
+        available: false,
+        verified: false,
+        reason: "Android Play Integrity backend credentials are not configured.",
+        deviceRecognitionVerdict: [],
+      };
+    }
+
+    try {
+      const auth = new GoogleAuth(authOptions);
+      const client = await auth.getClient();
+      const packageName = config.zkid.playIntegrity.packageName;
+      const response = await client.request<{ tokenPayloadExternal?: PlayIntegrityTokenPayload }>({
+        url: `https://playintegrity.googleapis.com/v1/${packageName}:decodeIntegrityToken`,
+        method: "POST",
+        data: { integrity_token: input.attestationToken },
+      });
+      const payload = response.data.tokenPayloadExternal;
+      const requestDetails = payload?.requestDetails;
+      const appIntegrity = payload?.appIntegrity;
+      const deviceRecognitionVerdict = payload?.deviceIntegrity?.deviceRecognitionVerdict ?? [];
+      const requestPackageName = requestDetails?.requestPackageName ?? appIntegrity?.packageName;
+      const appRecognitionVerdict = appIntegrity?.appRecognitionVerdict;
+      const requiredDeviceVerdict = config.zkid.playIntegrity.requiredDeviceVerdict;
+
+      if (requestDetails?.nonce !== input.attestationNonce) {
+        return {
+          available: true,
+          verified: false,
+          reason: "Android Play Integrity nonce mismatch.",
+          requestPackageName,
+          appRecognitionVerdict,
+          deviceRecognitionVerdict,
+        };
+      }
+
+      if (requestPackageName !== packageName) {
+        return {
+          available: true,
+          verified: false,
+          reason: "Android Play Integrity package mismatch.",
+          requestPackageName,
+          appRecognitionVerdict,
+          deviceRecognitionVerdict,
+        };
+      }
+
+      if (appRecognitionVerdict !== "PLAY_RECOGNIZED") {
+        return {
+          available: true,
+          verified: false,
+          reason: `Android Play Integrity app verdict is ${appRecognitionVerdict ?? "missing"}.`,
+          requestPackageName,
+          appRecognitionVerdict,
+          deviceRecognitionVerdict,
+        };
+      }
+
+      if (!deviceRecognitionVerdict.includes(requiredDeviceVerdict)) {
+        return {
+          available: true,
+          verified: false,
+          reason: `Android Play Integrity device verdict does not include ${requiredDeviceVerdict}.`,
+          requestPackageName,
+          appRecognitionVerdict,
+          deviceRecognitionVerdict,
+        };
+      }
+
+      return {
+        available: true,
+        verified: true,
+        reason: "Android Play Integrity attestation verified.",
+        requestPackageName,
+        appRecognitionVerdict,
+        deviceRecognitionVerdict,
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown Play Integrity verification error";
+      return {
+        available: false,
+        verified: false,
+        reason: `Android Play Integrity verification failed: ${message}`,
+        deviceRecognitionVerdict: [],
+      };
+    }
   }
 
   async createEnrollmentChallenge(input: EnrollmentChallengeInput) {
