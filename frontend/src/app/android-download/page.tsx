@@ -11,11 +11,6 @@ const apkCandidates = [
     fileName: 'iswi-release.apk',
     description: 'Staging release install',
   },
-  {
-    label: 'Debug APK',
-    fileName: 'iswi-debug.apk',
-    description: 'Local debug install',
-  },
 ];
 
 function formatBytes(bytes: number) {

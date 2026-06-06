@@ -82,41 +82,33 @@ window.__iswiMobileShell
 
 It should contain native device info.
 
-## Bitrise Debug APK
+## Bitrise Release APK
 
-The `run_tests` workflow builds and deploys a debug APK named:
+The `build_apk` workflow is the only Bitrise workflow used for Android APK testing. It builds and deploys a release-signed APK named:
 
 ```text
-iswi-debug.apk
+iswi-release.apk
 ```
 
-To serve the APK from the local HTTPS frontend, place it here:
+To serve the APK from the staging download page, place it here:
 
 ```text
-frontend/public/downloads/iswi-debug.apk
+frontend/public/downloads/iswi-release.apk
 ```
 
 Then open this page on the Android phone:
 
 ```text
-https://10.0.0.28:3000/android-download
+https://staging.iswi.co.za/android-download
 ```
 
-For an APK that opens the app on a physical device, set this Bitrise env var before running the workflow:
+Set this Bitrise env var before running `build_apk`:
 
 ```text
-CAPACITOR_SERVER_URL=https://YOUR-LAN-IP:3000
+CAPACITOR_SERVER_URL=https://staging.iswi.co.za
 ```
 
-Use the same LAN IP printed by:
-
-```powershell
-.\scripts\local-https-info.ps1
-```
-
-The phone must be on the same Wi-Fi as the local frontend/backend. If `CAPACITOR_SERVER_URL` is not set, the APK still builds, but it opens the packaged placeholder instead of the live app.
-
-The debug Android build includes a debug-only network security config that trusts user-installed CA certificates. Install the mkcert `rootCA.pem` on the phone before opening an HTTPS local app URL.
+The workflow fails if `CAPACITOR_SERVER_URL` is missing or if the final APK does not contain the expected server URL. Do not use debug APKs or old artifacts for Android user testing.
 
 ## iOS
 

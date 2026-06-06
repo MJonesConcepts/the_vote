@@ -6,41 +6,6 @@ tools:
   nodejs: 22.22.3
 
 workflows:
-  run_tests:
-    steps:
-      - activate-ssh-key@4: {}
-      - git-clone@8: {}
-      - set-java-version@1:
-          inputs:
-            - set_java_version: "21"
-      - restore-gradle-cache@3: {}
-      - dependency-installer@1:
-          inputs:
-            - tool_version_file: "$BITRISE_SOURCE_DIR/.tool-versions"
-      - script@1:
-          title: Install Capacitor dependencies
-          inputs:
-            - content: |-
-                #!/usr/bin/env bash
-                set -euo pipefail
-
-                cd "$BITRISE_SOURCE_DIR/frontend"
-                node --version
-                npm --version
-                node -e "const major = Number(process.versions.node.split('.')[0]); if (major < 22) process.exit(1)"
-                echo "Git commit: $(git -C "$BITRISE_SOURCE_DIR" rev-parse --short HEAD)"
-                echo "run_tests does not build or deploy an installable APK. Use build_apk for release APK/AAB artifacts."
-                npm ci
-                npx cap sync android
-      - install-missing-android-tools@3:
-          inputs:
-            - gradlew_path: "$BITRISE_SOURCE_DIR/frontend/android/gradlew"
-      - android-unit-test@1:
-          inputs:
-            - project_location: "$BITRISE_SOURCE_DIR/frontend/android"
-      - save-gradle-cache@1: {}
-      - deploy-to-bitrise-io@2:
-          is_always_run: true
   build_apk:
     steps:
       - activate-ssh-key@4: {}
