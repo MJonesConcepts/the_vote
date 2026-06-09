@@ -142,7 +142,7 @@
     /* Gradient background from white to light green to white */
     background: linear-gradient(to bottom left,
       hsl(0 0% 100%),
-      #DBFFE7,
+      #DBFFE5,
       hsl(0 0% 100%)
     );
     background-attachment: fixed;
