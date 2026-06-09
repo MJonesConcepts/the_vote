@@ -281,8 +281,48 @@
     border: 1px solid rgb(242 175 13 / 0.35);
   }
 
+  .badge-draft {
+    color: #309113;
+    background-color: rgb(219 255 231 / 0.65);
+    border: 1px solid rgb(48 145 19 / 0.35);
+  }
+
+  .badge-primer {
+    color: #087A7A;
+    background-color: rgb(220 252 252 / 0.65);
+    border: 1px solid rgb(8 122 122 / 0.35);
+  }
+
+  .badge-post {
+    color: #3156B7;
+    background-color: rgb(224 233 255 / 0.7);
+    border: 1px solid rgb(49 86 183 / 0.32);
+  }
+
+  .badge-ad {
+    color: #C45A0A;
+    background-color: rgb(255 237 213 / 0.72);
+    border: 1px solid rgb(196 90 10 / 0.35);
+  }
+
   .text-proposition {
     color: #F2AF0D;
+  }
+
+  .text-draft {
+    color: #309113;
+  }
+
+  .text-primer {
+    color: #087A7A;
+  }
+
+  .text-post {
+    color: #3156B7;
+  }
+
+  .text-ad {
+    color: #C45A0A;
   }
 
   .badge-muted {

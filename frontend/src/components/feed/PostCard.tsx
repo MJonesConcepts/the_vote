@@ -490,7 +490,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
           </div>
         ) : isSponsored ? (
           <div className="flex items-center gap-3">
-            <div className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-primary/10 text-primary">
+            <div className="badge badge-ad uppercase tracking-wide">
               Sponsored
             </div>
             <div className="text-sm text-muted-foreground">{timeAgo}</div>
@@ -763,7 +763,16 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             })()}
           </div>
 
-          <div className={clsx('mt-2 text-xs', repostType === 'proposition' ? 'text-[#F2AF0D]' : 'text-muted-foreground')}>
+          <div
+            className={clsx(
+              'mt-2 text-xs font-medium',
+              repostType === 'post' && 'text-post',
+              repostType === 'primer' && 'text-primer',
+              repostType === 'proposition' && 'text-proposition',
+              repostType === 'video' && 'text-ad',
+              repostType === 'community' && 'text-draft'
+            )}
+          >
             {repostType === 'post'
               ? 'Original Post'
               : repostType === 'primer'

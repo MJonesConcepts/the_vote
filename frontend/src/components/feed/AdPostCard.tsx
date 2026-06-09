@@ -189,7 +189,7 @@ export default function AdPostCard({ ad }: Props) {
     <Card className="p-4">
       <div className="flex items-start justify-between mb-4">
         <div>
-          <div className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+          <div className="badge badge-ad uppercase tracking-wide">
             Sponsored
           </div>
           <div className="text-sm text-muted-foreground mt-1">{timeAgo}</div>

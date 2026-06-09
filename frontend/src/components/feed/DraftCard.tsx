@@ -498,7 +498,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
         )}
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-          <span className="badge badge-primary flex items-center gap-1">
+          <span className="badge badge-draft flex items-center gap-1">
             <Lightbulb className="w-3 h-3" />
             Draft
           </span>
