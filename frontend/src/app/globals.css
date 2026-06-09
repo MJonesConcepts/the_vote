@@ -228,13 +228,13 @@
 
   .vote-bar-fill {
     @apply h-full rounded-full transition-all duration-500 ease-out;
-    background-color: #309113;
+    background: linear-gradient(90deg, #DBFFE7 0%, #309113 100%);
   }
 
   /* Avatar */
   .avatar {
-    @apply rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center
-           text-primary-foreground font-semibold;
+    @apply rounded-full flex items-center justify-center text-primary-foreground font-semibold;
+    background: linear-gradient(135deg, #DBFFE7 0%, #309113 100%);
   }
 
   /* Card hover effect */

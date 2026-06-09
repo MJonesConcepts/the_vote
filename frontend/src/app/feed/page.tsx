@@ -544,7 +544,10 @@ export default function FeedPage() {
 
         {/* Exercise Your Voice Input — hidden on mobile when not authenticated */}
         {(!isMobileViewport || isAuthenticated) && <div className="max-w-3xl w-full mx-auto flex items-start gap-2 mb-3 flex-shrink-0">
-          <div className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
+          <div
+            className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center text-white font-bold text-xl"
+            style={{ background: 'linear-gradient(135deg, #DBFFE7 0%, #309113 100%)' }}
+          >
             {user?.displayName?.charAt(0) || 'G'}
           </div>
           <div className="flex flex-1 flex-col gap-2">

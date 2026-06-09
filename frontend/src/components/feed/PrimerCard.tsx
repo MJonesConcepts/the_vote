@@ -454,8 +454,11 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
 
       <div className="absolute top-0 left-0 right-0 h-1 bg-[#DBFFE7]">
         <div
-          className="h-full bg-[#309113] transition-all duration-500"
-          style={{ width: `${progress}%` }}
+          className="h-full transition-all duration-500"
+          style={{
+            width: `${progress}%`,
+            background: 'linear-gradient(90deg, #DBFFE7 0%, #309113 100%)',
+          }}
         />
       </div>
 

@@ -424,7 +424,13 @@ export default function DraftDetailClient() {
             <div>{progress.toFixed(0)}%</div>
           </div>
           <div className="h-2 rounded-full bg-[#DBFFE7] overflow-hidden">
-            <div className="h-full bg-[#309113] transition-all" style={{ width: `${progress}%` }} />
+            <div
+              className="h-full transition-all"
+              style={{
+                width: `${progress}%`,
+                background: 'linear-gradient(90deg, #DBFFE7 0%, #309113 100%)',
+              }}
+            />
           </div>
         </div>
 
