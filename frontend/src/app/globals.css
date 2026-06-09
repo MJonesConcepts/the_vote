@@ -220,13 +220,15 @@
            transition-all duration-200;
   }
 
-  /* Vote progress bar with accent green */
+  /* Vote progress bar with Iswi-Linc green */
   .vote-bar {
-    @apply h-2 rounded-full bg-border overflow-hidden;
+    @apply h-2 rounded-full overflow-hidden;
+    background-color: #DBFFE7;
   }
 
   .vote-bar-fill {
-    @apply h-full rounded-full bg-accent transition-all duration-500 ease-out;
+    @apply h-full rounded-full transition-all duration-500 ease-out;
+    background-color: #309113;
   }
 
   /* Avatar */

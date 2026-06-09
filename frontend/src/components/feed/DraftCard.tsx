@@ -450,9 +450,9 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
         </div>
       )}
 
-      <div className="absolute top-0 left-0 right-0 h-1 bg-muted">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-[#DBFFE7]">
         <div
-          className="h-full bg-gradient-to-r from-accent to-primary transition-all duration-500"
+          className="h-full bg-[#309113] transition-all duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -620,7 +620,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
 
         <div className="vote-bar">
           <div
-            className="vote-bar-fill bg-gradient-to-r from-accent to-primary"
+            className="vote-bar-fill"
             style={{ width: `${progress}%` }}
           />
         </div>

@@ -1278,7 +1278,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L1",
       "id": "backend_src_config_redis_ts",
-      "community": 14,
+      "community": 6,
       "norm_label": "redis.ts"
     },
     {
@@ -1287,7 +1287,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L6",
       "id": "config_redis_getredisclient",
-      "community": 14,
+      "community": 6,
       "norm_label": "getredisclient()"
     },
     {
@@ -1296,7 +1296,7 @@
       "source_file": "backend/src/config/redis.ts",
       "source_location": "L33",
       "id": "config_redis_cachehelpers",
-      "community": 14,
+      "community": 6,
       "norm_label": "cachehelpers"
     },
     {
@@ -1404,7 +1404,7 @@
       "source_file": "backend/src/controllers/auth.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_auth_controller_ts",
-      "community": 23,
+      "community": 44,
       "norm_label": "auth.controller.ts"
     },
     {
@@ -1413,7 +1413,7 @@
       "source_file": "backend/src/controllers/auth.controller.ts",
       "source_location": "L6",
       "id": "controllers_auth_controller_authcontroller",
-      "community": 23,
+      "community": 44,
       "norm_label": "authcontroller"
     },
     {
@@ -1584,7 +1584,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_comment_controller_ts",
-      "community": 23,
+      "community": 44,
       "norm_label": "comment.controller.ts"
     },
     {
@@ -1593,7 +1593,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L6",
       "id": "controllers_comment_controller_commentcontroller",
-      "community": 23,
+      "community": 217,
       "norm_label": "commentcontroller"
     },
     {
@@ -1602,7 +1602,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L11",
       "id": "controllers_comment_controller_commentcontroller_getreplies",
-      "community": 23,
+      "community": 217,
       "norm_label": ".getreplies()"
     },
     {
@@ -1611,7 +1611,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L30",
       "id": "controllers_comment_controller_commentcontroller_delete",
-      "community": 23,
+      "community": 217,
       "norm_label": ".delete()"
     },
     {
@@ -1620,7 +1620,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L43",
       "id": "controllers_comment_controller_commentcontroller_yay",
-      "community": 23,
+      "community": 217,
       "norm_label": ".yay()"
     },
     {
@@ -1629,7 +1629,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L56",
       "id": "controllers_comment_controller_commentcontroller_removeyay",
-      "community": 23,
+      "community": 217,
       "norm_label": ".removeyay()"
     },
     {
@@ -1638,7 +1638,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L69",
       "id": "controllers_comment_controller_commentcontroller_nay",
-      "community": 23,
+      "community": 217,
       "norm_label": ".nay()"
     },
     {
@@ -1647,7 +1647,7 @@
       "source_file": "backend/src/controllers/comment.controller.ts",
       "source_location": "L82",
       "id": "controllers_comment_controller_commentcontroller_removenay",
-      "community": 23,
+      "community": 217,
       "norm_label": ".removenay()"
     },
     {
@@ -1683,7 +1683,7 @@
       "source_file": "backend/src/controllers/draft.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_draft_controller_ts",
-      "community": 23,
+      "community": 44,
       "norm_label": "draft.controller.ts"
     },
     {
@@ -1692,7 +1692,7 @@
       "source_file": "backend/src/controllers/draft.controller.ts",
       "source_location": "L6",
       "id": "controllers_draft_controller_draftcontroller",
-      "community": 23,
+      "community": 44,
       "norm_label": "draftcontroller"
     },
     {
@@ -1701,7 +1701,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_feed_controller_ts",
-      "community": 23,
+      "community": 1,
       "norm_label": "feed.controller.ts"
     },
     {
@@ -1710,7 +1710,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L5",
       "id": "controllers_feed_controller_feedcontroller",
-      "community": 23,
+      "community": 219,
       "norm_label": "feedcontroller"
     },
     {
@@ -1719,7 +1719,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L10",
       "id": "controllers_feed_controller_feedcontroller_gethomefeed",
-      "community": 23,
+      "community": 219,
       "norm_label": ".gethomefeed()"
     },
     {
@@ -1728,7 +1728,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L28",
       "id": "controllers_feed_controller_feedcontroller_getexplorefeed",
-      "community": 23,
+      "community": 219,
       "norm_label": ".getexplorefeed()"
     },
     {
@@ -1737,7 +1737,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L46",
       "id": "controllers_feed_controller_feedcontroller_getcategoryfeed",
-      "community": 23,
+      "community": 219,
       "norm_label": ".getcategoryfeed()"
     },
     {
@@ -1746,7 +1746,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L65",
       "id": "controllers_feed_controller_feedcontroller_gethashtagfeed",
-      "community": 23,
+      "community": 219,
       "norm_label": ".gethashtagfeed()"
     },
     {
@@ -1755,7 +1755,7 @@
       "source_file": "backend/src/controllers/feed.controller.ts",
       "source_location": "L84",
       "id": "controllers_feed_controller_feedcontroller_gettrendinghashtags",
-      "community": 23,
+      "community": 219,
       "norm_label": ".gettrendinghashtags()"
     },
     {
@@ -1854,7 +1854,7 @@
       "source_file": "backend/src/controllers/index.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_index_ts",
-      "community": 23,
+      "community": 44,
       "norm_label": "index.ts"
     },
     {
@@ -2295,7 +2295,7 @@
       "source_file": "backend/src/controllers/post.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_post_controller_ts",
-      "community": 6,
+      "community": 44,
       "norm_label": "post.controller.ts"
     },
     {
@@ -2448,7 +2448,7 @@
       "source_file": "backend/src/controllers/primer.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_primer_controller_ts",
-      "community": 6,
+      "community": 44,
       "norm_label": "primer.controller.ts"
     },
     {
@@ -2547,7 +2547,7 @@
       "source_file": "backend/src/controllers/proposition.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_proposition_controller_ts",
-      "community": 6,
+      "community": 44,
       "norm_label": "proposition.controller.ts"
     },
     {
@@ -2682,7 +2682,7 @@
       "source_file": "backend/src/controllers/search.controller.ts",
       "source_location": "L5",
       "id": "controllers_search_controller_searchcontroller",
-      "community": 23,
+      "community": 44,
       "norm_label": "searchcontroller"
     },
     {
@@ -2691,7 +2691,7 @@
       "source_file": "backend/src/controllers/search.controller.ts",
       "source_location": "L10",
       "id": "controllers_search_controller_searchcontroller_search",
-      "community": 23,
+      "community": 44,
       "norm_label": ".search()"
     },
     {
@@ -2700,7 +2700,7 @@
       "source_file": "backend/src/controllers/search.controller.ts",
       "source_location": "L30",
       "id": "controllers_search_controller_searchcontroller_searchusers",
-      "community": 23,
+      "community": 44,
       "norm_label": ".searchusers()"
     },
     {
@@ -2709,7 +2709,7 @@
       "source_file": "backend/src/controllers/search.controller.ts",
       "source_location": "L49",
       "id": "controllers_search_controller_searchcontroller_autocomplete",
-      "community": 23,
+      "community": 44,
       "norm_label": ".autocomplete()"
     },
     {
@@ -2727,7 +2727,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L5",
       "id": "controllers_story_controller_storycontroller",
-      "community": 211,
+      "community": 218,
       "norm_label": "storycontroller"
     },
     {
@@ -2736,7 +2736,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L10",
       "id": "controllers_story_controller_storycontroller_create",
-      "community": 211,
+      "community": 218,
       "norm_label": ".create()"
     },
     {
@@ -2745,7 +2745,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L23",
       "id": "controllers_story_controller_storycontroller_getfeed",
-      "community": 211,
+      "community": 218,
       "norm_label": ".getfeed()"
     },
     {
@@ -2754,7 +2754,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L36",
       "id": "controllers_story_controller_storycontroller_getuserstories",
-      "community": 211,
+      "community": 218,
       "norm_label": ".getuserstories()"
     },
     {
@@ -2763,7 +2763,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L52",
       "id": "controllers_story_controller_storycontroller_viewstory",
-      "community": 211,
+      "community": 218,
       "norm_label": ".viewstory()"
     },
     {
@@ -2772,7 +2772,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L65",
       "id": "controllers_story_controller_storycontroller_getviewers",
-      "community": 211,
+      "community": 218,
       "norm_label": ".getviewers()"
     },
     {
@@ -2781,7 +2781,7 @@
       "source_file": "backend/src/controllers/story.controller.ts",
       "source_location": "L78",
       "id": "controllers_story_controller_storycontroller_delete",
-      "community": 211,
+      "community": 218,
       "norm_label": ".delete()"
     },
     {
@@ -2790,7 +2790,7 @@
       "source_file": "backend/src/controllers/user.controller.ts",
       "source_location": "L1",
       "id": "backend_src_controllers_user_controller_ts",
-      "community": 23,
+      "community": 214,
       "norm_label": "user.controller.ts"
     },
     {
@@ -3960,7 +3960,7 @@
       "source_file": "backend/src/routes/oauth.routes.ts",
       "source_location": "L1",
       "id": "backend_src_routes_oauth_routes_ts",
-      "community": 34,
+      "community": 206,
       "norm_label": "oauth.routes.ts"
     },
     {
@@ -3969,7 +3969,7 @@
       "source_file": "backend/src/routes/oauth.routes.ts",
       "source_location": "L8",
       "id": "routes_oauth_routes_router",
-      "community": 34,
+      "community": 206,
       "norm_label": "router"
     },
     {
@@ -3978,7 +3978,7 @@
       "source_file": "backend/src/routes/oauth.routes.ts",
       "source_location": "L10",
       "id": "routes_oauth_routes_frontend_url",
-      "community": 34,
+      "community": 206,
       "norm_label": "frontend_url"
     },
     {
@@ -4356,7 +4356,7 @@
       "source_file": "backend/src/services/auth.service.ts",
       "source_location": "L27",
       "id": "services_auth_service_normalizeemail",
-      "community": 63,
+      "community": 215,
       "norm_label": "normalizeemail()"
     },
     {
@@ -4365,7 +4365,7 @@
       "source_file": "backend/src/services/auth.service.ts",
       "source_location": "L31",
       "id": "services_auth_service_normalizeusername",
-      "community": 63,
+      "community": 215,
       "norm_label": "normalizeusername()"
     },
     {
@@ -4401,7 +4401,7 @@
       "source_file": "backend/src/services/auth.service.ts",
       "source_location": "L59",
       "id": "services_auth_service_buildverificationlink",
-      "community": 63,
+      "community": 215,
       "norm_label": "buildverificationlink()"
     },
     {
@@ -4419,7 +4419,7 @@
       "source_file": "backend/src/services/auth.service.ts",
       "source_location": "L68",
       "id": "services_auth_service_authservice_register",
-      "community": 63,
+      "community": 215,
       "norm_label": ".register()"
     },
     {
@@ -4464,7 +4464,7 @@
       "source_file": "backend/src/services/auth.service.ts",
       "source_location": "L236",
       "id": "services_auth_service_authservice_forgotpassword",
-      "community": 63,
+      "community": 215,
       "norm_label": ".forgotpassword()"
     },
     {
@@ -4482,7 +4482,7 @@
       "source_file": "backend/src/services/auth.service.ts",
       "source_location": "L295",
       "id": "services_auth_service_authservice_resendverification",
-      "community": 63,
+      "community": 215,
       "norm_label": ".resendverification()"
     },
     {
@@ -4680,7 +4680,7 @@
       "source_file": "backend/src/services/comment.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_comment_service_ts",
-      "community": 6,
+      "community": 44,
       "norm_label": "comment.service.ts"
     },
     {
@@ -4689,7 +4689,7 @@
       "source_file": "backend/src/services/comment.service.ts",
       "source_location": "L14",
       "id": "services_comment_service_commentresponse",
-      "community": 6,
+      "community": 44,
       "norm_label": "commentresponse"
     },
     {
@@ -4698,7 +4698,7 @@
       "source_file": "backend/src/services/comment.service.ts",
       "source_location": "L30",
       "id": "services_comment_service_commenttarget",
-      "community": 6,
+      "community": 44,
       "norm_label": "commenttarget"
     },
     {
@@ -5409,7 +5409,7 @@
       "source_file": "backend/src/services/email.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_email_service_ts",
-      "community": 63,
+      "community": 215,
       "norm_label": "email.service.ts"
     },
     {
@@ -5418,7 +5418,7 @@
       "source_file": "backend/src/services/email.service.ts",
       "source_location": "L6",
       "id": "services_email_service_maskemail",
-      "community": 63,
+      "community": 215,
       "norm_label": "maskemail()"
     },
     {
@@ -5427,7 +5427,7 @@
       "source_file": "backend/src/services/email.service.ts",
       "source_location": "L13",
       "id": "services_email_service_sendverificationemail",
-      "community": 63,
+      "community": 215,
       "norm_label": "sendverificationemail()"
     },
     {
@@ -6336,7 +6336,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L23",
       "id": "services_notification_service_notificationservice",
-      "community": 81,
+      "community": 216,
       "norm_label": "notificationservice"
     },
     {
@@ -6345,7 +6345,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L28",
       "id": "services_notification_service_notificationservice_backfillassociaterequestid",
-      "community": 81,
+      "community": 216,
       "norm_label": ".backfillassociaterequestid()"
     },
     {
@@ -6363,7 +6363,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L114",
       "id": "services_notification_service_notificationservice_getbyid",
-      "community": 81,
+      "community": 216,
       "norm_label": ".getbyid()"
     },
     {
@@ -6372,7 +6372,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L137",
       "id": "services_notification_service_notificationservice_markasread",
-      "community": 81,
+      "community": 216,
       "norm_label": ".markasread()"
     },
     {
@@ -6381,7 +6381,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L145",
       "id": "services_notification_service_notificationservice_markallasread",
-      "community": 81,
+      "community": 216,
       "norm_label": ".markallasread()"
     },
     {
@@ -6390,7 +6390,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L153",
       "id": "services_notification_service_notificationservice_delete",
-      "community": 81,
+      "community": 216,
       "norm_label": ".delete()"
     },
     {
@@ -6399,7 +6399,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L160",
       "id": "services_notification_service_notificationservice_clearall",
-      "community": 81,
+      "community": 216,
       "norm_label": ".clearall()"
     },
     {
@@ -6408,7 +6408,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L165",
       "id": "services_notification_service_notificationservice_getunreadcount",
-      "community": 81,
+      "community": 216,
       "norm_label": ".getunreadcount()"
     },
     {
@@ -6417,7 +6417,7 @@
       "source_file": "backend/src/services/notification.service.ts",
       "source_location": "L172",
       "id": "services_notification_service_notificationservice_createandsend",
-      "community": 81,
+      "community": 216,
       "norm_label": ".createandsend()"
     },
     {
@@ -6426,7 +6426,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_oauth_service_ts",
-      "community": 34,
+      "community": 206,
       "norm_label": "oauth.service.ts"
     },
     {
@@ -6435,7 +6435,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L8",
       "id": "services_oauth_service_signaccesstoken",
-      "community": 34,
+      "community": 206,
       "norm_label": "signaccesstoken()"
     },
     {
@@ -6444,7 +6444,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L12",
       "id": "services_oauth_service_signrefreshtoken",
-      "community": 34,
+      "community": 206,
       "norm_label": "signrefreshtoken()"
     },
     {
@@ -6453,7 +6453,7 @@
       "source_file": "backend/src/services/oauth.service.ts",
       "source_location": "L16",
       "id": "services_oauth_service_findorcreateoauthuser",
-      "community": 34,
+      "community": 206,
       "norm_label": "findorcreateoauthuser()"
     },
     {
@@ -7119,7 +7119,7 @@
       "source_file": "backend/src/services/proposition.service.ts",
       "source_location": "L312",
       "id": "services_proposition_service_propositionservice_vote",
-      "community": 14,
+      "community": 203,
       "norm_label": ".vote()"
     },
     {
@@ -7299,7 +7299,7 @@
       "source_file": "backend/src/services/socket.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_socket_service_ts",
-      "community": 14,
+      "community": 6,
       "norm_label": "socket.service.ts"
     },
     {
@@ -7380,7 +7380,7 @@
       "source_file": "backend/src/services/socket.service.ts",
       "source_location": "L279",
       "id": "services_socket_service_socketservice_emitvote",
-      "community": 14,
+      "community": 203,
       "norm_label": ".emitvote()"
     },
     {
@@ -7569,7 +7569,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L1",
       "id": "backend_src_services_user_service_ts",
-      "community": 14,
+      "community": 6,
       "norm_label": "user.service.ts"
     },
     {
@@ -7614,7 +7614,7 @@
       "source_file": "backend/src/services/user.service.ts",
       "source_location": "L156",
       "id": "services_user_service_userservice_updateprofile",
-      "community": 14,
+      "community": 6,
       "norm_label": ".updateprofile()"
     },
     {
@@ -8235,7 +8235,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L48",
       "id": "types_index_createpropositionrequest",
-      "community": 14,
+      "community": 203,
       "norm_label": "createpropositionrequest"
     },
     {
@@ -8325,7 +8325,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L133",
       "id": "types_index_safeuser",
-      "community": 14,
+      "community": 6,
       "norm_label": "safeuser"
     },
     {
@@ -8352,7 +8352,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L203",
       "id": "types_index_voteoptionresponse",
-      "community": 14,
+      "community": 203,
       "norm_label": "voteoptionresponse"
     },
     {
@@ -8388,7 +8388,7 @@
       "source_file": "backend/src/types/index.ts",
       "source_location": "L245",
       "id": "types_index_notificationresponse",
-      "community": 81,
+      "community": 6,
       "norm_label": "notificationresponse"
     },
     {
@@ -8649,7 +8649,7 @@
       "source_file": "backend/src/utils/helpers.ts",
       "source_location": "L112",
       "id": "utils_helpers_calculatepercentage",
-      "community": 6,
+      "community": 203,
       "norm_label": "calculatepercentage()"
     },
     {
@@ -8775,7 +8775,7 @@
       "source_file": "backend/src/utils/superuser.ts",
       "source_location": "L1",
       "id": "backend_src_utils_superuser_ts",
-      "community": 34,
+      "community": 206,
       "norm_label": "superuser.ts"
     },
     {
@@ -8793,7 +8793,7 @@
       "source_file": "backend/src/utils/superuser.ts",
       "source_location": "L45",
       "id": "utils_superuser_ensuresuperuserconnectionsforuser",
-      "community": 34,
+      "community": 206,
       "norm_label": "ensuresuperuserconnectionsforuser()"
     },
     {
@@ -8802,7 +8802,7 @@
       "source_file": "backend/src/utils/superuser.ts",
       "source_location": "L82",
       "id": "utils_superuser_ensuresuperuserfollowsall",
-      "community": 34,
+      "community": 206,
       "norm_label": "ensuresuperuserfollowsall()"
     },
     {
@@ -11884,6 +11884,852 @@
       "norm_label": "prefer_related_applications"
     },
     {
+      "label": "sw.js",
+      "file_type": "code",
+      "source_file": "frontend/public/sw.js",
+      "source_location": "L1",
+      "id": "frontend_public_sw_js",
+      "community": 221,
+      "norm_label": "sw.js"
+    },
+    {
+      "label": "workbox-be70015f.js",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "frontend_public_workbox_be70015f_js",
+      "community": 62,
+      "norm_label": "workbox-be70015f.js"
+    },
+    {
+      "label": "s",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_s",
+      "community": 43,
+      "norm_label": "s"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_s_constructor",
+      "community": 43,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": "r",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_r",
+      "community": 43,
+      "norm_label": "r"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_r_constructor",
+      "community": 90,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".setCatchHandler()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_r_setcatchhandler",
+      "community": 90,
+      "norm_label": ".setcatchhandler()"
+    },
+    {
+      "label": "i",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_i",
+      "community": 62,
+      "norm_label": "i"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_i_constructor",
+      "community": 62,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": "a",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a",
+      "community": 188,
+      "norm_label": "a"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_constructor",
+      "community": 188,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".routes()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_routes",
+      "community": 188,
+      "norm_label": ".routes()"
+    },
+    {
+      "label": ".addFetchListener()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_addfetchlistener",
+      "community": 188,
+      "norm_label": ".addfetchlistener()"
+    },
+    {
+      "label": ".addCacheListener()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_addcachelistener",
+      "community": 188,
+      "norm_label": ".addcachelistener()"
+    },
+    {
+      "label": ".handleRequest()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_handlerequest",
+      "community": 188,
+      "norm_label": ".handlerequest()"
+    },
+    {
+      "label": ".findMatchingRoute()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_findmatchingroute",
+      "community": 188,
+      "norm_label": ".findmatchingroute()"
+    },
+    {
+      "label": ".setDefaultHandler()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_setdefaulthandler",
+      "community": 90,
+      "norm_label": ".setdefaulthandler()"
+    },
+    {
+      "label": ".setCatchHandler()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_setcatchhandler",
+      "community": 90,
+      "norm_label": ".setcatchhandler()"
+    },
+    {
+      "label": ".registerRoute()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_registerroute",
+      "community": 188,
+      "norm_label": ".registerroute()"
+    },
+    {
+      "label": ".unregisterRoute()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_a_unregisterroute",
+      "community": 188,
+      "norm_label": ".unregisterroute()"
+    },
+    {
+      "label": "h()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_h",
+      "community": 188,
+      "norm_label": "h()"
+    },
+    {
+      "label": "p()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_p",
+      "community": 62,
+      "norm_label": "p()"
+    },
+    {
+      "label": "y",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_y",
+      "community": 62,
+      "norm_label": "y"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_y_constructor",
+      "community": 62,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": "g()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_g",
+      "community": 143,
+      "norm_label": "g()"
+    },
+    {
+      "label": "v",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v",
+      "community": 43,
+      "norm_label": "v"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_constructor",
+      "community": 43,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".fetch()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_fetch",
+      "community": 43,
+      "norm_label": ".fetch()"
+    },
+    {
+      "label": ".fetchAndCachePut()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_fetchandcacheput",
+      "community": 43,
+      "norm_label": ".fetchandcacheput()"
+    },
+    {
+      "label": ".cacheMatch()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_cachematch",
+      "community": 43,
+      "norm_label": ".cachematch()"
+    },
+    {
+      "label": ".cachePut()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_cacheput",
+      "community": 43,
+      "norm_label": ".cacheput()"
+    },
+    {
+      "label": ".getCacheKey()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_getcachekey",
+      "community": 43,
+      "norm_label": ".getcachekey()"
+    },
+    {
+      "label": ".hasCallback()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_hascallback",
+      "community": 43,
+      "norm_label": ".hascallback()"
+    },
+    {
+      "label": ".runCallbacks()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_runcallbacks",
+      "community": 43,
+      "norm_label": ".runcallbacks()"
+    },
+    {
+      "label": ".iterateCallbacks()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_iteratecallbacks",
+      "community": 43,
+      "norm_label": ".iteratecallbacks()"
+    },
+    {
+      "label": ".waitUntil()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_waituntil",
+      "community": 43,
+      "norm_label": ".waituntil()"
+    },
+    {
+      "label": ".doneWaiting()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_donewaiting",
+      "community": 43,
+      "norm_label": ".donewaiting()"
+    },
+    {
+      "label": ".destroy()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_destroy",
+      "community": 43,
+      "norm_label": ".destroy()"
+    },
+    {
+      "label": ".v()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_v_v",
+      "community": 43,
+      "norm_label": ".v()"
+    },
+    {
+      "label": "b",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_b",
+      "community": 62,
+      "norm_label": "b"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_b_constructor",
+      "community": 62,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".handle()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_b_handle",
+      "community": 62,
+      "norm_label": ".handle()"
+    },
+    {
+      "label": ".handleAll()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_b_handleall",
+      "community": 62,
+      "norm_label": ".handleall()"
+    },
+    {
+      "label": ".q()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_b_q",
+      "community": 43,
+      "norm_label": ".q()"
+    },
+    {
+      "label": ".D()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_b_d",
+      "community": 43,
+      "norm_label": ".d()"
+    },
+    {
+      "label": "q()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_q",
+      "community": 62,
+      "norm_label": "q()"
+    },
+    {
+      "label": "D()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_d",
+      "community": 62,
+      "norm_label": "d()"
+    },
+    {
+      "label": "get()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_get",
+      "community": 188,
+      "norm_label": "get()"
+    },
+    {
+      "label": "k()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_k",
+      "community": 62,
+      "norm_label": "k()"
+    },
+    {
+      "label": "T()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_t",
+      "community": 43,
+      "norm_label": "t()"
+    },
+    {
+      "label": "F",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f",
+      "community": 90,
+      "norm_label": "f"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_constructor",
+      "community": 90,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".L()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_l",
+      "community": 90,
+      "norm_label": ".l()"
+    },
+    {
+      "label": ".C()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_c",
+      "community": 90,
+      "norm_label": ".c()"
+    },
+    {
+      "label": ".setTimestamp()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_settimestamp",
+      "community": 90,
+      "norm_label": ".settimestamp()"
+    },
+    {
+      "label": ".getTimestamp()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_gettimestamp",
+      "community": 90,
+      "norm_label": ".gettimestamp()"
+    },
+    {
+      "label": ".expireEntries()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_expireentries",
+      "community": 62,
+      "norm_label": ".expireentries()"
+    },
+    {
+      "label": ".N()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_n",
+      "community": 90,
+      "norm_label": ".n()"
+    },
+    {
+      "label": ".getDb()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_f_getdb",
+      "community": 90,
+      "norm_label": ".getdb()"
+    },
+    {
+      "label": "$",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f",
+      "community": 90,
+      "norm_label": "$"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_constructor",
+      "community": 90,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".expireEntries()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_expireentries",
+      "community": 62,
+      "norm_label": ".expireentries()"
+    },
+    {
+      "label": ".updateTimestamp()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_updatetimestamp",
+      "community": 90,
+      "norm_label": ".updatetimestamp()"
+    },
+    {
+      "label": ".isURLExpired()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_isurlexpired",
+      "community": 90,
+      "norm_label": ".isurlexpired()"
+    },
+    {
+      "label": ".delete()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_delete",
+      "community": 62,
+      "norm_label": ".delete()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_h_constructor",
+      "community": 188,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".isResponseCacheable()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_h_isresponsecacheable",
+      "community": 188,
+      "norm_label": ".isresponsecacheable()"
+    },
+    {
+      "label": "J",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_j",
+      "community": 62,
+      "norm_label": "j"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_j_constructor",
+      "community": 62,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_q_constructor",
+      "community": 62,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": "Z",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_z",
+      "community": 90,
+      "norm_label": "z"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_z_constructor",
+      "community": 90,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".U()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_z_u",
+      "community": 90,
+      "norm_label": ".u()"
+    },
+    {
+      "label": ".F()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_z_f",
+      "community": 90,
+      "norm_label": ".f()"
+    },
+    {
+      "label": ".A()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_z_a",
+      "community": 90,
+      "norm_label": ".a()"
+    },
+    {
+      "label": "tt",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt",
+      "community": 143,
+      "norm_label": "tt"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_constructor",
+      "community": 143,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".strategy()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_strategy",
+      "community": 143,
+      "norm_label": ".strategy()"
+    },
+    {
+      "label": ".precache()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_precache",
+      "community": 143,
+      "norm_label": ".precache()"
+    },
+    {
+      "label": ".addToCacheList()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_addtocachelist",
+      "community": 143,
+      "norm_label": ".addtocachelist()"
+    },
+    {
+      "label": ".install()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_install",
+      "community": 143,
+      "norm_label": ".install()"
+    },
+    {
+      "label": ".activate()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_activate",
+      "community": 143,
+      "norm_label": ".activate()"
+    },
+    {
+      "label": ".getURLsToCacheKeys()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_geturlstocachekeys",
+      "community": 143,
+      "norm_label": ".geturlstocachekeys()"
+    },
+    {
+      "label": ".getCachedURLs()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_getcachedurls",
+      "community": 143,
+      "norm_label": ".getcachedurls()"
+    },
+    {
+      "label": ".getCacheKeyForURL()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_getcachekeyforurl",
+      "community": 143,
+      "norm_label": ".getcachekeyforurl()"
+    },
+    {
+      "label": ".getIntegrityForCacheKey()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_getintegrityforcachekey",
+      "community": 143,
+      "norm_label": ".getintegrityforcachekey()"
+    },
+    {
+      "label": ".matchPrecache()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_matchprecache",
+      "community": 143,
+      "norm_label": ".matchprecache()"
+    },
+    {
+      "label": ".createHandlerBoundToURL()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_tt_createhandlerboundtourl",
+      "community": 143,
+      "norm_label": ".createhandlerboundtourl()"
+    },
+    {
+      "label": "st",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_st",
+      "community": 62,
+      "norm_label": "st"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_st_constructor",
+      "community": 62,
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": "U()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_u",
+      "community": 62,
+      "norm_label": "u()"
+    },
+    {
+      "label": "deleteCacheAndMetadata()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_deletecacheandmetadata",
+      "community": 62,
+      "norm_label": "deletecacheandmetadata()"
+    },
+    {
+      "label": "rt()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_rt",
+      "community": 62,
+      "norm_label": "rt()"
+    },
+    {
+      "label": "it()",
+      "file_type": "code",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "id": "public_workbox_be70015f_it",
+      "community": 62,
+      "norm_label": "it()"
+    },
+    {
       "label": "layout.tsx",
       "file_type": "code",
       "source_file": "frontend/src/app/layout.tsx",
@@ -12177,7 +13023,7 @@
       "source_file": "frontend/src/app/auth/oauth-callback/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_auth_oauth_callback_page_tsx",
-      "community": 43,
+      "community": 146,
       "norm_label": "page.tsx"
     },
     {
@@ -12186,7 +13032,7 @@
       "source_file": "frontend/src/app/auth/oauth-callback/page.tsx",
       "source_location": "L8",
       "id": "oauth_callback_page_oauthcallbackpage",
-      "community": 43,
+      "community": 146,
       "norm_label": "oauthcallbackpage()"
     },
     {
@@ -12402,7 +13248,7 @@
       "source_file": "frontend/src/app/communities/page.tsx",
       "source_location": "L181",
       "id": "communities_page_stripurls",
-      "community": 41,
+      "community": 118,
       "norm_label": "stripurls()"
     },
     {
@@ -12411,7 +13257,7 @@
       "source_file": "frontend/src/app/communities/page.tsx",
       "source_location": "L185",
       "id": "communities_page_stripurlsfromcontent",
-      "community": 41,
+      "community": 118,
       "norm_label": "stripurlsfromcontent()"
     },
     {
@@ -12429,7 +13275,7 @@
       "source_file": "frontend/src/app/communities/new/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_communities_new_page_tsx",
-      "community": 30,
+      "community": 45,
       "norm_label": "page.tsx"
     },
     {
@@ -12438,7 +13284,7 @@
       "source_file": "frontend/src/app/communities/new/page.tsx",
       "source_location": "L9",
       "id": "new_page_newcommunitypage",
-      "community": 30,
+      "community": 45,
       "norm_label": "newcommunitypage()"
     },
     {
@@ -12636,7 +13482,7 @@
       "source_file": "frontend/src/app/create/page.tsx",
       "source_location": "L71",
       "id": "create_page_createpage",
-      "community": 41,
+      "community": 118,
       "norm_label": "createpage()"
     },
     {
@@ -12780,7 +13626,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_drafts_page_tsx",
-      "community": 41,
+      "community": 118,
       "norm_label": "page.tsx"
     },
     {
@@ -12789,7 +13635,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L17",
       "id": "drafts_page_draftsitem",
-      "community": 41,
+      "community": 118,
       "norm_label": "draftsitem"
     },
     {
@@ -12798,7 +13644,7 @@
       "source_file": "frontend/src/app/drafts/page.tsx",
       "source_location": "L19",
       "id": "drafts_page_categories",
-      "community": 41,
+      "community": 118,
       "norm_label": "categories"
     },
     {
@@ -12897,7 +13743,7 @@
       "source_file": "frontend/src/app/feed/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_feed_page_tsx",
-      "community": 41,
+      "community": 45,
       "norm_label": "page.tsx"
     },
     {
@@ -12906,7 +13752,7 @@
       "source_file": "frontend/src/app/feed/page.tsx",
       "source_location": "L19",
       "id": "feed_page_carouselthumbs",
-      "community": 41,
+      "community": 45,
       "norm_label": "carouselthumbs"
     },
     {
@@ -12915,7 +13761,7 @@
       "source_file": "frontend/src/app/feed/page.tsx",
       "source_location": "L28",
       "id": "feed_page_carouselitem",
-      "community": 41,
+      "community": 45,
       "norm_label": "carouselitem"
     },
     {
@@ -12960,7 +13806,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/HashtagFeedClient.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_feed_hashtag_tag_hashtagfeedclient_tsx",
-      "community": 30,
+      "community": 118,
       "norm_label": "hashtagfeedclient.tsx"
     },
     {
@@ -12969,7 +13815,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/HashtagFeedClient.tsx",
       "source_location": "L11",
       "id": "tag_hashtagfeedclient_hashtagfeedclient",
-      "community": 30,
+      "community": 118,
       "norm_label": "hashtagfeedclient()"
     },
     {
@@ -12978,7 +13824,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_feed_hashtag_tag_page_tsx",
-      "community": 30,
+      "community": 118,
       "norm_label": "page.tsx"
     },
     {
@@ -12987,7 +13833,7 @@
       "source_file": "frontend/src/app/feed/hashtag/[tag]/page.tsx",
       "source_location": "L5",
       "id": "tag_page_hashtagfeedpage",
-      "community": 30,
+      "community": 118,
       "norm_label": "hashtagfeedpage()"
     },
     {
@@ -13023,7 +13869,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_iswi_linc_page_tsx",
-      "community": 43,
+      "community": 20,
       "norm_label": "page.tsx"
     },
     {
@@ -13032,7 +13878,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L15",
       "id": "iswi_linc_page_block",
-      "community": 43,
+      "community": 20,
       "norm_label": "block"
     },
     {
@@ -13041,7 +13887,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L25",
       "id": "iswi_linc_page_chainresponse",
-      "community": 43,
+      "community": 20,
       "norm_label": "chainresponse"
     },
     {
@@ -13050,7 +13896,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L33",
       "id": "iswi_linc_page_stats",
-      "community": 43,
+      "community": 20,
       "norm_label": "stats"
     },
     {
@@ -13059,7 +13905,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L39",
       "id": "iswi_linc_page_verifyresult",
-      "community": 43,
+      "community": 20,
       "norm_label": "verifyresult"
     },
     {
@@ -13068,7 +13914,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L46",
       "id": "iswi_linc_page_type_colors",
-      "community": 43,
+      "community": 20,
       "norm_label": "type_colors"
     },
     {
@@ -13077,7 +13923,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L59",
       "id": "iswi_linc_page_type_labels",
-      "community": 43,
+      "community": 20,
       "norm_label": "type_labels"
     },
     {
@@ -13086,7 +13932,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L73",
       "id": "iswi_linc_page_gettargethref",
-      "community": 43,
+      "community": 20,
       "norm_label": "gettargethref()"
     },
     {
@@ -13095,7 +13941,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L85",
       "id": "iswi_linc_page_describeblock",
-      "community": 43,
+      "community": 20,
       "norm_label": "describeblock()"
     },
     {
@@ -13104,7 +13950,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L117",
       "id": "iswi_linc_page_actorid",
-      "community": 43,
+      "community": 20,
       "norm_label": "actorid()"
     },
     {
@@ -13113,7 +13959,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L121",
       "id": "iswi_linc_page_blockrow",
-      "community": 43,
+      "community": 20,
       "norm_label": "blockrow()"
     },
     {
@@ -13122,7 +13968,7 @@
       "source_file": "frontend/src/app/iswi-linc/page.tsx",
       "source_location": "L206",
       "id": "iswi_linc_page_iswilincpage",
-      "community": 43,
+      "community": 20,
       "norm_label": "iswilincpage()"
     },
     {
@@ -13230,7 +14076,7 @@
       "source_file": "frontend/src/app/notifications/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_notifications_page_tsx",
-      "community": 30,
+      "community": 41,
       "norm_label": "page.tsx"
     },
     {
@@ -13239,7 +14085,7 @@
       "source_file": "frontend/src/app/notifications/page.tsx",
       "source_location": "L27",
       "id": "notifications_page_notificationicons",
-      "community": 30,
+      "community": 41,
       "norm_label": "notificationicons"
     },
     {
@@ -13248,7 +14094,7 @@
       "source_file": "frontend/src/app/notifications/page.tsx",
       "source_location": "L42",
       "id": "notifications_page_notificationcolors",
-      "community": 30,
+      "community": 41,
       "norm_label": "notificationcolors"
     },
     {
@@ -13257,7 +14103,7 @@
       "source_file": "frontend/src/app/notifications/page.tsx",
       "source_location": "L57",
       "id": "notifications_page_notificationspage",
-      "community": 30,
+      "community": 41,
       "norm_label": "notificationspage()"
     },
     {
@@ -13266,7 +14112,7 @@
       "source_file": "frontend/src/app/notifications/[id]/NotificationDetailClient.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_notifications_id_notificationdetailclient_tsx",
-      "community": 30,
+      "community": 41,
       "norm_label": "notificationdetailclient.tsx"
     },
     {
@@ -13275,7 +14121,7 @@
       "source_file": "frontend/src/app/notifications/[id]/NotificationDetailClient.tsx",
       "source_location": "L11",
       "id": "id_notificationdetailclient_notificationdetailclient",
-      "community": 30,
+      "community": 41,
       "norm_label": "notificationdetailclient()"
     },
     {
@@ -13284,7 +14130,7 @@
       "source_file": "frontend/src/app/notifications/[id]/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_notifications_id_page_tsx",
-      "community": 30,
+      "community": 41,
       "norm_label": "page.tsx"
     },
     {
@@ -13293,7 +14139,7 @@
       "source_file": "frontend/src/app/notifications/[id]/page.tsx",
       "source_location": "L5",
       "id": "id_page_notificationdetailspage",
-      "community": 30,
+      "community": 41,
       "norm_label": "notificationdetailspage()"
     },
     {
@@ -13419,7 +14265,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_primers_page_tsx",
-      "community": 41,
+      "community": 118,
       "norm_label": "page.tsx"
     },
     {
@@ -13428,7 +14274,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L14",
       "id": "primers_page_categories",
-      "community": 41,
+      "community": 118,
       "norm_label": "categories"
     },
     {
@@ -13437,7 +14283,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L29",
       "id": "primers_page_primerspage",
-      "community": 41,
+      "community": 118,
       "norm_label": "primerspage()"
     },
     {
@@ -13617,7 +14463,7 @@
       "source_file": "frontend/src/app/propositions/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_propositions_page_tsx",
-      "community": 41,
+      "community": 118,
       "norm_label": "page.tsx"
     },
     {
@@ -13626,7 +14472,7 @@
       "source_file": "frontend/src/app/propositions/page.tsx",
       "source_location": "L14",
       "id": "propositions_page_tabtype",
-      "community": 41,
+      "community": 118,
       "norm_label": "tabtype"
     },
     {
@@ -13635,7 +14481,7 @@
       "source_file": "frontend/src/app/propositions/page.tsx",
       "source_location": "L16",
       "id": "propositions_page_propositionspage",
-      "community": 41,
+      "community": 118,
       "norm_label": "propositionspage()"
     },
     {
@@ -13671,7 +14517,7 @@
       "source_file": "frontend/src/app/propositions/[id]/PropositionDetailClient.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_propositions_id_propositiondetailclient_tsx",
-      "community": 0,
+      "community": 41,
       "norm_label": "propositiondetailclient.tsx"
     },
     {
@@ -13680,7 +14526,7 @@
       "source_file": "frontend/src/app/propositions/[id]/PropositionDetailClient.tsx",
       "source_location": "L29",
       "id": "id_propositiondetailclient_propositiondetailclient",
-      "community": 0,
+      "community": 41,
       "norm_label": "propositiondetailclient()"
     },
     {
@@ -13896,7 +14742,7 @@
       "source_file": "frontend/src/app/the-floor/channel/create/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_the_floor_channel_create_page_tsx",
-      "community": 30,
+      "community": 146,
       "norm_label": "page.tsx"
     },
     {
@@ -13905,7 +14751,7 @@
       "source_file": "frontend/src/app/the-floor/channel/create/page.tsx",
       "source_location": "L12",
       "id": "create_page_createchannelpage",
-      "community": 30,
+      "community": 146,
       "norm_label": "createchannelpage()"
     },
     {
@@ -14211,7 +15057,7 @@
       "source_file": "frontend/src/app/transparency/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_transparency_layout_tsx",
-      "community": 201,
+      "community": 220,
       "norm_label": "layout.tsx"
     },
     {
@@ -14220,7 +15066,7 @@
       "source_file": "frontend/src/app/transparency/layout.tsx",
       "source_location": "L4",
       "id": "transparency_layout_metadata",
-      "community": 201,
+      "community": 220,
       "norm_label": "metadata"
     },
     {
@@ -14229,7 +15075,7 @@
       "source_file": "frontend/src/app/transparency/layout.tsx",
       "source_location": "L22",
       "id": "transparency_layout_transparencylayout",
-      "community": 201,
+      "community": 220,
       "norm_label": "transparencylayout()"
     },
     {
@@ -14364,7 +15210,7 @@
       "source_file": "frontend/src/components/android/AndroidBridge.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_android_androidbridge_tsx",
-      "community": 43,
+      "community": 20,
       "norm_label": "androidbridge.tsx"
     },
     {
@@ -14373,7 +15219,7 @@
       "source_file": "frontend/src/components/android/AndroidBridge.tsx",
       "source_location": "L11",
       "id": "android_androidbridge_androidbridge",
-      "community": 43,
+      "community": 20,
       "norm_label": "androidbridge()"
     },
     {
@@ -14553,7 +15399,7 @@
       "source_file": "frontend/src/components/community/CommunityInviteModal.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_community_communityinvitemodal_tsx",
-      "community": 45,
+      "community": 105,
       "norm_label": "communityinvitemodal.tsx"
     },
     {
@@ -14562,7 +15408,7 @@
       "source_file": "frontend/src/components/community/CommunityInviteModal.tsx",
       "source_location": "L10",
       "id": "community_communityinvitemodal_props",
-      "community": 45,
+      "community": 105,
       "norm_label": "props"
     },
     {
@@ -14571,7 +15417,7 @@
       "source_file": "frontend/src/components/community/CommunityInviteModal.tsx",
       "source_location": "L17",
       "id": "community_communityinvitemodal_communityinvitemodal",
-      "community": 45,
+      "community": 105,
       "norm_label": "communityinvitemodal()"
     },
     {
@@ -14607,7 +15453,7 @@
       "source_file": "frontend/src/components/feed/AdPostCard.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_feed_adpostcard_tsx",
-      "community": 30,
+      "community": 118,
       "norm_label": "adpostcard.tsx"
     },
     {
@@ -14616,7 +15462,7 @@
       "source_file": "frontend/src/components/feed/AdPostCard.tsx",
       "source_location": "L13",
       "id": "feed_adpostcard_props",
-      "community": 30,
+      "community": 118,
       "norm_label": "props"
     },
     {
@@ -14625,7 +15471,7 @@
       "source_file": "frontend/src/components/feed/AdPostCard.tsx",
       "source_location": "L17",
       "id": "feed_adpostcard_adpostcard",
-      "community": 41,
+      "community": 118,
       "norm_label": "adpostcard()"
     },
     {
@@ -14652,7 +15498,7 @@
       "source_file": "frontend/src/components/feed/DraftCard.tsx",
       "source_location": "L32",
       "id": "feed_draftcard_draftcard",
-      "community": 41,
+      "community": 118,
       "norm_label": "draftcard()"
     },
     {
@@ -14679,7 +15525,7 @@
       "source_file": "frontend/src/components/feed/FeedItem.tsx",
       "source_location": "L28",
       "id": "feed_feeditem_normalizetype",
-      "community": 41,
+      "community": 118,
       "norm_label": "normalizetype()"
     },
     {
@@ -14688,7 +15534,7 @@
       "source_file": "frontend/src/components/feed/FeedItem.tsx",
       "source_location": "L39",
       "id": "feed_feeditem_feeditem",
-      "community": 41,
+      "community": 118,
       "norm_label": "feeditem()"
     },
     {
@@ -14697,7 +15543,7 @@
       "source_file": "frontend/src/components/feed/index.ts",
       "source_location": "L1",
       "id": "frontend_src_components_feed_index_ts",
-      "community": 41,
+      "community": 118,
       "norm_label": "index.ts"
     },
     {
@@ -14751,7 +15597,7 @@
       "source_file": "frontend/src/components/feed/PostCard.tsx",
       "source_location": "L28",
       "id": "feed_postcard_postcard",
-      "community": 41,
+      "community": 118,
       "norm_label": "postcard()"
     },
     {
@@ -14778,7 +15624,7 @@
       "source_file": "frontend/src/components/feed/PrimerCard.tsx",
       "source_location": "L32",
       "id": "feed_primercard_primercard",
-      "community": 41,
+      "community": 118,
       "norm_label": "primercard()"
     },
     {
@@ -14814,7 +15660,7 @@
       "source_file": "frontend/src/components/feed/PropositionCard.tsx",
       "source_location": "L24",
       "id": "feed_propositioncard_propositioncard",
-      "community": 41,
+      "community": 118,
       "norm_label": "propositioncard()"
     },
     {
@@ -15228,7 +16074,7 @@
       "source_file": "frontend/src/components/presence/PresenceManager.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_presence_presencemanager_tsx",
-      "community": 0,
+      "community": 109,
       "norm_label": "presencemanager.tsx"
     },
     {
@@ -15237,7 +16083,7 @@
       "source_file": "frontend/src/components/presence/PresenceManager.tsx",
       "source_location": "L9",
       "id": "presence_presencemanager_presencemanager",
-      "community": 0,
+      "community": 109,
       "norm_label": "presencemanager()"
     },
     {
@@ -15435,7 +16281,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_share_primershareform_tsx",
-      "community": 45,
+      "community": 105,
       "norm_label": "primershareform.tsx"
     },
     {
@@ -15444,7 +16290,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L13",
       "id": "share_primershareform_visibility",
-      "community": 45,
+      "community": 105,
       "norm_label": "visibility"
     },
     {
@@ -15453,7 +16299,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L15",
       "id": "share_primershareform_mediafile",
-      "community": 45,
+      "community": 105,
       "norm_label": "mediafile"
     },
     {
@@ -15462,7 +16308,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L21",
       "id": "share_primershareform_props",
-      "community": 45,
+      "community": 105,
       "norm_label": "props"
     },
     {
@@ -15471,7 +16317,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L26",
       "id": "share_primershareform_categories",
-      "community": 45,
+      "community": 105,
       "norm_label": "categories"
     },
     {
@@ -15480,7 +16326,7 @@
       "source_file": "frontend/src/components/share/PrimerShareForm.tsx",
       "source_location": "L39",
       "id": "share_primershareform_primershareform",
-      "community": 45,
+      "community": 105,
       "norm_label": "primershareform()"
     },
     {
@@ -15489,7 +16335,7 @@
       "source_file": "frontend/src/components/share/ShareDialog.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_share_sharedialog_tsx",
-      "community": 118,
+      "community": 105,
       "norm_label": "sharedialog.tsx"
     },
     {
@@ -15498,7 +16344,7 @@
       "source_file": "frontend/src/components/share/ShareDialog.tsx",
       "source_location": "L11",
       "id": "share_sharedialog_sharedialogprops",
-      "community": 118,
+      "community": 105,
       "norm_label": "sharedialogprops"
     },
     {
@@ -15507,7 +16353,7 @@
       "source_file": "frontend/src/components/share/ShareDialog.tsx",
       "source_location": "L21",
       "id": "share_sharedialog_sharedialog",
-      "community": 118,
+      "community": 105,
       "norm_label": "sharedialog()"
     },
     {
@@ -15831,7 +16677,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_avatar_tsx",
-      "community": 0,
+      "community": 109,
       "norm_label": "avatar.tsx"
     },
     {
@@ -15840,7 +16686,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L10",
       "id": "ui_avatar_avatarprops",
-      "community": 0,
+      "community": 109,
       "norm_label": "avatarprops"
     },
     {
@@ -15849,7 +16695,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L18",
       "id": "ui_avatar_normalizeavatarsrc",
-      "community": 0,
+      "community": 109,
       "norm_label": "normalizeavatarsrc()"
     },
     {
@@ -15858,7 +16704,7 @@
       "source_file": "frontend/src/components/ui/avatar.tsx",
       "source_location": "L31",
       "id": "ui_avatar_avatar",
-      "community": 0,
+      "community": 109,
       "norm_label": "avatar()"
     },
     {
@@ -18855,7 +19701,7 @@
       "source_file": "frontend/src/components/ui/ThemeToggleInline.tsx",
       "source_location": "L1",
       "id": "frontend_src_components_ui_themetoggleinline_tsx",
-      "community": 41,
+      "community": 20,
       "norm_label": "themetoggleinline.tsx"
     },
     {
@@ -19359,7 +20205,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1",
       "id": "frontend_src_lib_api_ts",
-      "community": 146,
+      "community": 48,
       "norm_label": "api.ts"
     },
     {
@@ -19368,7 +20214,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L6",
       "id": "lib_api_prod_hosts",
-      "community": 146,
+      "community": 48,
       "norm_label": "prod_hosts"
     },
     {
@@ -19377,7 +20223,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L8",
       "id": "lib_api_isprivatehost",
-      "community": 146,
+      "community": 48,
       "norm_label": "isprivatehost()"
     },
     {
@@ -19386,7 +20232,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L22",
       "id": "lib_api_resolveapiurl",
-      "community": 146,
+      "community": 48,
       "norm_label": "resolveapiurl()"
     },
     {
@@ -19395,7 +20241,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L56",
       "id": "lib_api_api_url",
-      "community": 43,
+      "community": 20,
       "norm_label": "api_url"
     },
     {
@@ -19404,7 +20250,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L62",
       "id": "lib_api_apiresponse",
-      "community": 18,
+      "community": 109,
       "norm_label": "apiresponse"
     },
     {
@@ -19413,7 +20259,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L68",
       "id": "lib_api_pagination",
-      "community": 146,
+      "community": 48,
       "norm_label": "pagination"
     },
     {
@@ -19422,7 +20268,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L77",
       "id": "lib_api_paginatedresponse",
-      "community": 146,
+      "community": 48,
       "norm_label": "paginatedresponse"
     },
     {
@@ -19449,7 +20295,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L101",
       "id": "lib_api_gettoken",
-      "community": 43,
+      "community": 20,
       "norm_label": "gettoken()"
     },
     {
@@ -19458,7 +20304,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L106",
       "id": "lib_api_getrefreshtoken",
-      "community": 146,
+      "community": 48,
       "norm_label": "getrefreshtoken()"
     },
     {
@@ -19467,7 +20313,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L111",
       "id": "lib_api_settokens",
-      "community": 43,
+      "community": 146,
       "norm_label": "settokens()"
     },
     {
@@ -19476,7 +20322,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L117",
       "id": "lib_api_cleartokens",
-      "community": 43,
+      "community": 146,
       "norm_label": "cleartokens()"
     },
     {
@@ -19485,7 +20331,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L126",
       "id": "lib_api_safejsonparse",
-      "community": 146,
+      "community": 48,
       "norm_label": "safejsonparse()"
     },
     {
@@ -19494,7 +20340,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L135",
       "id": "lib_api_extracttokens",
-      "community": 146,
+      "community": 48,
       "norm_label": "extracttokens()"
     },
     {
@@ -19503,7 +20349,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L152",
       "id": "lib_api_tostringarray",
-      "community": 146,
+      "community": 48,
       "norm_label": "tostringarray()"
     },
     {
@@ -19512,7 +20358,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L163",
       "id": "lib_api_refreshaccesstoken",
-      "community": 146,
+      "community": 48,
       "norm_label": "refreshaccesstoken()"
     },
     {
@@ -19521,7 +20367,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L197",
       "id": "lib_api_fetchapi",
-      "community": 146,
+      "community": 48,
       "norm_label": "fetchapi()"
     },
     {
@@ -19548,7 +20394,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L300",
       "id": "lib_api_reportrequest",
-      "community": 146,
+      "community": 48,
       "norm_label": "reportrequest"
     },
     {
@@ -19620,7 +20466,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L444",
       "id": "lib_api_primerstatus",
-      "community": 146,
+      "community": 48,
       "norm_label": "primerstatus"
     },
     {
@@ -19638,7 +20484,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L483",
       "id": "lib_api_propositionstatus",
-      "community": 146,
+      "community": 48,
       "norm_label": "propositionstatus"
     },
     {
@@ -19656,7 +20502,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L527",
       "id": "lib_api_propositiondetail",
-      "community": 146,
+      "community": 48,
       "norm_label": "propositiondetail"
     },
     {
@@ -19665,7 +20511,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L539",
       "id": "lib_api_notification",
-      "community": 30,
+      "community": 41,
       "norm_label": "notification"
     },
     {
@@ -19719,7 +20565,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L613",
       "id": "lib_api_callpreflight",
-      "community": 146,
+      "community": 48,
       "norm_label": "callpreflight"
     },
     {
@@ -19737,7 +20583,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L642",
       "id": "lib_api_authpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "authpayload"
     },
     {
@@ -19746,7 +20592,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L648",
       "id": "lib_api_registerpendingpayload",
-      "community": 43,
+      "community": 146,
       "norm_label": "registerpendingpayload"
     },
     {
@@ -19755,7 +20601,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L654",
       "id": "lib_api_resendverificationpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "resendverificationpayload"
     },
     {
@@ -19764,7 +20610,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L660",
       "id": "lib_api_refreshpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "refreshpayload"
     },
     {
@@ -19863,7 +20709,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1065",
       "id": "lib_api_memos",
-      "community": 45,
+      "community": 105,
       "norm_label": "memos"
     },
     {
@@ -19872,7 +20718,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1253",
       "id": "lib_api_createchannelpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "createchannelpayload"
     },
     {
@@ -19881,7 +20727,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1259",
       "id": "lib_api_createvideopayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "createvideopayload"
     },
     {
@@ -19926,7 +20772,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1521",
       "id": "lib_api_createprimerpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "createprimerpayload"
     },
     {
@@ -19935,7 +20781,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1534",
       "id": "lib_api_primers",
-      "community": 41,
+      "community": 118,
       "norm_label": "primers"
     },
     {
@@ -19944,7 +20790,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1623",
       "id": "lib_api_createdraftpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "createdraftpayload"
     },
     {
@@ -19962,7 +20808,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1719",
       "id": "lib_api_createpostpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "createpostpayload"
     },
     {
@@ -19971,7 +20817,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1728",
       "id": "lib_api_posts",
-      "community": 118,
+      "community": 105,
       "norm_label": "posts"
     },
     {
@@ -19980,7 +20826,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1839",
       "id": "lib_api_createadpostpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "createadpostpayload"
     },
     {
@@ -19998,7 +20844,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1913",
       "id": "lib_api_createpropositionpayload",
-      "community": 146,
+      "community": 48,
       "norm_label": "createpropositionpayload"
     },
     {
@@ -20007,7 +20853,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1926",
       "id": "lib_api_voteoption",
-      "community": 0,
+      "community": 41,
       "norm_label": "voteoption"
     },
     {
@@ -20016,7 +20862,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1933",
       "id": "lib_api_propositionuservote",
-      "community": 146,
+      "community": 48,
       "norm_label": "propositionuservote"
     },
     {
@@ -20025,7 +20871,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L1938",
       "id": "lib_api_normalizevoteresult",
-      "community": 146,
+      "community": 48,
       "norm_label": "normalizevoteresult()"
     },
     {
@@ -20043,7 +20889,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2058",
       "id": "lib_api_rawfeeditem",
-      "community": 146,
+      "community": 48,
       "norm_label": "rawfeeditem"
     },
     {
@@ -20070,7 +20916,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2102",
       "id": "lib_api_normalizefeedtype",
-      "community": 146,
+      "community": 48,
       "norm_label": "normalizefeedtype()"
     },
     {
@@ -20079,7 +20925,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2113",
       "id": "lib_api_normalizefeeditem",
-      "community": 146,
+      "community": 48,
       "norm_label": "normalizefeeditem()"
     },
     {
@@ -20088,7 +20934,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2222",
       "id": "lib_api_normalizefeedresponse",
-      "community": 146,
+      "community": 48,
       "norm_label": "normalizefeedresponse()"
     },
     {
@@ -20097,7 +20943,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2235",
       "id": "lib_api_normalizetrendinghashtags",
-      "community": 146,
+      "community": 48,
       "norm_label": "normalizetrendinghashtags()"
     },
     {
@@ -20106,7 +20952,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2253",
       "id": "lib_api_infinitefeedresponse",
-      "community": 146,
+      "community": 48,
       "norm_label": "infinitefeedresponse"
     },
     {
@@ -20115,7 +20961,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2259",
       "id": "lib_api_feed",
-      "community": 41,
+      "community": 118,
       "norm_label": "feed"
     },
     {
@@ -20124,7 +20970,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2312",
       "id": "lib_api_searchtype",
-      "community": 146,
+      "community": 48,
       "norm_label": "searchtype"
     },
     {
@@ -20133,7 +20979,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2314",
       "id": "lib_api_searchresults",
-      "community": 146,
+      "community": 48,
       "norm_label": "searchresults"
     },
     {
@@ -20151,7 +20997,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2352",
       "id": "lib_api_notificationtype",
-      "community": 146,
+      "community": 48,
       "norm_label": "notificationtype"
     },
     {
@@ -20160,7 +21006,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2363",
       "id": "lib_api_normalizepaginated",
-      "community": 146,
+      "community": 48,
       "norm_label": "normalizepaginated()"
     },
     {
@@ -20169,7 +21015,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2426",
       "id": "lib_api_notifications",
-      "community": 30,
+      "community": 41,
       "norm_label": "notifications"
     },
     {
@@ -20313,7 +21159,7 @@
       "source_file": "frontend/src/lib/flags.ts",
       "source_location": "L1",
       "id": "frontend_src_lib_flags_ts",
-      "community": 18,
+      "community": 30,
       "norm_label": "flags.ts"
     },
     {
@@ -20430,7 +21276,7 @@
       "source_file": "frontend/src/lib/notificationEvents.ts",
       "source_location": "L1",
       "id": "frontend_src_lib_notificationevents_ts",
-      "community": 30,
+      "community": 41,
       "norm_label": "notificationevents.ts"
     },
     {
@@ -20439,7 +21285,7 @@
       "source_file": "frontend/src/lib/notificationEvents.ts",
       "source_location": "L3",
       "id": "lib_notificationevents_notificationcountdetail",
-      "community": 20,
+      "community": 41,
       "norm_label": "notificationcountdetail"
     },
     {
@@ -20448,7 +21294,7 @@
       "source_file": "frontend/src/lib/notificationEvents.ts",
       "source_location": "L8",
       "id": "lib_notificationevents_emitnotificationcountchange",
-      "community": 30,
+      "community": 41,
       "norm_label": "emitnotificationcountchange()"
     },
     {
@@ -20601,7 +21447,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L1",
       "id": "frontend_src_lib_toast_ts",
-      "community": 118,
+      "community": 105,
       "norm_label": "toast.ts"
     },
     {
@@ -20610,7 +21456,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L1",
       "id": "lib_toast_toast",
-      "community": 118,
+      "community": 105,
       "norm_label": "toast"
     },
     {
@@ -20619,7 +21465,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L7",
       "id": "lib_toast_toastlistener",
-      "community": 118,
+      "community": 105,
       "norm_label": "toastlistener"
     },
     {
@@ -20628,7 +21474,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L9",
       "id": "lib_toast_listeners",
-      "community": 118,
+      "community": 105,
       "norm_label": "listeners"
     },
     {
@@ -20637,7 +21483,7 @@
       "source_file": "frontend/src/lib/toast.ts",
       "source_location": "L11",
       "id": "lib_toast_showtoast",
-      "community": 118,
+      "community": 105,
       "norm_label": "showtoast()"
     },
     {
@@ -20790,7 +21636,7 @@
       "source_file": "frontend/src/store/associates.ts",
       "source_location": "L1",
       "id": "frontend_src_store_associates_ts",
-      "community": 0,
+      "community": 109,
       "norm_label": "associates.ts"
     },
     {
@@ -20799,7 +21645,7 @@
       "source_file": "frontend/src/store/associates.ts",
       "source_location": "L6",
       "id": "store_associates_associatesstate",
-      "community": 0,
+      "community": 109,
       "norm_label": "associatesstate"
     },
     {
@@ -20808,7 +21654,7 @@
       "source_file": "frontend/src/store/associates.ts",
       "source_location": "L14",
       "id": "store_associates_useassociatesstore",
-      "community": 0,
+      "community": 109,
       "norm_label": "useassociatesstore"
     },
     {
@@ -20817,7 +21663,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L1",
       "id": "frontend_src_store_auth_ts",
-      "community": 43,
+      "community": 146,
       "norm_label": "auth.ts"
     },
     {
@@ -20835,7 +21681,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L24",
       "id": "store_auth_authstate",
-      "community": 43,
+      "community": 146,
       "norm_label": "authstate"
     },
     {
@@ -20844,7 +21690,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L42",
       "id": "store_auth_storeuser",
-      "community": 43,
+      "community": 146,
       "norm_label": "storeuser()"
     },
     {
@@ -20862,7 +21708,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L1",
       "id": "frontend_src_store_presence_ts",
-      "community": 0,
+      "community": 109,
       "norm_label": "presence.ts"
     },
     {
@@ -20871,7 +21717,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L6",
       "id": "store_presence_syncstate",
-      "community": 0,
+      "community": 109,
       "norm_label": "syncstate"
     },
     {
@@ -20880,7 +21726,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L8",
       "id": "store_presence_presencestate",
-      "community": 0,
+      "community": 109,
       "norm_label": "presencestate"
     },
     {
@@ -20889,7 +21735,7 @@
       "source_file": "frontend/src/store/presence.ts",
       "source_location": "L17",
       "id": "store_presence_usepresencestore",
-      "community": 0,
+      "community": 109,
       "norm_label": "usepresencestore"
     },
     {
@@ -21392,7 +22238,7 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/CallState.java",
       "source_location": "L18",
       "id": "testconnection",
-      "community": 83,
+      "community": 76,
       "norm_label": "testconnection"
     },
     {
@@ -21401,7 +22247,7 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/CallState.java",
       "source_location": "L22",
       "id": "telecomtest_callstate_callstate_setcurrentconnection",
-      "community": 83,
+      "community": 76,
       "norm_label": ".setcurrentconnection()"
     },
     {
@@ -25464,9 +26310,9 @@
       "source_file": "backend/package.json",
       "source_location": "L34",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_package_dependencies",
-      "target": "backend_package_dependencies_google_auth_library",
-      "confidence_score": 1.0
+      "target": "backend_package_dependencies_google_auth_library"
     },
     {
       "relation": "contains",
@@ -34270,6 +35116,17 @@
       "target": "routes_nodes_routes_isprivateip"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend/src/routes/nodes.routes.ts",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "routes_nodes_routes_geolocateip",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -34512,6 +35369,17 @@
       "confidence_score": 1.0,
       "source": "routes_presence_routes_geolocateip",
       "target": "routes_presence_routes_isprivateip"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend/src/routes/presence.routes.ts",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "routes_presence_routes_geolocateip",
+      "target": "public_workbox_be70015f_v_fetch"
     },
     {
       "relation": "imports_from",
@@ -35821,6 +36689,17 @@
       "confidence_score": 1.0,
       "source": "services_blockchain_service_record",
       "target": "services_blockchain_service_getchainurl"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend/src/services/blockchain.service.ts",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "services_blockchain_service_record",
+      "target": "public_workbox_be70015f_v_fetch"
     },
     {
       "relation": "imports",
@@ -39237,6 +40116,17 @@
     {
       "relation": "calls",
       "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend/src/services/matrixAuth.service.ts",
+      "source_location": "L106",
+      "weight": 1.0,
+      "source": "services_matrixauth_service_matrixfetch",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend/src/services/matrixAuth.service.ts",
       "source_location": "L140",
@@ -39742,6 +40632,17 @@
       "confidence_score": 1.0,
       "source": "services_matrixcall_service_joinmatrixroom",
       "target": "services_matrixcall_service_matrixfetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend/src/services/matrixCall.service.ts",
+      "source_location": "L163",
+      "weight": 1.0,
+      "source": "services_matrixcall_service_matrixfetch",
+      "target": "public_workbox_be70015f_v_fetch"
     },
     {
       "relation": "calls",
@@ -45164,9 +46065,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L108",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_src_services_zkid_service_ts",
-      "target": "services_zkid_service_getplayintegrityauthoptions",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_getplayintegrityauthoptions"
     },
     {
       "relation": "contains",
@@ -45214,9 +46115,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L56",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_src_services_zkid_service_ts",
-      "target": "services_zkid_service_playintegritytokenpayload",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_playintegritytokenpayload"
     },
     {
       "relation": "contains",
@@ -45224,9 +46125,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L76",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_src_services_zkid_service_ts",
-      "target": "services_zkid_service_playintegrityverification",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_playintegrityverification"
     },
     {
       "relation": "contains",
@@ -45452,9 +46353,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L141",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_zkid_service_zkidservice_getstatus",
-      "target": "services_zkid_service_getplayintegrityauthoptions",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_getplayintegrityauthoptions"
     },
     {
       "relation": "calls",
@@ -45463,9 +46364,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L208",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_zkid_service_zkidservice_verifyplayintegrityattestation",
-      "target": "services_zkid_service_getplayintegrityauthoptions",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_getplayintegrityauthoptions"
     },
     {
       "relation": "method",
@@ -45573,9 +46474,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L189",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_zkid_service_zkidservice",
-      "target": "services_zkid_service_zkidservice_verifyplayintegrityattestation",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_zkidservice_verifyplayintegrityattestation"
     },
     {
       "relation": "method",
@@ -45594,9 +46495,9 @@
       "source_file": "backend/src/services/zkid.service.ts",
       "source_location": "L148",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "services_zkid_service_zkidservice_recorddevicecheck",
-      "target": "services_zkid_service_zkidservice_verifyplayintegrityattestation",
-      "confidence_score": 1.0
+      "target": "services_zkid_service_zkidservice_verifyplayintegrityattestation"
     },
     {
       "relation": "calls",
@@ -47429,6 +48330,17 @@
       "target": "index_page_shorthash"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "chain-explorer/app/proof/[index]/page.tsx",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "index_page_proofpage",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "frontend/.eslintrc.json",
@@ -48768,9 +49680,9 @@
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
       "source_location": "L4",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "frontend_android_app_src_main_java_co_za_iswi_app_iswizkidplugin_java",
-      "target": "packagemanager",
-      "confidence_score": 1.0
+      "target": "packagemanager"
     },
     {
       "relation": "imports",
@@ -48831,9 +49743,9 @@
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
       "source_location": "L52",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin",
-      "target": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation",
-      "confidence_score": 1.0
+      "target": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation"
     },
     {
       "relation": "method",
@@ -48861,9 +49773,9 @@
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
       "source_location": "L129",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin",
-      "target": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable",
-      "confidence_score": 1.0
+      "target": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable"
     },
     {
       "relation": "inherits",
@@ -48915,9 +49827,9 @@
       "source_file": "frontend/android/app/src/main/java/co/za/iswi/app/IswiZkidPlugin.java",
       "source_location": "L30",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin_getcapabilitystatus",
-      "target": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable",
-      "confidence_score": 1.0
+      "target": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable"
     },
     {
       "relation": "references",
@@ -48948,9 +49860,9 @@
       "source_location": "L52",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation",
-      "target": "plugincall",
-      "confidence_score": 1.0
+      "target": "plugincall"
     },
     {
       "relation": "references",
@@ -48959,9 +49871,9 @@
       "source_location": "L52",
       "weight": 1.0,
       "context": "attribute",
+      "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin_getplayintegrityattestation",
-      "target": "pluginmethod",
-      "confidence_score": 1.0
+      "target": "pluginmethod"
     },
     {
       "relation": "references",
@@ -49003,9 +49915,9 @@
       "source_location": "L129",
       "weight": 1.0,
       "context": "parameter_type",
+      "confidence_score": 1.0,
       "source": "app_iswizkidplugin_iswizkidplugin_isplayintegrityavailable",
-      "target": "packagemanager",
-      "confidence_score": 1.0
+      "target": "packagemanager"
     },
     {
       "relation": "imports",
@@ -49014,9 +49926,9 @@
       "source_file": "telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/MainActivity.java",
       "source_location": "L6",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "telecom_test_android_app_src_main_java_co_za_iswi_telecomtest_mainactivity_java",
-      "target": "packagemanager",
-      "confidence_score": 1.0
+      "target": "packagemanager"
     },
     {
       "relation": "references",
@@ -49709,6 +50621,2244 @@
       "confidence_score": 1.0,
       "source": "frontend_public_manifest_json",
       "target": "public_manifest_theme_color"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_a",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_b",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_d",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_deletecacheandmetadata",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_f",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_g",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_h",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_i",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_it",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_j",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_k",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_p",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_q",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_r",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_rt",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_s",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_st",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_t",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_tt",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_u",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_v",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_y",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "frontend_public_workbox_be70015f_js",
+      "target": "public_workbox_be70015f_z",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_q",
+      "target": "public_workbox_be70015f_s",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_s",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_s",
+      "target": "public_workbox_be70015f_s_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetch",
+      "target": "public_workbox_be70015f_s",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_runcallbacks",
+      "target": "public_workbox_be70015f_s",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_r",
+      "target": "public_workbox_be70015f_r_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_r",
+      "target": "public_workbox_be70015f_r_setcatchhandler",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cachematch",
+      "target": "public_workbox_be70015f_r"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_r"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetch",
+      "target": "public_workbox_be70015f_r"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_getcachekey",
+      "target": "public_workbox_be70015f_r"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_r_constructor",
+      "target": "public_workbox_be70015f_f_n"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_r_setcatchhandler",
+      "target": "public_workbox_be70015f_f_n"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_q",
+      "target": "public_workbox_be70015f_i",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_i",
+      "target": "public_workbox_be70015f_i_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_addcachelistener",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_addfetchlistener",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_findmatchingroute",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_handlerequest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_registerroute",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_routes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_setcatchhandler",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_setdefaulthandler",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a",
+      "target": "public_workbox_be70015f_a_unregisterroute",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_handlerequest",
+      "target": "public_workbox_be70015f_a_findmatchingroute",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_handlerequest",
+      "target": "public_workbox_be70015f_b_handle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_handlerequest",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_findmatchingroute",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_setdefaulthandler",
+      "target": "public_workbox_be70015f_f_n"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_setcatchhandler",
+      "target": "public_workbox_be70015f_f_n"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_registerroute",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_h",
+      "target": "public_workbox_be70015f_a_registerroute",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_a_unregisterroute",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_h",
+      "target": "public_workbox_be70015f_f_c"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_h",
+      "target": "public_workbox_be70015f_h_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_h",
+      "target": "public_workbox_be70015f_h_isresponsecacheable",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_p",
+      "target": "public_workbox_be70015f_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_p",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_y",
+      "target": "public_workbox_be70015f_st",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_y",
+      "target": "public_workbox_be70015f_y_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_g",
+      "target": "public_workbox_be70015f_v_waituntil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_activate",
+      "target": "public_workbox_be70015f_g"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_install",
+      "target": "public_workbox_be70015f_g"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_u",
+      "target": "public_workbox_be70015f_g",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_g",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_cachematch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_cacheput",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_destroy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_donewaiting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_fetch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_fetchandcacheput",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_getcachekey",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_hascallback",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_runcallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_v",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v",
+      "target": "public_workbox_be70015f_v_waituntil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_constructor",
+      "target": "public_workbox_be70015f_v_waituntil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/app/sitemap.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "app_sitemap_fetchjson",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/app/posts/[id]/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "frontend_src_app_posts_id_page_tsx_id_page_generatemetadata",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/app/propositions/[id]/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "frontend_src_app_propositions_id_page_tsx_id_page_generatemetadata",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/app/posts/[id]/page.tsx",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "id_page_postdetailpage",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/app/propositions/[id]/page.tsx",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "id_page_propositiondetailpage",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/lib/api.ts",
+      "source_location": "L214",
+      "weight": 1.0,
+      "source": "lib_api_fetchapi",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/lib/offlineQueue.ts",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "lib_offlinequeue_flushqueue",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "lib_zkid_fetchzkidstatus",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/lib/zkid.ts",
+      "source_location": "L79",
+      "weight": 1.0,
+      "source": "lib_zkid_reportzkiddevicecheck",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_u",
+      "target": "public_workbox_be70015f_v_fetch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetch",
+      "target": "public_workbox_be70015f_t"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetch",
+      "target": "public_workbox_be70015f_v_hascallback",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetch",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetch",
+      "target": "public_workbox_be70015f_v_runcallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetchandcacheput",
+      "target": "public_workbox_be70015f_v_fetch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_a",
+      "target": "public_workbox_be70015f_v_fetch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_f",
+      "target": "public_workbox_be70015f_v_fetch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/store/auth.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "store_auth_uploadpendingavatar",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/src/app/profile/[username]/page.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "username_page_generatemetadata",
+      "target": "public_workbox_be70015f_v_fetch"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_it",
+      "target": "public_workbox_be70015f_v_fetchandcacheput",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_u",
+      "target": "public_workbox_be70015f_v_fetchandcacheput",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetchandcacheput",
+      "target": "public_workbox_be70015f_v_cacheput",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_fetchandcacheput",
+      "target": "public_workbox_be70015f_v_waituntil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_it",
+      "target": "public_workbox_be70015f_v_cachematch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_u",
+      "target": "public_workbox_be70015f_v_cachematch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cachematch",
+      "target": "public_workbox_be70015f_t"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cachematch",
+      "target": "public_workbox_be70015f_v_getcachekey",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cachematch",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_u",
+      "target": "public_workbox_be70015f_v_cachematch",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_t"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_v_getcachekey",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_v_hascallback",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_cacheput",
+      "target": "public_workbox_be70015f_v_v",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_a",
+      "target": "public_workbox_be70015f_v_cacheput",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_f",
+      "target": "public_workbox_be70015f_v_cacheput",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_getcachekey",
+      "target": "public_workbox_be70015f_t"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_getcachekey",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_d",
+      "target": "public_workbox_be70015f_v_runcallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_q",
+      "target": "public_workbox_be70015f_v_runcallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_runcallbacks",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_q",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_iteratecallbacks",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_v",
+      "target": "public_workbox_be70015f_v_iteratecallbacks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_u",
+      "target": "public_workbox_be70015f_v_waituntil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_d",
+      "target": "public_workbox_be70015f_v_donewaiting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_d",
+      "target": "public_workbox_be70015f_v_destroy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_v_v",
+      "target": "public_workbox_be70015f_t"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b",
+      "target": "public_workbox_be70015f_b_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b",
+      "target": "public_workbox_be70015f_b_d",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b",
+      "target": "public_workbox_be70015f_b_handle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b",
+      "target": "public_workbox_be70015f_b_handleall",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b",
+      "target": "public_workbox_be70015f_b_q",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b",
+      "target": "public_workbox_be70015f_k",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_t",
+      "target": "public_workbox_be70015f_b"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_handle",
+      "target": "public_workbox_be70015f_b_handleall",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_handleall",
+      "target": "public_workbox_be70015f_d",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_handleall",
+      "target": "public_workbox_be70015f_q",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_b_q",
+      "target": "public_workbox_be70015f_u",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_expireentries",
+      "target": "public_workbox_be70015f_q",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_q",
+      "target": "public_workbox_be70015f_q_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_gettimestamp",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_get",
+      "target": "public_workbox_be70015f_t",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_k",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_st",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_addtocachelist",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_getcachekeyforurl",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_getintegrityforcachekey",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z",
+      "target": "public_workbox_be70015f_get",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_k",
+      "target": "public_workbox_be70015f_t",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_c",
+      "target": "public_workbox_be70015f_t",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_getdb",
+      "target": "public_workbox_be70015f_t",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_c",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_expireentries",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_getdb",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_gettimestamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_l",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_n",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f",
+      "target": "public_workbox_be70015f_f_settimestamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_c",
+      "target": "public_workbox_be70015f_f_l",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_settimestamp",
+      "target": "public_workbox_be70015f_f_getdb",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_settimestamp",
+      "target": "public_workbox_be70015f_f_n",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_settimestamp",
+      "target": "public_workbox_be70015f_z_a",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_updatetimestamp",
+      "target": "public_workbox_be70015f_f_settimestamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_gettimestamp",
+      "target": "public_workbox_be70015f_f_getdb",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_gettimestamp",
+      "target": "public_workbox_be70015f_f_n",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_isurlexpired",
+      "target": "public_workbox_be70015f_f_gettimestamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_expireentries",
+      "target": "public_workbox_be70015f_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_expireentries",
+      "target": "public_workbox_be70015f_f_getdb",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_f_n",
+      "target": "public_workbox_be70015f_z_a",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f",
+      "target": "public_workbox_be70015f_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f",
+      "target": "public_workbox_be70015f_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f",
+      "target": "public_workbox_be70015f_expireentries",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f",
+      "target": "public_workbox_be70015f_isurlexpired",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f",
+      "target": "public_workbox_be70015f_updatetimestamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_a",
+      "target": "public_workbox_be70015f",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_f",
+      "target": "public_workbox_be70015f",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_delete",
+      "target": "public_workbox_be70015f_expireentries",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_deletecacheandmetadata",
+      "target": "public_workbox_be70015f_delete",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_j",
+      "target": "public_workbox_be70015f_j_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z",
+      "target": "public_workbox_be70015f_z",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z",
+      "target": "public_workbox_be70015f_z_a",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z",
+      "target": "public_workbox_be70015f_z_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z",
+      "target": "public_workbox_be70015f_z_f",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z",
+      "target": "public_workbox_be70015f_z_u",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_u",
+      "target": "public_workbox_be70015f_z_a",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_z_u",
+      "target": "public_workbox_be70015f_z_f",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_activate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_addtocachelist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_createhandlerboundtourl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_getcachedurls",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_getcachekeyforurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_getintegrityforcachekey",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_geturlstocachekeys",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_install",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_matchprecache",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_precache",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt",
+      "target": "public_workbox_be70015f_tt_strategy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_precache",
+      "target": "public_workbox_be70015f_tt_addtocachelist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_createhandlerboundtourl",
+      "target": "public_workbox_be70015f_tt_getcachekeyforurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_tt_matchprecache",
+      "target": "public_workbox_be70015f_tt_getcachekeyforurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_st",
+      "target": "public_workbox_be70015f_st_constructor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_u",
+      "target": "public_workbox_be70015f_it",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/public/workbox-be70015f.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "public_workbox_be70015f_u",
+      "target": "public_workbox_be70015f_rt",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -74468,9 +77618,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L142",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "frontend_src_lib_zkid_ts",
-      "target": "lib_zkid_createnonce",
-      "confidence_score": 1.0
+      "target": "lib_zkid_createnonce"
     },
     {
       "relation": "contains",
@@ -74488,9 +77638,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L135",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "frontend_src_lib_zkid_ts",
-      "target": "lib_zkid_getnativebridge",
-      "confidence_score": 1.0
+      "target": "lib_zkid_getnativebridge"
     },
     {
       "relation": "contains",
@@ -74498,9 +77648,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L104",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "frontend_src_lib_zkid_ts",
-      "target": "lib_zkid_getplayintegrityattestation",
-      "confidence_score": 1.0
+      "target": "lib_zkid_getplayintegrityattestation"
     },
     {
       "relation": "contains",
@@ -74589,9 +77739,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L46",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "lib_zkid_getzkidcapabilitystatus",
-      "target": "lib_zkid_getnativebridge",
-      "confidence_score": 1.0
+      "target": "lib_zkid_getnativebridge"
     },
     {
       "relation": "calls",
@@ -74600,9 +77750,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L78",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "lib_zkid_reportzkiddevicecheck",
-      "target": "lib_zkid_getplayintegrityattestation",
-      "confidence_score": 1.0
+      "target": "lib_zkid_getplayintegrityattestation"
     },
     {
       "relation": "calls",
@@ -74611,9 +77761,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L118",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "lib_zkid_getplayintegrityattestation",
-      "target": "lib_zkid_createnonce",
-      "confidence_score": 1.0
+      "target": "lib_zkid_createnonce"
     },
     {
       "relation": "calls",
@@ -74622,9 +77772,9 @@
       "source_file": "frontend/src/lib/zkid.ts",
       "source_location": "L115",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "lib_zkid_getplayintegrityattestation",
-      "target": "lib_zkid_getnativebridge",
-      "confidence_score": 1.0
+      "target": "lib_zkid_getnativebridge"
     },
     {
       "relation": "contains",
@@ -79684,5 +82834,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "0de0998a309c83ac98085538ccc068eb6a439715"
+  "built_at_commit": "0e10f2b29b3318fee03238eaa270488db1bad363"
 }
