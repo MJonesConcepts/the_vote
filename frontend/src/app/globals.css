@@ -139,10 +139,10 @@
 
   body {
     @apply text-foreground antialiased;
-    /* Gradient background from pink to teal to white */
-    background: linear-gradient(to bottom left, 
-      hsl(330 30% 95%), 
-      hsl(180 40% 85%), 
+    /* Gradient background from white to light green to white */
+    background: linear-gradient(to bottom left,
+      hsl(0 0% 100%),
+      #DBFFE7,
       hsl(0 0% 100%)
     );
     background-attachment: fixed;
