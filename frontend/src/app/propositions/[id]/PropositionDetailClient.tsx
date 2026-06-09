@@ -359,16 +359,20 @@ export default function PropositionDetailClient() {
                   className={clsx(
                     'w-full text-left px-4 py-3 rounded-xl border transition-all',
                     isSelected
-                      ? 'border-primary bg-primary/5'
+                      ? 'border-[#F2AF0D] bg-[#F2AF0D]/10'
                       : 'border-border hover:bg-muted/40'
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      {isSelected && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                      <span className="font-medium text-foreground">{option.text}</span>
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-[#F2AF0D]" />}
+                      <span className={clsx('font-medium', isSelected ? 'text-[#F2AF0D]' : 'text-foreground')}>
+                        {option.text}
+                      </span>
                     </div>
-                    <span className="text-sm text-muted-foreground">{option.voteCount ?? 0}</span>
+                    <span className={clsx('text-sm', isSelected ? 'text-[#F2AF0D]' : 'text-muted-foreground')}>
+                      {option.voteCount ?? 0}
+                    </span>
                   </div>
                 </button>
               );

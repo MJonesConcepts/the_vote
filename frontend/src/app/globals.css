@@ -275,6 +275,16 @@
     @apply bg-accent/20 text-accent;
   }
 
+  .badge-proposition {
+    color: #F2AF0D;
+    background-color: rgb(242 175 13 / 0.12);
+    border: 1px solid rgb(242 175 13 / 0.35);
+  }
+
+  .text-proposition {
+    color: #F2AF0D;
+  }
+
   .badge-muted {
     @apply bg-muted text-muted-foreground;
   }

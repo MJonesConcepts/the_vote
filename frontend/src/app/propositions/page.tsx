@@ -141,7 +141,7 @@ export default function PropositionsPage() {
                 <img src="/nav/props_a.png" alt="" className="w-9 text-primary" />
               </div>
               <div>
-                <h1 className="text-2xl font-display font-bold text-accent">Propositions</h1>
+                <h1 className="text-2xl font-display font-bold text-[#F2AF0D]">Propositions</h1>
               </div>
             </div>
 
@@ -165,7 +165,7 @@ export default function PropositionsPage() {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
               activeTab === 'active'
-                ? 'bg-primary text-white'
+                ? 'bg-[#F2AF0D] text-white'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -178,7 +178,7 @@ export default function PropositionsPage() {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
               activeTab === 'results'
-                ? 'bg-primary text-white'
+                ? 'bg-[#F2AF0D] text-white'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

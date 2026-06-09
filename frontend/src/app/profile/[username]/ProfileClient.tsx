@@ -773,7 +773,7 @@ export default function ProfilePage() {
             className={clsx(
               'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all',
               activeTab === 'propositions'
-                ? 'bg-muted text-foreground'
+                ? 'bg-muted text-[#F2AF0D]'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

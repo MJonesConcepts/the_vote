@@ -763,7 +763,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             })()}
           </div>
 
-          <div className="mt-2 text-xs text-muted-foreground">
+          <div className={clsx('mt-2 text-xs', repostType === 'proposition' ? 'text-[#F2AF0D]' : 'text-muted-foreground')}>
             {repostType === 'post'
               ? 'Original Post'
               : repostType === 'primer'

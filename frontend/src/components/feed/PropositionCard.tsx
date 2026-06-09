@@ -440,7 +440,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
         <div className="flex items-center gap-2">
           {isActive ? (
-            <span className="badge bg-primary/10 text-primary border border-primary/30 flex items-center gap-1">
+            <span className="badge badge-proposition flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {timeLeftLabel}
             </span>
@@ -454,7 +454,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       </div>
 
       <Link href={`/propositions/${localProp.id}`}>
-        <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-primary transition-colors">
+        <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-[#F2AF0D] transition-colors">
           {localProp.title}
         </h3>
         {!compact && (
@@ -518,7 +518,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           {localProp.propositionCode && (
             <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
               <span
-                className="w-[90%] text-center text-primary font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
+                className="w-[90%] text-center text-[#F2AF0D] font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
                 style={{ fontSize: 'clamp(2rem, 6vw, 6rem)', lineHeight: '1.1' }}
               >
                 {localProp.propositionCode}
@@ -542,7 +542,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
                 'w-full relative overflow-hidden rounded-xl transition-all duration-300',
                 'border-2',
                 isSelected
-                  ? 'border-primary bg-primary/10'
+                  ? 'border-[#F2AF0D] bg-[#F2AF0D]/10'
                   : 'border-border hover:border-border/80 bg-muted/30',
                 !hasVoted && isActive && isAuthenticated && 'hover:bg-muted/50 cursor-pointer',
                 (hasVoted || !isActive || !isAuthenticated) && 'cursor-default'
@@ -560,8 +560,8 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
               <div className="relative flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
-                  {isSelected && <CheckCircle2 className="w-5 h-5 text-primary" />}
-                  <span className={clsx('font-medium', isSelected ? 'text-primary' : 'text-foreground')}>
+                  {isSelected && <CheckCircle2 className="w-5 h-5 text-[#F2AF0D]" />}
+                  <span className={clsx('font-medium', isSelected ? 'text-[#F2AF0D]' : 'text-foreground')}>
                     {option.text}
                   </span>
                 </div>
@@ -571,7 +571,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
                     <span className="text-sm text-muted-foreground">
                       {option.voteCount} vote{option.voteCount !== 1 ? 's' : ''}
                     </span>
-                    <span className={clsx('font-semibold', isSelected ? 'text-primary' : 'text-foreground')}>
+                    <span className={clsx('font-semibold', isSelected ? 'text-[#F2AF0D]' : 'text-foreground')}>
                       {(option.percentage ?? 0).toFixed(1)}%
                     </span>
                   </div>
@@ -655,10 +655,10 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         </div>
 
         {!hasVoted && isActive && isAuthenticated && (
-          <span className="text-sm text-primary">Click an option to vote</span>
+          <span className="text-sm text-[#F2AF0D]">Click an option to vote</span>
         )}
         {hasVoted && (
-          <span className="text-sm text-primary flex items-center gap-1">
+          <span className="text-sm text-[#F2AF0D] flex items-center gap-1">
             <CheckCircle2 className="w-4 h-4" />
             Voted
           </span>
