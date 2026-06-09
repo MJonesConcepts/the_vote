@@ -2412,7 +2412,7 @@ export default function MemosPage() {
                 {/* ── Mobile top bar ── */}
                 <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-[hsl(165,25%,18%)] shrink-0">
                   <div className="flex items-center gap-2">
-                    <img src="/icons/iscp_icon_a.png" alt="" className="w-6 h-6 rounded" />
+                    <img src="/share/iswi-linc_icon.png" alt="" className="w-6 h-6 rounded" />
                     <div>
                       <p className="text-sm font-semibold text-[hsl(152,81%,96%)] leading-tight">
                         {resolveDisplayName(selectedConversation.otherUser)}
@@ -2634,7 +2634,7 @@ export default function MemosPage() {
                 {/* ── Desktop right panel ── */}
                 <div className="hidden md:flex flex-col w-64 border-l border-[hsl(165,25%,18%)] bg-[hsl(164,27%,8%)] p-5 shrink-0">
                   <div className="flex items-center gap-2 mb-6">
-                    <img src="/icons/iscp_icon_a.png" alt="" className="w-7 h-7 rounded" />
+                    <img src="/share/iswi-linc_icon.png" alt="" className="w-7 h-7 rounded" />
                     <span className="font-bold text-sm text-[hsl(152,81%,96%)]">Iswi Memos</span>
                   </div>
                   <div className="flex flex-col items-center text-center flex-1 justify-center gap-3">

@@ -10,7 +10,7 @@ import ExpandableText from '@/components/text/ExpandableText';
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { theme } = useAppTheme();
   const isDark  = theme === 'dark';
-  const logoSrc = isDark ? '/icons/iscp_logo_a.png' : '/icons/iscp_logo_al.png';
+  const logoSrc = isDark ? '/share/iswi-linc_logo_drk.png' : '/share/iswi-linc_logo.png';
 
   return (
     <div className="flex flex-col w-full min-h-screen">
@@ -18,8 +18,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Header */}
       <header className="w-full border-b border-border bg-card/95">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-20 items-center justify-between">
-          <Link href="/" aria-label="Iswi home">
-            <img src={logoSrc} alt="Iswi" className="h-16 w-auto object-contain py-1" />
+          <Link href="/" aria-label="Iswi-Linc home">
+            <img src={logoSrc} alt="Iswi-Linc" className="h-16 w-auto object-contain py-1" />
           </Link>
           <p className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold text-muted-foreground italic hidden sm:block">
             A Safe Place to use your Voice
@@ -104,8 +104,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="flex-1 flex items-center justify-center px-0 py-4 sm:p-8">
           <div className="w-screen max-w-none sm:w-full sm:max-w-md">
             <div className="lg:hidden flex justify-center mb-8">
-              <Link href="/" aria-label="Iswi home">
-                <img src={logoSrc} alt="Iswi" className="h-10 w-auto object-contain" />
+              <Link href="/" aria-label="Iswi-Linc home">
+                <img src={logoSrc} alt="Iswi-Linc" className="h-10 w-auto object-contain" />
               </Link>
             </div>
             {children}

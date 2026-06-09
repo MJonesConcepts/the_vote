@@ -43,6 +43,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const { user, isAuthenticated, logout } = useAuthStore();
   const { theme, toggle } = useAppTheme();
   const isDark = theme === "dark";
+  const brandIconSrc = isDark ? "/share/iswi-linc_icon_drk.png" : "/share/iswi-linc_icon.png";
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
@@ -460,8 +461,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </button>
             <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/iscp_icon_a.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
-              <span>Iswi</span>
+              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-6 h-6 shrink-0" />
+              <span>Iswi-Linc</span>
             </Link>
           </div>
           <div className="flex items-center gap-1">
@@ -509,17 +510,21 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={navIconSrc("home", activeNav === "home") ?? "/nav/home_i.png"} alt="Home" className="w-5 h-5" />
           </Link>
-          <Link href="/the-floor" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="The Floor">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/video_i.png"} alt="The Floor" className="w-5 h-5" />
-          </Link>
           <Link href="/feed/explore" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Explore">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={navIconSrc("explore", activeNav === "explore") ?? "/nav/trend_i.png"} alt="Explore" className="w-5 h-5" />
           </Link>
-          <Link href="/associates" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Associates">
+          <Link href="/drafts" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Drafts">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={navIconSrc("associates", activeNav === "associates") ?? "/nav/associates_i.png"} alt="Associates" className="w-5 h-5" />
+            <img src={navIconSrc("drafts", activeNav === "drafts") ?? "/nav/primers_i.png"} alt="Drafts" className="w-5 h-5" />
+          </Link>
+          <Link href="/communities" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Communities">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("communities", activeNav === "communities") ?? "/nav/communities_i.png"} alt="Communities" className="w-5 h-5" />
+          </Link>
+          <Link href="/the-floor" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="The Floor">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/video_i.png"} alt="The Floor" className="w-5 h-5" />
           </Link>
             <Link href="/notifications" className="relative h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Notifications">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -562,8 +567,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <div className="flex items-center justify-between mb-4">
               <p className="flex items-center gap-2 text-lg font-bold text-primary">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons/iscp_icon_a.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
-                <span>Iswi</span>
+                <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-6 h-6 shrink-0" />
+                <span>Iswi-Linc</span>
               </p>
               <div className="flex items-center gap-2">
                 <button

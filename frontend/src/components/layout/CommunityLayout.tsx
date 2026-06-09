@@ -51,6 +51,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const { user, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
+  const brandIconSrc = isDark ? '/share/iswi-linc_icon_drk.png' : '/share/iswi-linc_icon.png';
 
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
@@ -129,8 +130,8 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <MoreHorizontal className="w-5 h-5" />
             </button>
             <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
-              <img src="/icons/iscp_icon_a.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
-              <span>Iswi</span>
+              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-6 h-6 shrink-0" />
+              <span>Iswi-Linc</span>
             </Link>
           </div>
           <div className="flex items-center gap-1">
@@ -201,7 +202,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
         {/* Left: logo + search */}
         <div className="flex items-center gap-2 w-[260px] shrink-0">
           <Link href="/feed" className="shrink-0">
-            <img src="/icons/iscp_icon_a.png" alt="Iswi" className="w-8 h-8" />
+            <img src={brandIconSrc} alt="Iswi-Linc" className="w-8 h-8" />
           </Link>
           <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 bg-muted rounded-full px-3 h-9">
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
@@ -563,8 +564,8 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           <div className="absolute right-0 top-0 h-full w-[80%] max-w-[300px] bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
               <div className="flex items-center gap-2">
-                <img src="/icons/iscp_icon_a.png" alt="Iswi" className="w-6 h-6" />
-                <span className="font-bold text-lg text-primary">Iswi</span>
+                <img src={brandIconSrc} alt="Iswi-Linc" className="w-6 h-6" />
+                <span className="font-bold text-lg text-primary">Iswi-Linc</span>
               </div>
               <button
                 onClick={() => setDrawerOpen(false)}

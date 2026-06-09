@@ -191,7 +191,7 @@ export default function PlaylistDetailClient() {
         <div className="flex items-center gap-2">
           <Menu className="w-5 h-5 hidden lg:block text-emerald-200/60" />
           <Link href="/feed" aria-label="Back to home feed">
-            <img src="/icons/iscp_logo_a.png" className="mt-0.5 h-11 w-auto object-contain shrink-0" alt="Iswi" />
+            <img src="/share/iswi-linc_logo_drk.png" className="mt-0.5 h-11 w-auto object-contain shrink-0" alt="Iswi-Linc" />
           </Link>
           <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-emerald-50">
             The Floor

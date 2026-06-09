@@ -9,7 +9,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   try {
     const url = `${API}/users/username/${params.username}`;
-    if (shouldSkipLocalServerFetch(url)) return { title: `@${params.username} | Iswi` };
+    if (shouldSkipLocalServerFetch(url)) return { title: `@${params.username} | Iswi-Linc` };
     const res  = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error();
     const json = await res.json();
@@ -17,7 +17,7 @@ export async function generateMetadata(
 
     const name   = user.displayName ?? user.username ?? params.username;
     const bio    = (user.bio ?? '').slice(0, 160);
-    const avatar = user.avatar ?? '/share/iswi-og.png';
+    const avatar = user.avatar ?? '/share/iswi-linc_logo.png';
 
     return {
       title: `${name} (@${params.username})`,
@@ -32,14 +32,14 @@ export async function generateMetadata(
       },
       twitter: {
         card: 'summary',
-        title: `${name} (@${params.username}) | Iswi`,
+        title: `${name} (@${params.username}) | Iswi-Linc`,
         description: bio || `Civic profile on Iswi.`,
         images: [avatar],
       },
       alternates: { canonical: `https://home.iswi.co.za/profile/${params.username}` },
     };
   } catch {
-    return { title: `@${params.username} | Iswi` };
+    return { title: `@${params.username} | Iswi-Linc` };
   }
 }
 

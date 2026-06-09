@@ -16,7 +16,7 @@ export default function HomePage() {
   const isAuthenticated = useAuthStore(s => s.isAuthenticated);
   const { theme }       = useAppTheme();
   const isDark          = theme === 'dark';
-  const logoSrc         = isDark ? '/icons/iscp_logo_a.png' : '/icons/iscp_logo_al.png';
+  const logoSrc         = isDark ? '/share/iswi-linc_logo_drk.png' : '/share/iswi-linc_logo.png';
 
   useEffect(() => {
     if (isAuthenticated) router.replace('/feed');
@@ -30,8 +30,8 @@ export default function HomePage() {
       {/* ── Header ── */}
       <header className="w-full border-b border-border bg-card shrink-0 z-10">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
-          <Link href="/" aria-label="Iswi">
-            <img src={logoSrc} alt="Iswi" className="h-12 w-auto object-contain py-1" />
+          <Link href="/" aria-label="Iswi-Linc">
+            <img src={logoSrc} alt="Iswi-Linc" className="h-12 w-auto object-contain py-1" />
           </Link>
           <p className="absolute left-1/2 -translate-x-1/2 text-base font-semibold text-muted-foreground italic hidden md:block">
             A Safe Place to use your Voice

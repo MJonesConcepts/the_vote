@@ -9,7 +9,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   try {
     const url = `${API}/propositions/${params.id}`;
-    if (shouldSkipLocalServerFetch(url)) return { title: 'Proposition | Iswi' };
+    if (shouldSkipLocalServerFetch(url)) return { title: 'Proposition | Iswi-Linc' };
     const res  = await fetch(url, { next: { revalidate: 1800 } });
     if (!res.ok) throw new Error();
     const json = await res.json();
@@ -23,23 +23,23 @@ export async function generateMetadata(
       title,
       description: excerpt || `Vote on "${title}" | A civic proposition on Iswi, Africa's transparent voting platform.`,
       openGraph: {
-        title: `${title}${status} | Iswi`,
+        title: `${title}${status} | Iswi-Linc`,
         description: excerpt || `Exercise your Power | Vote On-Chain. Every vote is publicly verifiable.`,
         url: `https://home.iswi.co.za/propositions/${params.id}`,
         type: 'article',
         publishedTime: prop.createdAt,
-        images: [{ url: '/share/iswi-og.png', alt: title }],
+        images: [{ url: '/share/iswi-linc_logo.png', alt: title }],
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${title} | Iswi`,
+        title: `${title} | Iswi-Linc`,
         description: excerpt || 'Exercise your Power | Vote On-Chain.',
-        images: ['/share/iswi-og.png'],
+        images: ['/share/iswi-linc_logo.png'],
       },
       alternates: { canonical: `https://home.iswi.co.za/propositions/${params.id}` },
     };
   } catch {
-    return { title: 'Proposition | Iswi' };
+    return { title: 'Proposition | Iswi-Linc' };
   }
 }
 
@@ -71,7 +71,7 @@ export default async function PropositionDetailPage({ params }: { params: { id: 
         },
         publisher: {
           '@type': 'Organization',
-          name: 'Iswi',
+          name: 'Iswi-Linc',
           url: 'https://home.iswi.co.za',
         },
       };
