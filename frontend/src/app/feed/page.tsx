@@ -325,15 +325,14 @@ export default function FeedPage() {
 
       if (Math.abs(delta) < 6) return;
 
-      const shouldHideTop =
-        currentTop > 8 && delta > 0;
-
-      setHideMobileTopStack(shouldHideTop);
-      window.dispatchEvent(
-        new CustomEvent('feed-mobile-scroll', {
-          detail: { hideHeader: shouldHideTop },
-        })
-      );
+      if (currentTop > 8 && delta > 0) {
+        setHideMobileTopStack(true);
+        window.dispatchEvent(
+          new CustomEvent('feed-mobile-scroll', {
+            detail: { hideHeader: true },
+          })
+        );
+      }
 
       lastScrollTopRef.current = currentTop;
     };

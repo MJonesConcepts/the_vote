@@ -53,6 +53,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const [hideMobileHeader, setHideMobileHeader] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const lastMobileScrollTopRef = useRef(0);
+  const mobileHeaderHandleStartYRef = useRef<number | null>(null);
 
   // Fetch profile counts once we have a user id
   useEffect(() => {
@@ -193,11 +194,12 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
         return;
       }
 
-      const shouldHide = currentTop > 8 && delta > 0;
-      setHideMobileHeader(shouldHide);
-      window.dispatchEvent(
-        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: shouldHide } })
-      );
+      if (currentTop > 8 && delta > 0) {
+        setHideMobileHeader(true);
+        window.dispatchEvent(
+          new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: true } })
+        );
+      }
       lastMobileScrollTopRef.current = currentTop;
     };
 
@@ -416,14 +418,35 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     router.push("/auth/login");
   };
 
+  const showMobileHeaderStack = () => {
+    setHideMobileHeader(false);
+    window.dispatchEvent(
+      new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
+    );
+  };
+
+  const handleMobileHeaderHandlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    mobileHeaderHandleStartYRef.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleMobileHeaderHandlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const startY = mobileHeaderHandleStartYRef.current;
+    if (startY === null) return;
+    if (event.clientY - startY >= 24) {
+      mobileHeaderHandleStartYRef.current = null;
+      showMobileHeaderStack();
+    }
+  };
+
+  const handleMobileHeaderHandlePointerEnd = () => {
+    mobileHeaderHandleStartYRef.current = null;
+  };
+
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       <header
-        className={`lg:hidden overflow-hidden bg-card/95 backdrop-blur transition-all duration-300 ease-out ${
-          usesFeedLikeScrollBehavior && hideMobileHeader && !mobileNavOpen
-            ? 'max-h-0 opacity-0 -translate-y-2 border-b-0 pointer-events-none'
-            : 'max-h-28 opacity-100 translate-y-0 border-b border-border/80'
-        }`}
+        className="relative lg:hidden overflow-visible bg-card/95 backdrop-blur border-b border-border/80"
       >
         <div className="h-14 px-3 flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
@@ -474,7 +497,14 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </Link>
           </div>
         </div>
-        <div className="h-12 px-3 border-t border-border/70 flex items-center justify-between">
+        <div
+          className={`overflow-hidden border-t border-border/70 transition-all duration-300 ease-out ${
+            usesFeedLikeScrollBehavior && hideMobileHeader && !mobileNavOpen
+              ? 'max-h-0 opacity-0 pointer-events-none'
+              : 'max-h-12 opacity-100'
+          }`}
+        >
+        <div className="h-12 px-3 flex items-center justify-between">
           <Link href="/feed" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={navIconSrc("home", activeNav === "home") ?? "/nav/home_i.png"} alt="Home" className="w-5 h-5" />
@@ -504,6 +534,21 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <Avatar src={user?.avatar || ""} name={user?.displayName || "User"} size="sm" />
           </Link>
         </div>
+        </div>
+        {usesFeedLikeScrollBehavior && hideMobileHeader && !mobileNavOpen ? (
+          <button
+            type="button"
+            aria-label="Pull down to show hidden header controls"
+            onClick={showMobileHeaderStack}
+            onPointerDown={handleMobileHeaderHandlePointerDown}
+            onPointerMove={handleMobileHeaderHandlePointerMove}
+            onPointerUp={handleMobileHeaderHandlePointerEnd}
+            onPointerCancel={handleMobileHeaderHandlePointerEnd}
+            className="absolute left-1/2 top-full z-30 flex h-5 w-24 -translate-x-1/2 items-start justify-center rounded-b-full border-x border-b border-border/80 bg-card/95 pt-1 shadow-sm touch-none"
+          >
+            <span className="h-1.5 w-10 rounded-full bg-muted-foreground/50" />
+          </button>
+        ) : null}
       </header>
       {mobileNavOpen && (
         <div className="lg:hidden fixed inset-0 z-50">
