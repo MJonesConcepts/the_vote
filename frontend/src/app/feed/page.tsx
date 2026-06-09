@@ -310,6 +310,15 @@ export default function FeedPage() {
   }, []);
 
   useEffect(() => {
+    const onMobileScroll = (event: Event) => {
+      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
+      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
+    };
+    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
+  }, []);
+
+  useEffect(() => {
     if (!rootEl || !isMobileViewport) {
       setHideMobileTopStack(false);
       window.dispatchEvent(
