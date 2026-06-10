@@ -162,7 +162,7 @@ export function RightSidebar() {
   return (
     <aside className="hidden xl:flex xl:w-72 flex-shrink-0 h-full min-h-0 overflow-y-auto scrollbar-hide flex-col space-y-4">
       {/* Search Card */}
-      <Card className="p-4">
+      <Card className="p-4 bg-[#DCEAE0] dark:bg-card">
         <form onSubmit={handleSearch} className="flex items-center gap-2 bg-muted rounded-lg px-3 h-10">
           <button type="submit" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
             <Search className="w-4 h-4" />
@@ -177,7 +177,7 @@ export function RightSidebar() {
       </Card>
 
       {/* Memos Card */}
-      <Card className="p-4">
+      <Card className="p-4 bg-[#DCEAE0] dark:bg-card">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
             <img src="/nav/messaging_a.png" alt="" className="text-lg" />
@@ -199,7 +199,7 @@ export function RightSidebar() {
                 className={`block p-3 rounded-lg text-sm transition-colors ${
                   notif.unread
                     ? 'bg-primary/5 border-l-2 border-primary'
-                    : 'bg-muted hover:bg-muted/80'
+                    : 'bg-[#DCEAE0]/80 hover:bg-[#DCEAE0] dark:bg-muted dark:hover:bg-muted/80'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -217,7 +217,7 @@ export function RightSidebar() {
       </Card>
 
       {/* Associates' Posts Card */}
-      <Card className="p-4">
+      <Card className="p-4 bg-[#DCEAE0] dark:bg-card">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
             <img src="/nav/associates_a.png" alt="" className="text-lg" />
@@ -233,7 +233,7 @@ export function RightSidebar() {
             <div className="text-xs text-muted-foreground">No associate posts yet</div>
           ) : (
             associateCards.map((post) => (
-              <div key={post.id} className="p-3 rounded-lg text-sm bg-muted space-y-1">
+              <div key={post.id} className="p-3 rounded-lg text-sm bg-[#DCEAE0]/80 dark:bg-muted space-y-1">
                 <div className="flex items-center gap-2">
                   <Link href={post.authorUsername ? `/profile/${encodeURIComponent(post.authorUsername)}` : '#'} className="flex items-center gap-2 flex-1 min-w-0 hover:opacity-80 transition-opacity">
                     <Avatar userId={post.authorId} src={post.authorAvatar} name={post.authorName} size="sm" className="w-7 h-7 shrink-0" />
@@ -243,7 +243,7 @@ export function RightSidebar() {
                 </div>
                 <Link href={post.href} className="block hover:opacity-80 transition-opacity">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span className="uppercase tracking-wide text-[10px] text-primary/80">
+                    <span className="uppercase tracking-wide text-[10px] text-[#30AD08]">
                       {post.type === 'primer' ? 'Primer' : post.type === 'draft' ? 'Draft' : 'Post'}
                     </span>
                     <span>Yay {post.yayCount}</span>
@@ -261,16 +261,16 @@ export function RightSidebar() {
       </Card>
 
       {/* Sponsored Card */}
-      <Card className="p-4 bg-gradient-to-br from-primary/10 to-accent/10 border-2 border-dashed border-primary/30">
+      <Card className="p-4 bg-[#DCEAE0] dark:bg-card border-2 border-dashed border-primary/30">
         <h3 className="font-semibold text-foreground mb-3">Sponsored</h3>
         <div className="space-y-3">
-          <div className="bg-card/60 rounded p-3 cursor-pointer hover:bg-card transition-colors">
+          <div className="bg-[#DCEAE0]/80 rounded p-3 cursor-pointer hover:bg-[#DCEAE0] dark:bg-card/60 dark:hover:bg-card transition-colors">
             <p className="text-xs font-medium text-primary mb-1">Featured Ad</p>
             <p className="text-sm text-foreground line-clamp-2">
               Discover amazing comicbooks and collectables @ Angry Note Comics
             </p>
           </div>
-          <div className="bg-card/60 rounded p-3 cursor-pointer hover:bg-card transition-colors">
+          <div className="bg-[#DCEAE0]/80 rounded p-3 cursor-pointer hover:bg-[#DCEAE0] dark:bg-card/60 dark:hover:bg-card transition-colors">
             <p className="text-xs font-medium text-primary mb-1">Featured Ad</p>
             <p className="text-sm text-foreground line-clamp-2">
               Decentralized voting is the way to true democracy, Iswi is your first glimpse

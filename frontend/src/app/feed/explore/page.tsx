@@ -332,7 +332,7 @@ type CarouselItem = {
       <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
           <div className="min-w-0">
-            <span className="font-medium text-xs text-primary">Location:</span>
+            <span className="font-medium text-xs text-[#30AD08]">Location:</span>
             <p className="font-medium text-foreground text-xs truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
@@ -352,7 +352,7 @@ type CarouselItem = {
       <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
         <div className="flex items-center justify-between gap-25">
           <div className="text-center md:text-left">
-            <span className="font-medium text-sm text-primary">Location:</span>
+            <span className="font-medium text-sm text-[#30AD08]">Location:</span>
             <p className="font-medium text-foreground text-sm">
               {user?.location || 'Unknown location'} ({time})
             </p>
@@ -468,14 +468,14 @@ type CarouselItem = {
               className="h-11 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
             />
             <button type="submit" disabled={!postDraft.trim() || isPosting}
-              className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors">
+              className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-[#92DA92] text-[#12351E] text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-[#82C982] transition-colors">
               {isPosting ? 'Posting...' : 'Post'}
             </button>
           </form>
           {postError && <div className="text-xs text-destructive">{postError}</div>}
         </div>
         <Link href={isAuthenticated ? '/create' : '/auth/login'} className="flex-shrink-0">
-          <button className={['h-11 px-3 flex items-center gap-1.5 rounded-xl font-medium text-sm transition-all', isAuthenticated ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-muted-foreground'].join(' ')}>
+          <button className={['h-11 px-3 flex items-center gap-1.5 rounded-xl font-medium text-sm transition-all', isAuthenticated ? 'bg-[#2DCF2E] hover:bg-[#26BA28] text-white' : 'bg-muted hover:bg-muted/80 text-muted-foreground'].join(' ')}>
             <PlusCircle className="w-4 h-4" /><span className="hidden sm:inline">Create</span>
           </button>
         </Link>

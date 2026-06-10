@@ -53,7 +53,7 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   primers: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
   drafts: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
   explore: { inactive: '/nav/trend_i.png', active: '/nav/trend_a.png', darkInactive: '/nav/trend_iw.png' },
-  the_floor: { inactive: '/nav/video_i.png', active: '/nav/video_a.png', darkInactive: '/nav/video_iw.png' },
+  the_floor: { inactive: '/nav/main_floor_i.png', active: '/nav/main_floor_a.png', darkInactive: '/nav/main_floor_iw.png' },
   ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkInactive: '/nav/vote_iw.png' },
   associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkInactive: '/nav/associates_iw.png' },
   settings: { inactive: '/nav/settings_i.png', active: '/nav/settings_a.png', darkInactive: '/nav/settings_iw.png' },
@@ -62,7 +62,7 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
   notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
   iswi_linc: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
-  transparency: { inactive: '/nav/help_w.png', active: '/nav/help_a.png', darkInactive: '/nav/help_w.png' },
+  transparency: { inactive: '/nav/t&c_i.png', active: '/nav/t&c_a.png', darkInactive: '/nav/t&c_iw.png' },
   activity_map: { inactive: '/nav/ram_i.png', active: '/nav/ram_a.png', darkInactive: '/nav/ram_iw.png' },
 };
 
@@ -192,7 +192,7 @@ export function LeftSidebar({
       onClick={() => setFollowModalOpen(false)}
     >
       <img
-        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_orange.png'}
+        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_green.png'}
         alt={u.displayName}
         className="w-10 h-10 rounded-full object-cover"
       />
@@ -230,8 +230,8 @@ export function LeftSidebar({
             onClick={() => openFollowModal('following')}
             className="grid grid-cols-2 gap-3 items-center text-left w-full rounded-lg px-2 py-1 hover:bg-muted/60 transition-colors"
           >
-            <p className="text-md font-bold text-primary">Following:</p>
-            <p className="text-md font-bold text-primary/60 text-right">{followingCount}</p>
+            <p className="text-md font-bold text-[#3C6F4D]">Following:</p>
+            <p className="text-md font-bold text-[#3C6F4D] text-right">{followingCount}</p>
           </button>
           <button
             type="button"
@@ -245,7 +245,7 @@ export function LeftSidebar({
 
         <div className="grid grid-cols-3 gap-2 text-center pt-3 border-t border-border">
           <div>
-            <p className="text-lg font-bold text-primary">{postsCount}</p>
+            <p className="text-lg font-bold text-[#3C6F4D]">{postsCount}</p>
             <p className="text-xs text-foreground/60">Posts</p>
           </div>
           <div>
@@ -253,7 +253,7 @@ export function LeftSidebar({
             <p className="text-xs text-foreground/60">Drafts</p>
           </div>
           <div>
-            <p className="text-lg font-bold text-primary">{votesCount}</p>
+            <p className="text-lg font-bold text-[#3C6F4D]">{votesCount}</p>
             <p className="text-xs text-foreground/60">Votes</p>
           </div>
         </div>

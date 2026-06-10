@@ -425,7 +425,7 @@
 }
 
 .custom-checkbox[data-state="checked"] {
-  background-image: url('/nav/checked.png');
+  background-image: url('/nav/checked_box.png');
 }
 
 .custom-checkbox[data-state="unchecked"] {

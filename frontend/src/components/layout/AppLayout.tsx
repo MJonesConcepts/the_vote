@@ -43,7 +43,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const { user, isAuthenticated, logout } = useAuthStore();
   const { theme, toggle } = useAppTheme();
   const isDark = theme === "dark";
-  const brandIconSrc = isDark ? "/share/iswi-linc_icon_drk.png" : "/share/iswi-linc_icon.png";
+  const brandIconSrc = isDark ? "/share/iswi-linc_icon_drk.png" : "/share/iswi-linc_logo.png";
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
@@ -362,7 +362,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     primers: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
     drafts: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
     explore: { inactive: "/nav/trend_i.png", active: "/nav/trend_a.png", darkInactive: "/nav/trend_iw.png" },
-    the_floor: { inactive: "/nav/video_i.png", active: "/nav/video_a.png", darkInactive: "/nav/video_iw.png" },
+    the_floor: { inactive: "/nav/main_floor_i.png", active: "/nav/main_floor_a.png", darkInactive: "/nav/main_floor_iw.png" },
     ballot_box: { inactive: "/nav/vote_i.png", active: "/nav/vote_a.png", darkInactive: "/nav/vote_iw.png" },
     associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkInactive: "/nav/associates_iw.png" },
     settings: { inactive: "/nav/settings_i.png", active: "/nav/settings_a.png", darkInactive: "/nav/settings_iw.png" },
@@ -370,7 +370,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     communities: { inactive: "/nav/communities_i.png", active: "/nav/communities_a.png", darkInactive: "/nav/communities_iw.png" },
     notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkInactive: "/nav/notifications_iw.png" },
     iswi_linc: { inactive: "/nav/blockchain_i.png", active: "/nav/blockchain_a.png", darkInactive: "/nav/blockchain_iw.png" },
-    transparency: { inactive: "/nav/help_w.png", active: "/nav/help_a.png", darkInactive: "/nav/help_w.png" },
+    transparency: { inactive: "/nav/t&c_i.png", active: "/nav/t&c_a.png", darkInactive: "/nav/t&c_iw.png" },
     activity_map: { inactive: "/nav/ram_i.png", active: "/nav/ram_a.png", darkInactive: "/nav/ram_iw.png" },
   };
 
@@ -524,7 +524,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
           </Link>
           <Link href="/the-floor" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="The Floor">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/video_i.png"} alt="The Floor" className="w-5 h-5" />
+            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/main_floor_i.png"} alt="The Floor" className="w-5 h-5" />
           </Link>
             <Link href="/notifications" className="relative h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Notifications">
               {/* eslint-disable-next-line @next/next/no-img-element */}

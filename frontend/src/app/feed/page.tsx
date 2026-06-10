@@ -433,7 +433,7 @@ export default function FeedPage() {
         <div className="max-w-3xl w-full mx-auto md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
             <div className="min-w-0">
-              <span className="font-medium text-xs text-primary">Location:</span>
+              <span className="font-medium text-xs text-[#30AD08]">Location:</span>
               <p className="font-medium text-foreground text-xs truncate">
                 {user?.location || 'Unknown location'} ({time})
               </p>
@@ -453,13 +453,13 @@ export default function FeedPage() {
         <div className="max-w-3xl w-full mx-auto hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-4 flex-shrink-0">
           <div className="flex items-center justify-between gap-25">
             <div className="text-center md:text-left">
-              <span className="font-medium text-sm text-primary">Location:</span>
+              <span className="font-medium text-sm text-[#30AD08]">Location:</span>
               <p className="font-medium text-foreground text-sm">
                 {user?.location || 'Unknown location'} ({time})
               </p>
             </div>
             <div className="text-center md:text-left hidden sm:block">
-              <span className="font-medium text-sm text-primary">Concept of the Day:</span>
+              <span className="font-medium text-sm text-[#30AD08]">Concept of the Day:</span>
               <p className="font-medium text-foreground text-sm">Evolution</p>
             </div>
             <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
@@ -584,7 +584,7 @@ export default function FeedPage() {
               <button
                 type="submit"
                 disabled={(!postDraft.trim() && !pastedMedia) || isPosting}
-                className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+                className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-[#92DA92] text-[#12351E] text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-[#82C982] transition-colors"
               >
                 {isPosting ? 'Posting...' : 'Post'}
               </button>
@@ -606,7 +606,7 @@ export default function FeedPage() {
               className={[
                 'h-11 px-3 flex items-center gap-1.5 rounded-xl font-medium text-sm transition-all',
                 isAuthenticated
-                  ? 'bg-primary hover:bg-primary/90 text-primary-foreground hover:shadow-glow'
+                  ? 'bg-[#2DCF2E] hover:bg-[#26BA28] text-white hover:shadow-glow'
                   : 'bg-muted hover:bg-muted/80 text-muted-foreground',
               ].join(' ')}
               title={isAuthenticated ? 'Create' : 'Login to create'}

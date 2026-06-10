@@ -29,7 +29,7 @@ function normalizeAvatarSrc(src?: string | null): string | null {
 }
 
 export function Avatar({ src, name, size = 'md', className, userId }: AvatarProps) {
-  const fallback = '/users/anonymous_orange.png';
+  const fallback = '/users/anonymous_green.png';
   const imageSrc = normalizeAvatarSrc(src) ?? fallback;
 
   // Presence dot: only for associates, behind a feature flag.

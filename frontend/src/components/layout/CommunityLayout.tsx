@@ -24,7 +24,7 @@ interface CommunityLayoutProps {
 const CENTER_NAV = [
   { id: 'home',        label: 'Home',        href: '/feed',        icon: '/nav/home_i.png',        activeIcon: '/nav/home_a.png'        },
   { id: 'associates',  label: 'Associates',  href: '/associates',  icon: '/nav/associates_i.png',  activeIcon: '/nav/associates_a.png'  },
-  { id: 'the_floor',   label: 'The Floor',   href: '/the-floor',   icon: '/nav/video_i.png',       activeIcon: '/nav/video_a.png'       },
+  { id: 'the_floor',   label: 'The Floor',   href: '/the-floor',   icon: '/nav/main_floor_i.png',  activeIcon: '/nav/main_floor_a.png'  },
   { id: 'communities', label: 'Communities', href: '/communities', icon: '/nav/communities_i.png', activeIcon: '/nav/communities_a.png' },
 ];
 
@@ -34,13 +34,13 @@ const DRAWER_NAV = [
   { label: 'Drafts',        href: '/drafts',        icon: '/nav/primers_i.png'       },
   { label: 'Propositions',  href: '/propositions',  icon: '/nav/props_i.png'         },
   { label: 'Ballot Box',    href: '/ballot-box',    icon: '/nav/vote_i.png'          },
-  { label: 'The Floor',     href: '/the-floor',     icon: '/nav/video_i.png'         },
+  { label: 'The Floor',     href: '/the-floor',     icon: '/nav/main_floor_i.png'    },
   { label: 'Memos',         href: '/memos',         icon: '/nav/messaging_i.png'     },
   { label: 'Associates',    href: '/associates',    icon: '/nav/associates_i.png'    },
   { label: 'Communities',   href: '/communities',   icon: '/nav/communities_i.png'   },
   { label: 'Notifications', href: '/notifications', icon: '/nav/notifications_i.png' },
   { label: 'The Chain',     href: '/iswi-linc',     icon: '/nav/blockchain_i.png'    },
-  { label: 'Current Policies', href: '/transparency', icon: '/nav/help_w.png'         },
+  { label: 'Current Policies', href: '/transparency', icon: '/nav/t&c_i.png'         },
   { label: 'Settings',      href: '/settings',      icon: '/nav/settings_i.png'      },
 ];
 

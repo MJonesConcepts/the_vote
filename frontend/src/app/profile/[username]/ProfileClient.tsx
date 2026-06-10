@@ -433,7 +433,7 @@ export default function ProfilePage() {
       onClick={() => setFollowModalOpen(false)}
     >
       <img
-        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_orange.png'}
+        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_green.png'}
         alt={u.displayName}
         className="w-10 h-10 rounded-full object-cover"
       />
@@ -700,7 +700,7 @@ export default function ProfilePage() {
                 onClick={() => openFollowModal('following')}
                 className="hover:underline"
               >
-                <span className="font-semibold text-foreground">
+                <span className="font-semibold text-[#3C6F4D]">
                   {(profile as any).followingCount ?? 0}
                 </span>
                 <span className="text-muted-foreground ml-1">Following</span>

@@ -8,7 +8,7 @@ export default function ThemeToggleInline({ className }: { className?: string })
 
   return (
     <div className={className}>
-      <span className="font-medium text-sm text-primary">Theme:</span>
+      <span className="font-medium text-sm text-[#30AD08]">Theme:</span>
       <button
         type="button"
         onClick={toggle}
