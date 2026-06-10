@@ -341,7 +341,7 @@ export default function PlaylistDetailClient() {
                     const vid = item.video;
                     const thumb =
                       vid?.thumbnailUrl ||
-                      (vid?.mediaType?.startsWith('image/') ? vid?.mediaUrl : '/thumbnails/prop_thumb_2.png');
+                      (vid?.mediaType?.startsWith('image/') ? vid?.mediaUrl : '/thumbnails/thumb_2.png');
                     return (
                       <div
                         key={item.id}

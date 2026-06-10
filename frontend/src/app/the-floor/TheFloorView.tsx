@@ -270,7 +270,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
       const creatorAvatar = video.channel?.avatar ?? video.uploader?.avatar ?? '';
       const thumbnail =
         video.thumbnailUrl ||
-        (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/prop_thumb_1.png');
+        (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/thumb_1.png');
       return {
         _id: vid,
         ...video,
@@ -292,7 +292,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
         (playlist.coverVideo?.mediaType?.startsWith('image/')
           ? playlist.coverVideo?.mediaUrl
           : null) ||
-        '/thumbnails/prop_thumb_2.png';
+        '/thumbnails/thumb_2.png';
       return {
         _id: playlist.id,
         type: 'playlist' as const,

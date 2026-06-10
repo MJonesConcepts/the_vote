@@ -2822,7 +2822,7 @@ export default function MemosPage() {
                                     const video = repostVideos[vidId];
                                     if (!video) return null;
                                     const thumb =
-                                      video.thumbnailUrl || '/thumbnails/prop_thumb_2.png';
+                                      video.thumbnailUrl || '/thumbnails/thumb_2.png';
                                     return (
                                       <div className="mt-2">
                                         <a href={repostUrl} className="block">

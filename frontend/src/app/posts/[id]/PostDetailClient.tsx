@@ -721,7 +721,7 @@ export default function PostDetailClient() {
             {(() => {
               if (repostType === "video") {
                 const vidId = (repostItem as any)?.id ?? (repostItem as any)?._id ?? "";
-                const thumb = (repostItem as any).thumbnailUrl || "/thumbnails/prop_thumb_2.png";
+                const thumb = (repostItem as any).thumbnailUrl || "/thumbnails/thumb_2.png";
                 return (
                   <Link href={`/the-floor/watch/${vidId}`} className="block">
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-black/70">

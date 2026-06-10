@@ -239,7 +239,7 @@ export default function ChannelDetailClient() {
               <Link key={vid} href={`/the-floor/watch/${vid}`} className="group">
                 <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60">
                   <img
-                    src={video.thumbnailUrl || '/thumbnails/prop_thumb_1.png'}
+                    src={video.thumbnailUrl || '/thumbnails/thumb_1.png'}
                     alt={video.title}
                     className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
                   />

@@ -16,37 +16,37 @@ const featuredPropositions = [
     id: 'Prop: #AP-00101D',
     title: 'Which is the best Hair Do?',
     votes: 1200,
-    image: '/thumbnails/prop_thumb_1.png',
+    image: '/thumbnails/thumb_1.png',
   },
   {
     id: 'Prop: #AP-00017D',
     title: 'Should Trump be Arrested?',
     votes: 890,
-    image: '/thumbnails/prop_thumb_2.png',
+    image: '/thumbnails/thumb_2.png',
   },
   {
     id: 'Prop: #AP-00026D',
     title: 'What is the all time best Vacation spot?',
     votes: 756,
-    image: '/thumbnails/prop_thumb_3.png',
+    image: '/thumbnails/thumb_3.png',
   },
   {
     id: 'Prop: #AP-00109D',
     title: 'Remote vs Office. Which is more efficient',
     votes: 542,
-    image: '/thumbnails/prop_thumb_4.png',
+    image: '/thumbnails/thumb_4.png',
   },
   {
     id: 'Prop: #AP-00010D',
     title: 'Will AI be a benefit to humanity despite bad users',
     votes: 923,
-    image: '/thumbnails/prop_thumb_5.png',
+    image: '/thumbnails/thumb_5.png',
   },
   {
     id: 'Prop: #AP-00074D',
     title: 'Is climate change a real concern?',
     votes: 1105,
-    image: '/thumbnails/prop_thumb_6.png',
+    image: '/thumbnails/thumb_6.png',
   },
 ];
 
@@ -108,12 +108,15 @@ const handleItemRemove = (itemId: string) => {
 };
 
 const carouselThumbs = [
-  '/thumbnails/prop_thumb_1.png',
-  '/thumbnails/prop_thumb_2.png',
-  '/thumbnails/prop_thumb_3.png',
-  '/thumbnails/prop_thumb_4.png',
-  '/thumbnails/prop_thumb_5.png',
-  '/thumbnails/prop_thumb_6.png',
+  '/thumbnails/thumb_1.png',
+  '/thumbnails/thumb_2.png',
+  '/thumbnails/thumb_3.png',
+  '/thumbnails/thumb_4.png',
+  '/thumbnails/thumb_5.png',
+  '/thumbnails/thumb_6.png',
+  '/thumbnails/thumb_7.png',
+  '/thumbnails/thumb_8.png',
+  '/thumbnails/thumb_9.png',
 ];
 
 type CarouselItem = {

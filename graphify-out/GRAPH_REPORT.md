@@ -1,7 +1,7 @@
 # Graph Report - iswi  (2026-06-09)
 
 ## Corpus Check
-- 415 files · ~718,521 words
+- 415 files · ~715,847 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0e10f2b2`
+- Built from commit: `c9db6cbc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

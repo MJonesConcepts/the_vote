@@ -367,7 +367,7 @@ export default function CreatePlaylistView() {
                     const selected = selectedVideoIds.has(vid);
                     const thumb =
                       video.thumbnailUrl ||
-                      (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/prop_thumb_1.png');
+                      (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/thumb_1.png');
                     return (
                       <button
                         key={vid}

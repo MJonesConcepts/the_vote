@@ -17,12 +17,15 @@ import { detectMedia, type PastedMedia } from '@/lib/mediaPaste';
 import MediaPastePreview from '@/components/media/MediaPastePreview';
 
 const carouselThumbs = [
-  '/thumbnails/prop_thumb_1.png',
-  '/thumbnails/prop_thumb_2.png',
-  '/thumbnails/prop_thumb_3.png',
-  '/thumbnails/prop_thumb_4.png',
-  '/thumbnails/prop_thumb_5.png',
-  '/thumbnails/prop_thumb_6.png',
+  '/thumbnails/thumb_1.png',
+  '/thumbnails/thumb_2.png',
+  '/thumbnails/thumb_3.png',
+  '/thumbnails/thumb_4.png',
+  '/thumbnails/thumb_5.png',
+  '/thumbnails/thumb_6.png',
+  '/thumbnails/thumb_7.png',
+  '/thumbnails/thumb_8.png',
+  '/thumbnails/thumb_9.png',
 ];
 
 type CarouselItem = {

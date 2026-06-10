@@ -637,7 +637,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             {(() => {
               if (repostType === 'video') {
                 const vidId = (repostItem as any)?.id ?? (repostItem as any)?._id ?? '';
-                const thumb = (repostItem as any).thumbnailUrl || '/thumbnails/prop_thumb_2.png';
+                const thumb = (repostItem as any).thumbnailUrl || '/thumbnails/thumb_2.png';
                 const rawMedia = (repostItem as any).mediaUrl ?? '';
                 const mediaType = String((repostItem as any).mediaType ?? '');
                 const videoSrc =
