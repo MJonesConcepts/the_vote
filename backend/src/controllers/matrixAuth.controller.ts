@@ -23,9 +23,21 @@ export const matrixAuthController = {
       if (!userId) return res.status(401).json(ApiResponse.error("Unauthorized"));
       const conversationId = req.body?.conversationId;
       if (!conversationId) return res.status(400).json(ApiResponse.error("Conversation required"));
+      console.info("[memos] Call token requested", { userId, conversationId });
       const token = await getLivekitSessionForConversation(userId, conversationId);
+      console.info("[memos] Call token issued", {
+        userId,
+        conversationId,
+        mode: (token as any)?.mode,
+        roomId: (token as any)?.roomId,
+      });
       res.json(ApiResponse.success(token));
     } catch (error) {
+      console.error("[memos] Call token failed", {
+        userId: req.user?.userId,
+        conversationId: req.body?.conversationId,
+        message: error instanceof Error ? error.message : String(error),
+      });
       next(error);
     }
   },

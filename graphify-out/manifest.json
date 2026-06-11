@@ -150,8 +150,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\controllers\\matrixAuth.controller.ts": {
-    "mtime": 1775539356.548765,
-    "ast_hash": "098969b7d625cd65902b4ca1850ea63d",
+    "mtime": 1781216212.5850897,
+    "ast_hash": "ffa39e3d7aa035c458662415e9b9dc66",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\controllers\\memoContacts.controller.ts": {
@@ -225,8 +225,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\middleware\\errorHandler.ts": {
-    "mtime": 1775539356.6049292,
-    "ast_hash": "d6a5717792ecf7aeade8248798211424",
+    "mtime": 1781216219.5808158,
+    "ast_hash": "8f3b7cd6ef9b1e9d72e69d7ad902bde7",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\middleware\\permissions.ts": {
@@ -235,8 +235,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\middleware\\validation.ts": {
-    "mtime": 1780728251.0126371,
-    "ast_hash": "e929baffdf4f0026ca4f5a2e1b26eb1e",
+    "mtime": 1781216157.7521763,
+    "ast_hash": "89befb847ce903d071de790031a575ab",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\models\\index.ts": {
@@ -1695,8 +1695,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\api.ts": {
-    "mtime": 1781215258.0833745,
-    "ast_hash": "cdb1ef3f05d11caa6bae8e790985aecc",
+    "mtime": 1781215390.777558,
+    "ast_hash": "d6cc046e38a8b7d447342576e3e7ff7b",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\appTheme.ts": {
@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1781215354.7964354,
+    "mtime": 1781216256.4554718,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
