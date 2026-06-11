@@ -117,7 +117,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <MoreHorizontal className="w-5 h-5" />
             </button>
             <Link href="/communities" className="flex h-14 shrink-0 items-center gap-2" aria-label="Communities">
-              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-14 w-14 shrink-0 object-contain" />
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-[50px] w-[50px] shrink-0 object-contain" />
               <span className="max-w-[10rem] truncate text-base font-bold leading-none text-[#3C6F4D]">
                 {mobileCommunityTitle}
               </span>

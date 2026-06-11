@@ -352,6 +352,10 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const activeMobileNavItem =
     navItems.find((item) => item.id === activeNav) ??
     navItems.find((item) => item.id === "home");
+  const activeMobileTitle =
+    activeMobileNavItem?.id === "transparency"
+      ? "T&C"
+      : activeMobileNavItem?.label ?? "Home";
 
   const openMobileMenu = () => {
     if (isMemosPage) {
@@ -423,9 +427,9 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </button>
             <Link href="/feed" className="flex h-14 shrink-0 items-center gap-2" aria-label="Iswi-Linc home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-14 w-14 shrink-0 object-contain" />
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-[50px] w-[50px] shrink-0 object-contain" />
               <span className="max-w-[9rem] truncate text-base font-bold leading-none text-[#3C6F4D]">
-                {activeMobileNavItem?.label ?? 'Home'}
+                {activeMobileTitle}
               </span>
             </Link>
           </div>
