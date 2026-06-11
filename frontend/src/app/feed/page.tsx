@@ -393,8 +393,8 @@ export default function FeedPage() {
         </div>
 
         {/* Header Strip - Desktop */}
-        <div className="max-w-3xl w-full mx-auto hidden md:flex items-center justify-between gap-3 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
-          <div className="flex min-w-0 flex-1 items-center gap-4">
+        <div className="max-w-3xl w-full mx-auto hidden md:flex items-center justify-between gap-5 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
             <div className="min-w-0 text-center md:text-left">
               <span className="font-medium text-sm text-[#30AD08]">Location:</span>
               <p className="font-medium text-foreground text-sm truncate">
@@ -454,7 +454,7 @@ export default function FeedPage() {
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
                     <div className="absolute inset-0 flex flex-col justify-between p-3">
                       <div className="space-y-1">
-                        <h3 className="font-bold text-xl text-[#F2AF0D] drop-shadow-lg">
+                        <h3 className="max-w-full break-words text-base font-bold leading-tight text-[#F2AF0D] drop-shadow-lg min-[1370px]:text-base">
                           {`Prop: ${proposition.code}`}
                         </h3>
                         <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
