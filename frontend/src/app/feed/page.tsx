@@ -393,19 +393,19 @@ export default function FeedPage() {
         </div>
 
         {/* Header Strip - Desktop */}
-        <div className="max-w-3xl w-full mx-auto hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-4 flex-shrink-0">
-          <div className="flex items-center justify-between gap-25">
-            <div className="text-center md:text-left">
+        <div className="max-w-3xl w-full mx-auto hidden md:flex items-center justify-between gap-3 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <div className="min-w-0 text-center md:text-left">
               <span className="font-medium text-sm text-[#30AD08]">Location:</span>
-              <p className="font-medium text-foreground text-sm">
+              <p className="font-medium text-foreground text-sm truncate">
                 {user?.location || 'Unknown location'} ({time})
               </p>
             </div>
-            <div className="text-center md:text-left hidden sm:block">
+            <div className="min-w-0 text-center md:text-left hidden sm:block">
               <span className="font-medium text-sm text-[#30AD08]">Concept of the Day:</span>
-              <p className="font-medium text-foreground text-sm">Evolution</p>
+              <p className="font-medium text-foreground text-sm truncate">Evolution</p>
             </div>
-            <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+            <Link href="/notifications" className="relative hidden md:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
               <img src="/nav/notifications_i.png" alt="Notifications" className="w-5 h-5 dark:hidden" />
               <img src="/nav/notifications_iw.png" alt="Notifications" className="w-5 h-5 hidden dark:block" />
               {unreadCount > 0 && (
@@ -414,9 +414,9 @@ export default function FeedPage() {
                 </span>
               )}
             </Link>
-            <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+            <ThemeToggleInline className="shrink-0 text-center md:text-left hidden md:block" />
           </div>
-          <button onClick={handleRefresh} disabled={isLoading} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+          <button onClick={handleRefresh} disabled={isLoading} className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
             <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>

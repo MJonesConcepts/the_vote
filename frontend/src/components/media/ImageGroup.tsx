@@ -40,23 +40,34 @@ export default function ImageGroup({ images, className, max = 4 }: ImageGroupPro
   if (images.length === 0) return null;
 
   const count = visibleImages.length;
-  const gridBase = count === 1 ? 'grid grid-cols-1' : 'grid grid-cols-2';
+  const gridLayout =
+    count === 1
+      ? 'grid-cols-1 grid-rows-1'
+      : count === 2
+        ? 'grid-cols-2 grid-rows-1'
+        : 'grid-cols-2 grid-rows-2';
 
   return (
     <>
-      <div className={clsx(gridBase, 'gap-2', className)}>
+      <div className={clsx('grid aspect-square gap-2 overflow-hidden rounded-lg bg-[#040b08]', gridLayout, className)}>
         {visibleImages.map((img, idx) => {
           const showOverlay = extraCount > 0 && idx === visibleImages.length - 1;
+          const isFeatureTile = count === 3 && idx === 0;
           return (
             <button
               key={`${img.src}-${idx}`}
               type="button"
               onClick={() => openAt(idx)}
               className={clsx(
-                'relative aspect-square overflow-hidden rounded-lg bg-[#040b08] flex items-center justify-center'
+                'relative overflow-hidden bg-[#040b08] flex items-center justify-center',
+                isFeatureTile && 'row-span-2'
               )}
             >
-              <img src={img.src} alt={img.alt || 'Shared image'} className="w-full h-full object-contain" />
+              <img
+                src={img.src}
+                alt={img.alt || 'Shared image'}
+                className={clsx('w-full h-full', count === 1 ? 'object-contain' : 'object-cover')}
+              />
               {showOverlay ? (
                 <div className="absolute inset-0 bg-black/50 text-white flex items-center justify-center text-2xl font-semibold">
                   +{extraCount}
