@@ -16,6 +16,7 @@ import { isTrackReference } from '@livekit/components-core';
 import { Room, Track } from 'livekit-client';
 import {
   MessageCircle,
+  Menu,
   Send,
   Search,
   MoreVertical,
@@ -33,6 +34,8 @@ import {
   Minimize2,
   PhoneOff,
   UserPlus,
+  Users,
+  X,
   Paperclip,
   Smile,
   Check,
@@ -282,6 +285,7 @@ export default function MemosPage() {
   const [memoSearchQuery, setMemoSearchQuery] = useState('');
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const [showMobileChat, setShowMobileChat] = useState(false);
+  const [mobileMemoMenuOpen, setMobileMemoMenuOpen] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
   const [sharePreview, setSharePreview] = useState<string | null>(null);
@@ -2269,6 +2273,32 @@ export default function MemosPage() {
   const isCallPanel = activePanel === 'calls';
   const isStatusPanel = activePanel === 'status';
   const isGroupPanel = activePanel === 'groups';
+  const memoPanelItems = [
+    {
+      id: 'messages' as const,
+      label: 'Messages',
+      icon: MessageCircle,
+      count: unreadMemoCount,
+    },
+    {
+      id: 'calls' as const,
+      label: 'Calls',
+      icon: Phone,
+      count: callCount,
+    },
+    {
+      id: 'status' as const,
+      label: 'Status',
+      icon: Send,
+      count: 0,
+    },
+    {
+      id: 'groups' as const,
+      label: 'Groups',
+      icon: Users,
+      count: groupsCount,
+    },
+  ];
   const memoSearchTerm = memoSearchQuery.trim().toLowerCase();
   const visibleMemos = memoSearchTerm
     ? memos.filter((memo) =>
@@ -2297,6 +2327,93 @@ export default function MemosPage() {
     <div className="h-full min-h-0 flex flex-col">
       <audio ref={ringAudioRef} preload="auto" src="/sounds/call-beep-1s.wav" />
       <audio ref={ringOutgoingAudioRef} preload="auto" src="/sounds/call-ringback-1s.wav" />
+      <div className="md:hidden h-14 shrink-0 border-b border-border bg-card/95 px-3 flex items-center justify-between">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileMemoMenuOpen(true)}
+            className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+            aria-label="Open memos menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <img src="/share/iswi-linc_icon.png" alt="" className="h-14 w-14 object-contain dark:hidden" />
+          <img src="/share/iswi-linc_icon_drk.png" alt="" className="hidden h-14 w-14 object-contain dark:block" />
+        </div>
+        <div className="min-w-0 text-right">
+          <p className="text-xs font-medium text-[#30AD08]">Memos</p>
+          <p className="truncate text-sm font-semibold text-foreground">
+            {activePanel === 'messages'
+              ? 'Messages'
+              : activePanel === 'calls'
+                ? 'Calls'
+                : activePanel === 'groups'
+                  ? 'Groups'
+                  : 'Status'}
+          </p>
+        </div>
+      </div>
+      {mobileMemoMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-50">
+          <button
+            type="button"
+            aria-label="Close memos menu"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setMobileMemoMenuOpen(false)}
+          />
+          <aside className="absolute left-0 top-0 h-full w-72 bg-card border-r border-border shadow-2xl overflow-y-auto">
+            <div className="p-4 space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <img src="/share/iswi-linc_icon.png" alt="" className="h-10 w-10 object-contain dark:hidden" />
+                  <img src="/share/iswi-linc_icon_drk.png" alt="" className="hidden h-10 w-10 object-contain dark:block" />
+                  <div>
+                    <p className="font-bold text-primary">Memos</p>
+                    <p className="text-xs text-muted-foreground">Messages and calls</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMemoMenuOpen(false)}
+                  className="h-9 w-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  aria-label="Close memos menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav className="space-y-2">
+                {memoPanelItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activePanel === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActivePanel(item.id);
+                        setShowMobileChat(false);
+                        setMobileMemoMenuOpen(false);
+                      }}
+                      className={clsx(
+                        'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors',
+                        active ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted'
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span>{item.label}</span>
+                      {item.count > 0 && (
+                        <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-primary px-1 text-center text-[10px] font-semibold leading-[18px] text-white">
+                          {item.count > 99 ? '99+' : item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </aside>
+        </div>
+      )}
       <div className="flex flex-1 min-h-0 w-full">
         {/* Icon Rail */}
           <div className="hidden md:flex w-[68px] flex-col items-center gap-3 py-4 border-r border-border bg-muted/30">
@@ -2722,7 +2839,7 @@ export default function MemosPage() {
                         value={memoSearchQuery}
                         onChange={(e) => setMemoSearchQuery(e.target.value)}
                         placeholder="Search memos"
-                        className="input-field pl-9 py-1.5 text-sm w-48"
+                        className="input-field pl-9 py-1.5 text-sm w-48 !bg-[#DCEAE0] dark:!bg-input"
                       />
                     </div>
                     <button
@@ -3092,7 +3209,7 @@ export default function MemosPage() {
                       value={memoSearchQuery}
                       onChange={(e) => setMemoSearchQuery(e.target.value)}
                       placeholder="Search memos"
-                      className="input-field pl-9 py-1.5 text-sm w-48"
+                      className="input-field pl-9 py-1.5 text-sm w-48 !bg-[#DCEAE0] dark:!bg-input"
                     />
                   </div>
                 </div>
@@ -3558,7 +3675,7 @@ export default function MemosPage() {
                   placeholder="Search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="input-field pl-10 py-2"
+                  className="input-field pl-10 py-2 !bg-[#DCEAE0] dark:!bg-input"
                 />
               </div>
             )}

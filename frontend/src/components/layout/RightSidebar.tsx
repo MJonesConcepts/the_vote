@@ -163,7 +163,7 @@ export function RightSidebar() {
     <aside className="hidden xl:flex xl:w-72 flex-shrink-0 h-full min-h-0 overflow-y-auto scrollbar-hide flex-col space-y-4">
       {/* Search Card */}
       <Card className="p-4 bg-[#DCEAE0] dark:bg-card">
-        <form onSubmit={handleSearch} className="flex items-center gap-2 bg-muted rounded-lg px-3 h-10">
+        <form onSubmit={handleSearch} className="flex items-center gap-2 rounded-lg bg-[#DCEAE0] px-3 h-10 dark:bg-muted">
           <button type="submit" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
             <Search className="w-4 h-4" />
           </button>

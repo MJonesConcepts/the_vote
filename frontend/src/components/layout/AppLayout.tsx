@@ -44,6 +44,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const { theme, toggle } = useAppTheme();
   const isDark = theme === "dark";
   const brandIconSrc = isDark ? "/share/iswi-linc_logo_drk.png" : "/share/iswi-linc_logo.png";
+  const mobileBrandIconSrc = isDark ? "/share/iswi-linc_icon_drk.png" : "/share/iswi-linc_icon.png";
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
@@ -408,10 +409,9 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
-            <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
+            <Link href="/feed" className="flex h-14 w-14 shrink-0 items-center justify-center" aria-label="Iswi-Linc home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-9 h-9 shrink-0 object-contain" />
-              <span>Iswi-Linc</span>
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-14 w-14 shrink-0 object-contain" />
             </Link>
           </div>
           <div className="flex items-center gap-1">
@@ -516,7 +516,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <div className="flex items-center justify-between mb-4">
               <p className="flex items-center gap-2 text-lg font-bold text-primary">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-9 h-9 shrink-0 object-contain" />
+                <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
                 <span>Iswi-Linc</span>
               </p>
               <div className="flex items-center gap-2">

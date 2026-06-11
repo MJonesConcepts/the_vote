@@ -52,6 +52,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
   const brandIconSrc = isDark ? '/share/iswi-linc_logo_drk.png' : '/share/iswi-linc_logo.png';
+  const mobileBrandIconSrc = isDark ? '/share/iswi-linc_icon_drk.png' : '/share/iswi-linc_icon.png';
 
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
@@ -129,9 +130,8 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
-            <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
-              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-9 h-9 shrink-0 object-contain" />
-              <span>Iswi-Linc</span>
+            <Link href="/feed" className="flex h-14 w-14 shrink-0 items-center justify-center" aria-label="Iswi-Linc home">
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-14 w-14 shrink-0 object-contain" />
             </Link>
           </div>
           <div className="flex items-center gap-1">
@@ -204,7 +204,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           <Link href="/feed" className="shrink-0">
             <img src={brandIconSrc} alt="Iswi-Linc" className="w-12 h-12 object-contain" />
           </Link>
-          <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 bg-muted rounded-full px-3 h-9">
+          <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 rounded-full bg-[#DCEAE0] px-3 h-9 dark:bg-muted">
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <input
               value={searchQuery}
@@ -564,7 +564,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           <div className="absolute right-0 top-0 h-full w-[80%] max-w-[300px] bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
               <div className="flex items-center gap-2">
-                <img src={brandIconSrc} alt="Iswi-Linc" className="w-9 h-9 object-contain" />
+                <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 object-contain" />
                 <span className="font-bold text-lg text-primary">Iswi-Linc</span>
               </div>
               <button

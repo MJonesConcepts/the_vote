@@ -67,7 +67,7 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
 
       {/* Search */}
       <Card className="p-4">
-        <form onSubmit={handleSearch} className="flex items-center gap-2 bg-muted rounded-lg px-3 h-10">
+        <form onSubmit={handleSearch} className="flex items-center gap-2 rounded-lg bg-[#DCEAE0] px-3 h-10 dark:bg-muted">
           <button type="submit" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
             <Search className="w-4 h-4" />
           </button>
