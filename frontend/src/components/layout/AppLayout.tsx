@@ -415,7 +415,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
       <header
         className="relative lg:hidden overflow-visible bg-card/95 backdrop-blur border-b border-border/80"
       >
-        <div className="h-14 px-3 flex items-center justify-between">
+        <div className="grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -425,15 +425,17 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
-            <Link href="/feed" className="flex h-14 shrink-0 items-center gap-2" aria-label="Iswi-Linc home">
+            <Link href="/feed" className="flex h-14 w-10 shrink-0 items-center justify-center" aria-label="Iswi-Linc home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-[50px] w-[50px] shrink-0 object-contain" />
-              <span className="max-w-[9rem] truncate text-base font-bold leading-none text-[#3C6F4D]">
-                {activeMobileTitle}
-              </span>
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
             </Link>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="min-w-0 px-2 text-center">
+            <span className="block truncate text-base font-bold leading-none text-[#3C6F4D]">
+              {activeMobileTitle}
+            </span>
+          </div>
+          <div className="flex items-center justify-end gap-1">
             <Link
               href="/ballot-box"
               className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"

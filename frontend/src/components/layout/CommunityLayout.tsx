@@ -106,7 +106,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       <AppThemeController />
       <header className="lg:hidden shrink-0 bg-card/95 backdrop-blur border-b border-border/80 z-20">
-        <div className="h-14 px-3 flex items-center justify-between">
+        <div className="grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -116,14 +116,16 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
-            <Link href="/communities" className="flex h-14 shrink-0 items-center gap-2" aria-label="Communities">
-              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-[50px] w-[50px] shrink-0 object-contain" />
-              <span className="max-w-[10rem] truncate text-base font-bold leading-none text-[#3C6F4D]">
-                {mobileCommunityTitle}
-              </span>
+            <Link href="/communities" className="flex h-14 w-10 shrink-0 items-center justify-center" aria-label="Communities">
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
             </Link>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="min-w-0 px-2 text-center">
+            <span className="block truncate text-base font-bold leading-none text-[#3C6F4D]">
+              {mobileCommunityTitle}
+            </span>
+          </div>
+          <div className="flex items-center justify-end gap-1">
             <Link
               href="/ballot-box"
               className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
