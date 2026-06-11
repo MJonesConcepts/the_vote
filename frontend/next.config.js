@@ -11,9 +11,9 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   workboxOptions: {
     disableDevLogs: true,
     runtimeCaching: [
-      // API responses — serve stale, refresh in background
+      // API calls must always hit the network, especially auth and call setup.
       {
-        urlPattern: /^https:\/\/api\.iswi\.co\.za\/api\/v1\/.*/i,
+        urlPattern: /^https:\/\/api(?:-staging)?\.iswi\.co\.za\/api\/v1\/.*/i,
         handler: 'NetworkOnly',
         options: {
           cacheName: 'iswi-api-cache',

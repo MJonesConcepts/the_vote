@@ -214,7 +214,7 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
     res = await fetch(url, { ...options, headers: makeHeaders() });
   } catch (error: any) {
     const networkMessage = String(error?.message || "Network request failed");
-    throw new ApiError(0, networkMessage, {
+    throw new ApiError(0, `${networkMessage} (${endpoint})`, {
       endpoint,
       networkError: true,
       cause: networkMessage,
@@ -229,7 +229,7 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
         res = await fetch(url, { ...options, headers: makeHeaders() });
       } catch (error: any) {
         const networkMessage = String(error?.message || "Network request failed");
-        throw new ApiError(0, networkMessage, {
+        throw new ApiError(0, `${networkMessage} (${endpoint})`, {
           endpoint,
           networkError: true,
           cause: networkMessage,
