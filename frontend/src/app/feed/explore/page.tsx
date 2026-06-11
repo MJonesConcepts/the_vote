@@ -156,7 +156,6 @@ type CarouselItem = {
   const [carouselPosition, setCarouselPosition] = useState(0);
   const [carouselItems, setCarouselItems] = useState<CarouselItem[]>([]);
   const [isCarouselLoading, setIsCarouselLoading] = useState(false);
-  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
 
   // cursor-based infinite feed
   const cursorRef = useRef<string | undefined>(undefined);
@@ -265,15 +264,6 @@ type CarouselItem = {
     void loadMore(true);
   }, [loadMore]);
 
-  useEffect(() => {
-    const onMobileScroll = (event: Event) => {
-      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
-      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
-    };
-    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
-    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
-  }, []);
-
   // observer
   useEffect(() => {
     if (!rootEl || !targetEl) return;
@@ -320,14 +310,8 @@ type CarouselItem = {
   
 
   return (
-    <div className="flex flex-col h-full min-h-0">
-      <div
-        className={`overflow-hidden transition-all duration-300 ease-out ${
-          hideMobileTopStack
-            ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none md:max-h-[520px] md:opacity-100 md:translate-y-0 md:pointer-events-auto'
-            : 'max-h-[520px] opacity-100 translate-y-0'
-        }`}
-      >
+    <div ref={setRootEl} className="h-full min-h-0 overflow-y-auto scrollbar-hide pr-2 space-y-3">
+      <div>
       {/* Header - Mobile */}
       <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
@@ -482,10 +466,7 @@ type CarouselItem = {
       </div>
 
       {/* Feed with Infinite Scroll */}
-      <div
-        ref={setRootEl}
-        className="flex-1 min-h-0 overflow-y-auto scrollbar-hide pr-2"
-      >
+      <div>
         <div className="space-y-3">
           {isInitialLoad ? (
             <div className="space-y-4">

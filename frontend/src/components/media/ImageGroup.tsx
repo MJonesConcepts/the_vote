@@ -41,13 +41,11 @@ export default function ImageGroup({ images, className, max = 4 }: ImageGroupPro
 
   const count = visibleImages.length;
   const gridBase = count === 1 ? 'grid grid-cols-1' : 'grid grid-cols-2';
-  const gridRows = count === 3 ? 'auto-rows-[120px] sm:auto-rows-[150px]' : 'auto-rows-[140px] sm:auto-rows-[170px]';
 
   return (
     <>
-      <div className={clsx(gridBase, gridRows, 'gap-2', className)}>
+      <div className={clsx(gridBase, 'gap-2', className)}>
         {visibleImages.map((img, idx) => {
-          const isLarge = count === 3 && idx === 0;
           const showOverlay = extraCount > 0 && idx === visibleImages.length - 1;
           return (
             <button
@@ -55,8 +53,7 @@ export default function ImageGroup({ images, className, max = 4 }: ImageGroupPro
               type="button"
               onClick={() => openAt(idx)}
               className={clsx(
-                'relative overflow-hidden rounded-lg bg-[#040b08] flex items-center justify-center',
-                isLarge && 'row-span-2'
+                'relative aspect-square overflow-hidden rounded-lg bg-[#040b08] flex items-center justify-center'
               )}
             >
               <img src={img.src} alt={img.alt || 'Shared image'} className="w-full h-full object-contain" />

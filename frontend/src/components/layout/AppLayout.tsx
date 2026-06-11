@@ -163,60 +163,9 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   }, [pathname]);
 
   useEffect(() => {
-    if (!usesFeedLikeScrollBehavior) {
-      setHideMobileHeader(false);
-      window.dispatchEvent(
-        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
-      );
-      return;
-    }
-
-    const onFeedScroll = (event: Event) => {
-      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
-      setHideMobileHeader(Boolean(customEvent.detail?.hideHeader));
-    };
-
-    const onAnyScroll = (event: Event) => {
-      if (isHomeFeedPage) return;
-      const target = event.target as HTMLElement | null;
-      if (!target || typeof target.scrollTop !== "number") return;
-      if (target.scrollHeight <= target.clientHeight) return;
-
-      const currentTop = target.scrollTop;
-      const previousTop = lastMobileScrollTopRef.current;
-      const delta = currentTop - previousTop;
-      if (Math.abs(delta) < 6) return;
-
-      // Avoid header hide/show oscillation near the bottom where height changes can clamp scrollTop.
-      const maxTop = target.scrollHeight - target.clientHeight;
-      const nearBottom = maxTop > 0 && currentTop >= maxTop - 16;
-      if (nearBottom) {
-        lastMobileScrollTopRef.current = currentTop;
-        return;
-      }
-
-      if (currentTop > 8 && delta > 0) {
-        setHideMobileHeader(true);
-        window.dispatchEvent(
-          new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: true } })
-        );
-      }
-      lastMobileScrollTopRef.current = currentTop;
-    };
-
+    setHideMobileHeader(false);
     lastMobileScrollTopRef.current = 0;
-    window.addEventListener("feed-mobile-scroll", onFeedScroll as EventListener);
-    document.addEventListener("scroll", onAnyScroll, true);
-    return () => {
-      window.removeEventListener("feed-mobile-scroll", onFeedScroll as EventListener);
-      document.removeEventListener("scroll", onAnyScroll, true);
-      setHideMobileHeader(false);
-      window.dispatchEvent(
-        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
-      );
-      lastMobileScrollTopRef.current = 0;
-    };
-  }, [isHomeFeedPage, usesFeedLikeScrollBehavior]);
+  }, [pathname, usesFeedLikeScrollBehavior]);
 
   useEffect(() => {
     let cancelled = false;
@@ -734,7 +683,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
           </div>
           <div
             className={`flex flex-col min-h-0 min-w-0 overflow-y-auto scrollbar-hide ${
-              isMemosPage || isTheFloorPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-xl"
+              isMemosPage || isTheFloorPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-[39.6rem]"
             }`}
           >
             {children}

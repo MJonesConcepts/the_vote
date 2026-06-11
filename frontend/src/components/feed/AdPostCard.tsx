@@ -250,7 +250,7 @@ export default function AdPostCard({ ad }: Props) {
             <img
               src={mediaSrc}
               alt="Ad media"
-              className="w-full max-h-96 object-cover"
+              className="w-full aspect-square object-contain bg-[#040b08]"
               onError={(e) => {
                 console.error('Image failed to load:', mediaSrc);
                 (e.currentTarget as HTMLImageElement).style.display = 'none';

@@ -544,7 +544,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             {/* Cover strip */}
             <div className="h-20 bg-muted relative">
               {(repostItem as any).coverImage && (
-                <img src={(repostItem as any).coverImage} alt="" className="w-full h-full object-cover" />
+                <img src={(repostItem as any).coverImage} alt="" className="w-full h-full object-contain" />
               )}
               <div className="absolute bottom-0 translate-y-1/2 left-4">
                 <Avatar
@@ -655,10 +655,10 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                         playsInline
                         loop
                         ref={repostMediaRef as React.RefObject<HTMLVideoElement>}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     ) : (
-                      <img src={thumb} alt="Video thumbnail" className="w-full h-full object-cover" />
+                      <img src={thumb} alt="Video thumbnail" className="w-full h-full object-contain" />
                     )}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="rounded-full bg-black/60 px-3 py-2 text-xs text-white">Watch video</div>
@@ -752,7 +752,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             }
 
             return (
-              <div className="w-full max-h-48 bg-[#040b08] rounded-lg overflow-hidden flex items-center justify-center">
+              <div className="w-full aspect-square bg-[#040b08] rounded-lg overflow-hidden flex items-center justify-center">
                 <img
                   src={src}
                   alt="Reposted media"
@@ -835,7 +835,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               Open link
             </a>
           ) : (
-            <div className="w-full max-h-96 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+            <div className="w-full aspect-square bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
               <img
                 src={mediaSrc}
                 alt="Post media"

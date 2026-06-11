@@ -583,7 +583,7 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
               Open link
             </a>
           ) : (
-              <div className="w-full max-h-96 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+              <div className="w-full aspect-square bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
                 <img
                   src={mediaSrc}
                   alt="Primer media"

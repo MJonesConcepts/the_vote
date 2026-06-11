@@ -55,7 +55,6 @@ export default function FeedPage() {
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
   
 
   const handleCreatePost = async () => {
@@ -116,7 +115,6 @@ export default function FeedPage() {
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const isAuthenticatedRef = useRef(isAuthenticated);
-  const lastScrollTopRef = useRef(0);
 
   // Keep auth ref in sync
   useEffect(() => {
@@ -312,53 +310,6 @@ export default function FeedPage() {
     return () => window.removeEventListener('resize', updateViewport);
   }, []);
 
-  useEffect(() => {
-    const onMobileScroll = (event: Event) => {
-      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
-      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
-    };
-    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
-    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
-  }, []);
-
-  useEffect(() => {
-    if (!rootEl || !isMobileViewport) {
-      setHideMobileTopStack(false);
-      window.dispatchEvent(
-        new CustomEvent('feed-mobile-scroll', { detail: { hideHeader: false } })
-      );
-      return;
-    }
-
-    const handleScroll = () => {
-      const currentTop = rootEl.scrollTop;
-      const previousTop = lastScrollTopRef.current;
-      const delta = currentTop - previousTop;
-
-      if (Math.abs(delta) < 6) return;
-
-      if (currentTop > 8 && delta > 0) {
-        setHideMobileTopStack(true);
-        window.dispatchEvent(
-          new CustomEvent('feed-mobile-scroll', {
-            detail: { hideHeader: true },
-          })
-        );
-      }
-
-      lastScrollTopRef.current = currentTop;
-    };
-
-    lastScrollTopRef.current = rootEl.scrollTop;
-    rootEl.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      rootEl.removeEventListener('scroll', handleScroll);
-      window.dispatchEvent(
-        new CustomEvent('feed-mobile-scroll', { detail: { hideHeader: false } })
-      );
-    };
-  }, [rootEl, isMobileViewport]);
-
   // Carousel controls
   const handleCarouselNext = () => {
     if (carouselPosition < Math.max(0, carouselItems.length - 3)) {
@@ -419,16 +370,8 @@ export default function FeedPage() {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0">
-      <div
-        className={`overflow-hidden transition-all duration-300 ease-out ${
-          isMobileViewport
-            ? hideMobileTopStack
-              ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none'
-              : 'max-h-[680px] opacity-100 translate-y-0'
-            : 'max-h-[680px] opacity-100 translate-y-0'
-        }`}
-      >
+    <div ref={setRootEl} className="h-full min-h-0 overflow-y-auto scrollbar-hide space-y-3">
+      <div>
         {/* Header Strip - Mobile */}
         <div className="max-w-3xl w-full mx-auto md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
@@ -619,7 +562,7 @@ export default function FeedPage() {
       </div>
 
       {/* Feed with Infinite Scroll - This is the scrollable area */}
-      <div ref={setRootEl} className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3">
+      <div className="space-y-3">
         {!isAuthenticated ? (
           <div className="max-w-3xl w-full mx-auto">
             <GuestAuthTabsCard />
