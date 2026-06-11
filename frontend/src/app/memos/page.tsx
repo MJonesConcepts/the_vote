@@ -16,7 +16,6 @@ import { isTrackReference } from '@livekit/components-core';
 import { Room, Track } from 'livekit-client';
 import {
   MessageCircle,
-  Menu,
   Send,
   Search,
   MoreVertical,
@@ -900,6 +899,12 @@ export default function MemosPage() {
     window.addEventListener('pointerdown', primeOnGesture);
     return () => window.removeEventListener('pointerdown', primeOnGesture);
   }, [callSoundEnabled]);
+
+  useEffect(() => {
+    const openMemoMenu = () => setMobileMemoMenuOpen(true);
+    window.addEventListener('iswi:memos-menu-open', openMemoMenu);
+    return () => window.removeEventListener('iswi:memos-menu-open', openMemoMenu);
+  }, []);
 
   useEffect(() => {
     const onNativeCallTakeover = () => {
@@ -2327,32 +2332,6 @@ export default function MemosPage() {
     <div className="h-full min-h-0 flex flex-col">
       <audio ref={ringAudioRef} preload="auto" src="/sounds/call-beep-1s.wav" />
       <audio ref={ringOutgoingAudioRef} preload="auto" src="/sounds/call-ringback-1s.wav" />
-      <div className="md:hidden h-14 shrink-0 border-b border-border bg-card/95 px-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={() => setMobileMemoMenuOpen(true)}
-            className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
-            aria-label="Open memos menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <img src="/share/iswi-linc_icon.png" alt="" className="h-14 w-14 object-contain dark:hidden" />
-          <img src="/share/iswi-linc_icon_drk.png" alt="" className="hidden h-14 w-14 object-contain dark:block" />
-        </div>
-        <div className="min-w-0 text-right">
-          <p className="text-xs font-medium text-[#30AD08]">Memos</p>
-          <p className="truncate text-sm font-semibold text-foreground">
-            {activePanel === 'messages'
-              ? 'Messages'
-              : activePanel === 'calls'
-                ? 'Calls'
-                : activePanel === 'groups'
-                  ? 'Groups'
-                  : 'Status'}
-          </p>
-        </div>
-      </div>
       {mobileMemoMenuOpen && (
         <div className="md:hidden fixed inset-0 z-50">
           <button

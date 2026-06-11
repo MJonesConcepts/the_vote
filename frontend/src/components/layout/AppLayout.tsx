@@ -349,6 +349,18 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     return isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
   };
 
+  const activeMobileNavItem =
+    navItems.find((item) => item.id === activeNav) ??
+    navItems.find((item) => item.id === "home");
+
+  const openMobileMenu = () => {
+    if (isMemosPage) {
+      window.dispatchEvent(new Event("iswi:memos-menu-open"));
+      return;
+    }
+    setMobileNavOpen(true);
+  };
+
   const handleMobileAuthButton = async () => {
     setMobileNavOpen(false);
     if (!isAuthenticated) {
@@ -403,15 +415,18 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={openMobileMenu}
               aria-label="Open navigation menu"
               className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
-            <Link href="/feed" className="flex h-14 w-14 shrink-0 items-center justify-center" aria-label="Iswi-Linc home">
+            <Link href="/feed" className="flex h-14 shrink-0 items-center gap-2" aria-label="Iswi-Linc home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-14 w-14 shrink-0 object-contain" />
+              <span className="max-w-[9rem] truncate text-base font-bold leading-none text-[#3C6F4D]">
+                {activeMobileNavItem?.label ?? 'Home'}
+              </span>
             </Link>
           </div>
           <div className="flex items-center gap-1">

@@ -1,7 +1,7 @@
 # Graph Report - iswi  (2026-06-11)
 
 ## Corpus Check
-- 413 files · ~710,006 words
+- 413 files · ~710,146 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ab214a66`
+- Built from commit: `0c1262a4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -290,8 +290,8 @@ Cohesion: 0.05
 Nodes (47): Any, AppDelegate, Bool, NSUserActivity, addBlock(), allowedTypes, app, computeHash() (+39 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.12
-Nodes (16): HomePage(), AuthLayout(), AppLayout(), CENTER_NAV, CommunityLayout(), CommunityLayoutProps, DRAWER_NAV, Community (+8 more)
+Cohesion: 0.07
+Nodes (30): AndroidBridge(), HomePage(), AuthLayout(), actorId(), Block, BlockRow(), ChainResponse, describeBlock() (+22 more)
 
 ### Community 21 - "Community 21"
 Cohesion: 0.31
@@ -374,8 +374,8 @@ Cohesion: 0.29
 Nodes (7): Empty(), EmptyContent(), EmptyDescription(), EmptyHeader(), EmptyMedia(), emptyMediaVariants, EmptyTitle()
 
 ### Community 43 - "Community 43"
-Cohesion: 0.10
-Nodes (19): AndroidBridge(), actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTargetHref(), IswiLincPage() (+11 more)
+Cohesion: 0.06
+Nodes (34): AuthPayload, CallPreflight, CreateAdPostPayload, CreateChannelPayload, CreateDraftPayload, CreatePostPayload, CreatePrimerPayload, CreatePropositionPayload (+26 more)
 
 ### Community 45 - "Community 45"
 Cohesion: 0.05
@@ -682,8 +682,8 @@ Cohesion: 0.47
 Nodes (4): MainActivity, BridgeActivity, Bundle, Override
 
 ### Community 146 - "Community 146"
-Cohesion: 0.04
-Nodes (55): ChannelDetailClient(), PlaylistDetailClient(), AuthPayload, CallPreflight, Channel, channels, CreateAdPostPayload, CreateChannelPayload (+47 more)
+Cohesion: 0.06
+Nodes (26): ChannelDetailClient(), PlaylistDetailClient(), Channel, channels, clearTokens(), Playlist, PlaylistItem, playlists (+18 more)
 
 ### Community 152 - "Community 152"
 Cohesion: 0.22
@@ -714,11 +714,11 @@ Nodes (4): ContactPayload, MemoContactsService, normalizeField(), sanitizeContac
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `Community 2` to `Community 8`, `Community 10`, `Community 13`, `Community 15`, `Community 146`, `Community 26`, `Community 27`, `Community 35`, `Community 39`, `Community 42`, `Community 46`, `Community 50`, `Community 54`, `Community 55`, `Community 71`, `Community 77`, `Community 78`, `Community 84`, `Community 100`, `Community 126`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Why does `Button` connect `Community 30` to `Community 0`, `Community 8`, `Community 41`, `Community 10`, `Community 45`, `Community 13`, `Community 78`, `Community 146`, `Community 18`, `Community 20`, `Community 118`, `Community 26`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
-- **Why does `useAuthStore` connect `Community 41` to `Community 0`, `Community 66`, `Community 9`, `Community 10`, `Community 43`, `Community 45`, `Community 18`, `Community 146`, `Community 20`, `Community 118`, `Community 30`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `useAuthStore` connect `Community 41` to `Community 0`, `Community 66`, `Community 9`, `Community 10`, `Community 45`, `Community 18`, `Community 146`, `Community 20`, `Community 118`, `Community 30`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **What connects `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer` to the rest of the system?**
   _891 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
