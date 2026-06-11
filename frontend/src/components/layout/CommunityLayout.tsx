@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -45,6 +45,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const [adminOpen, setAdminOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
+  const [useMobileTitleIcon, setUseMobileTitleIcon] = useState(false);
+  const mobileTitleContainerRef = useRef<HTMLDivElement | null>(null);
+  const mobileTitleMeasureRef = useRef<HTMLSpanElement | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
 
   // Detect if we're on a specific community page
@@ -60,6 +63,32 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const communitiesView = searchParams.get('view');
   const activeCommunityTab = searchParams.get('tab') ?? 'discussion';
   const mobileCommunityTitle = activeCommunity?.name ?? 'Communities';
+  const mobileCommunityIconSrc = '/nav/communities_a.png';
+
+  useLayoutEffect(() => {
+    const container = mobileTitleContainerRef.current;
+    const measureNode = mobileTitleMeasureRef.current;
+    if (!container || !measureNode) {
+      setUseMobileTitleIcon(false);
+      return;
+    }
+
+    const measure = () => {
+      const nextUseIcon = measureNode.scrollWidth > container.clientWidth;
+      setUseMobileTitleIcon((current) => (current === nextUseIcon ? current : nextUseIcon));
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    resizeObserver?.observe(container);
+
+    return () => {
+      window.removeEventListener('resize', measure);
+      resizeObserver?.disconnect();
+    };
+  }, [mobileCommunityTitle]);
 
   useEffect(() => {
     if (!isAuthenticated) { setUnreadCount(0); return; }
@@ -120,10 +149,25 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
             </Link>
           </div>
-          <div className="min-w-0 px-2 text-center">
-            <span className="block truncate text-base font-bold leading-none text-[#3C6F4D]">
+          <div ref={mobileTitleContainerRef} className="relative min-w-0 px-2 text-center">
+            <span
+              ref={mobileTitleMeasureRef}
+              aria-hidden="true"
+              className="invisible pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 whitespace-nowrap text-base font-bold leading-none"
+            >
               {mobileCommunityTitle}
             </span>
+            {useMobileTitleIcon ? (
+              <img
+                src={mobileCommunityIconSrc}
+                alt={mobileCommunityTitle}
+                className="mx-auto h-8 w-8 object-contain"
+              />
+            ) : (
+              <span className="block whitespace-nowrap text-base font-bold leading-none text-[#3C6F4D]">
+                {mobileCommunityTitle}
+              </span>
+            )}
           </div>
           <div className="flex items-center justify-end gap-1">
             <Link

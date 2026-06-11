@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LeftSidebar } from "./LeftSidebar";
@@ -53,9 +53,12 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const [isNotificationPromptBusy, setIsNotificationPromptBusy] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [hideMobileHeader, setHideMobileHeader] = useState(false);
+  const [useMobileTitleIcon, setUseMobileTitleIcon] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const lastMobileScrollTopRef = useRef(0);
   const mobileHeaderHandleStartYRef = useRef<number | null>(null);
+  const mobileTitleContainerRef = useRef<HTMLDivElement | null>(null);
+  const mobileTitleMeasureRef = useRef<HTMLSpanElement | null>(null);
 
   // Fetch profile counts once we have a user id
   useEffect(() => {
@@ -356,6 +359,34 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     activeMobileNavItem?.id === "transparency"
       ? "T&C"
       : activeMobileNavItem?.label ?? "Home";
+  const activeMobileIconSrc = activeMobileNavItem
+    ? navIconSrc(activeMobileNavItem.id, true)
+    : null;
+
+  useLayoutEffect(() => {
+    const container = mobileTitleContainerRef.current;
+    const measureNode = mobileTitleMeasureRef.current;
+    if (!container || !measureNode) {
+      setUseMobileTitleIcon(false);
+      return;
+    }
+
+    const measure = () => {
+      const nextUseIcon = measureNode.scrollWidth > container.clientWidth;
+      setUseMobileTitleIcon((current) => (current === nextUseIcon ? current : nextUseIcon));
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    resizeObserver?.observe(container);
+
+    return () => {
+      window.removeEventListener("resize", measure);
+      resizeObserver?.disconnect();
+    };
+  }, [activeMobileTitle, activeMobileIconSrc]);
 
   const openMobileMenu = () => {
     if (isMemosPage) {
@@ -430,10 +461,25 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
               <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
             </Link>
           </div>
-          <div className="min-w-0 px-2 text-center">
-            <span className="block truncate text-base font-bold leading-none text-[#3C6F4D]">
+          <div ref={mobileTitleContainerRef} className="relative min-w-0 px-2 text-center">
+            <span
+              ref={mobileTitleMeasureRef}
+              aria-hidden="true"
+              className="invisible pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 whitespace-nowrap text-base font-bold leading-none"
+            >
               {activeMobileTitle}
             </span>
+            {useMobileTitleIcon && activeMobileIconSrc ? (
+              <img
+                src={activeMobileIconSrc}
+                alt={activeMobileTitle}
+                className="mx-auto h-8 w-8 object-contain"
+              />
+            ) : (
+              <span className="block whitespace-nowrap text-base font-bold leading-none text-[#3C6F4D]">
+                {activeMobileTitle}
+              </span>
+            )}
           </div>
           <div className="flex items-center justify-end gap-1">
             <Link
