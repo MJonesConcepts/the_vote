@@ -103,7 +103,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
               <Link href="/feed" aria-label="Back to home feed" className="h-12 w-12 flex items-center justify-center shrink-0">
                 <img src="/nav/video_a.png" className="h-12 w-12 object-contain" alt="" />
               </Link>
-              <Link href="/the-floor" className="h-12 flex items-center text-2xl font-display font-bold leading-none text-accent truncate">
+              <Link href="/the-floor" className="h-12 flex items-center text-2xl font-display font-bold leading-none text-[#3C6F4D] truncate">
                 The Floor
               </Link>
             </div>

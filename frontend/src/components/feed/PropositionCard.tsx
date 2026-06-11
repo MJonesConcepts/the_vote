@@ -542,7 +542,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
                 'w-full relative overflow-hidden rounded-xl transition-all duration-300',
                 'border-2',
                 isSelected
-                  ? 'border-[#F2AF0D] bg-[#F2AF0D]/10'
+                  ? 'border-[#30AD08] bg-[#30AD08]/10'
                   : 'border-border hover:border-border/80 bg-muted/30',
                 !hasVoted && isActive && isAuthenticated && 'hover:bg-muted/50 cursor-pointer',
                 (hasVoted || !isActive || !isAuthenticated) && 'cursor-default'

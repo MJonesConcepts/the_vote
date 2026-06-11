@@ -193,7 +193,7 @@ export default function PlaylistDetailClient() {
           <Link href="/feed" aria-label="Back to home feed">
             <img src="/share/iswi-linc_logo_drk.png" className="mt-0.5 h-11 w-auto object-contain shrink-0" alt="Iswi-Linc" />
           </Link>
-          <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-emerald-50">
+          <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-[#3C6F4D]">
             The Floor
           </Link>
         </div>

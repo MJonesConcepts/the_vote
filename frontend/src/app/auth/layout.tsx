@@ -17,9 +17,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       {/* Header */}
       <header className="w-full border-b border-border bg-card/95">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-20 items-center justify-between">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-28 items-center justify-between">
           <Link href="/" aria-label="Iswi-Linc home">
-            <img src={logoSrc} alt="Iswi-Linc" className="h-16 w-auto object-contain py-1" />
+            <img src={logoSrc} alt="Iswi-Linc" className="h-24 w-auto object-contain py-1" />
           </Link>
           <p className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold text-muted-foreground italic hidden sm:block">
             A Safe Place to use your Voice
@@ -105,7 +105,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="w-screen max-w-none sm:w-full sm:max-w-md">
             <div className="lg:hidden flex justify-center mb-8">
               <Link href="/" aria-label="Iswi-Linc home">
-                <img src={logoSrc} alt="Iswi-Linc" className="h-10 w-auto object-contain" />
+                <img src={logoSrc} alt="Iswi-Linc" className="h-[3.75rem] w-auto object-contain" />
               </Link>
             </div>
             {children}

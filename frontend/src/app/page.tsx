@@ -29,9 +29,9 @@ export default function HomePage() {
 
       {/* ── Header ── */}
       <header className="w-full border-b border-border bg-card shrink-0 z-10">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-24 items-center justify-between">
           <Link href="/" aria-label="Iswi-Linc">
-            <img src={logoSrc} alt="Iswi-Linc" className="h-12 w-auto object-contain py-1" />
+            <img src={logoSrc} alt="Iswi-Linc" className="h-[4.5rem] w-auto object-contain py-1" />
           </Link>
           <p className="absolute left-1/2 -translate-x-1/2 text-base font-semibold text-muted-foreground italic hidden md:block">
             A Safe Place to use your Voice

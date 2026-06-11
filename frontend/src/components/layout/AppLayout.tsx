@@ -43,7 +43,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const { user, isAuthenticated, logout } = useAuthStore();
   const { theme, toggle } = useAppTheme();
   const isDark = theme === "dark";
-  const brandIconSrc = isDark ? "/share/iswi-linc_icon_drk.png" : "/share/iswi-linc_logo.png";
+  const brandIconSrc = isDark ? "/share/iswi-linc_logo_drk.png" : "/share/iswi-linc_logo.png";
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
@@ -461,7 +461,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </button>
             <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-6 h-6 shrink-0" />
+              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-9 h-9 shrink-0 object-contain" />
               <span>Iswi-Linc</span>
             </Link>
           </div>
@@ -567,7 +567,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <div className="flex items-center justify-between mb-4">
               <p className="flex items-center gap-2 text-lg font-bold text-primary">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-6 h-6 shrink-0" />
+                <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-9 h-9 shrink-0 object-contain" />
                 <span>Iswi-Linc</span>
               </p>
               <div className="flex items-center gap-2">

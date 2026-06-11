@@ -165,7 +165,7 @@ export default function PropositionsPage() {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
               activeTab === 'active'
-                ? 'bg-[#F2AF0D] text-white'
+                ? 'bg-[#30AD08] text-white'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -178,7 +178,7 @@ export default function PropositionsPage() {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
               activeTab === 'results'
-                ? 'bg-[#F2AF0D] text-white'
+                ? 'bg-[#30AD08] text-white'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

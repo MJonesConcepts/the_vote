@@ -359,7 +359,7 @@ export default function PropositionDetailClient() {
                   className={clsx(
                     'w-full text-left px-4 py-3 rounded-xl border transition-all',
                     isSelected
-                      ? 'border-[#F2AF0D] bg-[#F2AF0D]/10'
+                      ? 'border-[#30AD08] bg-[#30AD08]/10'
                       : 'border-border hover:bg-muted/40'
                   )}
                 >

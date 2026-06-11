@@ -23,8 +23,8 @@ interface CommunityLayoutProps {
 
 const CENTER_NAV = [
   { id: 'home',        label: 'Home',        href: '/feed',        icon: '/nav/home_i.png',        activeIcon: '/nav/home_a.png'        },
-  { id: 'associates',  label: 'Associates',  href: '/associates',  icon: '/nav/associates_i.png',  activeIcon: '/nav/associates_a.png'  },
-  { id: 'the_floor',   label: 'The Floor',   href: '/the-floor',   icon: '/nav/main_floor_i.png',  activeIcon: '/nav/main_floor_a.png'  },
+  { id: 'associates',  label: 'Associates',  href: '/associates',  icon: '/nav/associates_i.png',  activeIcon: '/nav/associates_a.png', darkActiveIcon: '/nav/associates_a_drk.png' },
+  { id: 'the_floor',   label: 'The Floor',   href: '/the-floor',   icon: '/nav/main_floor_i.png',  activeIcon: '/nav/main_floor_a.png', darkActiveIcon: '/nav/main_floor_a_drk.png' },
   { id: 'communities', label: 'Communities', href: '/communities', icon: '/nav/communities_i.png', activeIcon: '/nav/communities_a.png' },
 ];
 
@@ -51,7 +51,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const { user, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
-  const brandIconSrc = isDark ? '/share/iswi-linc_icon_drk.png' : '/share/iswi-linc_icon.png';
+  const brandIconSrc = isDark ? '/share/iswi-linc_logo_drk.png' : '/share/iswi-linc_logo.png';
 
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
@@ -130,7 +130,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
               <MoreHorizontal className="w-5 h-5" />
             </button>
             <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
-              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-6 h-6 shrink-0" />
+              <img src={brandIconSrc} alt="Iswi-Linc logo" className="w-9 h-9 shrink-0 object-contain" />
               <span>Iswi-Linc</span>
             </Link>
           </div>
@@ -177,7 +177,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
                 aria-label={item.label}
               >
-                <img src={active ? item.activeIcon : iconSrc(item.icon)} alt={item.label} className="w-5 h-5" />
+                <img src={active ? (isDark ? item.darkActiveIcon ?? item.activeIcon : item.activeIcon) : iconSrc(item.icon)} alt={item.label} className="w-5 h-5" />
               </Link>
             );
           })}
@@ -202,7 +202,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
         {/* Left: logo + search */}
         <div className="flex items-center gap-2 w-[260px] shrink-0">
           <Link href="/feed" className="shrink-0">
-            <img src={brandIconSrc} alt="Iswi-Linc" className="w-8 h-8" />
+            <img src={brandIconSrc} alt="Iswi-Linc" className="w-12 h-12 object-contain" />
           </Link>
           <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 bg-muted rounded-full px-3 h-9">
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
@@ -231,7 +231,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 }`}
               >
                 <img
-                  src={active ? item.activeIcon : iconSrc(item.icon)}
+                  src={active ? (isDark ? item.darkActiveIcon ?? item.activeIcon : item.activeIcon) : iconSrc(item.icon)}
                   alt={item.label}
                   className="w-6 h-6"
                 />
@@ -564,7 +564,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           <div className="absolute right-0 top-0 h-full w-[80%] max-w-[300px] bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
               <div className="flex items-center gap-2">
-                <img src={brandIconSrc} alt="Iswi-Linc" className="w-6 h-6" />
+                <img src={brandIconSrc} alt="Iswi-Linc" className="w-9 h-9 object-contain" />
                 <span className="font-bold text-lg text-primary">Iswi-Linc</span>
               </div>
               <button
