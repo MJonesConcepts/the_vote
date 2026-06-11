@@ -734,7 +734,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
           </div>
           <div
             className={`flex flex-col min-h-0 min-w-0 overflow-y-auto scrollbar-hide ${
-              isMemosPage || isTheFloorPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-3xl"
+              isMemosPage || isTheFloorPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-xl"
             }`}
           >
             {children}
