@@ -14,7 +14,7 @@ import { useAuthStore } from '@/store/auth';
 import { channels as channelApi, type Channel as ApiChannel } from '@/lib/api';
 
 const floorNav = [
-  { id: 'main',       label: 'Main',        href: '/the-floor',             icon: { active: '/nav/main_floor_a.png', inactive: '/nav/main_floor_iw.png' } },
+  { id: 'main',       label: 'Main',        href: '/the-floor',             icon: { active: '/nav/main_floor_a_drk.png', inactive: '/nav/main_floor_iw.png' } },
   { id: 'history',    label: 'History',     href: '/the-floor/history',     icon: { active: '/nav/history_a.png',    inactive: '/nav/history_iw.png'    } },
   { id: 'playlists',  label: 'Playlists',   href: '/the-floor/playlists',   icon: { active: '/nav/playlist_a.png',   inactive: '/nav/playlist_iw.png'   } },
   { id: 'favorites',  label: 'Favorites',   href: '/the-floor/favorites',   icon: { active: '/nav/favorites_a.png',  inactive: '/nav/favorites_iw.png'  } },

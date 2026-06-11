@@ -391,7 +391,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     const colors = [
       'from-primary to-primary/80',
       'from-blue-500 to-blue-600',
-      'from-amber-500 to-amber-600',
+      'from-[#30AD08] to-[#278F07]',
       'from-purple-500 to-purple-600',
       'from-rose-500 to-rose-600',
     ];
@@ -518,8 +518,8 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           {localProp.propositionCode && (
             <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
               <span
-                className="w-[90%] text-center text-[#F2AF0D] font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
-                style={{ fontSize: 'clamp(2rem, 6vw, 6rem)', lineHeight: '1.1' }}
+                className="w-[90%] max-w-[32rem] break-words text-center text-[#F2AF0D] font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
+                style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', lineHeight: '1.1' }}
               >
                 {localProp.propositionCode}
               </span>

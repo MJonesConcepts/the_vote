@@ -180,7 +180,8 @@ export function RightSidebar() {
       <Card className="p-4 bg-[#DCEAE0] dark:bg-card">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/messaging_a.png" alt="" className="text-lg" />
+            <img src="/nav/messaging_a.png" alt="" className="text-lg dark:hidden" />
+            <img src="/nav/messaging_a_drk.png" alt="" className="hidden text-lg dark:block" />
           </div>
           <h3 className="font-semibold text-foreground">Memos</h3>
         </div>
@@ -220,7 +221,8 @@ export function RightSidebar() {
       <Card className="p-4 bg-[#DCEAE0] dark:bg-card">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/associates_a.png" alt="" className="text-lg" />
+            <img src="/nav/associates_a.png" alt="" className="text-lg dark:hidden" />
+            <img src="/nav/associates_a_drk.png" alt="" className="hidden text-lg dark:block" />
           </div>
           <h3 className="font-semibold text-foreground">Associates&apos; Posts</h3>
         </div>

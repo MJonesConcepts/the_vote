@@ -454,7 +454,7 @@ export default function FeedPage() {
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
                     <div className="absolute inset-0 flex flex-col justify-between p-3">
                       <div className="space-y-1">
-                        <h3 className="max-w-full break-words text-base font-bold leading-tight text-[#F2AF0D] drop-shadow-lg min-[1370px]:text-base">
+                        <h3 className="font-bold text-xl text-[#F2AF0D] drop-shadow-lg">
                           {`Prop: ${proposition.code}`}
                         </h3>
                         <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">

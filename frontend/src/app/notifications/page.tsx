@@ -212,7 +212,8 @@ export default function NotificationsPage() {
             </p>
           </div>
           <div className="flex items-center justify-center">
-            <img src="/nav/notifications_a.png" alt="" className="w-8 text-primary translate-x-full" />
+            <img src="/nav/notifications_a.png" alt="" className="w-8 text-primary translate-x-full dark:hidden" />
+            <img src="/nav/notifications_a_drk.png" alt="" className="hidden w-8 text-primary translate-x-full dark:block" />
           </div>
           <div className="justify-self-end">
             <button
@@ -239,7 +240,8 @@ export default function NotificationsPage() {
 
           <div className="flex flex-row items-center justify-between gap-5 ">
             <div>
-              <img src="/nav/notifications_a.png" alt="" className="w-9 text-primary" />
+              <img src="/nav/notifications_a.png" alt="" className="w-9 text-primary dark:hidden" />
+              <img src="/nav/notifications_a_drk.png" alt="" className="hidden w-9 text-primary dark:block" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Notifications</h1>

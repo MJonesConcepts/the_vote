@@ -84,7 +84,8 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/messaging_a.png" alt="" />
+            <img src="/nav/messaging_a.png" alt="" className="dark:hidden" />
+            <img src="/nav/messaging_a_drk.png" alt="" className="hidden dark:block" />
           </div>
           <h3 className="font-semibold text-foreground">Memos</h3>
         </div>
@@ -123,7 +124,8 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/associates_a.png" alt="" />
+            <img src="/nav/associates_a.png" alt="" className="dark:hidden" />
+            <img src="/nav/associates_a_drk.png" alt="" className="hidden dark:block" />
           </div>
           <h3 className="font-semibold text-foreground">Members&apos; Posts</h3>
         </div>

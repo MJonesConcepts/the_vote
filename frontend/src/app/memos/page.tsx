@@ -2301,7 +2301,8 @@ export default function MemosPage() {
         {/* Icon Rail */}
           <div className="hidden md:flex w-[68px] flex-col items-center gap-3 py-4 border-r border-border bg-muted/30">
             <div className="w-10 h-10 rounded-2xl bg-white/70 dark:bg-white/10 flex items-center justify-center">
-              <img src="/nav/messaging_a.png" alt="Memos" className="w-6 h-6" />
+              <img src="/nav/messaging_a.png" alt="Memos" className="w-6 h-6 dark:hidden" />
+              <img src="/nav/messaging_a_drk.png" alt="Memos" className="hidden w-6 h-6 dark:block" />
             </div>
             <div className="w-8 h-px bg-border" />
             <button
@@ -2372,11 +2373,18 @@ export default function MemosPage() {
               )}
               title="Groups"
             >
-              <img
-                src={activePanel === 'groups' ? '/nav/associates_a.png' : '/nav/associates_i.png'}
-                alt="Groups"
-                className={clsx('w-5 h-5', activePanel !== 'groups' && isDark && 'invert')}
-              />
+              {activePanel === 'groups' ? (
+                <>
+                  <img src="/nav/associates_a.png" alt="Groups" className="w-5 h-5 dark:hidden" />
+                  <img src="/nav/associates_a_drk.png" alt="Groups" className="hidden w-5 h-5 dark:block" />
+                </>
+              ) : (
+                <img
+                  src="/nav/associates_i.png"
+                  alt="Groups"
+                  className={clsx('w-5 h-5', isDark && 'invert')}
+                />
+              )}
               {groupsCount > 0 && (
                 <span className="absolute -top-1 -right-1 text-[10px] bg-emerald-600 text-white rounded-full px-1.5 py-0.5">
                   {groupsCount}
@@ -2424,8 +2432,8 @@ export default function MemosPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <div className="flex rounded-full border border-[hsl(165,25%,18%)] overflow-hidden text-[10px]">
-                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('px-3 py-1.5 transition', callMode === 'voice' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
-                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('px-3 py-1.5 transition', callMode === 'video' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
+                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('px-3 py-1.5 transition', callMode === 'voice' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
+                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('px-3 py-1.5 transition', callMode === 'video' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
                     </div>
                     <button type="button" onClick={() => setIsCallFullscreen(p => !p)} className="p-1.5 rounded-full text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)] transition">
                       {isCallFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -2465,7 +2473,7 @@ export default function MemosPage() {
                               'flex-1 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition',
                               isRequestingMediaPermission
                                 ? 'bg-[hsl(165,25%,12%)] text-[hsl(149,45%,60%)]'
-                                : 'bg-[hsl(25,95%,53%)] text-white hover:bg-[hsl(25,95%,44%)]'
+                                : 'bg-[#30AD08] text-white hover:bg-[#278F07]'
                             )}
                           >
                             {isRequestingMediaPermission ? 'Requesting…' : 'Enable'}
@@ -2587,7 +2595,7 @@ export default function MemosPage() {
                       className={clsx(
                         'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
                         isScreenSharing
-                          ? 'bg-[hsl(25,95%,53%)]/80 border-[hsl(25,95%,53%)]/60'
+                          ? 'bg-[#30AD08]/80 border-[#30AD08]/60'
                           : 'bg-[hsl(165,25%,12%)] border-[hsl(165,25%,22%)] hover:bg-[hsl(165,25%,16%)]'
                       )}
                       title={isScreenSharing ? 'Stop Sharing' : 'Share Screen'}
@@ -2660,8 +2668,8 @@ export default function MemosPage() {
                   </div>
                   <div className="space-y-2 mt-auto">
                     <div className="flex rounded-xl border border-[hsl(165,25%,18%)] overflow-hidden text-xs">
-                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'voice' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
-                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'video' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
+                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'voice' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
+                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'video' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
                     </div>
                     <button type="button" onClick={() => setIsCallFullscreen(p => !p)} className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs text-[hsl(149,45%,60%)] border border-[hsl(165,25%,18%)] hover:bg-[hsl(165,25%,12%)] transition">
                       {isCallFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
