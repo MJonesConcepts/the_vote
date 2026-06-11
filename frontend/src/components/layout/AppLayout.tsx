@@ -358,20 +358,20 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
 
   const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
     home: { inactive: "/nav/home_i.png", active: "/nav/home_a.png", darkInactive: "/nav/home_iw.png" },
-    propositions: { inactive: "/nav/props_i.png", active: "/nav/props_a.png", darkInactive: "/nav/props_iw.png" },
-    primers: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
-    drafts: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+    propositions: { inactive: "/nav/props_i.png", active: "/nav/props_a.png", darkActive: "/nav/props_a_drk.png", darkInactive: "/nav/props_iw.png" },
+    primers: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkActive: "/nav/primers_a_drk.png", darkInactive: "/nav/primers_iw.png" },
+    drafts: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkActive: "/nav/primers_a_drk.png", darkInactive: "/nav/primers_iw.png" },
     explore: { inactive: "/nav/trend_i.png", active: "/nav/trend_a.png", darkInactive: "/nav/trend_iw.png" },
-    the_floor: { inactive: "/nav/main_floor_i.png", active: "/nav/main_floor_a.png", darkInactive: "/nav/main_floor_iw.png" },
+    the_floor: { inactive: "/nav/main_floor_i.png", active: "/nav/main_floor_a.png", darkActive: "/nav/main_floor_a_drk.png", darkInactive: "/nav/main_floor_iw.png" },
     ballot_box: { inactive: "/nav/vote_i.png", active: "/nav/vote_a.png", darkInactive: "/nav/vote_iw.png" },
-    associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkInactive: "/nav/associates_iw.png" },
+    associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkActive: "/nav/associates_a_drk.png", darkInactive: "/nav/associates_iw.png" },
     settings: { inactive: "/nav/settings_i.png", active: "/nav/settings_a.png", darkInactive: "/nav/settings_iw.png" },
-    memos: { inactive: "/nav/messaging_i.png", active: "/nav/messaging_a.png", darkInactive: "/nav/messaging_iw.png" },
+    memos: { inactive: "/nav/messaging_i.png", active: "/nav/messaging_a.png", darkActive: "/nav/messaging_a_drk.png", darkInactive: "/nav/messaging_iw.png" },
     communities: { inactive: "/nav/communities_i.png", active: "/nav/communities_a.png", darkInactive: "/nav/communities_iw.png" },
-    notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkInactive: "/nav/notifications_iw.png" },
+    notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkActive: "/nav/notifications_a_drk.png", darkInactive: "/nav/notifications_iw.png" },
     iswi_linc: { inactive: "/nav/blockchain_i.png", active: "/nav/blockchain_a.png", darkInactive: "/nav/blockchain_iw.png" },
-    transparency: { inactive: "/nav/t&c_i.png", active: "/nav/t&c_a.png", darkInactive: "/nav/t&c_iw.png" },
-    activity_map: { inactive: "/nav/ram_i.png", active: "/nav/ram_a.png", darkInactive: "/nav/ram_iw.png" },
+    transparency: { inactive: "/nav/t&c_i.png", active: "/nav/t&c_a.png", darkActive: "/nav/t&c_a_drk.png", darkInactive: "/nav/t&c_iw.png" },
+    activity_map: { inactive: "/nav/ram_i.png", active: "/nav/ram_a.png", darkActive: "/nav/ram_a_drk.png", darkInactive: "/nav/ram_iw.png" },
   };
 
   const navItems = [
@@ -618,7 +618,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
                         className="relative -top-1 w-7 h-7 border-0 custom-checkbox checkbox-no-bg"
                       />
                       {iconSrc ? <img src={iconSrc} alt="" className="w-5 h-5" /> : null}
-                      <span className="font-medium text-foreground group-hover:text-primary">
+                      <span className="font-medium text-foreground group-hover:text-[#30AD08]">
                         {item.label}
                       </span>
                       {item.id === "notifications" && unreadNotifications > 0 ? (

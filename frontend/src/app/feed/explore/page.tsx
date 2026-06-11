@@ -362,7 +362,7 @@ type CarouselItem = {
               <img src='/nav/trend_a.png' alt="" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-primary">Explore</h1>
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Explore</h1>
             </div>
           </div>
           

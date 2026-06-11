@@ -157,7 +157,7 @@ export default function AssociatesPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
             <Users className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground mb-2">Associates</h1>
+          <h1 className="text-xl font-semibold text-[#3C6F4D] mb-2">Associates</h1>
           <p className="text-muted-foreground mb-4">Login to view your associates.</p>
           <Button onClick={() => router.push('/auth/login')}>Login</Button>
         </Card>
@@ -216,7 +216,7 @@ export default function AssociatesPage() {
               <img src="/nav/associates_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-primary">Associates</h1>
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Associates</h1>
             </div>
           </div>
 

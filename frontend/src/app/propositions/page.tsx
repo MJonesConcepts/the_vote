@@ -141,7 +141,7 @@ export default function PropositionsPage() {
                 <img src="/nav/props_a.png" alt="" className="w-9 text-primary" />
               </div>
               <div>
-                <h1 className="text-2xl font-display font-bold text-[#F2AF0D]">Propositions</h1>
+                <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Propositions</h1>
               </div>
             </div>
 

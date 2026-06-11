@@ -314,7 +314,7 @@ export default function BallotBoxPage() {
               <img src="/nav/vote_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-accent mx-0">
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D] mx-0">
                 Ballot Box
               </h1>
             </div>

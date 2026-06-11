@@ -414,18 +414,25 @@
 }
 
 .custom-checkbox {
-  background-size: cover;
+  background-size: contain;
   background-position: center;
-  
+  background-repeat: no-repeat;
 }
 
 /* Remove background when checked */
 .checkbox-no-bg[data-state="checked"] {
   background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 .custom-checkbox[data-state="checked"] {
   background-image: url('/nav/checked_box.png');
+}
+
+.dark .custom-checkbox[data-state="checked"],
+.app-dark .custom-checkbox[data-state="checked"] {
+  background-image: url('/nav/checked_box_drk.png');
 }
 
 .custom-checkbox[data-state="unchecked"] {

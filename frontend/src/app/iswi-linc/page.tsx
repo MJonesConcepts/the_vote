@@ -380,7 +380,7 @@ export default function IswiLincPage() {
           </div>
           <div className="flex flex-row items-center gap-5">
             <img src="/nav/blockchain_a.png" className="w-9 h-9 object-contain" alt="" />
-            <h1 className="text-2xl font-display font-bold text-accent">Iswi-Linc</h1>
+            <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Iswi-Linc</h1>
           </div>
           <ThemeToggleInline className="text-center md:text-left hidden md:block" />
         </div>

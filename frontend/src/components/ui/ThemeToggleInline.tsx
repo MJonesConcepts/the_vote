@@ -12,7 +12,7 @@ export default function ThemeToggleInline({ className }: { className?: string })
       <button
         type="button"
         onClick={toggle}
-        className="block font-medium text-foreground text-sm hover:text-primary transition-colors"
+        className="block font-medium text-foreground text-sm hover:text-[#30AD08] transition-colors"
       >
         {label}
       </button>

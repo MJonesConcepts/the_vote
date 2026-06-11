@@ -242,7 +242,7 @@ export default function NotificationsPage() {
               <img src="/nav/notifications_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-primary">Notifications</h1>
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Notifications</h1>
             </div>
           </div>
 

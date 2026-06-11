@@ -580,10 +580,10 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors group"
                 >
                   <img src={iconSrc(item.icon)} alt="" className="w-5 h-5" />
-                  <span className="font-medium text-foreground">{item.label}</span>
+                  <span className="font-medium text-foreground group-hover:text-[#30AD08]">{item.label}</span>
                   {item.label === 'Notifications' && unreadCount > 0 && (
                     <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
                       {unreadCount > 99 ? '99+' : unreadCount}

@@ -289,7 +289,7 @@ export default function SettingsPage() {
           <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
             <Settings className="w-6 h-6 text-muted-foreground" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Settings</h1>
+          <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Settings</h1>
         </div>
 
         <div className="flex gap-6">

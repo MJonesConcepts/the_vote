@@ -165,7 +165,7 @@ export default function DraftsPage() {
               <img src="/nav/primers_a.png" alt="" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-accent">Drafts</h1>
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Drafts</h1>
             </div>
           </div>
 

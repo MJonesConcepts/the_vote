@@ -221,7 +221,7 @@ export default function CurrentPoliciesPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-sm font-medium text-primary">Transparency</p>
-              <h1 className="mt-1 text-2xl font-display font-bold text-foreground">
+              <h1 className="mt-1 text-2xl font-display font-bold text-[#3C6F4D]">
                 Current Policies
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
