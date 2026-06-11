@@ -54,7 +54,7 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   drafts: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkActive: '/nav/primers_a_drk.png', darkInactive: '/nav/primers_iw.png' },
   explore: { inactive: '/nav/trend_i.png', active: '/nav/trend_a.png', darkInactive: '/nav/trend_iw.png' },
   the_floor: { inactive: '/nav/main_floor_i.png', active: '/nav/main_floor_a.png', darkActive: '/nav/main_floor_a_drk.png', darkInactive: '/nav/main_floor_iw.png' },
-  ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkInactive: '/nav/vote_iw.png' },
+  ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkActive: '/nav/vote_iw.png', darkInactive: '/nav/vote_iw.png' },
   associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkActive: '/nav/associates_a_drk.png', darkInactive: '/nav/associates_iw.png' },
   settings: { inactive: '/nav/settings_i.png', active: '/nav/settings_a.png', darkInactive: '/nav/settings_iw.png' },
   memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png', darkActive: '/nav/messaging_a_drk.png', darkInactive: '/nav/messaging_iw.png' },
@@ -348,7 +348,7 @@ export function LeftSidebar({
                   {item.label}
                 </span>
                 {item.id === 'notifications' && unreadNotifications > 0 ? (
-                  <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                  <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] leading-[18px] font-semibold text-center">
                     {unreadNotifications > 99 ? '99+' : unreadNotifications}
                   </span>
                 ) : null}

@@ -128,17 +128,17 @@ export default function PropositionsPage() {
           </div>
         </div>
 
-        <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0 ">
-          <div className="flex items-center justify-between gap-20 ">
-            <div className="text-center md:text-left">
+        <div className="hidden md:flex items-center justify-between gap-3 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
+            <div className="min-w-0 text-center md:text-left">
               <span className="font-medium text-sm text-[#30AD08]">Location:</span>
-              <p className="font-medium text-foreground text-sm">
+              <p className="font-medium text-foreground text-sm truncate">
                 {user?.location || 'Unknown location'} ({time})
               </p>
             </div>
 
-            <div className="flex flex-row items-center justify-between gap-5">
-              <div>
+            <div className="flex shrink-0 flex-row items-center justify-between gap-3">
+              <div className="shrink-0">
                 <img src="/nav/props_a.png" alt="" className="w-9 text-primary dark:hidden" />
                 <img src="/nav/props_a_drk.png" alt="" className="hidden w-9 text-primary dark:block" />
               </div>
@@ -147,15 +147,16 @@ export default function PropositionsPage() {
               </div>
             </div>
 
-            <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+            <ThemeToggleInline className="shrink-0 text-center md:text-left hidden md:block" />
           </div>
 
           {isAuthenticated && (
-            <Link href="/create?type=primer">
-              <Button>
-                <Plus className="w-4 h-4 mr-2" />
+            <Link
+              href="/create?type=proposition"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#30AD08] px-3 text-sm font-medium text-white transition-colors hover:bg-[#278F07]"
+            >
+                <Plus className="w-4 h-4" />
                 New Proposition
-              </Button>
             </Link>
           )}
         </div>

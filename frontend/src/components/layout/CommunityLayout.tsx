@@ -188,7 +188,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           >
             <img src={iconSrc('/nav/notifications_i.png')} alt="Notifications" className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+              <span className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -268,7 +268,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           >
             <img src={iconSrc('/nav/notifications_i.png')} alt="Notifications" className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -585,7 +585,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                   <img src={iconSrc(item.icon)} alt="" className="w-5 h-5" />
                   <span className="font-medium text-foreground group-hover:text-[#30AD08]">{item.label}</span>
                   {item.label === 'Notifications' && unreadCount > 0 && (
-                    <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                    <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] leading-[18px] font-semibold text-center">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                   )}

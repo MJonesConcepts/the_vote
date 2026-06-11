@@ -355,7 +355,8 @@ export default function IswiLincPage() {
             </p>
           </div>
           <div className="flex items-center justify-center">
-            <img src="/nav/blockchain_a.png" className="w-8 h-8 object-contain translate-x-full" alt="" />
+            <img src="/nav/blockchain_a.png" className="w-8 h-8 object-contain translate-x-full dark:hidden" alt="" />
+            <img src="/nav/blockchain_iw.png" className="hidden w-8 h-8 object-contain translate-x-full dark:block" alt="" />
           </div>
           <div className="justify-self-end">
             <button
@@ -370,19 +371,20 @@ export default function IswiLincPage() {
       </div>
 
       {/* ── Header Desktop ── */}
-      <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
-        <div className="flex items-center justify-between gap-20">
-          <div className="text-center md:text-left">
+      <div className="hidden md:flex items-center justify-between gap-3 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
+          <div className="min-w-0 text-center md:text-left">
             <span className="font-medium text-sm text-[#30AD08]">Location:</span>
-            <p className="font-medium text-foreground text-sm">
+            <p className="font-medium text-foreground text-sm truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
           </div>
-          <div className="flex flex-row items-center gap-5">
-            <img src="/nav/blockchain_a.png" className="w-9 h-9 object-contain" alt="" />
+          <div className="flex shrink-0 flex-row items-center gap-3">
+            <img src="/nav/blockchain_a.png" className="w-9 h-9 object-contain dark:hidden" alt="" />
+            <img src="/nav/blockchain_iw.png" className="hidden w-9 h-9 object-contain dark:block" alt="" />
             <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Iswi-Linc</h1>
           </div>
-          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+          <ThemeToggleInline className="shrink-0 text-center md:text-left hidden md:block" />
         </div>
         <button
           onClick={handleRefresh}

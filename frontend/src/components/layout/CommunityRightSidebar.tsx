@@ -106,7 +106,7 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
               <Link
                 key={c.id}
                 href={other.id ? `/memos?user=${encodeURIComponent(other.id)}` : '/memos'}
-                className={`block p-3 rounded-lg text-sm transition-colors ${unread ? 'bg-primary/5 border-l-2 border-primary' : 'bg-muted hover:bg-muted/80'}`}
+                className={`block p-3 rounded-lg text-sm transition-colors ${unread ? 'bg-red-600/5 border-l-2 border-red-600' : 'bg-muted hover:bg-muted/80'}`}
               >
                 <div className="flex items-center gap-2">
                   <Avatar userId={other.id} src={other.avatar} name={name} size="sm" className="w-7 h-7" />

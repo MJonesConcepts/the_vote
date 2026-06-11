@@ -3572,7 +3572,7 @@ export default function MemosPage() {
                     className={clsx(
                       'px-3 py-1 rounded-full text-xs font-medium transition',
                       contactFilter === filter
-                        ? 'bg-primary/20 text-primary'
+                        ? 'bg-[#30AD08]/15 text-[#30AD08]'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                     )}
                   >

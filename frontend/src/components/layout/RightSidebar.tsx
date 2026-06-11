@@ -199,7 +199,7 @@ export function RightSidebar() {
                 href={notif.userId ? `/memos?user=${encodeURIComponent(notif.userId)}` : '/memos'}
                 className={`block p-3 rounded-lg text-sm transition-colors ${
                   notif.unread
-                    ? 'bg-primary/5 border-l-2 border-primary'
+                    ? 'bg-red-600/5 border-l-2 border-red-600'
                     : 'bg-[#DCEAE0]/80 hover:bg-[#DCEAE0] dark:bg-muted dark:hover:bg-muted/80'
                 }`}
               >

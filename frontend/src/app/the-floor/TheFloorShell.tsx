@@ -131,13 +131,13 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
           <div className="flex items-center gap-2 shrink-0">
             {isPlaylistsPage ? (
               <Link href="/the-floor/playlists/create" className="hidden sm:flex">
-                <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
+                <Button size="sm" className="h-9 gap-1.5 bg-[#30AD08] px-3 text-white hover:bg-[#278F07]">
                   <Plus className="w-4 h-4" /> Create playlist
                 </Button>
               </Link>
             ) : (
               <Link href="/the-floor/upload" className="hidden sm:flex">
-                <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
+                <Button size="sm" className="h-9 gap-1.5 bg-[#30AD08] px-3 text-white hover:bg-[#278F07]">
                   <Plus className="w-4 h-4" /> Create
                 </Button>
               </Link>
