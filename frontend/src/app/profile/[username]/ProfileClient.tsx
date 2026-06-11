@@ -540,13 +540,12 @@ export default function ProfilePage() {
 
           <div className="px-6 pb-6">
             <div className="flex items-end gap-5 -mt-20 mb-4">
-              <div className="w-40 h-40 border-4 border-card rounded-full overflow-hidden bg-card">
+              <div className="w-40 h-40 shrink-0 border-4 border-card rounded-full overflow-hidden bg-card">
                 <Avatar
                   userId={(profile as any).id ?? null}
                   src={profile.avatar}
                   name={profile.displayName}
-                  size="xl"
-                  className="w-full h-full"
+                  size="full"
                 />
               </div>
               <div className="flex-1">

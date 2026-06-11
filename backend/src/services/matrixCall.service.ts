@@ -8,13 +8,16 @@ import { URL } from "node:url";
 
 type LivekitTokenResponse = {
   url?: string;
+  livekit_service_url?: string;
+  livekitUrl?: string;
   jwt?: string;
   token?: string;
+  access_token?: string;
   roomId?: string;
 };
 
 export type CallPreflightStatus = {
-  mode: "direct-livekit";
+  mode: "matrix-livekit" | "direct-livekit";
   ready: boolean;
   message: string;
   issues: string[];
@@ -487,6 +490,64 @@ const buildDirectLivekitSession = (conversationId: string, userId: string) => {
   };
 };
 
+const buildMatrixLivekitSession = async (
+  conversation: Awaited<ReturnType<typeof ensureConversation>>,
+  userId: string
+) => {
+  const caller = await getMatrixAccessForUser(userId);
+  const peerId =
+    conversation.initiatorId === userId ? conversation.receiverId : conversation.initiatorId;
+  const peer = await getMatrixAccessForUser(peerId);
+  let roomId = String(conversation.matrixRoomId || "").trim();
+
+  if (!roomId) {
+    roomId = await createMatrixRoom(caller.accessToken, peer.userId, conversation.id);
+    await prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { matrixRoomId: roomId },
+    });
+  }
+
+  const joinIfNeeded = async (accessToken: string) => {
+    try {
+      await joinMatrixRoom(accessToken, roomId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error || "");
+      if (!/already|joined/i.test(message)) {
+        throw error;
+      }
+    }
+  };
+
+  await joinIfNeeded(caller.accessToken);
+  await joinIfNeeded(peer.accessToken);
+
+  const openIdToken = await requestOpenIdToken(caller.accessToken, caller.userId);
+  if (openIdToken.access_token) {
+    await validateOpenIdToken(openIdToken.access_token);
+  }
+
+  const livekit = await requestLivekitToken(
+    [
+      { label: "openid_token", token: openIdToken },
+      { label: "access_token", token: caller.accessToken },
+    ],
+    roomId,
+    caller.userId,
+    caller.deviceId
+  );
+  const token = livekit.jwt || livekit.token || livekit.access_token;
+  if (!token) {
+    throw new AppError("LiveKit auth did not return a token", 502);
+  }
+
+  return {
+    url: normalizeLivekitServerUrl(livekit.url || livekit.livekit_service_url || livekit.livekitUrl),
+    token,
+    roomId,
+  };
+};
+
 const normalizeLivekitServerUrl = (value?: string | null) => {
   const raw = String(value || "").trim();
   if (!raw) return `wss://${new URL(matrixRtcUrl).host}`;
@@ -508,6 +569,9 @@ const normalizeLivekitServerUrl = (value?: string | null) => {
 export const getCallPreflightStatus = (): CallPreflightStatus => {
   const issues: string[] = [];
   const warnings: string[] = [];
+  const mode: "matrix-livekit" | "direct-livekit" = useDirectLivekit
+    ? "direct-livekit"
+    : "matrix-livekit";
   const key = String(livekitKey || "").trim();
   const usingDefaultLivekitKey = key.toLowerCase() === "matrix-rtc";
   const livekitUrlConfigured = Boolean(String(livekitUrl || "").trim());
@@ -519,34 +583,39 @@ export const getCallPreflightStatus = (): CallPreflightStatus => {
   if (!matrixCallsEnabled) {
     issues.push("Calls are disabled (MATRIX_CALLS_ENABLED=false).");
   }
-  if (!livekitUrlConfigured) {
-    issues.push("LIVEKIT_URL is missing.");
-  }
-  if (!livekitKeyConfigured) {
-    issues.push("LIVEKIT_KEY is missing.");
-  }
-  if (!livekitSecretConfigured) {
-    issues.push("LIVEKIT_SECRET is missing.");
-  } else if (!livekitSecretStrong) {
-    issues.push("LIVEKIT_SECRET appears invalid (too short).");
-  }
-  if (usingDefaultLivekitKey) {
-    issues.push("LIVEKIT_KEY is still the default placeholder (matrix-rtc). Use your real LiveKit API key.");
+  if (useDirectLivekit) {
+    if (!livekitUrlConfigured) {
+      issues.push("LIVEKIT_URL is missing.");
+    }
+    if (!livekitKeyConfigured) {
+      issues.push("LIVEKIT_KEY is missing.");
+    }
+    if (!livekitSecretConfigured) {
+      issues.push("LIVEKIT_SECRET is missing.");
+    } else if (!livekitSecretStrong) {
+      issues.push("LIVEKIT_SECRET appears invalid (too short).");
+    }
+    if (usingDefaultLivekitKey) {
+      issues.push("LIVEKIT_KEY is still the default placeholder (matrix-rtc). Use your real LiveKit API key.");
+    }
+  } else if (!hasExplicitDirectLivekitConfig) {
+    warnings.push("Direct LiveKit fallback is not configured; Matrix RTC auth will be used.");
   }
 
-  const ready =
-    matrixCallsEnabled &&
-    livekitUrlConfigured &&
-    livekitKeyConfigured &&
-    livekitSecretConfigured &&
-    livekitSecretStrong &&
-    !usingDefaultLivekitKey;
+  const ready = useDirectLivekit
+    ? matrixCallsEnabled &&
+      livekitUrlConfigured &&
+      livekitKeyConfigured &&
+      livekitSecretConfigured &&
+      livekitSecretStrong &&
+      !usingDefaultLivekitKey
+    : matrixCallsEnabled;
   const message = ready
     ? "Call preflight passed."
     : `Call preflight failed: ${issues.join(" ")}`;
 
   return {
-    mode: "direct-livekit",
+    mode,
     ready,
     message,
     issues,
@@ -565,17 +634,29 @@ export const getLivekitSessionForConversation = async (
   userId: string,
   conversationId: string
 ) => {
+  let conversation: Awaited<ReturnType<typeof ensureConversation>>;
   try {
-    await ensureConversation(conversationId, userId);
+    conversation = await ensureConversation(conversationId, userId);
   } catch (error) {
     if (error instanceof AppError) throw error;
     throw new AppError("Unable to resolve conversation for call setup", 500);
   }
 
-  // Direct LiveKit only: avoid Matrix provisioning/network paths entirely.
   const preflight = getCallPreflightStatus();
   if (!preflight.ready) {
     throw new AppError(preflight.message, 503);
   }
-  return buildDirectLivekitSession(conversationId, userId);
+  if (useDirectLivekit) {
+    return buildDirectLivekitSession(conversationId, userId);
+  }
+
+  try {
+    return await buildMatrixLivekitSession(conversation, userId);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error || "");
+    if (shouldFallbackToDirectLivekit(message)) {
+      return buildDirectLivekitSession(conversationId, userId);
+    }
+    throw error;
+  }
 };

@@ -13,7 +13,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAppTheme } from "@/lib/appTheme";
 import { NOTIFICATION_COUNT_EVENT, type NotificationCountDetail } from "@/lib/notificationEvents";
-import { LogIn, LogOut, Moon, MoreHorizontal, Plus, PlusCircle, Search, Sun, X } from "lucide-react";
+import { LogIn, Moon, MoreHorizontal, Plus, PlusCircle, Search, Sun, X } from "lucide-react";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -678,7 +678,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
               >
                 {isAuthenticated ? (
                   <>
-                    <LogOut className="w-5 h-5" />
+                    <img src="/nav/logout_a.png" alt="" className="w-5 h-5" />
                     <span>Logout</span>
                   </>
                 ) : (

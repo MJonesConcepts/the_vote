@@ -10,7 +10,7 @@ import { usePresenceStore } from '@/store/presence';
 interface AvatarProps {
   src?: string | null;
   name?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   className?: string;
   userId?: string | null;
 }
@@ -63,6 +63,7 @@ export function Avatar({ src, name, size = 'md', className, userId }: AvatarProp
           size === 'md' && 'w-10 h-10',
           size === 'lg' && 'w-12 h-12',
           size === 'xl' && 'w-24 h-24',
+          size === 'full' && 'w-full h-full',
           className
         )}
       />

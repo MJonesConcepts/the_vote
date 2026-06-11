@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button, Avatar } from '@/components/ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ChevronDown, ChevronUp, LogIn, LogOut } from 'lucide-react';
+import { ChevronDown, ChevronUp, LogIn } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { ENABLE_PRESENCE } from '@/lib/flags';
 import { useAppTheme } from '@/lib/appTheme';
@@ -381,7 +381,7 @@ export function LeftSidebar({
         >
           {isAuthenticated ? (
             <>
-              <LogOut className="w-5 h-5" />
+              <img src="/nav/logout_a.png" alt="" className="w-5 h-5" />
               <span>Logout</span>
             </>
           ) : (

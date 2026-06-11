@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
-  Bell, ChevronDown, ChevronUp, LogOut, Menu, Mic, Plus, Search, X,
+  Bell, ChevronDown, ChevronUp, Menu, Mic, Plus, Search, X,
 } from 'lucide-react';
 import { Avatar, Button } from '@/components/ui';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -200,7 +200,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
                 </div>
                 <div className="pt-4 border-t border-emerald-900/70">
                   <Link href="/feed" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-900/40 transition-colors text-emerald-200/70">
-                    <LogOut className="w-4 h-4" /> Exit
+                    <img src="/nav/logout_a.png" alt="" className="w-4 h-4" /> Exit
                   </Link>
                 </div>
               </div>
@@ -228,7 +228,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
                 ))}
                 <div className="mt-auto pt-2 flex flex-col items-center gap-3">
                   <Link href="/feed" className="p-2 rounded-lg hover:bg-emerald-900/40 text-emerald-200/70" aria-label="Exit">
-                    <LogOut className="w-4 h-4" />
+                    <img src="/nav/logout_a.png" alt="" className="w-4 h-4" />
                   </Link>
                   <img src="/share/iswi-linc_logo_drk.png" alt="Iswi-Linc" className="w-8 h-auto object-contain opacity-60" />
                 </div>
@@ -279,7 +279,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
                 </div>
                 <div className="pt-4 border-t border-emerald-900/70">
                   <Link href="/feed" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-900/40 transition-colors text-emerald-200/70">
-                    <LogOut className="w-4 h-4" /> Exit
+                    <img src="/nav/logout_a.png" alt="" className="w-4 h-4" /> Exit
                   </Link>
                   <div className="px-3 pt-4">
                     <img src="/share/iswi-linc_logo_drk.png" alt="Iswi-Linc" className="w-full h-auto object-contain opacity-60" />

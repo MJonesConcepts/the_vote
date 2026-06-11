@@ -611,7 +611,7 @@ export interface MemoContact {
 }
 
 export interface CallPreflight {
-  mode: "direct-livekit";
+  mode: "matrix-livekit" | "direct-livekit";
   ready: boolean;
   message: string;
   issues: string[];

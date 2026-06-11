@@ -415,8 +415,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\services\\matrixCall.service.ts": {
-    "mtime": 1777236768.7926276,
-    "ast_hash": "bd5f83e01a38e270775f466e8e337073",
+    "mtime": 1781211920.2480512,
+    "ast_hash": "7e378efefdb7b5a9e22af49bee2c06bc",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\backend\\src\\services\\memoContacts.service.ts": {
@@ -1010,8 +1010,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\profile\\[username]\\ProfileClient.tsx": {
-    "mtime": 1781121502.9851587,
-    "ast_hash": "1ebd70c5696a15c59cf4ac5126fa87b5",
+    "mtime": 1781211576.8598967,
+    "ast_hash": "df17aa190834275afcdfd60aa011ba6b",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\propositions\\layout.tsx": {
@@ -1050,8 +1050,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\settings\\page.tsx": {
-    "mtime": 1781195634.421855,
-    "ast_hash": "2341671edbda1f434bc84b18d5a1237e",
+    "mtime": 1781211657.3121357,
+    "ast_hash": "cffd740bb662482a00def543bf3179c5",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\the-floor\\layout.tsx": {
@@ -1065,8 +1065,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\the-floor\\TheFloorShell.tsx": {
-    "mtime": 1781193266.135281,
-    "ast_hash": "e8513d4cf2d6187c6863453979cf5f14",
+    "mtime": 1781211599.1765554,
+    "ast_hash": "792365697e0e32ae338164a2d175ad0a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\the-floor\\TheFloorView.tsx": {
@@ -1100,8 +1100,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\the-floor\\playlists\\CreatePlaylistView.tsx": {
-    "mtime": 1781145947.242029,
-    "ast_hash": "9bf1cea8f4102298357a9d871094a1bc",
+    "mtime": 1781211607.183533,
+    "ast_hash": "f81e00342a675cff41706bd3b08ac13b",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\the-floor\\playlists\\page.tsx": {
@@ -1255,8 +1255,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\layout\\AppLayout.tsx": {
-    "mtime": 1781199352.9512722,
-    "ast_hash": "165bcfd5aeda430e4dbd225292432e99",
+    "mtime": 1781211634.1014318,
+    "ast_hash": "9f36c295fa3f909ef434299b32a6371c",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\layout\\CommunityLayout.tsx": {
@@ -1275,8 +1275,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\layout\\LeftSidebar.tsx": {
-    "mtime": 1781193379.3514767,
-    "ast_hash": "20d4fd2d3c5a89c368599b6bb7120fbf",
+    "mtime": 1781211644.8899996,
+    "ast_hash": "ada6ed846aea5a9597260cd1b114136d",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\layout\\MainLayout.tsx": {
@@ -1380,8 +1380,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\ui\\avatar.tsx": {
-    "mtime": 1781121502.8887765,
-    "ast_hash": "62800b3945af96e8c5cb23f782e47abd",
+    "mtime": 1781211568.9851465,
+    "ast_hash": "212c93f89dabe8d71cd0d7203f387ee8",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\ui\\badge.tsx": {
@@ -1695,8 +1695,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\api.ts": {
-    "mtime": 1780698325.8041399,
-    "ast_hash": "7dff23658f5549f1d0d2a464e055e5c0",
+    "mtime": 1781211767.5283656,
+    "ast_hash": "0c3b46632f23ce3279413c902d41a1c8",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\lib\\appTheme.ts": {
@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1781199444.24666,
+    "mtime": 1781211958.1956778,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },

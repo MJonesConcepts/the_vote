@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Mic, Plus, Bell, LogOut, ChevronDown, ChevronUp } from 'lucide-react';
+import { Menu, X, Mic, Plus, Bell, ChevronDown, ChevronUp } from 'lucide-react';
 import { playlists, videos, channels as channelApi, type Video, type Channel as ApiChannel } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { Avatar, Button, Input } from '@/components/ui';
@@ -212,7 +212,7 @@ export default function CreatePlaylistView() {
                   className="p-2 rounded-lg hover:bg-emerald-900/40 text-emerald-200/70"
                   aria-label="Exit"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <img src="/nav/logout_a.png" alt="" className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -292,7 +292,7 @@ export default function CreatePlaylistView() {
                   href="/feed"
                   className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-900/40 transition-colors text-emerald-200/70"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <img src="/nav/logout_a.png" alt="" className="w-4 h-4" />
                   Exit
                 </Link>
               </div>
