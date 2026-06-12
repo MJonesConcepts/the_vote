@@ -31,16 +31,14 @@ export default function EmbedFrame({
   const playerSrc = withYoutubeParams(src);
 
   return (
-    <div className="overflow-hidden rounded-xl bg-[#040b08]">
-      <div className={`${className} relative overflow-hidden`}>
-        <iframe
-          src={playerSrc}
-          className={iframeClassName}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          title={title}
-        />
-      </div>
+    <div className={`${className} relative isolate overflow-hidden rounded-xl bg-[#040b08]`}>
+      <iframe
+        src={playerSrc}
+        className={`${iframeClassName} pointer-events-auto block border-0`}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+        title={title}
+      />
     </div>
   );
 }
