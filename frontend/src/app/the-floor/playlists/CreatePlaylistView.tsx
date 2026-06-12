@@ -212,7 +212,7 @@ export default function CreatePlaylistView() {
                   className="p-2 rounded-lg hover:bg-emerald-900/40 text-emerald-200/70"
                   aria-label="Exit"
                 >
-                  <img src="/nav/logout_a.png" alt="" className="w-4 h-4" />
+                  <img src="/nav/logout_a_drk.png" alt="" className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -292,7 +292,7 @@ export default function CreatePlaylistView() {
                   href="/feed"
                   className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-900/40 transition-colors text-emerald-200/70"
                 >
-                  <img src="/nav/logout_a.png" alt="" className="w-4 h-4" />
+                  <img src="/nav/logout_a_drk.png" alt="" className="w-4 h-4" />
                   Exit
                 </Link>
               </div>
