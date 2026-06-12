@@ -2413,9 +2413,9 @@ export default function MemosPage() {
               title="Messages"
             >
               <img
-                src={activePanel === 'messages' ? '/nav/admin_a.png' : '/nav/admin_i.png'}
+                src={activePanel === 'messages' ? '/nav/messaging_a.png' : isDark ? '/nav/messaging_iw.png' : '/nav/messaging_i.png'}
                 alt="Messages"
-                className={clsx('w-5 h-5', activePanel !== 'messages' && isDark && 'invert')}
+                className="w-5 h-5"
               />
               {unreadMemoCount > 0 && (
                 <span className="absolute -top-1 -right-1 text-[10px] bg-emerald-600 text-white rounded-full px-1.5 py-0.5">
@@ -3523,12 +3523,12 @@ export default function MemosPage() {
 	              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8" style={patternBgStyle}>
 	                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
 	                  <img
-	                    src="/nav/messaging_i.png"
+	                    src="/nav/messaging_a.png"
                     alt="Memos"
                     className="w-10 h-10 block dark:hidden"
                   />
                   <img
-                    src="/nav/messaging_iw.png"
+                    src="/nav/messaging_a_drk.png"
                     alt="Memos"
                     className="w-10 h-10 hidden dark:block"
                   />

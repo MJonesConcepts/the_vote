@@ -647,7 +647,8 @@ export default function ProfilePage() {
                     aria-label="Send memo"
                     className="px-2"
                   >
-                    <img src="/nav/messaging_iw.png" alt="" className="w-4 h-4" />
+                    <img src="/nav/messaging_a.png" alt="" className="w-4 h-4 dark:hidden" />
+                    <img src="/nav/messaging_a_drk.png" alt="" className="hidden w-4 h-4 dark:block" />
                   </Button>
 
                   <div className="relative" ref={menuRef}>
