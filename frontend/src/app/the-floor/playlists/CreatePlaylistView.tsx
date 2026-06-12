@@ -10,13 +10,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 
 type NavItem = { label: string; href: string; id: string; icon: { active: string; inactive: string } };
 const floorNav: NavItem[] = [
-  { id: 'history', label: 'History', href: '/the-floor/history', icon: { active: '/nav/history_a.png', inactive: '/nav/history_iw.png' } },
-  { id: 'playlists', label: 'Playlists', href: '/the-floor/playlists', icon: { active: '/nav/playlist_a.png', inactive: '/nav/playlist_iw.png' } },
-  { id: 'favorites', label: 'Favorites', href: '/the-floor/favorites', icon: { active: '/nav/favorites_a.png', inactive: '/nav/favorites_iw.png' } },
-  { id: 'your_videos', label: 'Your videos', href: '/the-floor/your-videos', icon: { active: '/nav/video_a.png', inactive: '/nav/video_iw.png' } },
-  { id: 'settings', label: 'Settings', href: '/the-floor/settings', icon: { active: '/nav/settings_a.png', inactive: '/nav/settings_iw.png' } },
-  { id: 'help', label: 'Help', href: '/the-floor/help', icon: { active: '/nav/help_a.png', inactive: '/nav/help_w.png' } },
-  { id: 'feedback', label: 'Send feedback', href: '/the-floor/feedback', icon: { active: '/nav/feedback_a.png', inactive: '/nav/feedback_w.png' } },
+  { id: 'history', label: 'History', href: '/the-floor/history', icon: { active: '/nav/history_a_drk.png', inactive: '/nav/history_iw.png' } },
+  { id: 'playlists', label: 'Playlists', href: '/the-floor/playlists', icon: { active: '/nav/playlist_a_drk.png', inactive: '/nav/playlist_iw.png' } },
+  { id: 'favorites', label: 'Favorites', href: '/the-floor/favorites', icon: { active: '/nav/favorites_a_drk.png', inactive: '/nav/favorites_iw.png' } },
+  { id: 'your_videos', label: 'Your videos', href: '/the-floor/your-videos', icon: { active: '/nav/video_a_drk.png', inactive: '/nav/video_iw.png' } },
+  { id: 'settings', label: 'Settings', href: '/the-floor/settings', icon: { active: '/nav/settings_a_drk.png', inactive: '/nav/settings_iw.png' } },
+  { id: 'help', label: 'Help', href: '/the-floor/help', icon: { active: '/nav/help_a_drk.png', inactive: '/nav/help_w.png' } },
+  { id: 'feedback', label: 'Send feedback', href: '/the-floor/feedback', icon: { active: '/nav/feedback_a_drk.png', inactive: '/nav/feedback_w.png' } },
 ];
 
 export default function CreatePlaylistView() {
@@ -191,7 +191,7 @@ export default function CreatePlaylistView() {
                 className="p-2 rounded-lg hover:bg-emerald-900/40"
                 aria-label="Home"
               >
-                <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
+                <img src="/nav/home_a_drk.png" alt="" className="w-5 h-5" />
               </Link>
               {floorNav.map((item) => {
                 const isActive = item.id === 'playlists';
@@ -226,7 +226,7 @@ export default function CreatePlaylistView() {
                   checked={false}
                   className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg"
                 />
-                <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
+                <img src="/nav/home_a_drk.png" alt="" className="w-5 h-5" />
                 <span>Home</span>
               </Link>
 

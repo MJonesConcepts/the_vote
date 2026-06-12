@@ -15,13 +15,13 @@ import { channels as channelApi, type Channel as ApiChannel } from '@/lib/api';
 
 const floorNav = [
   { id: 'main',       label: 'Main',        href: '/the-floor',             icon: { active: '/nav/main_floor_a_drk.png', inactive: '/nav/main_floor_iw.png' } },
-  { id: 'history',    label: 'History',     href: '/the-floor/history',     icon: { active: '/nav/history_a.png',    inactive: '/nav/history_iw.png'    } },
-  { id: 'playlists',  label: 'Playlists',   href: '/the-floor/playlists',   icon: { active: '/nav/playlist_a.png',   inactive: '/nav/playlist_iw.png'   } },
-  { id: 'favorites',  label: 'Favorites',   href: '/the-floor/favorites',   icon: { active: '/nav/favorites_a.png',  inactive: '/nav/favorites_iw.png'  } },
-  { id: 'your_videos',label: 'Your videos', href: '/the-floor/your-videos', icon: { active: '/nav/video_a.png',      inactive: '/nav/video_iw.png'      } },
-  { id: 'settings',   label: 'Settings',    href: '/the-floor/settings',    icon: { active: '/nav/settings_a.png',   inactive: '/nav/settings_iw.png'   } },
-  { id: 'help',       label: 'Help',        href: '/the-floor/help',        icon: { active: '/nav/help_a.png',       inactive: '/nav/help_w.png'        } },
-  { id: 'feedback',   label: 'Feedback',    href: '/the-floor/feedback',    icon: { active: '/nav/feedback_a.png',   inactive: '/nav/feedback_w.png'    } },
+  { id: 'history',    label: 'History',     href: '/the-floor/history',     icon: { active: '/nav/history_a_drk.png',    inactive: '/nav/history_iw.png'    } },
+  { id: 'playlists',  label: 'Playlists',   href: '/the-floor/playlists',   icon: { active: '/nav/playlist_a_drk.png',   inactive: '/nav/playlist_iw.png'   } },
+  { id: 'favorites',  label: 'Favorites',   href: '/the-floor/favorites',   icon: { active: '/nav/favorites_a_drk.png',  inactive: '/nav/favorites_iw.png'  } },
+  { id: 'your_videos',label: 'Your videos', href: '/the-floor/your-videos', icon: { active: '/nav/video_a_drk.png',      inactive: '/nav/video_iw.png'      } },
+  { id: 'settings',   label: 'Settings',    href: '/the-floor/settings',    icon: { active: '/nav/settings_a_drk.png',   inactive: '/nav/settings_iw.png'   } },
+  { id: 'help',       label: 'Help',        href: '/the-floor/help',        icon: { active: '/nav/help_a_drk.png',       inactive: '/nav/help_w.png'        } },
+  { id: 'feedback',   label: 'Feedback',    href: '/the-floor/feedback',    icon: { active: '/nav/feedback_a_drk.png',   inactive: '/nav/feedback_w.png'    } },
 ];
 
 function getActiveId(pathname: string) {
@@ -101,7 +101,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
             </button>
             <div className="flex items-center gap-2 min-w-0">
               <Link href="/feed" aria-label="Back to home feed" className="h-12 w-12 flex items-center justify-center shrink-0">
-                <img src="/nav/video_a.png" className="h-12 w-12 object-contain" alt="" />
+                <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
               </Link>
               <Link href="/the-floor" className="h-12 flex items-center text-2xl font-display font-bold leading-none text-[#3C6F4D] truncate">
                 The Floor
@@ -178,7 +178,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
               <div className="p-4 space-y-6 w-full">
                 <Link href="/feed" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-emerald-900/40">
                   <Checkbox checked={false} className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg" />
-                  <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
+                  <img src="/nav/home_a_drk.png" alt="" className="w-5 h-5" />
                   <span>Home</span>
                 </Link>
                 <div className="space-y-2">
@@ -214,7 +214,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
             {isNavCollapsed ? (
               <div className="flex flex-col items-center gap-3 py-4 w-full">
                 <Link href="/feed" className="p-2 rounded-lg hover:bg-emerald-900/40" aria-label="Home">
-                  <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
+                  <img src="/nav/home_a_drk.png" alt="" className="w-5 h-5" />
                 </Link>
                 {floorNav.map((item) => (
                   <Link

@@ -678,7 +678,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
               >
                 {isAuthenticated ? (
                   <>
-                    <img src="/nav/logout_a.png" alt="" className="w-5 h-5" />
+                    <img src={isDark ? "/nav/logout_a_drk.png" : "/nav/logout_a.png"} alt="" className="w-5 h-5" />
                     <span>Logout</span>
                   </>
                 ) : (

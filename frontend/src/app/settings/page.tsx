@@ -19,6 +19,7 @@ import {
 
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { users, auth, adposts, type AdPost } from '@/lib/api';
+import { useAppTheme } from '@/lib/appTheme';
 import { useAuthStore } from '@/store/auth';
 
 const TIME_ZONES = [
@@ -52,7 +53,9 @@ type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { theme } = useAppTheme();
   const { user, updateUser, logout, deleteAccount, isAuthenticated } = useAuthStore();
+  const isDark = theme === 'dark';
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
@@ -334,7 +337,7 @@ export default function SettingsPage() {
                   }}
                   className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-red-500 transition-colors hover:bg-red-500/10"
                 >
-                  <img src="/nav/logout_a.png" alt="" className="h-4 w-4" />
+                  <img src={isDark ? '/nav/logout_a_drk.png' : '/nav/logout_a.png'} alt="" className="h-4 w-4" />
                   Sign Out
                 </button>
               </div>

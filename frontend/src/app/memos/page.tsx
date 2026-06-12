@@ -2397,8 +2397,8 @@ export default function MemosPage() {
         {/* Icon Rail */}
           <div className="hidden md:flex w-[68px] flex-col items-center gap-3 py-4 border-r border-border bg-muted/30">
             <div className="w-10 h-10 rounded-2xl bg-white/70 dark:bg-white/10 flex items-center justify-center">
-              <img src="/nav/admin_a.png" alt="Memos" className="w-6 h-6 dark:hidden" />
-              <img src="/nav/admin_a_drk.png" alt="Memos" className="hidden w-6 h-6 dark:block" />
+              <img src="/nav/messaging_a.png" alt="Memos" className="w-6 h-6 dark:hidden" />
+              <img src="/nav/messaging_a_drk.png" alt="Memos" className="hidden w-6 h-6 dark:block" />
             </div>
             <div className="w-8 h-px bg-border" />
             <button
@@ -3523,12 +3523,12 @@ export default function MemosPage() {
 	              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8" style={patternBgStyle}>
 	                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
 	                  <img
-	                    src="/nav/admin_a.png"
+	                    src="/nav/messaging_a.png"
                     alt="Memos"
                     className="w-10 h-10 block dark:hidden"
                   />
                   <img
-                    src="/nav/admin_a_drk.png"
+                    src="/nav/messaging_a_drk.png"
                     alt="Memos"
                     className="w-10 h-10 hidden dark:block"
                   />
