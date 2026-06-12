@@ -240,6 +240,7 @@ export default function PlaylistDetailClient() {
                   src={currentVideo.mediaUrl}
                   controls
                   autoPlay
+                  playsInline
                   onEnded={handleEnded}
                   className="w-full aspect-video bg-black"
                 />
