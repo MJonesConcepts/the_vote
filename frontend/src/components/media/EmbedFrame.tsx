@@ -49,13 +49,16 @@ export default function EmbedFrame({
   const [activated, setActivated] = useState(!youtubeId);
   const playerSrc = youtubeId ? withYoutubeParams(src, activated) : src;
   const thumbnail = youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : null;
+  const inactiveButtonClass = iframeClassName.includes('absolute')
+    ? 'absolute inset-0 h-full w-full'
+    : iframeClassName;
 
   return (
     <div className={`${className} relative overflow-hidden`}>
       {youtubeId && !activated ? (
         <button
           type="button"
-          className="absolute inset-0 z-10 flex h-full w-full items-center justify-center bg-[#040b08] text-white"
+          className={`${inactiveButtonClass} relative z-10 flex items-center justify-center bg-[#040b08] text-white`}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
