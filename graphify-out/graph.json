@@ -11952,7 +11952,7 @@
       "source_file": "frontend/src/app/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_page_tsx",
-      "community": 34,
+      "community": 42,
       "norm_label": "page.tsx"
     },
     {
@@ -11961,7 +11961,7 @@
       "source_file": "frontend/src/app/page.tsx",
       "source_location": "L14",
       "id": "app_page_homepage",
-      "community": 34,
+      "community": 42,
       "norm_label": "homepage()"
     },
     {
@@ -11970,7 +11970,7 @@
       "source_file": "frontend/src/app/page.tsx",
       "source_location": "L130",
       "id": "app_page_featureitem",
-      "community": 34,
+      "community": 42,
       "norm_label": "featureitem()"
     },
     {
@@ -12114,7 +12114,7 @@
       "source_file": "frontend/src/app/auth/layout.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_auth_layout_tsx",
-      "community": 34,
+      "community": 42,
       "norm_label": "layout.tsx"
     },
     {
@@ -12123,7 +12123,7 @@
       "source_file": "frontend/src/app/auth/layout.tsx",
       "source_location": "L10",
       "id": "auth_layout_authlayout",
-      "community": 34,
+      "community": 42,
       "norm_label": "authlayout()"
     },
     {
@@ -12177,7 +12177,7 @@
       "source_file": "frontend/src/app/auth/login/page.tsx",
       "source_location": "L19",
       "id": "login_page_loginpage",
-      "community": 34,
+      "community": 42,
       "norm_label": "loginpage()"
     },
     {
@@ -12231,7 +12231,7 @@
       "source_file": "frontend/src/app/auth/register/page.tsx",
       "source_location": "L55",
       "id": "register_page_registerpage",
-      "community": 34,
+      "community": 42,
       "norm_label": "registerpage()"
     },
     {
@@ -12249,7 +12249,7 @@
       "source_file": "frontend/src/app/auth/verify/page.tsx",
       "source_location": "L10",
       "id": "verify_page_verifyemailpage",
-      "community": 34,
+      "community": 42,
       "norm_label": "verifyemailpage()"
     },
     {
@@ -13212,7 +13212,7 @@
       "source_file": "frontend/src/app/memos/page.tsx",
       "source_location": "L221",
       "id": "memos_page_memospage",
-      "community": 34,
+      "community": 42,
       "norm_label": "memospage()"
     },
     {
@@ -13428,7 +13428,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L1",
       "id": "frontend_src_app_primers_page_tsx",
-      "community": 20,
+      "community": 118,
       "norm_label": "page.tsx"
     },
     {
@@ -13437,7 +13437,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L14",
       "id": "primers_page_categories",
-      "community": 20,
+      "community": 118,
       "norm_label": "categories"
     },
     {
@@ -13446,7 +13446,7 @@
       "source_file": "frontend/src/app/primers/page.tsx",
       "source_location": "L29",
       "id": "primers_page_primerspage",
-      "community": 20,
+      "community": 118,
       "norm_label": "primerspage()"
     },
     {
@@ -13644,7 +13644,7 @@
       "source_file": "frontend/src/app/propositions/page.tsx",
       "source_location": "L16",
       "id": "propositions_page_propositionspage",
-      "community": 34,
+      "community": 42,
       "norm_label": "propositionspage()"
     },
     {
@@ -13788,7 +13788,7 @@
       "source_file": "frontend/src/app/settings/page.tsx",
       "source_location": "L54",
       "id": "settings_page_settingspage",
-      "community": 34,
+      "community": 42,
       "norm_label": "settingspage()"
     },
     {
@@ -13914,7 +13914,7 @@
       "source_file": "frontend/src/app/the-floor/channel/create/page.tsx",
       "source_location": "L12",
       "id": "create_page_createchannelpage",
-      "community": 34,
+      "community": 42,
       "norm_label": "createchannelpage()"
     },
     {
@@ -14157,7 +14157,7 @@
       "source_file": "frontend/src/app/the-floor/upload/page.tsx",
       "source_location": "L14",
       "id": "upload_page_uploadvideopage",
-      "community": 34,
+      "community": 42,
       "norm_label": "uploadvideopage()"
     },
     {
@@ -14823,7 +14823,7 @@
       "source_file": "frontend/src/components/feed/PropositionCard.tsx",
       "source_location": "L25",
       "id": "feed_propositioncard_propositioncard",
-      "community": 118,
+      "community": 3,
       "norm_label": "propositioncard()"
     },
     {
@@ -14886,7 +14886,7 @@
       "source_file": "frontend/src/components/layout/AppLayout.tsx",
       "source_location": "L35",
       "id": "layout_applayout_applayout",
-      "community": 34,
+      "community": 42,
       "norm_label": "applayout()"
     },
     {
@@ -15021,7 +15021,7 @@
       "source_file": "frontend/src/components/layout/LeftSidebar.tsx",
       "source_location": "L91",
       "id": "layout_leftsidebar_leftsidebar",
-      "community": 10,
+      "community": 42,
       "norm_label": "leftsidebar()"
     },
     {
@@ -15100,61 +15100,25 @@
       "label": "EmbedFrameProps",
       "file_type": "code",
       "source_file": "frontend/src/components/media/EmbedFrame.tsx",
-      "source_location": "L6",
+      "source_location": "L3",
       "id": "media_embedframe_embedframeprops",
       "community": 118,
       "norm_label": "embedframeprops"
     },
     {
-      "label": "getYoutubeId()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
-      "source_location": "L13",
-      "id": "media_embedframe_getyoutubeid",
-      "community": 118,
-      "norm_label": "getyoutubeid()"
-    },
-    {
-      "label": "getYoutubeParam()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
-      "source_location": "L27",
-      "id": "media_embedframe_getyoutubeparam",
-      "community": 118,
-      "norm_label": "getyoutubeparam()"
-    },
-    {
       "label": "withYoutubeParams()",
       "file_type": "code",
       "source_file": "frontend/src/components/media/EmbedFrame.tsx",
-      "source_location": "L35",
+      "source_location": "L10",
       "id": "media_embedframe_withyoutubeparams",
       "community": 118,
       "norm_label": "withyoutubeparams()"
     },
     {
-      "label": "formatTime()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
-      "source_location": "L49",
-      "id": "media_embedframe_formattime",
-      "community": 118,
-      "norm_label": "formattime()"
-    },
-    {
-      "label": "loadYoutubeApi()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
-      "source_location": "L59",
-      "id": "media_embedframe_loadyoutubeapi",
-      "community": 118,
-      "norm_label": "loadyoutubeapi()"
-    },
-    {
       "label": "EmbedFrame()",
       "file_type": "code",
       "source_file": "frontend/src/components/media/EmbedFrame.tsx",
-      "source_location": "L82",
+      "source_location": "L25",
       "id": "media_embedframe_embedframe",
       "community": 118,
       "norm_label": "embedframe()"
@@ -18936,7 +18900,7 @@
       "source_file": "frontend/src/components/ui/ThemeToggleInline.tsx",
       "source_location": "L5",
       "id": "ui_themetoggleinline_themetoggleinline",
-      "community": 34,
+      "community": 42,
       "norm_label": "themetoggleinline()"
     },
     {
@@ -19602,7 +19566,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L269",
       "id": "lib_api_user",
-      "community": 42,
+      "community": 118,
       "norm_label": "user"
     },
     {
@@ -20133,7 +20097,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2095",
       "id": "lib_api_trendinghashtag",
-      "community": 43,
+      "community": 118,
       "norm_label": "trendinghashtag"
     },
     {
@@ -20214,7 +20178,7 @@
       "source_file": "frontend/src/lib/api.ts",
       "source_location": "L2322",
       "id": "lib_api_search",
-      "community": 43,
+      "community": 118,
       "norm_label": "search"
     },
     {
@@ -20295,7 +20259,7 @@
       "source_file": "frontend/src/lib/appTheme.ts",
       "source_location": "L33",
       "id": "lib_apptheme_useapptheme",
-      "community": 34,
+      "community": 42,
       "norm_label": "useapptheme()"
     },
     {
@@ -20925,7 +20889,7 @@
       "source_file": "frontend/src/store/auth.ts",
       "source_location": "L51",
       "id": "store_auth_useauthstore",
-      "community": 34,
+      "community": 42,
       "norm_label": "useauthstore"
     },
     {
@@ -25023,6 +24987,42 @@
       "norm_label": "test cases"
     },
     {
+      "label": "getYoutubeId()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
+      "source_location": "L13",
+      "community": 118,
+      "norm_label": "getyoutubeid()",
+      "id": "media_embedframe_getyoutubeid"
+    },
+    {
+      "label": "getYoutubeParam()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
+      "source_location": "L27",
+      "community": 118,
+      "norm_label": "getyoutubeparam()",
+      "id": "media_embedframe_getyoutubeparam"
+    },
+    {
+      "label": "formatTime()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
+      "source_location": "L49",
+      "community": 118,
+      "norm_label": "formattime()",
+      "id": "media_embedframe_formattime"
+    },
+    {
+      "label": "loadYoutubeApi()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/media/EmbedFrame.tsx",
+      "source_location": "L59",
+      "community": 118,
+      "norm_label": "loadyoutubeapi()",
+      "id": "media_embedframe_loadyoutubeapi"
+    },
+    {
       "label": "DRAWER_NAV",
       "file_type": "code",
       "source_file": "frontend/src/components/layout/CommunityLayout.tsx",
@@ -25135,7 +25135,7 @@
       "file_type": "code",
       "source_file": "frontend/src/app/transparency/page.tsx",
       "source_location": "L206",
-      "community": 34,
+      "community": 42,
       "norm_label": "transparencypage()",
       "id": "transparency_page_transparencypage"
     },
@@ -63454,9 +63454,9 @@
       "source_file": "frontend/src/components/media/EmbedFrame.tsx",
       "source_location": "L49",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "frontend_src_components_media_embedframe_tsx",
-      "target": "media_embedframe_formattime",
-      "confidence_score": 1.0
+      "target": "media_embedframe_formattime"
     },
     {
       "relation": "contains",
@@ -63527,9 +63527,9 @@
       "source_file": "frontend/src/components/media/EmbedFrame.tsx",
       "source_location": "L235",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "media_embedframe_embedframe",
-      "target": "media_embedframe_formattime",
-      "confidence_score": 1.0
+      "target": "media_embedframe_formattime"
     },
     {
       "relation": "contains",
@@ -80076,5 +80076,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "fea91f31faaf35b7ed4cfcf369e380a6834c1620"
+  "built_at_commit": "f2d925482171b66a02e82a3b4056f573349bd8bb"
 }

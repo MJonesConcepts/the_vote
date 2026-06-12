@@ -1,7 +1,7 @@
 # Graph Report - iswi  (2026-06-12)
 
 ## Corpus Check
-- 414 files · ~717,768 words
+- 414 files · ~716,971 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fea91f31`
+- Built from commit: `f2d92548`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -195,10 +195,10 @@
 10. `FeedItem` - 33 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `OAuthCallbackPage()` --calls--> `useAuthStore`  [EXTRACTED]
-  frontend/src/app/auth/oauth-callback/page.tsx → frontend/src/store/auth.ts
 - `DraftCard()` --calls--> `stripUrlsFromContent()`  [INFERRED]
   frontend/src/components/feed/DraftCard.tsx → frontend/src/app/communities/page.tsx
+- `PropositionCard()` --calls--> `stripUrlsFromContent()`  [INFERRED]
+  frontend/src/components/feed/PropositionCard.tsx → frontend/src/app/communities/page.tsx
 - `CommunitiesPage()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/communities/page.tsx → frontend/src/store/auth.ts
 - `DiscussionTab()` --calls--> `useAuthStore`  [EXTRACTED]
@@ -222,7 +222,7 @@ Nodes (45): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avata
 
 ### Community 3 - "Community 3"
 Cohesion: 0.11
-Nodes (22): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, categories, DraftsItem (+14 more)
+Nodes (23): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, categories, DraftsItem (+15 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.03
@@ -250,7 +250,7 @@ Nodes (16): actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTar
 
 ### Community 10 - "Community 10"
 Cohesion: 0.04
-Nodes (37): GlobalCallListener(), IncomingCall, metadata, metadata, AppLayoutProps, ProfileCounts, LeftSidebar(), LeftSidebarProps (+29 more)
+Nodes (36): GlobalCallListener(), IncomingCall, metadata, metadata, AppLayoutProps, ProfileCounts, LeftSidebarProps, navIcons (+28 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.08
@@ -290,7 +290,7 @@ Nodes (47): Any, AppDelegate, Bool, NSUserActivity, addBlock(), allowedTypes, ap
 
 ### Community 20 - "Community 20"
 Cohesion: 0.08
-Nodes (25): GuestAuthTabsCard(), GuestTab, LoginField, SignupField, TIME_ZONES, TermsModal(), TermsModalProps, SettingsTab (+17 more)
+Nodes (23): GuestAuthTabsCard(), GuestTab, LoginField, SignupField, TIME_ZONES, TermsModal(), TermsModalProps, SettingsTab (+15 more)
 
 ### Community 21 - "Community 21"
 Cohesion: 0.31
@@ -337,8 +337,8 @@ Cohesion: 0.09
 Nodes (21): dependencies, next, react, react-dom, devDependencies, eslint, eslint-config-next, postcss (+13 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.07
-Nodes (32): HomePage(), AuthLayout(), CreateChannelPage(), NotificationDetailClient(), AppLayout(), CENTER_NAV, CommunityLayout(), CommunityLayoutProps (+24 more)
+Cohesion: 0.10
+Nodes (17): NotificationDetailClient(), CENTER_NAV, CommunityLayout(), CommunityLayoutProps, DRAWER_NAV, adposts, Community, Notification (+9 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.12
@@ -361,12 +361,12 @@ Cohesion: 0.17
 Nodes (12): memos, listeners, showToast(), Toast, ToastListener, categories, MediaFile, PrimerShareForm() (+4 more)
 
 ### Community 42 - "Community 42"
-Cohesion: 0.14
-Nodes (12): AndroidBridge(), MainLayout(), MainLayoutProps, RightSidebar(), Sidebar(), clearTokens(), getToken(), RegisterPendingPayload (+4 more)
+Cohesion: 0.09
+Nodes (27): AndroidBridge(), HomePage(), AuthLayout(), CreateChannelPage(), AppLayout(), LeftSidebar(), MainLayout(), MainLayoutProps (+19 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.03
-Nodes (53): ChannelDetailClient(), PlaylistDetailClient(), AuthPayload, CallPreflight, Channel, CreateAdPostPayload, CreateChannelPayload, CreateDraftPayload (+45 more)
+Cohesion: 0.04
+Nodes (51): ChannelDetailClient(), PlaylistDetailClient(), AuthPayload, CallPreflight, Channel, CreateAdPostPayload, CreateChannelPayload, CreateDraftPayload (+43 more)
 
 ### Community 45 - "Community 45"
 Cohesion: 0.05
@@ -621,8 +621,8 @@ Cohesion: 0.40
 Nodes (4): appId, appName, packageClassList, webDir
 
 ### Community 118 - "Community 118"
-Cohesion: 0.08
-Nodes (35): stripUrls(), stripUrlsFromContent(), AdPostCard(), Props, DraftCardProps, FeedItemProps, Props, PostCard() (+27 more)
+Cohesion: 0.07
+Nodes (39): stripUrls(), stripUrlsFromContent(), AdPostCard(), Props, DraftCardProps, FeedItemProps, Props, PostCard() (+31 more)
 
 ### Community 120 - "Community 120"
 Cohesion: 0.40
@@ -721,10 +721,10 @@ Nodes (4): cacheHelpers, UserService, SafeUser, UserProfile
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `Community 2` to `Community 35`, `Community 68`, `Community 71`, `Community 39`, `Community 105`, `Community 10`, `Community 8`, `Community 13`, `Community 77`, `Community 15`, `Community 78`, `Community 50`, `Community 84`, `Community 54`, `Community 55`, `Community 26`, `Community 27`, `Community 126`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
-- **Why does `Button` connect `Community 20` to `Community 34`, `Community 3`, `Community 8`, `Community 41`, `Community 10`, `Community 43`, `Community 45`, `Community 78`, `Community 18`, `Community 118`, `Community 54`, `Community 26`, `Community 62`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
-- **Why does `useAuthStore` connect `Community 34` to `Community 66`, `Community 3`, `Community 9`, `Community 42`, `Community 10`, `Community 75`, `Community 45`, `Community 43`, `Community 41`, `Community 18`, `Community 20`, `Community 118`, `Community 62`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `Button` connect `Community 20` to `Community 34`, `Community 3`, `Community 8`, `Community 41`, `Community 10`, `Community 42`, `Community 43`, `Community 45`, `Community 78`, `Community 18`, `Community 118`, `Community 54`, `Community 26`, `Community 62`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Why does `useAuthStore` connect `Community 42` to `Community 66`, `Community 3`, `Community 34`, `Community 9`, `Community 10`, `Community 75`, `Community 43`, `Community 45`, `Community 41`, `Community 18`, `Community 20`, `Community 118`, `Community 62`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **What connects `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer` to the rest of the system?**
   _892 weakly-connected nodes found - possible documentation gaps or missing edges._
