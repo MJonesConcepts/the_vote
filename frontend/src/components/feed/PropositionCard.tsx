@@ -334,7 +334,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         if (!videoId) return null;
         return {
           provider: 'youtube',
-          src: `https://www.youtube.com/embed/${videoId}?playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`,
         };
       }
 
@@ -471,7 +471,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
               <iframe
                 src={isInView ? embed.src : 'about:blank'}
                 className="w-full h-[350px]"
-                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 title="Embedded media"
               />
