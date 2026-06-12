@@ -558,108 +558,6 @@ export default function ProfilePage() {
                       <CheckCircle2 className="w-5 h-5 text-primary fill-vote-500" />
                     )}
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    {isOwnProfile ? (
-                      <Link href="/settings">
-                        <Button variant="secondary" size="sm">
-                          <Settings className="w-4 h-4 mr-2" />
-                          Edit Profile
-                        </Button>
-                      </Link>
-                    ) : (
-                      <>
-                        <Button
-                          variant={isFollowing ? 'secondary' : 'primary'}
-                          size="sm"
-                          onClick={handleFollowToggle}
-                          disabled={actionLoading || isBlocked}
-                        >
-                          {isFollowing ? 'Unfollow' : 'Follow'}
-                        </Button>
-
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={handleMessage}
-                          aria-label="Send memo"
-                          className="px-2"
-                        >
-                          <img src="/nav/messaging_iw.png" alt="" className="w-4 h-4" />
-                        </Button>
-
-                        <div className="relative" ref={menuRef}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setMenuOpen((v) => !v)}
-                            disabled={actionLoading}
-                            aria-expanded={menuOpen}
-                            aria-haspopup="menu"
-                          >
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-
-                          {menuOpen && (
-                            <div
-                              role="menu"
-                              className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-50"
-                            >
-                              <button
-                                type="button"
-                                role="menuitem"
-                                disabled={actionLoading || isBlocked || isAssociatePending}
-                                onClick={handleAssociateToggle}
-                                className={clsx(
-                                  'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
-                                  (actionLoading || isBlocked || isAssociatePending) &&
-                                    'opacity-50 cursor-not-allowed'
-                                )}
-                              >
-                                {isAssociatePending
-                                  ? 'Request sent'
-                                  : isAssociated
-                                    ? 'Disassociate'
-                                    : 'Associate request'}
-                              </button>
-
-                              <div className="h-px bg-border" />
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                disabled={actionLoading}
-                                onClick={handleBlockToggle}
-                                className={clsx(
-                                  'w-full text-left px-4 py-3 text-sm transition',
-                                  isBlocked
-                                    ? 'hover:bg-muted'
-                                    : 'text-destructive hover:bg-destructive/10',
-                                  actionLoading && 'opacity-50 cursor-not-allowed'
-                                )}
-                              >
-                                {isBlocked ? 'Unblock' : 'Block'}
-                              </button>
-
-                              <div className="h-px bg-border" />
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setReportOpen(true);
-                                  setMenuOpen(false);
-                                }}
-                                className="w-full text-left px-4 py-3 text-sm hover:bg-muted transition"
-                              >
-                                Report user
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </div>
                 </div>
                 <p className="text-muted-foreground mt-1">@{profile.username}</p>
               </div>
@@ -720,6 +618,109 @@ export default function ProfilePage() {
                 </span>
                 <span className="text-muted-foreground ml-1">Associates</span>
               </div>
+            </div>
+
+            <div className="mt-4 flex w-full items-center gap-2">
+              {isOwnProfile ? (
+                <Link href="/settings" className="w-full sm:w-auto">
+                  <Button variant="secondary" size="sm" className="w-full sm:w-auto">
+                    <Settings className="w-4 h-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </Link>
+              ) : (
+                <>
+                  <Button
+                    variant={isFollowing ? 'secondary' : 'primary'}
+                    size="sm"
+                    onClick={handleFollowToggle}
+                    disabled={actionLoading || isBlocked}
+                    className="flex-1 sm:flex-none"
+                  >
+                    {isFollowing ? 'Unfollow' : 'Follow'}
+                  </Button>
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleMessage}
+                    aria-label="Send memo"
+                    className="px-2"
+                  >
+                    <img src="/nav/messaging_iw.png" alt="" className="w-4 h-4" />
+                  </Button>
+
+                  <div className="relative" ref={menuRef}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setMenuOpen((v) => !v)}
+                      disabled={actionLoading}
+                      aria-expanded={menuOpen}
+                      aria-haspopup="menu"
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+
+                    {menuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-50"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={actionLoading || isBlocked || isAssociatePending}
+                          onClick={handleAssociateToggle}
+                          className={clsx(
+                            'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
+                            (actionLoading || isBlocked || isAssociatePending) &&
+                              'opacity-50 cursor-not-allowed'
+                          )}
+                        >
+                          {isAssociatePending
+                            ? 'Request sent'
+                            : isAssociated
+                              ? 'Disassociate'
+                              : 'Associate request'}
+                        </button>
+
+                        <div className="h-px bg-border" />
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={actionLoading}
+                          onClick={handleBlockToggle}
+                          className={clsx(
+                            'w-full text-left px-4 py-3 text-sm transition',
+                            isBlocked
+                              ? 'hover:bg-muted'
+                              : 'text-destructive hover:bg-destructive/10',
+                            actionLoading && 'opacity-50 cursor-not-allowed'
+                          )}
+                        >
+                          {isBlocked ? 'Unblock' : 'Block'}
+                        </button>
+
+                        <div className="h-px bg-border" />
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setReportOpen(true);
+                            setMenuOpen(false);
+                          }}
+                          className="w-full text-left px-4 py-3 text-sm hover:bg-muted transition"
+                        >
+                          Report user
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </Card>
