@@ -46,6 +46,14 @@ function withYoutubeParams(src: string, origin: string | null) {
   }
 }
 
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '0:00';
+  const wholeSeconds = Math.floor(seconds);
+  const minutes = Math.floor(wholeSeconds / 60);
+  const remainingSeconds = wholeSeconds % 60;
+  return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
+}
+
 let youtubeApiPromise: Promise<any> | null = null;
 
 function loadYoutubeApi() {
@@ -86,6 +94,9 @@ export default function EmbedFrame({
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const isScrubbingRef = useRef(false);
   const playerSrc = youtubeId ? (origin ? withYoutubeParams(src, origin) : 'about:blank') : src;
   const watchUrl = youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : null;
 
@@ -111,11 +122,17 @@ export default function EmbedFrame({
             if (cancelled) return;
             setIsReady(true);
             setIsMuted(event.target.isMuted?.() ?? true);
+            setDuration(Number(event.target.getDuration?.() ?? 0));
+            setCurrentTime(Number(event.target.getCurrentTime?.() ?? 0));
           },
           onStateChange: (event: any) => {
             if (cancelled) return;
             setIsPlaying(event.data === YT.PlayerState.PLAYING);
             setIsMuted(event.target.isMuted?.() ?? true);
+            setDuration(Number(event.target.getDuration?.() ?? 0));
+            if (!isScrubbingRef.current) {
+              setCurrentTime(Number(event.target.getCurrentTime?.() ?? 0));
+            }
           },
         },
       });
@@ -127,6 +144,20 @@ export default function EmbedFrame({
       playerRef.current = null;
     };
   }, [iframeId, origin, youtubeId]);
+
+  useEffect(() => {
+    if (!youtubeId) return;
+    const interval = window.setInterval(() => {
+      const player = playerRef.current;
+      if (!player || isScrubbingRef.current) return;
+      const nextDuration = Number(player.getDuration?.() ?? 0);
+      const nextTime = Number(player.getCurrentTime?.() ?? 0);
+      if (Number.isFinite(nextDuration) && nextDuration > 0) setDuration(nextDuration);
+      if (Number.isFinite(nextTime)) setCurrentTime(nextTime);
+    }, 500);
+
+    return () => window.clearInterval(interval);
+  }, [youtubeId]);
 
   const sendYoutubeCommand = (func: string, args: unknown[] = []) => {
     const iframeWindow = iframeRef.current?.contentWindow;
@@ -167,6 +198,13 @@ export default function EmbedFrame({
     }
   };
 
+  const handleSeek = (value: number) => {
+    const nextTime = Math.max(0, Math.min(duration || value, value));
+    setCurrentTime(nextTime);
+    sendYoutubeCommand('seekTo', [nextTime, true]);
+    playerRef.current?.seekTo?.(nextTime, true);
+  };
+
   return (
     <div className="overflow-hidden rounded-xl bg-[#040b08]">
       <div className={`${className} relative overflow-hidden`}>
@@ -191,45 +229,81 @@ export default function EmbedFrame({
               }}
               aria-label={isPlaying ? 'Pause YouTube video' : 'Play YouTube video'}
             />
-            <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-2 pb-2 pt-8 text-white">
+            <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-2 pb-2 pt-10 text-white">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 ring-1 ring-white/20 hover:bg-black/75"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    handlePlayPause();
-                  }}
-                  aria-label={isPlaying ? 'Pause YouTube video' : 'Play YouTube video'}
-                >
-                  {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                </button>
-                <button
-                  type="button"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 ring-1 ring-white/20 hover:bg-black/75"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    handleMuteToggle();
-                  }}
-                  aria-label={isMuted ? 'Unmute YouTube video' : 'Mute YouTube video'}
-                >
-                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                </button>
-              </div>
-              {watchUrl ? (
-                <a
-                  href={watchUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-9 items-center gap-2 rounded-full bg-black/60 px-3 text-xs font-medium ring-1 ring-white/20 hover:bg-black/75"
+                <span className="w-10 text-right text-[11px] tabular-nums text-white/90">
+                  {formatTime(currentTime)}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={duration || 0}
+                  step={0.1}
+                  value={Math.min(currentTime, duration || currentTime)}
+                  disabled={!isReady || duration <= 0}
+                  className="h-6 min-w-0 flex-1 cursor-pointer accent-[#30AD08] disabled:cursor-default disabled:opacity-50"
                   onClick={(event) => event.stopPropagation()}
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  YouTube
-                </a>
-              ) : null}
+                  onPointerDown={(event) => {
+                    event.stopPropagation();
+                    isScrubbingRef.current = true;
+                  }}
+                  onPointerUp={(event) => {
+                    event.stopPropagation();
+                    isScrubbingRef.current = false;
+                    handleSeek(Number(event.currentTarget.value));
+                  }}
+                  onChange={(event) => {
+                    event.stopPropagation();
+                    const nextTime = Number(event.currentTarget.value);
+                    setCurrentTime(nextTime);
+                    if (!isScrubbingRef.current) handleSeek(nextTime);
+                  }}
+                  aria-label="Seek YouTube video"
+                />
+                <span className="w-10 text-[11px] tabular-nums text-white/90">
+                  {formatTime(duration)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 ring-1 ring-white/20 hover:bg-black/75"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      handlePlayPause();
+                    }}
+                    aria-label={isPlaying ? 'Pause YouTube video' : 'Play YouTube video'}
+                  >
+                    {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 ring-1 ring-white/20 hover:bg-black/75"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      handleMuteToggle();
+                    }}
+                    aria-label={isMuted ? 'Unmute YouTube video' : 'Mute YouTube video'}
+                  >
+                    {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  </button>
+                </div>
+                {watchUrl ? (
+                  <a
+                    href={watchUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-9 items-center gap-2 rounded-full bg-black/60 px-3 text-xs font-medium ring-1 ring-white/20 hover:bg-black/75"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    YouTube
+                  </a>
+                ) : null}
+              </div>
             </div>
           </>
         ) : null}
