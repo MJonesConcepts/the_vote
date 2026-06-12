@@ -376,8 +376,8 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         const entry = entries[0];
         if (!entry) return;
         setIsInView(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-          if (mediaRef.current) mediaRef.current.muted = true;
+        if (!entry.isIntersecting && mediaRef.current instanceof HTMLVideoElement) {
+          mediaRef.current.pause();
         }
       },
       { root, threshold: 0.2 }
@@ -481,10 +481,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
               <video
                 src={mediaSrc}
                 controls
-                muted
-                autoPlay
                 playsInline
-                loop
                 ref={mediaRef as React.RefObject<HTMLVideoElement>}
                 className="w-full max-h-[350px] object-contain"
               />
