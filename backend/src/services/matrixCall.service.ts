@@ -17,7 +17,7 @@ type LivekitTokenResponse = {
 };
 
 export type CallPreflightStatus = {
-  mode: "matrix-livekit" | "direct-livekit";
+  mode: "direct-livekit";
   ready: boolean;
   message: string;
   issues: string[];
@@ -569,9 +569,6 @@ const normalizeLivekitServerUrl = (value?: string | null) => {
 export const getCallPreflightStatus = (): CallPreflightStatus => {
   const issues: string[] = [];
   const warnings: string[] = [];
-  const mode: "matrix-livekit" | "direct-livekit" = useDirectLivekit
-    ? "direct-livekit"
-    : "matrix-livekit";
   const key = String(livekitKey || "").trim();
   const usingDefaultLivekitKey = key.toLowerCase() === "matrix-rtc";
   const livekitUrlConfigured = Boolean(String(livekitUrl || "").trim());
@@ -583,39 +580,34 @@ export const getCallPreflightStatus = (): CallPreflightStatus => {
   if (!matrixCallsEnabled) {
     issues.push("Calls are disabled (MATRIX_CALLS_ENABLED=false).");
   }
-  if (useDirectLivekit) {
-    if (!livekitUrlConfigured) {
-      issues.push("LIVEKIT_URL is missing.");
-    }
-    if (!livekitKeyConfigured) {
-      issues.push("LIVEKIT_KEY is missing.");
-    }
-    if (!livekitSecretConfigured) {
-      issues.push("LIVEKIT_SECRET is missing.");
-    } else if (!livekitSecretStrong) {
-      issues.push("LIVEKIT_SECRET appears invalid (too short).");
-    }
-    if (usingDefaultLivekitKey) {
-      issues.push("LIVEKIT_KEY is still the default placeholder (matrix-rtc). Use your real LiveKit API key.");
-    }
-  } else if (!hasExplicitDirectLivekitConfig) {
-    warnings.push("Direct LiveKit fallback is not configured; Matrix RTC auth will be used.");
+  if (!livekitUrlConfigured) {
+    issues.push("LIVEKIT_URL is missing.");
+  }
+  if (!livekitKeyConfigured) {
+    issues.push("LIVEKIT_KEY is missing.");
+  }
+  if (!livekitSecretConfigured) {
+    issues.push("LIVEKIT_SECRET is missing.");
+  } else if (!livekitSecretStrong) {
+    issues.push("LIVEKIT_SECRET appears invalid (too short).");
+  }
+  if (usingDefaultLivekitKey) {
+    issues.push("LIVEKIT_KEY is still the default placeholder (matrix-rtc). Use your real LiveKit API key.");
   }
 
-  const ready = useDirectLivekit
-    ? matrixCallsEnabled &&
-      livekitUrlConfigured &&
-      livekitKeyConfigured &&
-      livekitSecretConfigured &&
-      livekitSecretStrong &&
-      !usingDefaultLivekitKey
-    : matrixCallsEnabled;
+  const ready =
+    matrixCallsEnabled &&
+    livekitUrlConfigured &&
+    livekitKeyConfigured &&
+    livekitSecretConfigured &&
+    livekitSecretStrong &&
+    !usingDefaultLivekitKey;
   const message = ready
     ? "Call preflight passed."
     : `Call preflight failed: ${issues.join(" ")}`;
 
   return {
-    mode,
+    mode: "direct-livekit",
     ready,
     message,
     issues,
@@ -634,29 +626,17 @@ export const getLivekitSessionForConversation = async (
   userId: string,
   conversationId: string
 ) => {
-  let conversation: Awaited<ReturnType<typeof ensureConversation>>;
   try {
-    conversation = await ensureConversation(conversationId, userId);
+    await ensureConversation(conversationId, userId);
   } catch (error) {
     if (error instanceof AppError) throw error;
     throw new AppError("Unable to resolve conversation for call setup", 500);
   }
 
+  // Direct LiveKit only: avoid Matrix provisioning/network paths entirely.
   const preflight = getCallPreflightStatus();
   if (!preflight.ready) {
     throw new AppError(preflight.message, 503);
   }
-  if (useDirectLivekit) {
-    return buildDirectLivekitSession(conversationId, userId);
-  }
-
-  try {
-    return await buildMatrixLivekitSession(conversation, userId);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error || "");
-    if (shouldFallbackToDirectLivekit(message)) {
-      return buildDirectLivekitSession(conversationId, userId);
-    }
-    throw error;
-  }
+  return buildDirectLivekitSession(conversationId, userId);
 };

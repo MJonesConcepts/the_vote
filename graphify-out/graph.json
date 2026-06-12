@@ -6082,7 +6082,7 @@
       "label": "getLivekitSessionForConversation()",
       "file_type": "code",
       "source_file": "backend/src/services/matrixCall.service.ts",
-      "source_location": "L633",
+      "source_location": "L625",
       "id": "services_matrixcall_service_getlivekitsessionforconversation",
       "community": 7,
       "norm_label": "getlivekitsessionforconversation()"
@@ -79802,5 +79802,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "f6eab15c02e0ddd7d0c66ce57aacbe82d1254d73"
+  "built_at_commit": "7e4e9547d13c6b7b83f21824abc21d65bd22b638"
 }
