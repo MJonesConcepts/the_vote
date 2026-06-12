@@ -25,20 +25,18 @@ function withYoutubeParams(src: string) {
 export default function EmbedFrame({
   src,
   title = 'Embedded media',
-  className = 'w-full max-h-[350px] bg-[#040b08] flex items-center justify-center',
-  iframeClassName = 'w-full h-[350px]',
+  className = '',
+  iframeClassName = 'w-full h-[350px] bg-[#040b08] rounded-xl',
 }: EmbedFrameProps) {
   const playerSrc = withYoutubeParams(src);
 
   return (
-    <div className={`${className} relative isolate overflow-hidden rounded-xl bg-[#040b08]`}>
-      <iframe
-        src={playerSrc}
-        className={`${iframeClassName} pointer-events-auto block border-0`}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-        title={title}
-      />
-    </div>
+    <iframe
+      src={playerSrc}
+      className={`${className} ${iframeClassName} pointer-events-auto block border-0`}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowFullScreen
+      title={title}
+    />
   );
 }

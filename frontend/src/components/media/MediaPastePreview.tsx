@@ -44,8 +44,7 @@ export default function MediaPastePreview({ media, onRemove }: Props) {
       {media.type === 'embed' && media.embedUrl && (
         <EmbedFrame
           src={media.embedUrl}
-          className="relative aspect-video w-full bg-black"
-          iframeClassName="absolute inset-0 w-full h-full"
+          iframeClassName="aspect-video w-full bg-black"
         />
       )}
 

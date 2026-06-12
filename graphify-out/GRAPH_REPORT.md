@@ -1,16 +1,16 @@
 # Graph Report - iswi  (2026-06-12)
 
 ## Corpus Check
-- 414 files · ~716,993 words
+- 414 files · ~716,957 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2794 nodes · 5206 edges · 204 communities (164 shown, 40 thin omitted)
+- 2794 nodes · 5206 edges · 206 communities (166 shown, 40 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f172c405`
+- Built from commit: `2ee285a6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,6 +28,7 @@
 - [[_COMMUNITY_Community 10|Community 10]]
 - [[_COMMUNITY_Community 11|Community 11]]
 - [[_COMMUNITY_Community 12|Community 12]]
+- [[_COMMUNITY_Community 13|Community 13]]
 - [[_COMMUNITY_Community 14|Community 14]]
 - [[_COMMUNITY_Community 15|Community 15]]
 - [[_COMMUNITY_Community 16|Community 16]]
@@ -119,6 +120,7 @@
 - [[_COMMUNITY_Community 102|Community 102]]
 - [[_COMMUNITY_Community 103|Community 103]]
 - [[_COMMUNITY_Community 104|Community 104]]
+- [[_COMMUNITY_Community 105|Community 105]]
 - [[_COMMUNITY_Community 106|Community 106]]
 - [[_COMMUNITY_Community 107|Community 107]]
 - [[_COMMUNITY_Community 108|Community 108]]
@@ -204,7 +206,7 @@
 - `CommunityPage()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/communities/[id]/page.tsx → frontend/src/store/auth.ts
 
-## Communities (204 total, 40 thin omitted)
+## Communities (206 total, 40 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.13
@@ -215,8 +217,8 @@ Cohesion: 0.09
 Nodes (11): clamp(), decodeCursor(), encodeCursor(), FeedService, FeedType, makeRng(), safeNum(), scoreItem() (+3 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.05
-Nodes (52): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis() (+44 more)
+Cohesion: 0.06
+Nodes (45): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis() (+37 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.11
@@ -257,6 +259,10 @@ Nodes (34): matrixAuthController, memoUpload, storage, uploadMemoMedia(), addPla
 ### Community 12 - "Community 12"
 Cohesion: 0.11
 Nodes (26): ACCESS_EXPIRES_IN, authenticate(), JWT_REFRESH_SECRET, JWT_SECRET, optionalAuth(), REFRESH_EXPIRES_IN, blockSuperuserInteractions(), requireSuperuser() (+18 more)
+
+### Community 13 - "Community 13"
+Cohesion: 0.13
+Nodes (16): ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Field(), FieldContent(), FieldDescription(), FieldError() (+8 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.05
@@ -343,8 +349,8 @@ Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 39 - "Community 39"
-Cohesion: 0.13
-Nodes (17): ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Item(), ItemActions(), ItemContent(), ItemDescription() (+9 more)
+Cohesion: 0.18
+Nodes (12): Item(), ItemActions(), ItemContent(), ItemDescription(), ItemFooter(), ItemGroup(), ItemHeader(), ItemMedia() (+4 more)
 
 ### Community 40 - "Community 40"
 Cohesion: 0.11
@@ -439,8 +445,8 @@ Cohesion: 0.17
 Nodes (11): dependencies, cors, express, description, main, name, scripts, dev (+3 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.10
-Nodes (22): Field(), FieldContent(), FieldDescription(), FieldError(), FieldGroup(), FieldLabel(), FieldLegend(), FieldSeparator() (+14 more)
+Cohesion: 0.20
+Nodes (11): FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue, FormItem(), FormItemContext, FormItemContextValue, FormLabel() (+3 more)
 
 ### Community 69 - "Community 69"
 Cohesion: 0.21
@@ -471,8 +477,8 @@ Cohesion: 0.21
 Nodes (11): actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTargetHref(), IswiLincPage(), Stats (+3 more)
 
 ### Community 76 - "Community 76"
-Cohesion: 0.24
-Nodes (4): Override, Connection, TestConnection, TestConnection
+Cohesion: 0.29
+Nodes (3): Override, Connection, TestConnection
 
 ### Community 77 - "Community 77"
 Cohesion: 0.18
@@ -487,8 +493,8 @@ Cohesion: 0.24
 Nodes (8): extractIp(), geolocateIp(), GeoResult, HEALTHY_MS, ipPrefix(), isPrivateIp(), NodeRow, router
 
 ### Community 83 - "Community 83"
-Cohesion: 0.43
-Nodes (5): ConnectionRequest, ConnectionService, Override, PhoneAccountHandle, VoiceConnectionService
+Cohesion: 0.33
+Nodes (6): ConnectionRequest, ConnectionService, Override, PhoneAccountHandle, VoiceConnectionService, TestConnection
 
 ### Community 84 - "Community 84"
 Cohesion: 0.22
@@ -565,6 +571,10 @@ Nodes (3): Node, TYPE_COLOURS, TYPE_LABELS
 ### Community 104 - "Community 104"
 Cohesion: 0.19
 Nodes (8): FirebaseMessagingService, RemoteMessage, String, Context, String, Override, IncomingCallLauncher, TestFcmService
+
+### Community 105 - "Community 105"
+Cohesion: 0.29
+Nodes (7): Empty(), EmptyContent(), EmptyDescription(), EmptyHeader(), EmptyMedia(), emptyMediaVariants, EmptyTitle()
 
 ### Community 106 - "Community 106"
 Cohesion: 0.40
@@ -710,7 +720,7 @@ Nodes (4): cacheHelpers, UserService, SafeUser, UserProfile
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `Community 2` to `Community 35`, `Community 68`, `Community 39`, `Community 71`, `Community 8`, `Community 10`, `Community 77`, `Community 78`, `Community 15`, `Community 50`, `Community 84`, `Community 54`, `Community 55`, `Community 26`, `Community 27`, `Community 126`?**
+- **Why does `cn()` connect `Community 2` to `Community 35`, `Community 68`, `Community 71`, `Community 39`, `Community 105`, `Community 10`, `Community 8`, `Community 13`, `Community 77`, `Community 15`, `Community 78`, `Community 50`, `Community 84`, `Community 54`, `Community 55`, `Community 26`, `Community 27`, `Community 126`?**
   _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Why does `Button` connect `Community 20` to `Community 34`, `Community 3`, `Community 8`, `Community 41`, `Community 10`, `Community 42`, `Community 43`, `Community 45`, `Community 78`, `Community 18`, `Community 118`, `Community 54`, `Community 26`, `Community 62`?**
   _High betweenness centrality (0.019) - this node is a cross-community bridge._
@@ -723,4 +733,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Community 1` be split into smaller, more focused modules?**
   _Cohesion score 0.08792270531400966 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.049689440993788817 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05552617662612375 - nodes in this community are weakly interconnected._
