@@ -16,6 +16,7 @@ import {
 
 import { Avatar, Card } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import { drafts, type Draft, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'next/navigation';
@@ -546,15 +547,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (
-              <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-                <iframe
-                  src={embedSrc ?? ''}
-                  className="w-full h-[350px]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  title="Embedded media"
-                />
-              </div>
+              <EmbedFrame src={embedSrc ?? ''} title="Embedded media" />
             ) : isVideo ? (
               <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
                 <video

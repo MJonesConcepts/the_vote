@@ -8,6 +8,7 @@ import { clsx } from 'clsx';
 import { Clock, Users, CheckCircle2, MessageCircle, Share2, ThumbsUp, ThumbsDown } from 'lucide-react';
 
 import { Avatar, Card } from '@/components/ui';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import { propositions, type Proposition, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
@@ -467,15 +468,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       {mediaSrc && (
         <div ref={mediaContainerRef} className="relative mb-4 rounded-xl overflow-hidden">
           {embed ? (
-            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-              <iframe
-                src={isInView ? embed.src : 'about:blank'}
-                className="w-full h-[350px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                title="Embedded media"
-              />
-            </div>
+            <EmbedFrame src={isInView ? embed.src : 'about:blank'} title="Embedded media" />
           ) : isVideo ? (
             <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video

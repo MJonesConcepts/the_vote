@@ -18,6 +18,7 @@ import {
 
 import { Card, Button, Avatar } from "@/components/ui";
 import ImageGroup from "@/components/media/ImageGroup";
+import EmbedFrame from "@/components/media/EmbedFrame";
 import {
   posts,
   primers,
@@ -769,15 +770,12 @@ export default function PostDetailClient() {
 
               if (embed) {
                 return (
-                  <div className="w-full max-h-[200px] bg-black flex items-center justify-center rounded-lg overflow-hidden">
-                    <iframe
-                      src={embed}
-                      className="w-full h-[200px]"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      title="Reposted media"
-                    />
-                  </div>
+                  <EmbedFrame
+                    src={embed}
+                    title="Reposted media"
+                    className="w-full max-h-[200px] bg-black flex items-center justify-center rounded-lg overflow-hidden"
+                    iframeClassName="w-full h-[200px]"
+                  />
                 );
               }
 
@@ -820,15 +818,7 @@ export default function PostDetailClient() {
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (
-              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
-                <iframe
-                  src={isInView ? embed.src : "about:blank"}
-                  className="w-full h-[350px]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  title="Embedded media"
-                />
-              </div>
+              <EmbedFrame src={isInView ? embed.src : "about:blank"} title="Embedded media" />
             ) : isVideo ? (
               <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
                 <video

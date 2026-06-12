@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import type { PastedMedia } from '@/lib/mediaPaste';
 
 interface Props {
@@ -41,15 +42,11 @@ export default function MediaPastePreview({ media, onRemove }: Props) {
       )}
 
       {media.type === 'embed' && media.embedUrl && (
-        <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-          <iframe
-            src={media.embedUrl}
-            className="absolute inset-0 w-full h-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            title="Embedded media"
-          />
-        </div>
+        <EmbedFrame
+          src={media.embedUrl}
+          className="relative aspect-video w-full bg-black"
+          iframeClassName="absolute inset-0 w-full h-full"
+        />
       )}
 
       <p className="px-3 py-1.5 text-xs text-muted-foreground truncate">{media.url}</p>

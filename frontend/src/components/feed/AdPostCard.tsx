@@ -5,6 +5,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ExternalLink } from 'lucide-react';
 import { Card, Button } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import ExpandableText from '@/components/text/ExpandableText';
 import { adposts, API_URL, type AdPost } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -208,15 +209,7 @@ export default function AdPostCard({ ad }: Props) {
           {hasImageGroup ? (
             <ImageGroup images={imageItems} />
           ) : embed ? (
-            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-              <iframe
-                src={embedSrc ?? ''}
-                className="w-full h-[350px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                title="Embedded media"
-              />
-            </div>
+            <EmbedFrame src={embedSrc ?? ''} title="Embedded media" />
           ) : isVideo ? (
             <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video

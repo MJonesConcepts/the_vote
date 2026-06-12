@@ -9,6 +9,7 @@ import { ThumbsUp, ThumbsDown, MessageCircle, Share2, Bookmark } from 'lucide-re
 
 import { Avatar, Card } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import { posts, primers, propositions, videos, communities, API_URL } from '@/lib/api';
 import type { Post, Primer, Proposition, Video, Community } from '@/lib/api';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
@@ -706,15 +707,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
 
             if (embedSrc) {
               return (
-                <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center rounded-lg overflow-hidden">
-                  <iframe
-                    src={embedSrc}
-                    className="w-full h-[350px]"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    title="Reposted media"
-                  />
-                </div>
+                <EmbedFrame src={embedSrc} title="Reposted media" className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center rounded-lg overflow-hidden" />
               );
             }
 
@@ -776,15 +769,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
           ) : embed ? (
-            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-              <iframe
-                src={embedSrc ?? ''}
-                className="w-full h-[350px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                title="Embedded media"
-              />
-            </div>
+            <EmbedFrame src={embedSrc ?? ''} title="Embedded media" />
           ) : isVideo ? (
             <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video
