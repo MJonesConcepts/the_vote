@@ -354,7 +354,7 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
         if (!videoId) return null;
         return {
           provider: 'youtube',
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?playsinline=1`,
         };
       }
 
@@ -548,7 +548,7 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
                 <iframe
                   src={embedSrc ?? ''}
                   className="w-full h-[350px]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   title="Embedded media"
                 />

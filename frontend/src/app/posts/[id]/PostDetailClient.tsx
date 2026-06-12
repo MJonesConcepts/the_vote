@@ -430,7 +430,7 @@ export default function PostDetailClient() {
         if (!videoId) return null;
         return {
           provider: "youtube",
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?playsinline=1`,
         };
       }
 
@@ -756,7 +756,7 @@ export default function PostDetailClient() {
                     else if (u.pathname.startsWith("/shorts/")) videoId = u.pathname.split("/shorts/")[1] || "";
                     else videoId = u.searchParams.get("v") || "";
                     if (!videoId) return null;
-                    return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`;
+                    return `https://www.youtube.com/embed/${videoId}?playsinline=1`;
                   }
                   if (host.includes("facebook.com") || host === "fb.watch") {
                     return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(src)}&show_text=false&width=560`;
@@ -773,7 +773,7 @@ export default function PostDetailClient() {
                     <iframe
                       src={embed}
                       className="w-full h-[200px]"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                       title="Reposted media"
                     />
@@ -824,7 +824,7 @@ export default function PostDetailClient() {
                 <iframe
                   src={isInView ? embed.src : "about:blank"}
                   className="w-full h-[350px]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   title="Embedded media"
                 />

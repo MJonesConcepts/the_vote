@@ -1,7 +1,7 @@
 # Graph Report - iswi  (2026-06-12)
 
 ## Corpus Check
-- 413 files · ~716,920 words
+- 413 files · ~716,968 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4157c5f0`
+- Built from commit: `9baab6cc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -184,8 +184,8 @@
 - [[_COMMUNITY_Community 205|Community 205]]
 - [[_COMMUNITY_Community 206|Community 206]]
 - [[_COMMUNITY_Community 207|Community 207]]
+- [[_COMMUNITY_Community 209|Community 209]]
 - [[_COMMUNITY_Community 210|Community 210]]
-- [[_COMMUNITY_Community 211|Community 211]]
 - [[_COMMUNITY_Community 214|Community 214]]
 
 ## God Nodes (most connected - your core abstractions)
@@ -223,8 +223,8 @@ Cohesion: 0.05
 Nodes (50): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis() (+42 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.14
-Nodes (10): DraftDetailClient(), safeDate(), safeNum(), PrimerDetailClient(), safeDate(), safeNum(), PropositionDetailClient(), Comment (+2 more)
+Cohesion: 0.08
+Nodes (24): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, DraftsPage(), ExplorePage() (+16 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.03
@@ -291,8 +291,8 @@ Cohesion: 0.05
 Nodes (47): Any, AppDelegate, Bool, NSUserActivity, addBlock(), allowedTypes, app, computeHash() (+39 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.24
-Nodes (10): actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTargetHref(), Stats, TYPE_COLORS (+2 more)
+Cohesion: 0.14
+Nodes (10): DraftDetailClient(), safeDate(), safeNum(), PrimerDetailClient(), safeDate(), safeNum(), PropositionDetailClient(), Comment (+2 more)
 
 ### Community 21 - "Community 21"
 Cohesion: 0.31
@@ -359,8 +359,8 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 41 - "Community 41"
-Cohesion: 0.08
-Nodes (24): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, DraftsPage(), ExplorePage() (+16 more)
+Cohesion: 0.19
+Nodes (15): approveAdPost, createAdPost, getAdPostAnalytics, getAdPostById, listAllAdPostsForAdmin, listApprovedAdPosts, listMyAdPosts, recordAdPostEvent (+7 more)
 
 ### Community 42 - "Community 42"
 Cohesion: 0.14
@@ -375,8 +375,8 @@ Cohesion: 0.05
 Nodes (26): CommunitiesPage(), categories, ContentType, CreatePage(), FieldErrorKey, MediaFile, Visibility, CommunityPage() (+18 more)
 
 ### Community 46 - "Community 46"
-Cohesion: 0.19
-Nodes (15): approveAdPost, createAdPost, getAdPostAnalytics, getAdPostById, listAllAdPostsForAdmin, listApprovedAdPosts, listMyAdPosts, recordAdPostEvent (+7 more)
+Cohesion: 0.15
+Nodes (3): MessagingService, MemoResponse, SendMemoRequest
 
 ### Community 47 - "Community 47"
 Cohesion: 0.12
@@ -431,8 +431,8 @@ Cohesion: 0.26
 Nodes (8): fetchJson(), sitemap(), generateMetadata(), generateMetadata(), PostDetailPage(), PropositionDetailPage(), shouldSkipLocalServerFetch(), generateMetadata()
 
 ### Community 62 - "Community 62"
-Cohesion: 0.15
-Nodes (3): MessagingService, MemoResponse, SendMemoRequest
+Cohesion: 0.23
+Nodes (10): ApiResponse, PresenceManager(), AssociatesState, useAssociatesStore, PresenceState, SyncState, usePresenceStore, Avatar() (+2 more)
 
 ### Community 63 - "Community 63"
 Cohesion: 0.16
@@ -447,8 +447,8 @@ Cohesion: 0.17
 Nodes (11): dependencies, cors, express, description, main, name, scripts, dev (+3 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.23
-Nodes (10): ApiResponse, PresenceManager(), AssociatesState, useAssociatesStore, PresenceState, SyncState, usePresenceStore, Avatar() (+2 more)
+Cohesion: 0.20
+Nodes (5): MemoContactsController, ContactPayload, MemoContactsService, normalizeField(), sanitizeContact()
 
 ### Community 69 - "Community 69"
 Cohesion: 0.21
@@ -471,12 +471,12 @@ Cohesion: 0.24
 Nodes (7): BaseItem, FeedItem, ResultItem, ResultOption, resultsData, postsData, propositionsData
 
 ### Community 74 - "Community 74"
-Cohesion: 0.20
-Nodes (5): MemoContactsController, ContactPayload, MemoContactsService, normalizeField(), sanitizeContact()
+Cohesion: 0.19
+Nodes (4): StoryResponse, StoryService, UserStoriesResponse, CreateStoryRequest
 
 ### Community 76 - "Community 76"
-Cohesion: 0.29
-Nodes (3): Override, Connection, TestConnection
+Cohesion: 0.24
+Nodes (4): Override, Connection, TestConnection, TestConnection
 
 ### Community 77 - "Community 77"
 Cohesion: 0.18
@@ -491,8 +491,8 @@ Cohesion: 0.24
 Nodes (8): extractIp(), geolocateIp(), GeoResult, HEALTHY_MS, ipPrefix(), isPrivateIp(), NodeRow, router
 
 ### Community 83 - "Community 83"
-Cohesion: 0.33
-Nodes (6): ConnectionRequest, ConnectionService, Override, PhoneAccountHandle, VoiceConnectionService, TestConnection
+Cohesion: 0.43
+Nodes (5): ConnectionRequest, ConnectionService, Override, PhoneAccountHandle, VoiceConnectionService
 
 ### Community 84 - "Community 84"
 Cohesion: 0.22
@@ -710,9 +710,9 @@ Nodes (8): channelAvatarUpload, storage, thumbnailUpload, uploadChannelAvatar(),
 Cohesion: 0.50
 Nodes (3): Iswi Staging Access Portal, Required Environment, VPS Setup Shape
 
-### Community 211 - "Community 211"
-Cohesion: 0.19
-Nodes (4): StoryResponse, StoryService, UserStoriesResponse, CreateStoryRequest
+### Community 209 - "Community 209"
+Cohesion: 0.24
+Nodes (10): actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTargetHref(), Stats, TYPE_COLORS (+2 more)
 
 ## Knowledge Gaps
 - **891 isolated node(s):** `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer`, `PreToolUse`, `name` (+886 more)
@@ -724,9 +724,9 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `Community 2` to `Community 8`, `Community 10`, `Community 13`, `Community 15`, `Community 26`, `Community 27`, `Community 35`, `Community 39`, `Community 48`, `Community 50`, `Community 54`, `Community 55`, `Community 71`, `Community 77`, `Community 78`, `Community 84`, `Community 100`, `Community 105`, `Community 126`?**
   _High betweenness centrality (0.037) - this node is a cross-community bridge._
-- **Why does `Button` connect `Community 146` to `Community 34`, `Community 3`, `Community 8`, `Community 41`, `Community 10`, `Community 42`, `Community 45`, `Community 78`, `Community 48`, `Community 18`, `Community 118`, `Community 26`, `Community 30`?**
+- **Why does `Button` connect `Community 146` to `Community 34`, `Community 3`, `Community 8`, `Community 10`, `Community 42`, `Community 45`, `Community 78`, `Community 48`, `Community 18`, `Community 20`, `Community 118`, `Community 26`, `Community 30`?**
   _High betweenness centrality (0.018) - this node is a cross-community bridge._
-- **Why does `useAuthStore` connect `Community 146` to `Community 34`, `Community 66`, `Community 3`, `Community 68`, `Community 41`, `Community 10`, `Community 42`, `Community 9`, `Community 45`, `Community 18`, `Community 20`, `Community 118`, `Community 30`?**
+- **Why does `useAuthStore` connect `Community 146` to `Community 34`, `Community 3`, `Community 66`, `Community 9`, `Community 10`, `Community 42`, `Community 45`, `Community 209`, `Community 18`, `Community 20`, `Community 118`, `Community 62`, `Community 30`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **What connects `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer` to the rest of the system?**
   _891 weakly-connected nodes found - possible documentation gaps or missing edges._
@@ -735,4 +735,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.05268065268065268 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.14035087719298245 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0796221322537112 - nodes in this community are weakly interconnected._
