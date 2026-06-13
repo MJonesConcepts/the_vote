@@ -55,6 +55,9 @@ type CarouselItem = {
   image: string;
 };
 
+const CAROUSEL_CARD_WIDTH = 245;
+const CAROUSEL_GAP = 16;
+
 // Build/ISR safety: this page is interactive and reads client auth state.
 // Force runtime rendering to avoid build-time "collect page data" failures.
 export const dynamic = 'force-dynamic';
@@ -70,6 +73,8 @@ export default function BallotBoxPage() {
   const [carouselPosition, setCarouselPosition] = useState(0);
   const [carouselItems, setCarouselItems] = useState<CarouselItem[]>([]);
   const [isCarouselLoading, setIsCarouselLoading] = useState(false);
+  const carouselViewportRef = useRef<HTMLDivElement | null>(null);
+  const [carouselVisibleCount, setCarouselVisibleCount] = useState(3);
 
   const [hasMore, setHasMore] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
@@ -236,9 +241,33 @@ export default function BallotBoxPage() {
     return () => observer.disconnect();
   }, [loadPropositions, selectedCategory]);
 
+  useEffect(() => {
+    const viewport = carouselViewportRef.current;
+    if (!viewport) return;
+
+    const updateVisibleCount = () => {
+      const next = Math.max(
+        1,
+        Math.floor((viewport.clientWidth + CAROUSEL_GAP) / (CAROUSEL_CARD_WIDTH + CAROUSEL_GAP))
+      );
+      setCarouselVisibleCount(next);
+    };
+
+    updateVisibleCount();
+    const observer = new ResizeObserver(updateVisibleCount);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
+
+  const maxCarouselPosition = Math.max(0, carouselItems.length - carouselVisibleCount);
+
+  useEffect(() => {
+    setCarouselPosition((position) => Math.min(position, maxCarouselPosition));
+  }, [maxCarouselPosition]);
+
   // Carousel controls
   const handleCarouselNext = () => {
-    if (carouselPosition < Math.max(0, carouselItems.length - 3)) {
+    if (carouselPosition < maxCarouselPosition) {
       setCarouselPosition((prev) => prev + 1);
     }
   };
@@ -396,7 +425,7 @@ export default function BallotBoxPage() {
       {/* Carousel (desktop only) */}
       <div className="hidden md:block max-w-3xl w-full mx-auto flex-shrink-0 pb-3">
         <div className="relative">
-          <div className="overflow-hidden rounded-lg relative">
+          <div ref={carouselViewportRef} className="overflow-hidden rounded-lg relative">
             {isCarouselLoading && carouselItems.length === 0 ? (
               <div className="h-[150px] flex items-center justify-center text-muted-foreground text-sm">
                 Loading propositions...
@@ -444,14 +473,14 @@ export default function BallotBoxPage() {
             {/* Carousel Navigation */}
             <button
               onClick={handleCarouselPrev}
-              disabled={carouselPosition === 0 || carouselItems.length <= 3}
+              disabled={carouselPosition === 0 || maxCarouselPosition === 0}
               className="absolute left-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft className="w-5 h-5 text-white" />
             </button>
             <button
               onClick={handleCarouselNext}
-              disabled={carouselPosition >= Math.max(0, carouselItems.length - 3)}
+              disabled={carouselPosition >= maxCarouselPosition}
               className="absolute right-1 top-1/2 -translate-y-1/2 z-10 p-2 rounded-lg bg-black/40 hover:bg-black/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronRight className="w-5 h-5 text-white" />
