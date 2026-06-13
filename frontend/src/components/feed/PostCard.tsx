@@ -42,6 +42,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const repostMediaContainerRef = useRef<HTMLDivElement | null>(null);
   const repostMediaRef = useRef<HTMLMediaElement | null>(null);
+  const [repostMuted, setRepostMuted] = useState(true);
   const [repostInView, setRepostInView] = useState(true);
 
   useEffect(() => {
@@ -646,22 +647,41 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                     : `${API_URL.replace(/\/api\/v1$/, '')}${rawMedia.startsWith('/') ? '' : '/'}${rawMedia}`;
                 return (
                   <div className="relative aspect-video rounded-lg overflow-hidden bg-[#040b08]/70">
+                  <Link href={`/the-floor/watch/${vidId}`} className="absolute inset-0 block">
                     {mediaType.startsWith('video') ? (
                       <video
                         src={videoSrc}
-                        controls
+                        muted={repostMuted}
+                        autoPlay
                         playsInline
+                        loop
                         ref={repostMediaRef as React.RefObject<HTMLVideoElement>}
                         className="w-full h-full object-contain"
                       />
                     ) : (
-                      <Link href={`/the-floor/watch/${vidId}`} className="absolute inset-0 block">
-                        <img src={thumb} alt="Video thumbnail" className="w-full h-full object-contain" />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="rounded-full bg-black/60 px-3 py-2 text-xs text-white">Watch video</div>
-                        </div>
-                      </Link>
+                      <img src={thumb} alt="Video thumbnail" className="w-full h-full object-contain" />
                     )}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="rounded-full bg-black/60 px-3 py-2 text-xs text-white">Watch video</div>
+                    </div>
+                  </Link>
+                  {mediaType.startsWith('video') ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setRepostMuted((prev) => {
+                          const next = !prev;
+                          if (repostMediaRef.current) repostMediaRef.current.muted = next;
+                          return next;
+                        });
+                      }}
+                      className="absolute bottom-2 left-2 z-10 rounded-full bg-black/70 px-2 py-1 text-xs text-white hover:bg-black/80"
+                    >
+                      {repostMuted ? 'Unmute' : 'Mute'}
+                    </button>
+                  ) : null}
                 </div>
                 );
               }
