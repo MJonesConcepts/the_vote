@@ -1,4 +1,4 @@
-package co.za.iswi.app;
+package co.iswi.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

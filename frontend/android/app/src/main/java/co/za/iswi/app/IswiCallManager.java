@@ -1,4 +1,4 @@
-package co.za.iswi.app;
+package co.iswi.app;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -27,10 +27,10 @@ public final class IswiCallManager {
     public static final String KEY_API_URL = "apiUrl";
     public static final String KEY_PENDING_CALL = "pendingCall";
 
-    public static final String ACTION_OPEN_CALL = "co.za.iswi.app.action.OPEN_CALL";
-    public static final String ACTION_ACCEPT_CALL = "co.za.iswi.app.action.ACCEPT_CALL";
-    public static final String ACTION_DECLINE_CALL = "co.za.iswi.app.action.DECLINE_CALL";
-    public static final String ACTION_END_CALL = "co.za.iswi.app.action.END_CALL";
+    public static final String ACTION_OPEN_CALL = "co.iswi.app.action.OPEN_CALL";
+    public static final String ACTION_ACCEPT_CALL = "co.iswi.app.action.ACCEPT_CALL";
+    public static final String ACTION_DECLINE_CALL = "co.iswi.app.action.DECLINE_CALL";
+    public static final String ACTION_END_CALL = "co.iswi.app.action.END_CALL";
 
     private static final String CHANNEL_CALLS = "iswi_calls";
     private static final int CALL_NOTIFICATION_ID = 8401;

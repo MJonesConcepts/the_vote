@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Iswi</string>
     <string name="title_activity_main">Iswi</string>
-    <string name="package_name">co.za.iswi.app</string>
-    <string name="custom_url_scheme">co.za.iswi.app</string>
+    <string name="package_name">co.iswi.app</string>
+    <string name="custom_url_scheme">co.iswi.app</string>
 </resources>

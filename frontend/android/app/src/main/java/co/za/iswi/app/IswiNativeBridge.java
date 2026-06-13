@@ -1,4 +1,4 @@
-package co.za.iswi.app;
+package co.iswi.app;
 
 import android.Manifest;
 import android.app.Activity;

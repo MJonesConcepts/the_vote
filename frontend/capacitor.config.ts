@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const serverUrl = process.env.CAPACITOR_SERVER_URL?.trim();
 
 const config: CapacitorConfig = {
-  appId: 'co.za.iswi.app',
+  appId: 'co.iswi.app',
   appName: 'Iswi',
   webDir: 'capacitor-web',
   server: serverUrl

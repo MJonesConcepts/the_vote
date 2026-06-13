@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "co.za.iswi.app"
+    namespace = "co.iswi.app"
     compileSdk = rootProject.ext.compileSdkVersion
 
     def releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -11,7 +11,7 @@ android {
     def hasReleaseSigning = releaseKeystorePath && releaseKeystorePassword && releaseKeyAlias && releaseKeyPassword
 
     defaultConfig {
-        applicationId "co.za.iswi.app"
+        applicationId "co.iswi.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2

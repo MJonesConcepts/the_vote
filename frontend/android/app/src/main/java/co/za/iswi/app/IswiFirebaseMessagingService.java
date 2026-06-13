@@ -1,4 +1,4 @@
-package co.za.iswi.app;
+package co.iswi.app;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
