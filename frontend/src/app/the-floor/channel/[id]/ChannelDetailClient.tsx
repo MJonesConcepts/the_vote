@@ -241,21 +241,39 @@ export default function ChannelDetailClient() {
                   <img
                     src={video.thumbnailUrl || '/thumbnails/thumb_1.png'}
                     alt={video.title}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
+                    className={`h-full w-full object-cover transition-transform group-hover:scale-[1.02] ${video.mediaType?.startsWith('video/') ? 'hidden md:block' : ''}`}
                   />
                   {video.mediaType?.startsWith('video/') ? (
-                    <video
-                      src={video.mediaUrl}
-                      preload="metadata"
-                      className="hidden"
-                      onLoadedMetadata={(event) => {
-                        const id = String(vid);
-                        if (!id || durationLabel) return;
-                        const label = formatDuration(event.currentTarget.duration);
-                        if (!label) return;
-                        setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
-                      }}
-                    />
+                    <>
+                      <video
+                        src={video.mediaUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="absolute inset-0 h-full w-full object-cover md:hidden"
+                        onLoadedMetadata={(event) => {
+                          const id = String(vid);
+                          if (!id || durationLabel) return;
+                          const label = formatDuration(event.currentTarget.duration);
+                          if (!label) return;
+                          setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                        }}
+                      />
+                      <video
+                        src={video.mediaUrl}
+                        preload="metadata"
+                        className="hidden"
+                        onLoadedMetadata={(event) => {
+                          const id = String(vid);
+                          if (!id || durationLabel) return;
+                          const label = formatDuration(event.currentTarget.duration);
+                          if (!label) return;
+                          setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                        }}
+                      />
+                    </>
                   ) : null}
                   {durationLabel ? (
                     <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">

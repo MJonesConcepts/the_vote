@@ -184,19 +184,19 @@ export default function PlaylistDetailClient() {
 
   return (
     <div className="fixed inset-0 bg-[#0c1412] text-emerald-50 flex flex-col">
-      <header className="h-14 border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur flex items-center px-4 gap-4">
+      <header className="h-14 border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur flex items-center justify-between px-4 gap-0 lg:gap-4">
         <button className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden" aria-label="Toggle navigation">
           <Menu className="w-5 h-5" />
         </button>
-        <div className="flex items-center">
+        <div className="flex flex-1 items-center justify-evenly lg:flex-none lg:justify-start">
           <X className="w-5 h-5 hidden lg:block text-emerald-200/60" />
-          <Link href="/feed" aria-label="Back to home feed" className="mx-[15px] h-10 w-10 flex items-center justify-center shrink-0">
+          <Link href="/feed" aria-label="Back to home feed" className="mx-0 h-10 w-10 flex items-center justify-center shrink-0 lg:mx-[15px]">
             <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
           </Link>
           <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
             <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
           </Link>
-          <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-[#3C6F4D]">
+          <Link href="/the-floor" className="hidden text-sm sm:text-base font-display font-bold text-[#3C6F4D] lg:block">
             The Floor
           </Link>
         </div>
@@ -216,7 +216,7 @@ export default function PlaylistDetailClient() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-1 items-center justify-end gap-3 lg:flex-none">
           <Link href="/the-floor/upload" className="hidden sm:flex">
             <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
               <Plus className="w-4 h-4" />

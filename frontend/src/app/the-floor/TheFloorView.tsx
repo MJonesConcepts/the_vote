@@ -415,7 +415,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                           className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60"
                           onMouseEnter={(e) => {
                             const container = e.currentTarget;
-                            const vid = container.querySelector('video') as HTMLVideoElement | null;
+                            const vid = container.querySelector('video[data-preview="desktop"]') as HTMLVideoElement | null;
                             const img = container.querySelector('img') as HTMLImageElement | null;
                             if (!vid) return;
                             const anyVid = vid as any;
@@ -429,7 +429,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                           }}
                           onMouseLeave={(e) => {
                             const container = e.currentTarget;
-                            const vid = container.querySelector('video') as HTMLVideoElement | null;
+                            const vid = container.querySelector('video[data-preview="desktop"]') as HTMLVideoElement | null;
                             const img = container.querySelector('img') as HTMLImageElement | null;
                             if (!vid) return;
                             const anyVid = vid as any;
@@ -440,25 +440,44 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                           }}
                         >
                           {item.mediaType?.startsWith('video/') ? (
-                            <video
-                              src={item.mediaUrl}
-                              muted
-                              playsInline
-                              preload="metadata"
-                              onLoadedMetadata={(event) => {
-                                const id = String(item._id || item.id || '');
-                                if (!id || item.durationLabel) return;
-                                const label = formatDuration(event.currentTarget.duration);
-                                if (!label) return;
-                                setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
-                              }}
-                              className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity"
-                            />
+                            <>
+                              <video
+                                src={item.mediaUrl}
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                preload="metadata"
+                                onLoadedMetadata={(event) => {
+                                  const id = String(item._id || item.id || '');
+                                  if (!id || item.durationLabel) return;
+                                  const label = formatDuration(event.currentTarget.duration);
+                                  if (!label) return;
+                                  setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                                }}
+                                className="absolute inset-0 h-full w-full object-cover md:hidden"
+                              />
+                              <video
+                                data-preview="desktop"
+                                src={item.mediaUrl}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                onLoadedMetadata={(event) => {
+                                  const id = String(item._id || item.id || '');
+                                  if (!id || item.durationLabel) return;
+                                  const label = formatDuration(event.currentTarget.duration);
+                                  if (!label) return;
+                                  setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                                }}
+                                className="absolute inset-0 hidden h-full w-full object-cover opacity-0 transition-opacity md:block"
+                              />
+                            </>
                           ) : null}
                           <img
                             src={item.thumbnail}
                             alt={item.title}
-                            className="w-full h-full object-cover transition-all"
+                            className={`h-full w-full object-cover transition-all ${item.mediaType?.startsWith('video/') ? 'hidden md:block' : ''}`}
                           />
                           {item.durationLabel ? (
                             <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
