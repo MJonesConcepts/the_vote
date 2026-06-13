@@ -7,8 +7,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -32,8 +37,11 @@ public final class IswiCallManager {
     public static final String ACTION_DECLINE_CALL = "co.iswi.app.action.DECLINE_CALL";
     public static final String ACTION_END_CALL = "co.iswi.app.action.END_CALL";
 
-    private static final String CHANNEL_CALLS = "iswi_calls";
+    private static final String CHANNEL_CALLS = "iswi_calls_v2";
     private static final int CALL_NOTIFICATION_ID = 8401;
+    private static final Object ALERT_LOCK = new Object();
+    private static Ringtone activeRingtone = null;
+    private static Vibrator activeVibrator = null;
     private static volatile boolean appInForeground = false;
 
     private IswiCallManager() {}
@@ -60,6 +68,7 @@ public final class IswiCallManager {
         }
         ensureCallChannel(context);
         savePendingCall(context, callerName, callerId, conversationId, mode, false);
+        startIncomingAlert(context);
         showIncomingCallNotification(context, callerName, callerId, conversationId, mode);
     }
 
@@ -104,7 +113,29 @@ public final class IswiCallManager {
     }
 
     public static void cancelCallNotification(Context context) {
+        stopIncomingAlert();
         NotificationManagerCompat.from(context).cancel(CALL_NOTIFICATION_ID);
+    }
+
+    public static void stopIncomingAlert() {
+        synchronized (ALERT_LOCK) {
+            if (activeRingtone != null) {
+                try {
+                    activeRingtone.stop();
+                } catch (Exception ignored) {
+                    // ignore
+                }
+                activeRingtone = null;
+            }
+            if (activeVibrator != null) {
+                try {
+                    activeVibrator.cancel();
+                } catch (Exception ignored) {
+                    // ignore
+                }
+                activeVibrator = null;
+            }
+        }
     }
 
     public static Intent callIntent(Context context, String action, String callerName, String callerId, String conversationId, String mode) {
@@ -188,8 +219,10 @@ public final class IswiCallManager {
             .setContentText(body)
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
             .setContentIntent(contentIntent)
             .setFullScreenIntent(fullScreenIntent, true)
             .addAction(android.R.drawable.sym_call_missed, "Decline", declineIntent)
@@ -199,6 +232,54 @@ public final class IswiCallManager {
             NotificationManagerCompat.from(context).notify(CALL_NOTIFICATION_ID, builder.build());
         } catch (SecurityException ignored) {
             // Android 13+ may block notifications until the user grants permission.
+        }
+    }
+
+    private static void startIncomingAlert(Context context) {
+        synchronized (ALERT_LOCK) {
+            stopIncomingAlert();
+
+            Context appContext = context.getApplicationContext();
+            try {
+                Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                if (ringtoneUri == null) {
+                    ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                }
+                activeRingtone = RingtoneManager.getRingtone(appContext, ringtoneUri);
+                if (activeRingtone != null) {
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        activeRingtone.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build());
+                    }
+                    if (Build.VERSION.SDK_INT >= 28) {
+                        activeRingtone.setLooping(true);
+                    }
+                    activeRingtone.play();
+                }
+            } catch (Exception ignored) {
+                activeRingtone = null;
+            }
+
+            try {
+                if (Build.VERSION.SDK_INT >= 31) {
+                    VibratorManager manager = (VibratorManager) appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    activeVibrator = manager == null ? null : manager.getDefaultVibrator();
+                } else {
+                    activeVibrator = (Vibrator) appContext.getSystemService(Context.VIBRATOR_SERVICE);
+                }
+                if (activeVibrator != null && activeVibrator.hasVibrator()) {
+                    long[] pattern = new long[] { 0, 900, 450, 900, 1200 };
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        activeVibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
+                    } else {
+                        activeVibrator.vibrate(pattern, 0);
+                    }
+                }
+            } catch (Exception ignored) {
+                activeVibrator = null;
+            }
         }
     }
 
@@ -264,7 +345,9 @@ public final class IswiCallManager {
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
-        channel.setSound(null, attrs);
+        Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+        channel.setSound(ringtoneUri, attrs);
+        channel.setVibrationPattern(new long[] { 0, 900, 450, 900, 1200 });
         manager.createNotificationChannel(channel);
     }
 

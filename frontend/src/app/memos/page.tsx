@@ -1793,6 +1793,7 @@ export default function MemosPage() {
   const handleAcceptIncomingCall = async () => {
     if (!incomingCall) return;
     stopRingPulse();
+    (window as any).__iswiNative?.endCall?.();
     const conversation =
       conversations.find((c) => c.id === incomingCall.conversationId) || null;
     if (!conversation) {
@@ -1810,6 +1811,7 @@ export default function MemosPage() {
   const handleRejectIncomingCall = async () => {
     if (!incomingCall) return;
     stopRingPulse();
+    (window as any).__iswiNative?.endCall?.();
     await emitSocketEvent('call:reject', {
       toUserId: incomingCall.fromUserId,
       conversationId: incomingCall.conversationId,
