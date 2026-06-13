@@ -42,9 +42,20 @@ public class MainActivity extends BridgeActivity {
 
     private void handleCallIntent(Intent intent) {
         if (intent == null) return;
-        if (!IswiCallManager.ACTION_OPEN_CALL.equals(intent.getAction())) return;
+        String action = intent.getAction();
+        if (!IswiCallManager.ACTION_OPEN_CALL.equals(action) && !IswiCallManager.ACTION_ACCEPT_CALL.equals(action)) return;
 
         String callerId = intent.getStringExtra("callerId");
+        if (IswiCallManager.ACTION_ACCEPT_CALL.equals(action)) {
+            IswiCallManager.markCallAccepted(
+                this,
+                intent.getStringExtra("callerName"),
+                callerId,
+                intent.getStringExtra("conversationId"),
+                intent.getStringExtra("mode")
+            );
+        }
+
         String target = IswiCallManager.buildMemosUrl(callerId);
         WebView webView = getBridge().getWebView();
         if (webView == null) return;

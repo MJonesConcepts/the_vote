@@ -76,10 +76,14 @@ public final class IswiCallManager {
         String callerId = value(intent, "callerId");
         String conversationId = value(intent, "conversationId");
         String mode = value(intent, "mode");
+        markCallAccepted(context, callerName, callerId, conversationId, mode);
+        openMemosForCall(context, callerId, true);
+    }
+
+    public static void markCallAccepted(Context context, String callerName, String callerId, String conversationId, String mode) {
         savePendingCall(context, callerName, callerId, conversationId, mode, true);
         cancelCallNotification(context);
         relayCallDecision(context, "call-accept", callerId, conversationId);
-        openMemosForCall(context, callerId, true);
     }
 
     public static void declineCall(Context context, Intent intent) {
@@ -124,6 +128,17 @@ public final class IswiCallManager {
         return intent;
     }
 
+    public static Intent appAcceptCallIntent(Context context, String callerName, String callerId, String conversationId, String mode) {
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.setAction(ACTION_ACCEPT_CALL);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.putExtra("callerName", callerName);
+        intent.putExtra("callerId", callerId);
+        intent.putExtra("conversationId", conversationId);
+        intent.putExtra("mode", normalizeMode(mode));
+        return intent;
+    }
+
     public static void openMemosForCall(Context context, String callerId, boolean accepted) {
         Intent intent = new Intent(context, MainActivity.class);
         intent.setAction(ACTION_OPEN_CALL);
@@ -154,10 +169,10 @@ public final class IswiCallManager {
             appCallIntent(context, callerName, callerId, conversationId, mode),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-        PendingIntent acceptIntent = PendingIntent.getBroadcast(
+        PendingIntent acceptIntent = PendingIntent.getActivity(
             context,
             12,
-            callIntent(context, ACTION_ACCEPT_CALL, callerName, callerId, conversationId, mode),
+            appAcceptCallIntent(context, callerName, callerId, conversationId, mode),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         PendingIntent declineIntent = PendingIntent.getBroadcast(
