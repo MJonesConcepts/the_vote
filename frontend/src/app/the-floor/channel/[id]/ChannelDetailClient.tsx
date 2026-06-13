@@ -33,6 +33,15 @@ export default function ChannelDetailClient() {
     return `${m}:${String(r).padStart(2, '0')}`;
   };
 
+  const startMutedPreview = (video: HTMLVideoElement) => {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.play().catch(() => undefined);
+  };
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -250,16 +259,19 @@ export default function ChannelDetailClient() {
                         autoPlay
                         loop
                         muted
+                        defaultMuted
                         playsInline
                         preload="metadata"
                         className="absolute inset-0 h-full w-full object-cover md:hidden"
                         onLoadedMetadata={(event) => {
+                          startMutedPreview(event.currentTarget);
                           const id = String(vid);
                           if (!id || durationLabel) return;
                           const label = formatDuration(event.currentTarget.duration);
                           if (!label) return;
                           setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
                         }}
+                        onCanPlay={(event) => startMutedPreview(event.currentTarget)}
                       />
                       <video
                         src={video.mediaUrl}

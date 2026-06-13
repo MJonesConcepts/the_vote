@@ -251,6 +251,15 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
     return `${m}:${String(r).padStart(2, '0')}`;
   };
 
+  const startMutedPreview = (video: HTMLVideoElement) => {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.play().catch(() => undefined);
+  };
+
   const displayVideos = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const filtered = videoItems.filter((video) => {
@@ -446,15 +455,18 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                                 autoPlay
                                 loop
                                 muted
+                                defaultMuted
                                 playsInline
                                 preload="metadata"
                                 onLoadedMetadata={(event) => {
+                                  startMutedPreview(event.currentTarget);
                                   const id = String(item._id || item.id || '');
                                   if (!id || item.durationLabel) return;
                                   const label = formatDuration(event.currentTarget.duration);
                                   if (!label) return;
                                   setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
                                 }}
+                                onCanPlay={(event) => startMutedPreview(event.currentTarget)}
                                 className="absolute inset-0 h-full w-full object-cover md:hidden"
                               />
                               <video
