@@ -410,59 +410,36 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                     </div>
                   ) : (
                     <div key={item._id || item.id} className="group">
-                    {item.mediaType?.startsWith('video/') ? (
-                      <>
-                        <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60 md:hidden">
-                          <video
-                            src={item.mediaUrl}
-                            controls
-                            playsInline
-                            preload="metadata"
-                            poster={item.thumbnail}
-                            onLoadedMetadata={(event) => {
-                              const id = String(item._id || item.id || '');
-                              if (!id || item.durationLabel) return;
-                              const label = formatDuration(event.currentTarget.duration);
-                              if (!label) return;
-                              setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
-                            }}
-                            className="w-full h-full object-contain bg-black"
-                          />
-                          {item.durationLabel ? (
-                            <span className="pointer-events-none absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
-                              {item.durationLabel}
-                            </span>
-                          ) : null}
-                        </div>
-                        <Link href={`/the-floor/watch/${item._id || item.id}`} className="hidden md:block">
-                          <div
-                            className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60"
-                            onMouseEnter={(e) => {
-                              const container = e.currentTarget;
-                              const vid = container.querySelector('video') as HTMLVideoElement | null;
-                              const img = container.querySelector('img') as HTMLImageElement | null;
-                              if (!vid) return;
-                              const anyVid = vid as any;
-                              if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
-                              anyVid._previewTimer = window.setTimeout(() => {
-                                if (img) img.style.opacity = '0';
-                                vid.style.opacity = '1';
-                                vid.currentTime = 0;
-                                vid.play().catch(() => undefined);
-                              }, 350);
-                            }}
-                            onMouseLeave={(e) => {
-                              const container = e.currentTarget;
-                              const vid = container.querySelector('video') as HTMLVideoElement | null;
-                              const img = container.querySelector('img') as HTMLImageElement | null;
-                              if (!vid) return;
-                              const anyVid = vid as any;
-                              if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
-                              vid.pause();
-                              vid.style.opacity = '0';
-                              if (img) img.style.opacity = '1';
-                            }}
-                          >
+                      <Link href={`/the-floor/watch/${item._id || item.id}`} className="block">
+                        <div
+                          className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60"
+                          onMouseEnter={(e) => {
+                            const container = e.currentTarget;
+                            const vid = container.querySelector('video') as HTMLVideoElement | null;
+                            const img = container.querySelector('img') as HTMLImageElement | null;
+                            if (!vid) return;
+                            const anyVid = vid as any;
+                            if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
+                            anyVid._previewTimer = window.setTimeout(() => {
+                              if (img) img.style.opacity = '0';
+                              vid.style.opacity = '1';
+                              vid.currentTime = 0;
+                              vid.play().catch(() => undefined);
+                            }, 350);
+                          }}
+                          onMouseLeave={(e) => {
+                            const container = e.currentTarget;
+                            const vid = container.querySelector('video') as HTMLVideoElement | null;
+                            const img = container.querySelector('img') as HTMLImageElement | null;
+                            if (!vid) return;
+                            const anyVid = vid as any;
+                            if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
+                            vid.pause();
+                            vid.style.opacity = '0';
+                            if (img) img.style.opacity = '1';
+                          }}
+                        >
+                          {item.mediaType?.startsWith('video/') ? (
                             <video
                               src={item.mediaUrl}
                               muted
@@ -477,22 +454,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                               }}
                               className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity"
                             />
-                            <img
-                              src={item.thumbnail}
-                              alt={item.title}
-                              className="w-full h-full object-cover transition-all"
-                            />
-                            {item.durationLabel ? (
-                              <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
-                                {item.durationLabel}
-                              </span>
-                            ) : null}
-                          </div>
-                        </Link>
-                      </>
-                    ) : (
-                      <Link href={`/the-floor/watch/${item._id || item.id}`} className="block">
-                        <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60">
+                          ) : null}
                           <img
                             src={item.thumbnail}
                             alt={item.title}
@@ -505,8 +467,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                           ) : null}
                         </div>
                       </Link>
-                    )}
-                    <div className="mt-3 flex gap-3">
+                      <div className="mt-3 flex gap-3">
                       <Link href={`/the-floor/channel/${item.channelId || item.channel?.id || ''}`} className="flex-shrink-0">
                         <Avatar src={item.creatorAvatar} name={item.creatorName} size="sm" />
                       </Link>
