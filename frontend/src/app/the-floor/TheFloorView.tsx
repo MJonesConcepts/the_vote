@@ -461,7 +461,14 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                               muted
                               playsInline
                               preload="metadata"
-                              className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity"
+                              onLoadedMetadata={(event) => {
+                                const id = String(item._id || item.id || '');
+                                if (!id || item.durationLabel) return;
+                                const label = formatDuration(event.currentTarget.duration);
+                                if (!label) return;
+                                setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                              }}
+                              className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity"
                             />
                             <img
                               src={item.thumbnail}
