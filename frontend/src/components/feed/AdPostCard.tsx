@@ -205,7 +205,7 @@ export default function AdPostCard({ ad }: Props) {
       </p>
 
       {mediaSrc && (
-        <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+        <div ref={mediaContainerRef} className={`mb-4 rounded-xl ${embed ? '' : 'overflow-hidden'}`}>
           {hasImageGroup ? (
             <ImageGroup images={imageItems} />
           ) : embed ? (

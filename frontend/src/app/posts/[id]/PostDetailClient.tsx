@@ -773,7 +773,7 @@ export default function PostDetailClient() {
                   <EmbedFrame
                     src={embed}
                     title="Reposted media"
-                    className="w-full max-h-[200px] bg-black flex items-center justify-center rounded-lg overflow-hidden"
+                    className="w-full max-h-[200px] bg-black flex items-center justify-center rounded-lg"
                     iframeClassName="w-full h-[200px]"
                   />
                 );
@@ -814,7 +814,7 @@ export default function PostDetailClient() {
         )}
 
         {mediaSrc && (
-          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+          <div ref={mediaContainerRef} className={clsx("mb-4 rounded-xl", !embed && "overflow-hidden")}>
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (

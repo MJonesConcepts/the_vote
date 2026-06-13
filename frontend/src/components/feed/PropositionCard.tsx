@@ -466,7 +466,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       </Link>
 
       {mediaSrc && (
-        <div ref={mediaContainerRef} className="relative mb-4 rounded-xl overflow-hidden">
+        <div ref={mediaContainerRef} className={clsx('relative mb-4 rounded-xl', !embed && 'overflow-hidden')}>
           {embed ? (
             <EmbedFrame src={isInView ? embed.src : 'about:blank'} title="Embedded media" />
           ) : isVideo ? (

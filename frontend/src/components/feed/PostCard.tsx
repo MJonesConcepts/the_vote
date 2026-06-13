@@ -707,7 +707,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
 
             if (embedSrc) {
               return (
-                <EmbedFrame src={embedSrc} title="Reposted media" className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center rounded-lg overflow-hidden" />
+                <EmbedFrame src={embedSrc} title="Reposted media" className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center rounded-lg" />
               );
             }
 
@@ -765,7 +765,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       )}
 
       {mediaSrc && (
-          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+          <div ref={mediaContainerRef} className={clsx('mb-4 rounded-xl', !embed && 'overflow-hidden')}>
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
           ) : embed ? (

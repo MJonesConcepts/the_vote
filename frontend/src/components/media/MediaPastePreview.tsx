@@ -11,7 +11,7 @@ interface Props {
 
 export default function MediaPastePreview({ media, onRemove }: Props) {
   return (
-    <div className="relative mt-2 rounded-xl overflow-hidden border border-border bg-muted/30">
+    <div className={`relative mt-2 rounded-xl border border-border bg-muted/30 ${media.type === 'embed' ? '' : 'overflow-hidden'}`}>
       <button
         type="button"
         onClick={onRemove}

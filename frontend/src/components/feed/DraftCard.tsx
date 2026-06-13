@@ -444,7 +444,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
   if (isRemoved) return null;
 
   return (
-    <Card className="animate-fade-in relative overflow-hidden p-4">
+    <Card className="animate-fade-in relative p-4">
       {toast && (
         <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-foreground text-background rounded-lg shadow-lg text-sm animate-fade-in">
           {toast}
@@ -543,7 +543,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
       </Link>
 
         {mediaSrc && (
-          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+          <div ref={mediaContainerRef} className={clsx('mb-4 rounded-xl', !embed && 'overflow-hidden')}>
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (
