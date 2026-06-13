@@ -411,25 +411,32 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                   ) : (
                     <div key={item._id || item.id} className="group">
                     {item.mediaType?.startsWith('video/') ? (
-                      <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60">
-                        <video
-                          src={item.mediaUrl}
-                          controls
-                          playsInline
-                          preload="metadata"
-                          poster={item.thumbnail}
-                          onLoadedMetadata={(event) => {
-                            const id = String(item._id || item.id || '');
-                            if (!id || item.durationLabel) return;
-                            const label = formatDuration(event.currentTarget.duration);
-                            if (!label) return;
-                            setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
-                          }}
-                          className="block md:hidden w-full h-full object-contain bg-black"
-                        />
-                        <Link href={`/the-floor/watch/${item._id || item.id}`} className="hidden md:block w-full h-full">
+                      <>
+                        <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60 md:hidden">
+                          <video
+                            src={item.mediaUrl}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            poster={item.thumbnail}
+                            onLoadedMetadata={(event) => {
+                              const id = String(item._id || item.id || '');
+                              if (!id || item.durationLabel) return;
+                              const label = formatDuration(event.currentTarget.duration);
+                              if (!label) return;
+                              setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                            }}
+                            className="w-full h-full object-contain bg-black"
+                          />
+                          {item.durationLabel ? (
+                            <span className="pointer-events-none absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
+                              {item.durationLabel}
+                            </span>
+                          ) : null}
+                        </div>
+                        <Link href={`/the-floor/watch/${item._id || item.id}`} className="hidden md:block">
                           <div
-                            className="relative w-full h-full"
+                            className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60"
                             onMouseEnter={(e) => {
                               const container = e.currentTarget;
                               const vid = container.querySelector('video') as HTMLVideoElement | null;
@@ -468,21 +475,21 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                                 if (!label) return;
                                 setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
                               }}
-                              className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity"
+                              className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity"
                             />
                             <img
                               src={item.thumbnail}
                               alt={item.title}
                               className="w-full h-full object-cover transition-all"
                             />
+                            {item.durationLabel ? (
+                              <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
+                                {item.durationLabel}
+                              </span>
+                            ) : null}
                           </div>
                         </Link>
-                        {item.durationLabel ? (
-                          <span className="pointer-events-none absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
-                            {item.durationLabel}
-                          </span>
-                        ) : null}
-                      </div>
+                      </>
                     ) : (
                       <Link href={`/the-floor/watch/${item._id || item.id}`} className="block">
                         <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60">
