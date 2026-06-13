@@ -99,8 +99,11 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
             >
               {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
             </button>
-            <div className="flex items-center gap-2 min-w-0">
-              <Link href="/feed" aria-label="Back to home feed" className="h-12 w-12 flex items-center justify-center shrink-0">
+            <div className="flex items-center min-w-0">
+              <Link href="/feed" aria-label="Back to home feed" className="mx-[15px] h-10 w-10 flex items-center justify-center shrink-0">
+                <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
+              </Link>
+              <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
                 <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
               </Link>
               <Link href="/the-floor" className="h-12 flex items-center text-2xl font-display font-bold leading-none text-[#3C6F4D] truncate">

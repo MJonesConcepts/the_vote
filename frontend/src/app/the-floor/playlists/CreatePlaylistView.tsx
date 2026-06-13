@@ -137,9 +137,12 @@ export default function CreatePlaylistView() {
         >
           {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
         </button>
-        <div className="flex items-center gap-2">
-          <Link href="/feed" aria-label="Back to home feed">
-            <img src="/share/iswi-linc_logo_drk.png" className="h-12 w-auto object-contain shrink-0" alt="Iswi-Linc" />
+        <div className="flex items-center">
+          <Link href="/feed" aria-label="Back to home feed" className="mx-[15px] h-10 w-10 flex items-center justify-center shrink-0">
+            <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
+          </Link>
+          <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
+            <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
           </Link>
           <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-[#3C6F4D]">
             The Floor

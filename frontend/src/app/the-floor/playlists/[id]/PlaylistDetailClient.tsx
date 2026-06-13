@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { playlists, videos, type Playlist, type PlaylistItem, type Video } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { Button, Avatar } from '@/components/ui';
-import { ArrowUp, ArrowDown, Trash2, Plus, Bell, Menu, Mic, Search } from 'lucide-react';
+import { ArrowUp, ArrowDown, Trash2, Plus, Bell, Menu, Mic, Search, X } from 'lucide-react';
 
 export default function PlaylistDetailClient() {
   const params = useParams();
@@ -188,10 +188,13 @@ export default function PlaylistDetailClient() {
         <button className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden" aria-label="Toggle navigation">
           <Menu className="w-5 h-5" />
         </button>
-        <div className="flex items-center gap-2">
-          <Menu className="w-5 h-5 hidden lg:block text-emerald-200/60" />
-          <Link href="/feed" aria-label="Back to home feed">
-            <img src="/share/iswi-linc_logo_drk.png" className="mt-0.5 h-11 w-auto object-contain shrink-0" alt="Iswi-Linc" />
+        <div className="flex items-center">
+          <X className="w-5 h-5 hidden lg:block text-emerald-200/60" />
+          <Link href="/feed" aria-label="Back to home feed" className="mx-[15px] h-10 w-10 flex items-center justify-center shrink-0">
+            <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
+          </Link>
+          <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
+            <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
           </Link>
           <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-[#3C6F4D]">
             The Floor
