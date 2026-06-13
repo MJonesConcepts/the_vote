@@ -24,8 +24,8 @@ export default function ChannelDetailClient() {
   const [durationOverrides, setDurationOverrides] = useState<Record<string, string>>({});
 
   const formatDuration = (seconds?: number | null) => {
-    if (seconds == null || !Number.isFinite(seconds)) return null;
-    const s = Math.max(0, Math.floor(seconds));
+    if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) return null;
+    const s = Math.floor(seconds);
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
     const r = s % 60;
