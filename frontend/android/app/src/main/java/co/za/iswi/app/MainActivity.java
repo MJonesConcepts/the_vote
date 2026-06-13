@@ -22,6 +22,18 @@ public class MainActivity extends BridgeActivity {
         handleCallIntent(intent);
     }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        IswiCallManager.setAppInForeground(true);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        IswiCallManager.setAppInForeground(false);
+    }
+
     private void installNativeBridge() {
         WebView webView = getBridge().getWebView();
         if (webView == null) return;

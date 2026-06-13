@@ -34,6 +34,7 @@ public final class IswiCallManager {
 
     private static final String CHANNEL_CALLS = "iswi_calls";
     private static final int CALL_NOTIFICATION_ID = 8401;
+    private static volatile boolean appInForeground = false;
 
     private IswiCallManager() {}
 
@@ -41,8 +42,22 @@ public final class IswiCallManager {
         prefs(context).edit().putString(KEY_FCM_TOKEN, token == null ? "" : token).apply();
     }
 
+    public static void setAppInForeground(boolean inForeground) {
+        // If the WebView is active, the socket-driven web UI owns call prompts.
+        // Native FCM prompts are only for background/killed delivery.
+        appInForeground = inForeground;
+    }
+
+    public static boolean isAppInForeground() {
+        return appInForeground;
+    }
+
     public static void handleCallInvite(Context context, String callerName, String callerId, String conversationId, String mode) {
         if (isBlank(callerId) || isBlank(conversationId)) return;
+        if (isAppInForeground()) {
+            cancelCallNotification(context);
+            return;
+        }
         ensureCallChannel(context);
         savePendingCall(context, callerName, callerId, conversationId, mode, false);
         showIncomingCallNotification(context, callerName, callerId, conversationId, mode);
