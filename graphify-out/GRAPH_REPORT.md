@@ -1,16 +1,16 @@
 # Graph Report - iswi  (2026-06-13)
 
 ## Corpus Check
-- 414 files · ~718,464 words
+- 418 files · ~719,950 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2797 nodes · 5210 edges · 202 communities (164 shown, 38 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.8)
+- 2857 nodes · 5372 edges · 210 communities (165 shown, 45 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 34 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `31fa3ab4`
+- Built from commit: `6c14c58c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -105,6 +105,7 @@
 - [[_COMMUNITY_Community 87|Community 87]]
 - [[_COMMUNITY_Community 88|Community 88]]
 - [[_COMMUNITY_Community 89|Community 89]]
+- [[_COMMUNITY_Community 90|Community 90]]
 - [[_COMMUNITY_Community 91|Community 91]]
 - [[_COMMUNITY_Community 92|Community 92]]
 - [[_COMMUNITY_Community 93|Community 93]]
@@ -119,10 +120,12 @@
 - [[_COMMUNITY_Community 102|Community 102]]
 - [[_COMMUNITY_Community 103|Community 103]]
 - [[_COMMUNITY_Community 104|Community 104]]
+- [[_COMMUNITY_Community 105|Community 105]]
 - [[_COMMUNITY_Community 106|Community 106]]
 - [[_COMMUNITY_Community 107|Community 107]]
 - [[_COMMUNITY_Community 108|Community 108]]
 - [[_COMMUNITY_Community 109|Community 109]]
+- [[_COMMUNITY_Community 110|Community 110]]
 - [[_COMMUNITY_Community 111|Community 111]]
 - [[_COMMUNITY_Community 112|Community 112]]
 - [[_COMMUNITY_Community 113|Community 113]]
@@ -136,6 +139,7 @@
 - [[_COMMUNITY_Community 121|Community 121]]
 - [[_COMMUNITY_Community 122|Community 122]]
 - [[_COMMUNITY_Community 123|Community 123]]
+- [[_COMMUNITY_Community 124|Community 124]]
 - [[_COMMUNITY_Community 125|Community 125]]
 - [[_COMMUNITY_Community 126|Community 126]]
 - [[_COMMUNITY_Community 127|Community 127]]
@@ -153,8 +157,10 @@
 - [[_COMMUNITY_Community 139|Community 139]]
 - [[_COMMUNITY_Community 141|Community 141]]
 - [[_COMMUNITY_Community 142|Community 142]]
+- [[_COMMUNITY_Community 143|Community 143]]
 - [[_COMMUNITY_Community 144|Community 144]]
 - [[_COMMUNITY_Community 145|Community 145]]
+- [[_COMMUNITY_Community 146|Community 146]]
 - [[_COMMUNITY_Community 147|Community 147]]
 - [[_COMMUNITY_Community 148|Community 148]]
 - [[_COMMUNITY_Community 149|Community 149]]
@@ -169,6 +175,8 @@
 - [[_COMMUNITY_Community 158|Community 158]]
 - [[_COMMUNITY_Community 163|Community 163]]
 - [[_COMMUNITY_Community 164|Community 164]]
+- [[_COMMUNITY_Community 188|Community 188]]
+- [[_COMMUNITY_Community 200|Community 200]]
 - [[_COMMUNITY_Community 201|Community 201]]
 - [[_COMMUNITY_Community 202|Community 202]]
 - [[_COMMUNITY_Community 204|Community 204]]
@@ -191,34 +199,34 @@
 10. `FeedItem` - 33 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `BaseCallActivity` --inherits--> `Activity`  [EXTRACTED]
+  telecom-test-android/app/src/main/java/co/za/iswi/telecomtest/BaseCallActivity.java → frontend/android/app/src/main/java/co/za/iswi/app/IswiNativeBridge.java
 - `RegisterPage()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/auth/register/page.tsx → frontend/src/store/auth.ts
+- `AdPostCard()` --calls--> `stripUrlsFromContent()`  [INFERRED]
+  frontend/src/components/feed/AdPostCard.tsx → frontend/src/app/communities/page.tsx
 - `CommunitiesPage()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/communities/page.tsx → frontend/src/store/auth.ts
 - `DiscussionTab()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/communities/[id]/page.tsx → frontend/src/store/auth.ts
-- `CommunityPage()` --calls--> `useAuthStore`  [EXTRACTED]
-  frontend/src/app/communities/[id]/page.tsx → frontend/src/store/auth.ts
-- `NotificationsPage()` --calls--> `useAuthStore`  [EXTRACTED]
-  frontend/src/app/notifications/page.tsx → frontend/src/store/auth.ts
 
-## Communities (202 total, 38 thin omitted)
+## Communities (210 total, 45 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.07
-Nodes (20): errorHandler(), notFound(), StoryResponse, StoryService, UserStoriesResponse, app, limiter, sslCertPath (+12 more)
+Cohesion: 0.11
+Nodes (10): StoryResponse, StoryService, UserStoriesResponse, CreateStoryRequest, blockchainSnapshot, cleanupExpiredStories, cleanupExpiredTokens, closeExpiredPropositions (+2 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.07
+Cohesion: 0.09
 Nodes (12): clamp(), decodeCursor(), encodeCursor(), FeedService, FeedType, makeRng(), safeNum(), scoreItem() (+4 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.06
-Nodes (45): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis() (+37 more)
+Cohesion: 0.05
+Nodes (50): cn(), AccordionContent(), AccordionItem(), AccordionTrigger(), Avatar(), AvatarFallback(), AvatarImage(), BreadcrumbEllipsis() (+42 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.10
-Nodes (33): stripUrls(), stripUrlsFromContent(), AdPostCard(), Props, DraftCard(), DraftCardProps, FeedItemProps, Props (+25 more)
+Cohesion: 0.06
+Nodes (51): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, stripUrls(), stripUrlsFromContent() (+43 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.03
@@ -229,12 +237,12 @@ Cohesion: 0.04
 Nodes (47): 10. Running a Node, 11. Your Content and Licence, 12. Acceptable Use, 13. Prohibited Conduct, 14. Content Moderation Policy, 15. Reporting, 16. Iswi's Intellectual Property, 17. Open Source Commitment (+39 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.14
-Nodes (14): CommunityInviteModal(), Props, memos, listeners, showToast(), Toast, ToastListener, categories (+6 more)
+Cohesion: 0.08
+Nodes (31): HomePage(), AuthLayout(), CreateChannelPage(), ChannelDetailClient(), PlaylistDetailClient(), WatchVideoClient(), IswiLincPage(), AppLayout() (+23 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.07
-Nodes (46): accessCache, extractNetworkReason(), getMatrixAccessForUser(), isTlsHandshakeFailure(), loginMatrixUser(), makeMatrixPassword(), makeMatrixUsername(), matrixBaseUrlFallback (+38 more)
+Nodes (47): matrixAuthController, accessCache, extractNetworkReason(), getMatrixAccessForUser(), isTlsHandshakeFailure(), loginMatrixUser(), makeMatrixPassword(), makeMatrixUsername() (+39 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.06
@@ -245,28 +253,28 @@ Cohesion: 0.12
 Nodes (16): actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTargetHref(), MarkdownPolicy(), PolicyTab (+8 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.04
-Nodes (37): GlobalCallListener(), IncomingCall, metadata, metadata, AppLayoutProps, ProfileCounts, LeftSidebarProps, navIcons (+29 more)
+Cohesion: 0.05
+Nodes (32): GlobalCallListener(), IncomingCall, AppLayoutProps, ProfileCounts, LeftSidebarProps, navIcons, primaryNavItems, secondaryNavItems (+24 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.17
 Nodes (9): disabled, zkidController, zkidActivitySchema, zkidDeviceCheckSchema, zkidEnrollmentChallengeSchema, zkidEnrollmentSubmitSchema, zkidSessionChallengeSchema, zkidSessionVerifySchema (+1 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.05
-Nodes (66): removeAvatar(), storage, upload, uploadAvatar(), uploadCoverImage(), communityController, memoUpload, storage (+58 more)
+Cohesion: 0.10
+Nodes (29): communityController, ACCESS_EXPIRES_IN, authenticate(), JWT_REFRESH_SECRET, JWT_SECRET, optionalAuth(), REFRESH_EXPIRES_IN, blockSuperuserInteractions() (+21 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.24
-Nodes (10): ApiResponse, PresenceManager(), AssociatesState, useAssociatesStore, PresenceState, SyncState, usePresenceStore, Avatar() (+2 more)
+Cohesion: 0.10
+Nodes (27): memoUpload, storage, uploadMemoMedia(), addPlaylistItemSchema, callInviteSchema, callTokenSchema, createGroupSchema, createMemoContactSchema (+19 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.05
-Nodes (28): CallPayload, getApp(), sendCallInvitePush(), ReportService, SocketService, AuthRequest, AuthResponse, Category (+20 more)
+Nodes (26): CallPayload, getApp(), sendCallInvitePush(), MessagingService, SocketService, AuthRequest, AuthResponse, Category (+18 more)
 
 ### Community 15 - "Community 15"
 Cohesion: 0.06
-Nodes (19): Badge(), badgeVariants, Button(), buttonVariants, Checkbox(), HoverCardContent(), Input(), PopoverContent() (+11 more)
+Nodes (23): Badge(), badgeVariants, Button(), buttonVariants, FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue (+15 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.05
@@ -285,8 +293,8 @@ Cohesion: 0.05
 Nodes (47): Any, AppDelegate, Bool, NSUserActivity, addBlock(), allowedTypes, app, computeHash() (+39 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.08
-Nodes (22): GuestAuthTabsCard(), GuestTab, LoginField, SignupField, TIME_ZONES, TermsModal(), TermsModalProps, categories (+14 more)
+Cohesion: 0.12
+Nodes (14): GuestAuthTabsCard(), GuestTab, LoginField, SignupField, TIME_ZONES, ApiResponse, PresenceManager(), AssociatesState (+6 more)
 
 ### Community 21 - "Community 21"
 Cohesion: 0.31
@@ -295,10 +303,6 @@ Nodes (10): clamp(), hslToRgb(), liftColorForDarkMode(), parseColorToRgb(), pars
 ### Community 22 - "Community 22"
 Cohesion: 0.14
 Nodes (5): calculateAge(), CommunityService, normalizedList(), slugify(), uniqueSlug()
-
-### Community 23 - "Community 23"
-Cohesion: 0.13
-Nodes (7): NotificationService, SearchService, SearchResults, applyAvatarOverride(), getSuperuserAvatar(), makeAnonymousUser(), sanitizeUserWithContext()
 
 ### Community 24 - "Community 24"
 Cohesion: 0.07
@@ -309,8 +313,8 @@ Cohesion: 0.12
 Nodes (16): suffix, addSeconds(), DeviceCheckInput, DeviceCheckRequestMeta, EnrollmentChallengeInput, EnrollmentSubmitInput, getPlayIntegrityAuthOptions(), hashValue() (+8 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.05
-Nodes (34): AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay(), AlertDialogTitle() (+26 more)
+Cohesion: 0.07
+Nodes (27): AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay(), AlertDialogTitle() (+19 more)
 
 ### Community 27 - "Community 27"
 Cohesion: 0.11
@@ -324,14 +328,6 @@ Nodes (15): createVideo, favoriteVideo, getVideoById, listFavoriteVideos, listVi
 Cohesion: 0.07
 Nodes (27): dependencies, bcryptjs, cloudinary, cors, dotenv, express, express-rate-limit, express-validator (+19 more)
 
-### Community 30 - "Community 30"
-Cohesion: 0.27
-Nodes (8): channelAvatarUpload, storage, thumbnailUpload, uploadChannelAvatar(), uploadToCloudinary(), uploadVideoMedia(), uploadVideoThumbnail(), videoUpload
-
-### Community 31 - "Community 31"
-Cohesion: 0.06
-Nodes (8): DraftService, PostService, PrimerService, PropositionService, CreateDraftRequest, CreatePrimerRequest, CreatePropositionRequest, FeedItem
-
 ### Community 32 - "Community 32"
 Cohesion: 0.09
 Nodes (21): compilerOptions, declaration, declarationMap, esModuleInterop, forceConsistentCasingInFileNames, lib, module, moduleResolution (+13 more)
@@ -341,8 +337,8 @@ Cohesion: 0.09
 Nodes (21): dependencies, next, react, react-dom, devDependencies, eslint, eslint-config-next, postcss (+13 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.06
-Nodes (37): AuthLayout(), SettingsTab, NotificationDetailClient(), actorId(), Block, BlockRow(), ChainResponse, describeBlock() (+29 more)
+Cohesion: 0.10
+Nodes (17): AdPostCard(), Props, NotificationDetailClient(), CENTER_NAV, CommunityLayoutProps, DRAWER_NAV, adposts, Notification (+9 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.12
@@ -353,8 +349,8 @@ Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 38 - "Community 38"
-Cohesion: 0.11
-Nodes (20): AndroidBridge(), HomePage(), LeftSidebar(), MainLayout(), MainLayoutProps, RightSidebar(), Sidebar(), auth (+12 more)
+Cohesion: 0.17
+Nodes (13): AndroidBridge(), actorId(), Block, BlockRow(), ChainResponse, describeBlock(), getTargetHref(), Stats (+5 more)
 
 ### Community 39 - "Community 39"
 Cohesion: 0.18
@@ -364,25 +360,17 @@ Nodes (12): Item(), ItemActions(), ItemContent(), ItemDescription(), ItemFooter(
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
-### Community 41 - "Community 41"
-Cohesion: 0.20
-Nodes (11): FormControl(), FormDescription(), FormFieldContext, FormFieldContextValue, FormItem(), FormItemContext, FormItemContextValue, FormLabel() (+3 more)
-
 ### Community 42 - "Community 42"
 Cohesion: 0.13
 Nodes (16): ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Field(), FieldContent(), FieldDescription(), FieldError() (+8 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.03
-Nodes (57): CreateChannelPage(), ChannelDetailClient(), PlaylistDetailClient(), AuthPayload, CallPreflight, Channel, channels, CreateAdPostPayload (+49 more)
+Cohesion: 0.06
+Nodes (27): TermsModal(), TermsModalProps, SettingsTab, Channel, channels, Playlist, playlists, Video (+19 more)
 
 ### Community 45 - "Community 45"
-Cohesion: 0.08
-Nodes (13): CommunitiesPage(), CommunityPage(), DiscussionTab(), Tab, CommunityRightSidebar(), Props, communities, CommunityDraft (+5 more)
-
-### Community 46 - "Community 46"
-Cohesion: 0.29
-Nodes (7): Empty(), EmptyContent(), EmptyDescription(), EmptyHeader(), EmptyMedia(), emptyMediaVariants, EmptyTitle()
+Cohesion: 0.06
+Nodes (35): AuthPayload, CallPreflight, CreateAdPostPayload, CreateChannelPayload, CreateDraftPayload, CreatePostPayload, CreatePrimerPayload, CreatePropositionPayload (+27 more)
 
 ### Community 47 - "Community 47"
 Cohesion: 0.12
@@ -408,6 +396,10 @@ Nodes (15): background_color, categories, description, dir, display, icons, lang
 Cohesion: 0.12
 Nodes (15): Architecture Decision Gate, Current Findings, Final Release Gates, Telecom Phase 1: Standalone Native Test App, Telecom Phase 2: Android Iswi Integration, Telecom Phase 3: iOS CallKit Integration, Telecom Phase 4: LiveKit Bridge, ZKID and Telecom Implementation Checklist (+7 more)
 
+### Community 54 - "Community 54"
+Cohesion: 0.07
+Nodes (9): authController, CommentController, DraftController, FeedController, SearchController, StoryController, CommentResponse, CommentTarget (+1 more)
+
 ### Community 55 - "Community 55"
 Cohesion: 0.12
 Nodes (9): ContextMenuCheckboxItem(), ContextMenuContent(), ContextMenuItem(), ContextMenuLabel(), ContextMenuRadioItem(), ContextMenuSeparator(), ContextMenuShortcut(), ContextMenuSubContent() (+1 more)
@@ -417,8 +409,8 @@ Cohesion: 0.13
 Nodes (15): scripts, build, db:cleanup, db:generate, db:migrate, db:push, db:seed, db:seed-users (+7 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.24
-Nodes (13): createChannel, getChannelById, getChannelVideos, listMyChannels, listMySubscriptions, nayChannel, removeNayChannel, removeYayChannel (+5 more)
+Cohesion: 0.13
+Nodes (21): createChannel, getChannelById, getChannelVideos, listMyChannels, listMySubscriptions, nayChannel, removeNayChannel, removeYayChannel (+13 more)
 
 ### Community 58 - "Community 58"
 Cohesion: 0.07
@@ -433,12 +425,12 @@ Cohesion: 0.26
 Nodes (8): fetchJson(), sitemap(), generateMetadata(), generateMetadata(), PostDetailPage(), PropositionDetailPage(), shouldSkipLocalServerFetch(), generateMetadata()
 
 ### Community 62 - "Community 62"
-Cohesion: 0.10
-Nodes (15): DraftDetailClient(), safeDate(), safeNum(), PrimerDetailClient(), safeDate(), safeNum(), PropositionDetailClient(), WatchVideoClient() (+7 more)
+Cohesion: 0.06
+Nodes (32): DraftCardProps, Props, DraftDetailClient(), safeDate(), safeNum(), PrimerDetailClient(), safeDate(), safeNum() (+24 more)
 
 ### Community 63 - "Community 63"
-Cohesion: 0.15
-Nodes (9): AuthService, buildVerificationLink(), normalizeEmail(), normalizeUsername(), signAccessToken(), signRefreshToken(), verifyRefreshToken(), maskEmail() (+1 more)
+Cohesion: 0.07
+Nodes (31): config, errorHandler(), notFound(), FRONTEND_URL, router, AuthService, buildVerificationLink(), LoginInput (+23 more)
 
 ### Community 65 - "Community 65"
 Cohesion: 0.23
@@ -448,9 +440,13 @@ Nodes (5): geolocateIp(), isPrivateIp(), router, PresenceRecord, PresenceService
 Cohesion: 0.17
 Nodes (11): dependencies, cors, express, description, main, name, scripts, dev (+3 more)
 
+### Community 68 - "Community 68"
+Cohesion: 0.33
+Nodes (7): removeAvatar(), storage, upload, uploadAvatar(), uploadCoverImage(), updateProfileSchema, router
+
 ### Community 69 - "Community 69"
-Cohesion: 0.21
-Nodes (9): BiometricStatus, IswiZkidPlugin, BiometricStatus, Context, String, PackageManager, Plugin, PluginCall (+1 more)
+Cohesion: 0.23
+Nodes (8): BiometricStatus, IswiZkidPlugin, BiometricStatus, Context, String, Plugin, PluginCall, PluginMethod
 
 ### Community 70 - "Community 70"
 Cohesion: 0.24
@@ -468,9 +464,13 @@ Nodes (11): scripts, build, cap:android, cap:ios, cap:sync, dev, lint, start (+3
 Cohesion: 0.24
 Nodes (7): BaseItem, FeedItem, ResultItem, ResultOption, resultsData, postsData, propositionsData
 
+### Community 74 - "Community 74"
+Cohesion: 0.22
+Nodes (7): Pagination(), PaginationContent(), PaginationEllipsis(), PaginationLink(), PaginationLinkProps, PaginationNext(), PaginationPrevious()
+
 ### Community 75 - "Community 75"
-Cohesion: 0.47
-Nodes (4): FirebaseMessagingService, RemoteMessage, Override, TestFcmService
+Cohesion: 0.07
+Nodes (27): IswiCallActionReceiver, IswiCallManager, IswiFirebaseMessagingService, IswiNativeBridge, MainActivity, BridgeActivity, BroadcastReceiver, FirebaseMessagingService (+19 more)
 
 ### Community 76 - "Community 76"
 Cohesion: 0.29
@@ -512,9 +512,13 @@ Nodes (8): 1. Create Local Certs, 2. Trust The Cert On The Phone, 3. Print HTTPS
 Cohesion: 0.20
 Nodes (9): Android, Bitrise Debug APK, Bitrise Release APK, iOS, Mobile Shell Testing, Notes, Start Local App, Sync Capacitor For LAN (+1 more)
 
+### Community 90 - "Community 90"
+Cohesion: 0.32
+Nodes (4): createReportSchema, router, ReportService, ReportRequest
+
 ### Community 91 - "Community 91"
-Cohesion: 0.31
-Nodes (5): Activity, Bundle, Override, BaseCallActivity, InCallActivity
+Cohesion: 0.25
+Nodes (6): Activity, Activity, Bundle, Override, BaseCallActivity, InCallActivity
 
 ### Community 92 - "Community 92"
 Cohesion: 0.36
@@ -545,8 +549,8 @@ Cohesion: 0.29
 Nodes (6): Constraints, Decision, Mobile Architecture Decision for ZKID and Telecom, Next Step, Sources Consulted, Why
 
 ### Community 99 - "Community 99"
-Cohesion: 0.43
-Nodes (3): Bundle, Override, MainActivity
+Cohesion: 0.36
+Nodes (4): PackageManager, Bundle, Override, MainActivity
 
 ### Community 101 - "Community 101"
 Cohesion: 0.33
@@ -564,6 +568,10 @@ Nodes (3): Node, TYPE_COLOURS, TYPE_LABELS
 Cohesion: 0.33
 Nodes (4): String, Context, String, IncomingCallLauncher
 
+### Community 105 - "Community 105"
+Cohesion: 0.43
+Nodes (5): ToggleGroup(), ToggleGroupContext, ToggleGroupItem(), Toggle(), toggleVariants
+
 ### Community 106 - "Community 106"
 Cohesion: 0.40
 Nodes (4): Android Release Builds, Bitrise Signing Inputs, Create A Release Keystore, Local Verification
@@ -577,8 +585,8 @@ Cohesion: 0.40
 Nodes (4): images, info, author, version
 
 ### Community 109 - "Community 109"
-Cohesion: 0.08
-Nodes (31): config, FRONTEND_URL, router, CreateAdPostPayload, LoginInput, RegisterInput, blockchain, BlockType (+23 more)
+Cohesion: 0.09
+Nodes (22): blockchain, BlockType, Community, getChainUrl(), record(), ChannelInput, COMMUNITY_SELECT, MEMBER_SELECT (+14 more)
 
 ### Community 111 - "Community 111"
 Cohesion: 0.40
@@ -609,8 +617,8 @@ Cohesion: 0.40
 Nodes (4): appId, appName, packageClassList, webDir
 
 ### Community 118 - "Community 118"
-Cohesion: 0.13
-Nodes (13): detectMedia(), PastedMedia, PastedMediaType, vimeoEmbed(), youtubeEmbed(), EmbedFrame(), EmbedFrameProps, formatTime() (+5 more)
+Cohesion: 0.24
+Nodes (7): EmbedFrame(), EmbedFrameProps, formatTime(), getYoutubeId(), Window, withYoutubeParams(), YoutubePlayer
 
 ### Community 120 - "Community 120"
 Cohesion: 0.40
@@ -627,6 +635,10 @@ Nodes (3): __dirname, env, envPath
 ### Community 123 - "Community 123"
 Cohesion: 0.40
 Nodes (4): Components, Iswi Telecom Test App, Setup, Test Cases
+
+### Community 124 - "Community 124"
+Cohesion: 0.40
+Nodes (3): InputOTP(), InputOTPGroup(), InputOTPSlot()
 
 ### Community 126 - "Community 126"
 Cohesion: 0.50
@@ -676,9 +688,9 @@ Nodes (3): devAssetOrigin, nextConfig, withPWA
 Cohesion: 0.50
 Nodes (3): name, private, version
 
-### Community 141 - "Community 141"
-Cohesion: 0.47
-Nodes (4): MainActivity, BridgeActivity, Bundle, Override
+### Community 143 - "Community 143"
+Cohesion: 0.70
+Nodes (4): FloorHistoryEntry, getHistoryKey(), readFloorHistory(), recordFloorView()
 
 ### Community 152 - "Community 152"
 Cohesion: 0.22
@@ -689,36 +701,36 @@ Cohesion: 0.50
 Nodes (3): Iswi Staging Access Portal, Required Environment, VPS Setup Shape
 
 ### Community 206 - "Community 206"
-Cohesion: 0.20
-Nodes (5): MemoContactsController, ContactPayload, MemoContactsService, normalizeField(), sanitizeContact()
+Cohesion: 0.36
+Nodes (4): ContactPayload, MemoContactsService, normalizeField(), sanitizeContact()
 
 ### Community 212 - "Community 212"
-Cohesion: 0.10
-Nodes (25): AssociatesPage(), BallotBoxPage(), CarouselItem, carouselThumbs, categories, TabType, categories, DraftsItem (+17 more)
+Cohesion: 0.05
+Nodes (30): CommunitiesPage(), CommunityInviteModal(), Props, categories, ContentType, FieldErrorKey, MediaFile, Visibility (+22 more)
 
 ### Community 214 - "Community 214"
-Cohesion: 0.07
-Nodes (8): cacheHelpers, authController, DraftController, matrixAuthController, SearchController, UserService, SafeUser, UserProfile
+Cohesion: 0.11
+Nodes (4): cacheHelpers, UserService, SafeUser, UserProfile
 
 ## Knowledge Gaps
-- **894 isolated node(s):** `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer`, `PreToolUse`, `name` (+889 more)
+- **895 isolated node(s):** `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer`, `PreToolUse`, `name` (+890 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **45 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `Community 2` to `Community 35`, `Community 71`, `Community 39`, `Community 41`, `Community 42`, `Community 10`, `Community 8`, `Community 77`, `Community 46`, `Community 15`, `Community 78`, `Community 50`, `Community 84`, `Community 55`, `Community 26`, `Community 27`, `Community 126`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
-- **Why does `Button` connect `Community 20` to `Community 34`, `Community 3`, `Community 38`, `Community 6`, `Community 8`, `Community 10`, `Community 43`, `Community 45`, `Community 78`, `Community 18`, `Community 212`, `Community 26`, `Community 62`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Why does `useAuthStore` connect `Community 38` to `Community 66`, `Community 3`, `Community 34`, `Community 6`, `Community 9`, `Community 10`, `Community 43`, `Community 45`, `Community 13`, `Community 18`, `Community 20`, `Community 212`, `Community 62`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Why does `cn()` connect `Community 2` to `Community 8`, `Community 10`, `Community 141`, `Community 15`, `Community 26`, `Community 27`, `Community 35`, `Community 39`, `Community 42`, `Community 43`, `Community 50`, `Community 55`, `Community 71`, `Community 74`, `Community 77`, `Community 78`, `Community 84`, `Community 105`, `Community 124`, `Community 126`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `Button` connect `Community 43` to `Community 34`, `Community 3`, `Community 6`, `Community 8`, `Community 10`, `Community 74`, `Community 78`, `Community 18`, `Community 212`, `Community 20`, `Community 26`, `Community 62`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `useAuthStore` connect `Community 6` to `Community 66`, `Community 3`, `Community 34`, `Community 38`, `Community 9`, `Community 10`, `Community 43`, `Community 18`, `Community 20`, `Community 212`, `Community 62`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **What connects `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer` to the rest of the system?**
-  _894 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _895 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11428571428571428 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.07402031930333818 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08603145235892692 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.05552617662612375 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05268065268065268 - nodes in this community are weakly interconnected._

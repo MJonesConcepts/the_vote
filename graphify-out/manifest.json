@@ -645,13 +645,13 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\variables.gradle": {
-    "mtime": 1781368700.5083532,
-    "ast_hash": "773e6843b5450c23c3c37e74b0f6ae10",
+    "mtime": 1781378595.856068,
+    "ast_hash": "7d2007fd576538a8dc0774aba1cf7345",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\build.gradle": {
-    "mtime": 1781368700.4717274,
-    "ast_hash": "6c7082d448d0e108d100d10593f2861f",
+    "mtime": 1781378604.6032767,
+    "ast_hash": "ee2da9b19f0b40eb9e5c2c552d846d0c",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\capacitor.build.gradle": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\MainActivity.java": {
-    "mtime": 1781368700.4788861,
-    "ast_hash": "6f2485a9299b2da6969dee807c9862dd",
+    "mtime": 1781378708.913776,
+    "ast_hash": "6092d92f05bf372eb8f162ca038e24cf",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\test\\java\\com\\getcapacitor\\myapp\\ExampleUnitTest.java": {
@@ -1165,8 +1165,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\android\\AndroidBridge.tsx": {
-    "mtime": 1779165199.4394498,
-    "ast_hash": "7f984d9eecfcd141d883c4042d56b06b",
+    "mtime": 1781378933.9632983,
+    "ast_hash": "882a52aba1629824224ca786cc3c857a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\AuthProvider.tsx": {
@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1781375408.6693044,
+    "mtime": 1781378970.815369,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2957,6 +2957,26 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\media\\EmbedFrame.tsx": {
     "mtime": 1781368700.5947058,
     "ast_hash": "d5b8769a2ac7b83f13afedf4edebd5fa",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallActionReceiver.java": {
+    "mtime": 1781378692.550913,
+    "ast_hash": "f438b3f39e00756cb45111f160c3dfa3",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallManager.java": {
+    "mtime": 1781378678.5493734,
+    "ast_hash": "82fc0621c38834daa99c5588eee8e4b8",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiFirebaseMessagingService.java": {
+    "mtime": 1781378686.778917,
+    "ast_hash": "86e0f513e25cd7cfc10e52339cac4b4c",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiNativeBridge.java": {
+    "mtime": 1781378727.787642,
+    "ast_hash": "4a32450c8a44ce3ef182315677d29637",
     "semantic_hash": ""
   }
 }

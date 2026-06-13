@@ -1,6 +1,8 @@
 package co.za.iswi.app;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -9,5 +11,35 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(IswiZkidPlugin.class);
         super.onCreate(savedInstanceState);
+        installNativeBridge();
+        handleCallIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleCallIntent(intent);
+    }
+
+    private void installNativeBridge() {
+        WebView webView = getBridge().getWebView();
+        if (webView == null) return;
+        webView.addJavascriptInterface(new IswiNativeBridge(this), "__iswiNative");
+    }
+
+    private void handleCallIntent(Intent intent) {
+        if (intent == null) return;
+        if (!IswiCallManager.ACTION_OPEN_CALL.equals(intent.getAction())) return;
+
+        String callerId = intent.getStringExtra("callerId");
+        String target = IswiCallManager.buildMemosUrl(callerId);
+        WebView webView = getBridge().getWebView();
+        if (webView == null) return;
+        webView.post(() -> webView.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('iswi:incoming-call-native'));"
+                + "window.location.href='" + target.replace("'", "%27") + "';",
+            null
+        ));
     }
 }
