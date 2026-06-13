@@ -8,6 +8,8 @@ import GlobalCallListener from '@/components/calls/GlobalCallListener';
 import PresenceManager from '@/components/presence/PresenceManager';
 import OfflineSyncManager from '@/components/offline/OfflineSyncManager';
 import AndroidBridge from '@/components/android/AndroidBridge';
+import AndroidBackButton from '@/components/mobile/AndroidBackButton';
+import MobileShellProbe from '@/components/mobile/MobileShellProbe';
 
 // This app is highly user-specific (auth, sockets, notifications). If Next marks
 // segments as fully static, upstream caches/CDNs can serve stale HTML/RSC for a
@@ -55,8 +57,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
 
   title: {
-    default: 'Iswi | A Safe Place to use your Voice',
-    template: '%s | Iswi',
+    default: 'Iswi-Linc | A Safe Place to use your Voice',
+    template: '%s | Iswi-Linc',
   },
   description:
     'Iswi is a 100% transparent social-civic platform for adults who want a platform that works for them and not against them. No billionaire algorithms; your data stays yours. Debate, vote, and hold civic decisions accountable on-chain.',
@@ -66,41 +68,41 @@ export const metadata: Metadata = {
     'civic tech', 'social platform', 'public discourse', 'iswi', 'isiZulu',
     'online voting', 'civic participation', 'accountability', 'public policy',
   ],
-  authors: [{ name: 'Iswi', url: BASE_URL }],
-  creator: 'Iswi',
-  publisher: 'Iswi',
+  authors: [{ name: 'Iswi-Linc', url: BASE_URL }],
+  creator: 'Iswi-Linc',
+  publisher: 'Iswi-Linc',
 
   openGraph: {
     type: 'website',
     locale: 'en_ZA',
     url: BASE_URL,
-    siteName: 'Iswi',
-    title: 'Iswi | A Safe Place to use your Voice',
+    siteName: 'Iswi-Linc',
+    title: 'Iswi-Linc | A Safe Place to use your Voice',
     description:
       'A 100% transparent social-civic platform that works for you, not against you. An alternative to handing your data to billionaires; debate, vote, and hold civic decisions accountable on-chain.',
     images: [
       {
-        url: '/share/iswi-og.png',
+        url: '/share/iswi-linc_logo.png',
         width: 1280,
         height: 800,
-        alt: 'Iswi | A Safe Place to use your Voice',
+        alt: 'Iswi-Linc | A Safe Place to use your Voice',
       },
     ],
   },
 
   twitter: {
     card: 'summary_large_image',
-    title: 'Iswi | A Safe Place to use your Voice',
+    title: 'Iswi-Linc | A Safe Place to use your Voice',
     description: 'Africa\'s civic engagement platform. Debate, vote, and hold decisions accountable on-chain.',
-    images: ['/share/iswi-og.png'],
+    images: ['/share/iswi-linc_logo.png'],
     creator: '@iswiplatform',
     site: '@iswiplatform',
   },
 
   icons: {
-    icon: '/icons/iswi_icon_50.png',
-    shortcut: '/icons/iswi_icon_50.png',
-    apple: '/icons/iswi_icon_50.png',
+    icon: '/share/iswi-linc_icon.png',
+    shortcut: '/share/iswi-linc_icon.png',
+    apple: '/share/iswi-linc_icon.png',
   },
 
   manifest: '/manifest.json',
@@ -144,8 +146,8 @@ export default function RootLayout({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Iswi',
-    alternateName: ['Iswi Platform', 'iswi.co.za'],
+    name: 'Iswi-Linc',
+    alternateName: ['Iswi Platform', 'Iswi-Linc Platform', 'iswi.co.za'],
     url: BASE_URL,
     description: 'A 100% transparent social-civic platform | A safe place to use your voice.',
     potentialAction: {
@@ -155,9 +157,9 @@ export default function RootLayout({
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Iswi',
+      name: 'Iswi-Linc',
       url: BASE_URL,
-      logo: { '@type': 'ImageObject', url: `${BASE_URL}/icons/iswi_logo.png` },
+      logo: { '@type': 'ImageObject', url: `${BASE_URL}/share/iswi-linc_logo.png` },
       sameAs: ['https://iswi.africa', 'https://iswi.co.za'],
     },
   };
@@ -181,6 +183,8 @@ export default function RootLayout({
           <GlobalCallListener />
           <PresenceManager />
           <AndroidBridge />
+          <AndroidBackButton />
+          <MobileShellProbe />
           {children}
           <ToastHost />
         </QueryProvider>

@@ -214,7 +214,7 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
     res = await fetch(url, { ...options, headers: makeHeaders() });
   } catch (error: any) {
     const networkMessage = String(error?.message || "Network request failed");
-    throw new ApiError(0, networkMessage, {
+    throw new ApiError(0, `${networkMessage} (${endpoint})`, {
       endpoint,
       networkError: true,
       cause: networkMessage,
@@ -229,7 +229,7 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
         res = await fetch(url, { ...options, headers: makeHeaders() });
       } catch (error: any) {
         const networkMessage = String(error?.message || "Network request failed");
-        throw new ApiError(0, networkMessage, {
+        throw new ApiError(0, `${networkMessage} (${endpoint})`, {
           endpoint,
           networkError: true,
           cause: networkMessage,
@@ -611,7 +611,7 @@ export interface MemoContact {
 }
 
 export interface CallPreflight {
-  mode: "direct-livekit";
+  mode: "matrix-livekit" | "direct-livekit";
   ready: boolean;
   message: string;
   issues: string[];
@@ -645,6 +645,18 @@ export type AuthPayload = {
   refreshToken: string;
 };
 
+export type RegisterPendingPayload = {
+  pending: boolean;
+  emailId?: string;
+  verificationUrl?: string;
+};
+
+export type ResendVerificationPayload = {
+  sent: boolean;
+  emailId?: string;
+  verificationUrl?: string;
+};
+
 export type RefreshPayload = {
   accessToken: string;
   refreshToken: string;
@@ -658,7 +670,7 @@ export const auth = {
     }),
 
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) =>
-    fetchAPI<ApiResponse<AuthPayload>>("/auth/register", {
+    fetchAPI<ApiResponse<RegisterPendingPayload>>("/auth/register", {
       method: "POST",
       body: JSON.stringify({ email, username, displayName, location, timeZone, password }),
     }),
@@ -670,9 +682,9 @@ export const auth = {
     }),
 
   resendVerification: (email: string) =>
-    fetchAPI<ApiResponse<{ sent: boolean }>>("/auth/resend-verification", {
+    fetchAPI<ApiResponse<ResendVerificationPayload>>("/auth/resend-verification", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ emailOrUsername: email }),
     }),
 
   me: () => fetchAPI<ApiResponse<User>>("/auth/me"),

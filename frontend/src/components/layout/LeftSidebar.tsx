@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button, Avatar } from '@/components/ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ChevronDown, ChevronUp, LogIn, LogOut } from 'lucide-react';
+import { ChevronDown, ChevronUp, LogIn } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import { ENABLE_PRESENCE } from '@/lib/flags';
 import { useAppTheme } from '@/lib/appTheme';
@@ -49,20 +49,21 @@ interface LeftSidebarProps {
 
 const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
   home: { inactive: '/nav/home_i.png', active: '/nav/home_a.png', darkInactive: '/nav/home_iw.png' },
-  propositions: { inactive: '/nav/props_i.png', active: '/nav/props_a.png', darkInactive: '/nav/props_iw.png' },
-  primers: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
-  drafts: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkInactive: '/nav/primers_iw.png' },
+  propositions: { inactive: '/nav/props_i.png', active: '/nav/props_a.png', darkActive: '/nav/props_a_drk.png', darkInactive: '/nav/props_iw.png' },
+  primers: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkActive: '/nav/primers_a_drk.png', darkInactive: '/nav/primers_iw.png' },
+  drafts: { inactive: '/nav/primers_i.png', active: '/nav/primers_a.png', darkActive: '/nav/primers_a_drk.png', darkInactive: '/nav/primers_iw.png' },
   explore: { inactive: '/nav/trend_i.png', active: '/nav/trend_a.png', darkInactive: '/nav/trend_iw.png' },
-  the_floor: { inactive: '/nav/video_i.png', active: '/nav/video_a.png', darkInactive: '/nav/video_iw.png' },
-  ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkInactive: '/nav/vote_iw.png' },
-  associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkInactive: '/nav/associates_iw.png' },
+  the_floor: { inactive: '/nav/main_floor_i.png', active: '/nav/main_floor_a.png', darkActive: '/nav/main_floor_a_drk.png', darkInactive: '/nav/main_floor_iw.png' },
+  ballot_box: { inactive: '/nav/vote_i.png', active: '/nav/vote_a.png', darkActive: '/nav/vote_iw.png', darkInactive: '/nav/vote_iw.png' },
+  associates: { inactive: '/nav/associates_i.png', active: '/nav/associates_a.png', darkActive: '/nav/associates_a_drk.png', darkInactive: '/nav/associates_iw.png' },
   settings: { inactive: '/nav/settings_i.png', active: '/nav/settings_a.png', darkInactive: '/nav/settings_iw.png' },
-  memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png', darkInactive: '/nav/messaging_iw.png' },
+  memos: { inactive: '/nav/messaging_i.png', active: '/nav/messaging_a.png', darkActive: '/nav/messaging_a_drk.png', darkInactive: '/nav/messaging_iw.png' },
   communities: { inactive: '/nav/communities_i.png', active: '/nav/communities_a.png', darkInactive: '/nav/communities_iw.png' },
   search: { inactive: '/nav/search_i.png', active: '/nav/search_a.png', darkInactive: '/nav/search_iw.png' },
-  notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkInactive: '/nav/notifications_iw.png' },
-  transparency: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
-  activity_map: { inactive: '/nav/ram_i.png', active: '/nav/ram_a.png', darkInactive: '/nav/ram_iw.png' },
+  notifications: { inactive: '/nav/notifications_i.png', active: '/nav/notifications_a.png', darkActive: '/nav/notifications_a_drk.png', darkInactive: '/nav/notifications_iw.png' },
+  iswi_linc: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
+  transparency: { inactive: '/nav/t&c_i.png', active: '/nav/t&c_a.png', darkActive: '/nav/t&c_a_drk.png', darkInactive: '/nav/t&c_iw.png' },
+  activity_map: { inactive: '/nav/ram_i.png', active: '/nav/ram_a.png', darkActive: '/nav/ram_a_drk.png', darkInactive: '/nav/ram_iw.png' },
 };
 
 const primaryNavItems = [
@@ -80,7 +81,8 @@ const primaryNavItems = [
 const secondaryNavItems = [
   { id: 'notifications', label: 'Notifications', href: '/notifications' },
   { id: 'primers', label: 'Primers', href: '/primers' },
-  { id: 'transparency', label: 'The Chain', href: '/transparency' },
+  { id: 'iswi_linc', label: 'The Chain', href: '/iswi-linc' },
+  { id: 'transparency', label: 'Current Policies', href: '/transparency' },
   { id: 'activity_map', label: 'Activity Map', href: 'https://map.iswi.co.za', external: true },
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];
@@ -190,7 +192,7 @@ export function LeftSidebar({
       onClick={() => setFollowModalOpen(false)}
     >
       <img
-        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_orange.png'}
+        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_green.png'}
         alt={u.displayName}
         className="w-10 h-10 rounded-full object-cover"
       />
@@ -203,10 +205,10 @@ export function LeftSidebar({
 
 
   return (
-    <aside className="hidden lg:flex lg:w-56 flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col pt-4">
+    <aside className="hidden lg:flex lg:w-[21rem] flex-shrink-0 h-full overflow-y-auto scrollbar-hide flex-col pt-4">
       {/* Logo */}
-      <Link href="/feed" className="flex justify-center mb-4 px-4">
-        <img alt="Iswi" className="w-full h-auto object-contain" src={isDark ? '/icons/iswi_logo.png' : '/icons/iswi_logo_t.png'} />
+      <Link href="/feed" className="flex justify-center mb-4 px-4 -translate-y-[15px]">
+        <img alt="Iswi-Linc" className="w-full h-auto object-contain" src={isDark ? '/share/iswi-linc_logo_drk.png' : '/share/iswi-linc_logo.png'} />
       </Link>
 
       {/* User Profile Card */}
@@ -228,8 +230,8 @@ export function LeftSidebar({
             onClick={() => openFollowModal('following')}
             className="grid grid-cols-2 gap-3 items-center text-left w-full rounded-lg px-2 py-1 hover:bg-muted/60 transition-colors"
           >
-            <p className="text-md font-bold text-primary">Following:</p>
-            <p className="text-md font-bold text-primary/60 text-right">{followingCount}</p>
+            <p className="text-md font-bold text-[#3C6F4D]">Following:</p>
+            <p className="text-md font-bold text-[#3C6F4D] text-right">{followingCount}</p>
           </button>
           <button
             type="button"
@@ -243,7 +245,7 @@ export function LeftSidebar({
 
         <div className="grid grid-cols-3 gap-2 text-center pt-3 border-t border-border">
           <div>
-            <p className="text-lg font-bold text-primary">{postsCount}</p>
+            <p className="text-lg font-bold text-[#3C6F4D]">{postsCount}</p>
             <p className="text-xs text-foreground/60">Posts</p>
           </div>
           <div>
@@ -251,7 +253,7 @@ export function LeftSidebar({
             <p className="text-xs text-foreground/60">Drafts</p>
           </div>
           <div>
-            <p className="text-lg font-bold text-primary">{votesCount}</p>
+            <p className="text-lg font-bold text-[#3C6F4D]">{votesCount}</p>
             <p className="text-xs text-foreground/60">Votes</p>
           </div>
         </div>
@@ -342,11 +344,11 @@ export function LeftSidebar({
                   className="relative -top-1 w-7 h-7 border-0 custom-checkbox checkbox-no-bg"
                 />
                 {iconSrc ? <img src={iconSrc} alt="" className="w-5 h-5" /> : null}
-                <span className="font-medium text-foreground group-hover:text-primary">
+                <span className="font-medium text-foreground group-hover:text-[#30AD08]">
                   {item.label}
                 </span>
                 {item.id === 'notifications' && unreadNotifications > 0 ? (
-                  <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                  <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] leading-[18px] font-semibold text-center">
                     {unreadNotifications > 99 ? '99+' : unreadNotifications}
                   </span>
                 ) : null}
@@ -379,7 +381,7 @@ export function LeftSidebar({
         >
           {isAuthenticated ? (
             <>
-              <LogOut className="w-5 h-5" />
+              <img src={isDark ? '/nav/logout_a_drk.png' : '/nav/logout_a.png'} alt="" className="w-5 h-5" />
               <span>Logout</span>
             </>
           ) : (

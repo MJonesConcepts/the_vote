@@ -31,6 +31,8 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [unverifiedEmail, setUnverifiedEmail] = useState("");
   const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [resendError, setResendError] = useState("");
+  const [debugVerificationUrl, setDebugVerificationUrl] = useState("");
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -86,6 +88,9 @@ export default function LoginPage() {
           setError("Please review the highlighted fields.");
         } else if (err.status === 403) {
           setUnverifiedEmail(emailOrUsername);
+          setDebugVerificationUrl("");
+          setResendError("");
+          setResendStatus("idle");
           setError(err.message);
         } else {
           setError(err.message);
@@ -99,8 +104,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
-    <Card className="p-8 max-w-xl mx-auto">
+    <div className="h-[100dvh] overflow-y-auto px-0 py-4 sm:px-4 sm:py-6 scrollbar-hide">
+    <Card className="w-screen max-w-none rounded-none border-x-0 p-5 sm:w-full sm:max-w-xl sm:rounded-xl sm:border sm:p-8 sm:mx-auto">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold text-foreground mb-2">Sign in to Iswi</h1>
         <p className="text-muted-foreground">Your voice. Your data. Your platform.</p>
@@ -128,10 +133,14 @@ export default function LoginPage() {
                 disabled={resendStatus !== 'idle'}
                 onClick={async () => {
                   setResendStatus('sending');
+                  setResendError('');
+                  setDebugVerificationUrl('');
                   try {
-                    await authApi.resendVerification(unverifiedEmail);
+                    const response = await authApi.resendVerification(unverifiedEmail);
+                    setDebugVerificationUrl(response.data?.verificationUrl ?? '');
                     setResendStatus('sent');
-                  } catch {
+                  } catch (resendErr) {
+                    setResendError(resendErr instanceof ApiError ? resendErr.message : 'Unable to resend right now.');
                     setResendStatus('idle');
                   }
                 }}
@@ -139,6 +148,18 @@ export default function LoginPage() {
                 {resendStatus === 'sending' ? 'Sending…' : resendStatus === 'sent' ? '✓ Verification email sent — check your inbox' : 'Resend verification email'}
               </button>
             )}
+            {resendError ? (
+              <p className="mt-2 text-sm text-destructive">{resendError}</p>
+            ) : null}
+            {debugVerificationUrl ? (
+              <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-left text-sm">
+                <p className="font-medium text-amber-600 dark:text-amber-300">Staging verification link</p>
+                <p className="mt-1 break-all text-muted-foreground">{debugVerificationUrl}</p>
+                <Link href={debugVerificationUrl} className="mt-2 inline-flex text-primary underline underline-offset-2">
+                  Open verification link
+                </Link>
+              </div>
+            ) : null}
           </div>
         )}
 

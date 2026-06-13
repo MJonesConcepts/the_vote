@@ -8,8 +8,11 @@ import { URL } from "node:url";
 
 type LivekitTokenResponse = {
   url?: string;
+  livekit_service_url?: string;
+  livekitUrl?: string;
   jwt?: string;
   token?: string;
+  access_token?: string;
   roomId?: string;
 };
 
@@ -482,6 +485,64 @@ const buildDirectLivekitSession = (conversationId: string, userId: string) => {
   const token = createLivekitJwt(roomId, participantIdentity);
   return {
     url: resolveDirectLivekitUrl(),
+    token,
+    roomId,
+  };
+};
+
+const buildMatrixLivekitSession = async (
+  conversation: Awaited<ReturnType<typeof ensureConversation>>,
+  userId: string
+) => {
+  const caller = await getMatrixAccessForUser(userId);
+  const peerId =
+    conversation.initiatorId === userId ? conversation.receiverId : conversation.initiatorId;
+  const peer = await getMatrixAccessForUser(peerId);
+  let roomId = String(conversation.matrixRoomId || "").trim();
+
+  if (!roomId) {
+    roomId = await createMatrixRoom(caller.accessToken, peer.userId, conversation.id);
+    await prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { matrixRoomId: roomId },
+    });
+  }
+
+  const joinIfNeeded = async (accessToken: string) => {
+    try {
+      await joinMatrixRoom(accessToken, roomId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error || "");
+      if (!/already|joined/i.test(message)) {
+        throw error;
+      }
+    }
+  };
+
+  await joinIfNeeded(caller.accessToken);
+  await joinIfNeeded(peer.accessToken);
+
+  const openIdToken = await requestOpenIdToken(caller.accessToken, caller.userId);
+  if (openIdToken.access_token) {
+    await validateOpenIdToken(openIdToken.access_token);
+  }
+
+  const livekit = await requestLivekitToken(
+    [
+      { label: "openid_token", token: openIdToken },
+      { label: "access_token", token: caller.accessToken },
+    ],
+    roomId,
+    caller.userId,
+    caller.deviceId
+  );
+  const token = livekit.jwt || livekit.token || livekit.access_token;
+  if (!token) {
+    throw new AppError("LiveKit auth did not return a token", 502);
+  }
+
+  return {
+    url: normalizeLivekitServerUrl(livekit.url || livekit.livekit_service_url || livekit.livekitUrl),
     token,
     roomId,
   };

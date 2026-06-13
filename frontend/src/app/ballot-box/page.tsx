@@ -36,12 +36,15 @@ const categories = [
 type TabType = 'active' | 'results';
 
 const carouselThumbs = [
-  '/thumbnails/prop_thumb_1.png',
-  '/thumbnails/prop_thumb_2.png',
-  '/thumbnails/prop_thumb_3.png',
-  '/thumbnails/prop_thumb_4.png',
-  '/thumbnails/prop_thumb_5.png',
-  '/thumbnails/prop_thumb_6.png',
+  '/thumbnails/thumb_1.png',
+  '/thumbnails/thumb_2.png',
+  '/thumbnails/thumb_3.png',
+  '/thumbnails/thumb_4.png',
+  '/thumbnails/thumb_5.png',
+  '/thumbnails/thumb_6.png',
+  '/thumbnails/thumb_7.png',
+  '/thumbnails/thumb_8.png',
+  '/thumbnails/thumb_9.png',
 ];
 
 type CarouselItem = {
@@ -274,13 +277,14 @@ export default function BallotBoxPage() {
       <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
           <div className="min-w-0">
-            <span className="font-medium text-xs text-primary">Location:</span>
+            <span className="font-medium text-xs text-[#30AD08]">Location:</span>
             <p className="font-medium text-foreground text-xs truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
           </div>
           <div className="flex items-center justify-center">
-            <img src="/nav/vote_a.png" alt="" className="w-8 text-primary translate-x-full" />
+            <img src="/nav/vote_a.png" alt="" className="w-8 text-primary translate-x-full dark:hidden" />
+            <img src="/nav/vote_iw.png" alt="" className="hidden w-8 text-primary translate-x-full dark:block" />
           </div>
           <div className="justify-self-end">
             <button
@@ -297,47 +301,48 @@ export default function BallotBoxPage() {
         </div>
       </div>
 
-      <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
-        <div className="flex items-center justify-between gap-10">
-          <div className="text-center md:text-left">
-            <span className="font-medium text-sm text-primary">Location:</span>
-            <p className="font-medium text-foreground text-sm">
+      <div className="hidden md:flex items-center justify-between gap-3 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
+          <div className="min-w-0 text-center md:text-left">
+            <span className="font-medium text-sm text-[#30AD08]">Location:</span>
+            <p className="font-medium text-foreground text-sm truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
           </div>
 
-          <div className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <img src="/nav/vote_a.png" alt="" className="w-9 text-primary" />
+          <div className="flex shrink-0 flex-row items-center justify-between gap-3">
+            <div className="shrink-0">
+              <img src="/nav/vote_a.png" alt="" className="w-9 text-primary dark:hidden" />
+              <img src="/nav/vote_iw.png" alt="" className="hidden w-9 text-primary dark:block" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-accent mx-0">
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D] mx-0">
                 Ballot Box
               </h1>
             </div>
           </div>
 
-          <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+          <Link href="/notifications" className="relative hidden md:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
             <img src="/nav/notifications_i.png" alt="Notifications" className="w-5 h-5 dark:hidden" />
             <img src="/nav/notifications_iw.png" alt="Notifications" className="w-5 h-5 hidden dark:block" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </Link>
-          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+          <ThemeToggleInline className="shrink-0 text-center md:text-left hidden md:block" />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Category filter */}
           <div className="relative">
             <button
               onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-card border border-border hover:border-primary/50 transition-all"
+              className="flex h-9 max-w-[12rem] items-center gap-1.5 rounded-lg bg-card border border-[#30AD08]/40 px-3 py-1.5 transition-all hover:border-[#30AD08]"
             >
               <Filter className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-foreground">
+              <span className="truncate text-sm text-foreground">
                 {selectedCategory === 'ALL'
                   ? 'All Categories'
                   : selectedCategory}
@@ -421,7 +426,7 @@ export default function BallotBoxPage() {
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
                   <div className="absolute inset-0 flex flex-col justify-between p-3">
                     <div className="space-y-1">
-                      <h3 className="font-bold text-xl text-primary drop-shadow-lg">
+                      <h3 className="font-bold text-xl text-[#F2AF0D] drop-shadow-lg">
                         {`Prop: ${proposition.code}`}
                       </h3>
                       <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
@@ -458,7 +463,8 @@ export default function BallotBoxPage() {
       {/* Info banner */}
       <Card className="p-0 mb-2 flex-shrink-0 bg-gradient-to-r from-primary/10 to-accent/10 border-primary/20">
         <div className="flex items-center gap-3">
-          <img src="/nav/vote_a.png" alt="" className="w-6 h-6 text-primary" />
+          <img src="/nav/vote_a.png" alt="" className="w-6 h-6 text-primary dark:hidden" />
+          <img src="/nav/vote_iw.png" alt="" className="hidden w-6 h-6 text-primary dark:block" />
           <div>
             <p className="font-medium text-foreground">
               Your voice matters!
@@ -478,7 +484,7 @@ export default function BallotBoxPage() {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
               activeTab === 'active'
-                ? 'bg-primary text-white'
+                ? 'bg-[#30AD08] text-white'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -491,7 +497,7 @@ export default function BallotBoxPage() {
             className={clsx(
               'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all',
               activeTab === 'results'
-                ? 'bg-primary text-white'
+                ? 'bg-[#30AD08] text-white'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

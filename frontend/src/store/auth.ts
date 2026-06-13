@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { User } from "@/lib/api";
+import type { RegisterPendingPayload, User } from "@/lib/api";
 import { auth, users, getToken, setTokens, clearTokens } from "@/lib/api";
 
 const PENDING_AVATAR_KEY = 'iswi_pending_avatar';
@@ -27,7 +27,7 @@ type AuthState = {
   isAuthenticated: boolean;
 
   login: (emailOrUsername: string, password: string) => Promise<void>;
-  register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<void>;
+  register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<RegisterPendingPayload>;
   verifyEmail: (token: string) => Promise<{ email: string }>;
   logout: () => Promise<void>;
   deleteAccount: () => Promise<void>;
@@ -89,8 +89,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   register: async (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => {
     set({ isLoading: true });
-    await auth.register(email, username, displayName, location, timeZone, password);
+    const response = await auth.register(email, username, displayName, location, timeZone, password);
     set({ isLoading: false });
+    return response.data;
   },
 
   verifyEmail: async (token: string) => {

@@ -6,11 +6,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import fs from 'fs';
+import { createServer as createHttpsServer } from 'https';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'chain.db');
 const PORT = process.env.BLOCKCHAIN_PORT || 4444;
+const HOST = process.env.HOST || '0.0.0.0';
+const SSL_KEY_PATH = process.env.SSL_KEY_PATH?.trim();
+const SSL_CERT_PATH = process.env.SSL_CERT_PATH?.trim();
+const USE_HTTPS = Boolean(SSL_KEY_PATH && SSL_CERT_PATH);
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -363,8 +368,19 @@ app.get('/stats', (_req, res) => {
   res.json({ totalBlocks: total, latestBlock: last ? parseBlock(last) : null, byType });
 });
 
-app.listen(PORT, () => {
+const server = USE_HTTPS
+  ? createHttpsServer(
+      {
+        key: fs.readFileSync(SSL_KEY_PATH, 'utf8'),
+        cert: fs.readFileSync(SSL_CERT_PATH, 'utf8'),
+      },
+      app
+    )
+  : app;
+
+server.listen(PORT, HOST, () => {
   console.log(`\n🔗 Iswi Blockchain Node v2`);
+  console.log(`   Scheme  : ${USE_HTTPS ? 'https' : 'http'}`);
   console.log(`   Port    : ${PORT}`);
   console.log(`   DB      : ${DB_PATH}`);
   console.log(`   Chain   : ${db.prepare('SELECT COUNT(*) as n FROM blocks').get().n} blocks`);

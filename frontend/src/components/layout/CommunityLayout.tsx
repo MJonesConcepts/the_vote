@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -23,24 +23,9 @@ interface CommunityLayoutProps {
 
 const CENTER_NAV = [
   { id: 'home',        label: 'Home',        href: '/feed',        icon: '/nav/home_i.png',        activeIcon: '/nav/home_a.png'        },
-  { id: 'associates',  label: 'Associates',  href: '/associates',  icon: '/nav/associates_i.png',  activeIcon: '/nav/associates_a.png'  },
-  { id: 'the_floor',   label: 'The Floor',   href: '/the-floor',   icon: '/nav/video_i.png',       activeIcon: '/nav/video_a.png'       },
+  { id: 'associates',  label: 'Associates',  href: '/associates',  icon: '/nav/associates_i.png',  activeIcon: '/nav/associates_a.png', darkActiveIcon: '/nav/associates_a_drk.png' },
+  { id: 'the_floor',   label: 'The Floor',   href: '/the-floor',   icon: '/nav/main_floor_i.png',  activeIcon: '/nav/main_floor_a.png', darkActiveIcon: '/nav/main_floor_a_drk.png' },
   { id: 'communities', label: 'Communities', href: '/communities', icon: '/nav/communities_i.png', activeIcon: '/nav/communities_a.png' },
-];
-
-const DRAWER_NAV = [
-  { label: 'Home',          href: '/feed',         icon: '/nav/home_i.png'          },
-  { label: 'Explore',       href: '/feed/explore', icon: '/nav/trend_i.png'         },
-  { label: 'Drafts',        href: '/drafts',        icon: '/nav/primers_i.png'       },
-  { label: 'Propositions',  href: '/propositions',  icon: '/nav/props_i.png'         },
-  { label: 'Ballot Box',    href: '/ballot-box',    icon: '/nav/vote_i.png'          },
-  { label: 'The Floor',     href: '/the-floor',     icon: '/nav/video_i.png'         },
-  { label: 'Memos',         href: '/memos',         icon: '/nav/messaging_i.png'     },
-  { label: 'Associates',    href: '/associates',    icon: '/nav/associates_i.png'    },
-  { label: 'Communities',   href: '/communities',   icon: '/nav/communities_i.png'   },
-  { label: 'Notifications', href: '/notifications', icon: '/nav/notifications_i.png' },
-  { label: 'The Chain',     href: '/transparency',  icon: '/nav/blockchain_i.png'    },
-  { label: 'Settings',      href: '/settings',      icon: '/nav/settings_i.png'      },
 ];
 
 export default function CommunityLayout({ children }: CommunityLayoutProps) {
@@ -50,6 +35,8 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const { user, isAuthenticated } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
+  const brandIconSrc = isDark ? '/share/iswi-linc_logo_drk.png' : '/share/iswi-linc_logo.png';
+  const mobileBrandIconSrc = isDark ? '/share/iswi-linc_icon_drk.png' : '/share/iswi-linc_icon.png';
 
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
@@ -58,6 +45,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const [adminOpen, setAdminOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [insightsOpen, setInsightsOpen] = useState(false);
+  const [useMobileTitleIcon, setUseMobileTitleIcon] = useState(false);
+  const mobileTitleContainerRef = useRef<HTMLDivElement | null>(null);
+  const mobileTitleMeasureRef = useRef<HTMLSpanElement | null>(null);
   const [supportOpen, setSupportOpen] = useState(false);
 
   // Detect if we're on a specific community page
@@ -71,6 +61,34 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
   const isMod = userRole === 'ADMIN' || userRole === 'MODERATOR';
   const isCommunitiesRoot = pathname === '/communities' || pathname === '/communities/';
   const communitiesView = searchParams.get('view');
+  const activeCommunityTab = searchParams.get('tab') ?? 'discussion';
+  const mobileCommunityTitle = activeCommunity?.name ?? 'Communities';
+  const mobileCommunityIconSrc = '/nav/communities_a.png';
+
+  useLayoutEffect(() => {
+    const container = mobileTitleContainerRef.current;
+    const measureNode = mobileTitleMeasureRef.current;
+    if (!container || !measureNode) {
+      setUseMobileTitleIcon(false);
+      return;
+    }
+
+    const measure = () => {
+      const nextUseIcon = measureNode.scrollWidth > container.clientWidth;
+      setUseMobileTitleIcon((current) => (current === nextUseIcon ? current : nextUseIcon));
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    resizeObserver?.observe(container);
+
+    return () => {
+      window.removeEventListener('resize', measure);
+      resizeObserver?.disconnect();
+    };
+  }, [mobileCommunityTitle]);
 
   useEffect(() => {
     if (!isAuthenticated) { setUnreadCount(0); return; }
@@ -117,7 +135,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       <AppThemeController />
       <header className="lg:hidden shrink-0 bg-card/95 backdrop-blur border-b border-border/80 z-20">
-        <div className="h-14 px-3 flex items-center justify-between">
+        <div className="grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -127,12 +145,31 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
-            <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
-              <img src="/icons/iswi_icon_50.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
-              <span>Iswi</span>
+            <Link href="/communities" className="flex h-14 w-10 shrink-0 items-center justify-center" aria-label="Communities">
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
             </Link>
           </div>
-          <div className="flex items-center gap-1">
+          <div ref={mobileTitleContainerRef} className="relative min-w-0 px-2 text-center">
+            <span
+              ref={mobileTitleMeasureRef}
+              aria-hidden="true"
+              className="invisible pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 whitespace-nowrap text-base font-bold leading-none"
+            >
+              {mobileCommunityTitle}
+            </span>
+            {useMobileTitleIcon ? (
+              <img
+                src={mobileCommunityIconSrc}
+                alt={mobileCommunityTitle}
+                className="mx-auto h-8 w-8 object-contain"
+              />
+            ) : (
+              <span className="block whitespace-nowrap text-base font-bold leading-none text-[#3C6F4D]">
+                {mobileCommunityTitle}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-end gap-1">
             <Link
               href="/ballot-box"
               className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
@@ -175,7 +212,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
                 aria-label={item.label}
               >
-                <img src={active ? item.activeIcon : iconSrc(item.icon)} alt={item.label} className="w-5 h-5" />
+                <img src={active ? (isDark ? item.darkActiveIcon ?? item.activeIcon : item.activeIcon) : iconSrc(item.icon)} alt={item.label} className="w-5 h-5" />
               </Link>
             );
           })}
@@ -186,7 +223,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           >
             <img src={iconSrc('/nav/notifications_i.png')} alt="Notifications" className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+              <span className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -200,9 +237,9 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
         {/* Left: logo + search */}
         <div className="flex items-center gap-2 w-[260px] shrink-0">
           <Link href="/feed" className="shrink-0">
-            <img src="/icons/iswi_icon_50.png" alt="Iswi" className="w-8 h-8" />
+            <img src={brandIconSrc} alt="Iswi-Linc" className="w-12 h-12 object-contain" />
           </Link>
-          <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 bg-muted rounded-full px-3 h-9">
+          <form onSubmit={handleSearch} className="flex flex-1 items-center gap-1.5 rounded-full bg-[#DCEAE0] px-3 h-9 dark:bg-muted">
             <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <input
               value={searchQuery}
@@ -229,7 +266,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 }`}
               >
                 <img
-                  src={active ? item.activeIcon : iconSrc(item.icon)}
+                  src={active ? (isDark ? item.darkActiveIcon ?? item.activeIcon : item.activeIcon) : iconSrc(item.icon)}
                   alt={item.label}
                   className="w-6 h-6"
                 />
@@ -266,7 +303,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           >
             <img src={iconSrc('/nav/notifications_i.png')} alt="Notifications" className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -551,7 +588,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
         </main>
       </div>
 
-      {/* ── Right drawer (home menu) ── */}
+      {/* ── Communities drawer ── */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50">
           <button
@@ -561,9 +598,11 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
           />
           <div className="absolute right-0 top-0 h-full w-[80%] max-w-[300px] bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-border shrink-0">
-              <div className="flex items-center gap-2">
-                <img src="/icons/iswi_icon_50.png" alt="Iswi" className="w-6 h-6" />
-                <span className="font-bold text-lg text-primary">Iswi</span>
+              <div className="flex min-w-0 items-center gap-2">
+                <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 object-contain" />
+                <span className="truncate font-bold text-lg text-primary">
+                  {mobileCommunityTitle}
+                </span>
               </div>
               <button
                 onClick={() => setDrawerOpen(false)}
@@ -572,23 +611,86 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 overflow-y-auto scrollbar-hide p-3 space-y-0.5">
-              {DRAWER_NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors"
-                >
-                  <img src={iconSrc(item.icon)} alt="" className="w-5 h-5" />
-                  <span className="font-medium text-foreground">{item.label}</span>
-                  {item.label === 'Notifications' && unreadCount > 0 && (
-                    <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
-                  )}
-                </Link>
-              ))}
+            <nav className="flex-1 overflow-y-auto scrollbar-hide p-3 space-y-1">
+              {activeCommunity ? (
+                <>
+                  {[
+                    { label: 'Community home', href: `/communities/${activeCommunityId}?tab=discussion`, icon: Home, active: activeCommunityTab === 'discussion' },
+                    { label: 'Overview', href: `/communities/${activeCommunityId}?tab=about`, icon: Info, active: activeCommunityTab === 'about' },
+                    { label: 'Drafts', href: `/communities/${activeCommunityId}?tab=drafts`, icon: Vote, active: activeCommunityTab === 'drafts' },
+                    ...((activeCommunity as any).hasPrimerSuperuser
+                      ? [{ label: 'Primers', href: `/communities/${activeCommunityId}?tab=primers`, icon: Info, active: activeCommunityTab === 'primers' }]
+                      : []),
+                    { label: 'Members', href: `/communities/${activeCommunityId}?tab=members`, icon: Users, active: activeCommunityTab === 'members' },
+                    ...(isMod
+                      ? [{ label: 'Settings', href: `/communities/${activeCommunityId}?tab=settings`, icon: Settings, active: activeCommunityTab === 'settings' }]
+                      : []),
+                  ].map(({ label, href, icon: Icon, active }) => (
+                    <Link
+                      key={label}
+                      href={href}
+                      onClick={() => setDrawerOpen(false)}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${active ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted'}`}
+                    >
+                      <Icon className="h-5 w-5 shrink-0" />
+                      {label}
+                    </Link>
+                  ))}
+                  <div className="my-2 border-t border-border" />
+                  <Link
+                    href="/communities"
+                    onClick={() => setDrawerOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                  >
+                    <Globe className="h-5 w-5 shrink-0" />
+                    Communities hub
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {[
+                    { label: 'Explore communities', href: '/communities', icon: Globe, active: isCommunitiesRoot && communitiesView !== 'mine' },
+                    { label: 'Your communities', href: '/communities?view=mine', icon: Users, active: isCommunitiesRoot && communitiesView === 'mine' },
+                    ...(isAuthenticated ? [{ label: 'Create community', href: '/communities/new', icon: Plus, active: false }] : []),
+                  ].map(({ label, href, icon: Icon, active }) => (
+                    <Link
+                      key={label}
+                      href={href}
+                      onClick={() => setDrawerOpen(false)}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${active ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted'}`}
+                    >
+                      <Icon className="h-5 w-5 shrink-0" />
+                      {label}
+                    </Link>
+                  ))}
+                </>
+              )}
+              {myCommunities.length > 0 && (
+                <div className="pt-3">
+                  <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Your Communities
+                  </p>
+                  {myCommunities.map((community) => (
+                    <Link
+                      key={community.id}
+                      href={`/communities/${community.id}`}
+                      onClick={() => setDrawerOpen(false)}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${pathname.startsWith(`/communities/${community.id}`) ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted'}`}
+                    >
+                      <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        {community.avatar ? (
+                          <img src={community.avatar} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-sm font-bold text-primary">
+                            {community.name.charAt(0)}
+                          </div>
+                        )}
+                      </div>
+                      <span className="truncate font-medium">{community.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </nav>
           </div>
         </div>

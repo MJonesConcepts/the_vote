@@ -3,9 +3,17 @@ import config from "../config/index.js";
 
 const resend = config.resendApiKey ? new Resend(config.resendApiKey) : null;
 
+function maskEmail(email: string) {
+  const [name = '', domain = ''] = email.split('@');
+  if (!domain) return 'unknown';
+  const visible = name.slice(0, 2);
+  return `${visible}${name.length > 2 ? '***' : '*'}@${domain}`;
+}
+
 export async function sendVerificationEmail(to: string, verifyUrl: string, displayName?: string) {
   const subject = "Verify your Iswi profile [Alpha]";
   const greeting = displayName ? `Hi ${displayName},` : "Hi there,";
+  const policiesUrl = `${config.frontendUrl.replace(/\/$/, "")}/transparency`;
   const html = `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 520px; margin: 0 auto; color: #e2e8f0; background-color: #0f172a; padding: 24px; border-radius: 12px;">
 
@@ -31,7 +39,7 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, displ
       </p>
 
       <p style="font-size:12px;color:#6b7280;margin:0 0 8px 0;">This link expires in 24 hours. If you did not create an Iswi account, you can safely ignore this email.</p>
-      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi NPC · Cape Town, South Africa · <a href="https://iswi.app/terms" style="color:#4b5563;">Terms &amp; Conditions</a></p>
+      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi NPC · Cape Town, South Africa · <a href="${policiesUrl}" style="color:#4b5563;">Current Policies</a></p>
     </div>
   `;
 
@@ -40,7 +48,7 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, displ
     return;
   }
 
-  const { error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from: config.email.from,
     to,
     subject,
@@ -48,6 +56,19 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, displ
   });
 
   if (error) {
+    console.error("[email] Resend verification failed", {
+      to: maskEmail(to),
+      from: config.email.from,
+      error,
+    });
     throw new Error(`Resend error: ${error.message}`);
   }
+
+  console.log("[email] Verification email accepted by Resend", {
+    to: maskEmail(to),
+    from: config.email.from,
+    id: data?.id,
+  });
+
+  return data?.id;
 }

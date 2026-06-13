@@ -112,13 +112,14 @@ export default function PrimersPage() {
     <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
         <div className="min-w-0">
-          <span className="font-medium text-xs text-primary">Location:</span>
+          <span className="font-medium text-xs text-[#30AD08]">Location:</span>
           <p className="font-medium text-foreground text-xs truncate">
             {user?.location || 'Unknown location'} ({time})
           </p>
         </div>
         <div className="flex items-center justify-center">
-          <img src="/nav/primers_a.png" alt="" className="w-8 text-primary translate-x-full" />
+          <img src="/nav/primers_a.png" alt="" className="w-8 text-primary translate-x-full dark:hidden" />
+          <img src="/nav/primers_a_drk.png" alt="" className="hidden w-8 text-primary translate-x-full dark:block" />
         </div>
         <div className="justify-self-end">
           <button
@@ -133,33 +134,35 @@ export default function PrimersPage() {
       </div>
     </div>
 
-    <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0 ">
-      <div className="flex items-center justify-between gap-20">
-        <div className="text-center md:text-left">
-          <span className="font-medium text-sm text-primary">Location:</span>
-          <p className="font-medium text-foreground text-sm">
+    <div className="hidden md:flex items-center justify-between gap-3 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+      <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
+        <div className="min-w-0 text-center md:text-left">
+          <span className="font-medium text-sm text-[#30AD08]">Location:</span>
+          <p className="font-medium text-foreground text-sm truncate">
             {user?.location || 'Unknown location'} ({time})
           </p>
         </div>
 
-        <div className="flex flex-row items-center justify-between gap-5">
-          <div>
-            <img src="/nav/primers_a.png" alt="" className="w-9 text-primary" />
+        <div className="flex shrink-0 flex-row items-center justify-between gap-3">
+          <div className="shrink-0">
+            <img src="/nav/primers_a.png" alt="" className="w-9 text-primary dark:hidden" />
+            <img src="/nav/primers_a_drk.png" alt="" className="hidden w-9 text-primary dark:block" />
           </div>
           <div>
-            <h1 className="text-2xl font-display font-bold text-accent">Primers</h1>
+            <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Primers</h1>
           </div>
         </div>
 
-        <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+        <ThemeToggleInline className="shrink-0 text-center md:text-left hidden md:block" />
       </div>
 
       {isAuthenticated && (
-        <Link href="/create?type=primer">
-          <Button>
-            <Plus className="w-4 h-4 mr-2" />
+        <Link
+          href="/create?type=primer"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#30AD08] px-3 text-sm font-medium text-white transition-colors hover:bg-[#278F07]"
+        >
+            <Plus className="w-4 h-4" />
             New Primer
-          </Button>
         </Link>
       )}
     </div>
@@ -226,7 +229,12 @@ export default function PrimersPage() {
             className="animate-fade-in"
             style={{ animationDelay: `${index * 0.05}s` }}
           >
-            <PrimerCard primer={item} />
+            <PrimerCard
+              primer={item}
+              onUpdate={(updated) =>
+                setItems((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+              }
+            />
           </div>
         ))}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LeftSidebar } from "./LeftSidebar";
@@ -13,7 +13,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAppTheme } from "@/lib/appTheme";
 import { NOTIFICATION_COUNT_EVENT, type NotificationCountDetail } from "@/lib/notificationEvents";
-import { LogIn, LogOut, Moon, MoreHorizontal, Plus, PlusCircle, Search, Sun, X } from "lucide-react";
+import { LogIn, Moon, MoreHorizontal, Plus, PlusCircle, Search, Sun, X } from "lucide-react";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -43,6 +43,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const { user, isAuthenticated, logout } = useAuthStore();
   const { theme, toggle } = useAppTheme();
   const isDark = theme === "dark";
+  const brandIconSrc = isDark ? "/share/iswi-linc_logo_drk.png" : "/share/iswi-linc_logo.png";
+  const mobileBrandIconSrc = isDark ? "/share/iswi-linc_icon_drk.png" : "/share/iswi-linc_icon.png";
   const [activeNav, setActiveNav] = useState("home");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showGuestPrompt, setShowGuestPrompt] = useState(false);
@@ -51,8 +53,12 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   const [isNotificationPromptBusy, setIsNotificationPromptBusy] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [hideMobileHeader, setHideMobileHeader] = useState(false);
+  const [useMobileTitleIcon, setUseMobileTitleIcon] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const lastMobileScrollTopRef = useRef(0);
+  const mobileHeaderHandleStartYRef = useRef<number | null>(null);
+  const mobileTitleContainerRef = useRef<HTMLDivElement | null>(null);
+  const mobileTitleMeasureRef = useRef<HTMLSpanElement | null>(null);
 
   // Fetch profile counts once we have a user id
   useEffect(() => {
@@ -94,6 +100,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     else if (pathname.startsWith("/propositions")) setActiveNav("propositions");
     else if (pathname.startsWith("/memos")) setActiveNav("memos");
     else if (pathname.startsWith("/notifications")) setActiveNav("notifications");
+    else if (pathname.startsWith("/iswi-linc")) setActiveNav("iswi_linc");
     else if (pathname.startsWith("/transparency")) setActiveNav("transparency");
     else if (pathname.startsWith("/profile")) setActiveNav("profile");
     else if (pathname.startsWith("/settings")) setActiveNav("settings");
@@ -160,59 +167,9 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
   }, [pathname]);
 
   useEffect(() => {
-    if (!usesFeedLikeScrollBehavior) {
-      setHideMobileHeader(false);
-      window.dispatchEvent(
-        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
-      );
-      return;
-    }
-
-    const onFeedScroll = (event: Event) => {
-      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
-      setHideMobileHeader(Boolean(customEvent.detail?.hideHeader));
-    };
-
-    const onAnyScroll = (event: Event) => {
-      if (isHomeFeedPage) return;
-      const target = event.target as HTMLElement | null;
-      if (!target || typeof target.scrollTop !== "number") return;
-      if (target.scrollHeight <= target.clientHeight) return;
-
-      const currentTop = target.scrollTop;
-      const previousTop = lastMobileScrollTopRef.current;
-      const delta = currentTop - previousTop;
-      if (Math.abs(delta) < 6) return;
-
-      // Avoid header hide/show oscillation near the bottom where height changes can clamp scrollTop.
-      const maxTop = target.scrollHeight - target.clientHeight;
-      const nearBottom = maxTop > 0 && currentTop >= maxTop - 16;
-      if (nearBottom) {
-        lastMobileScrollTopRef.current = currentTop;
-        return;
-      }
-
-      const shouldHide = currentTop > 8 && delta > 0;
-      setHideMobileHeader(shouldHide);
-      window.dispatchEvent(
-        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: shouldHide } })
-      );
-      lastMobileScrollTopRef.current = currentTop;
-    };
-
+    setHideMobileHeader(false);
     lastMobileScrollTopRef.current = 0;
-    window.addEventListener("feed-mobile-scroll", onFeedScroll as EventListener);
-    document.addEventListener("scroll", onAnyScroll, true);
-    return () => {
-      window.removeEventListener("feed-mobile-scroll", onFeedScroll as EventListener);
-      document.removeEventListener("scroll", onAnyScroll, true);
-      setHideMobileHeader(false);
-      window.dispatchEvent(
-        new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
-      );
-      lastMobileScrollTopRef.current = 0;
-    };
-  }, [isHomeFeedPage, usesFeedLikeScrollBehavior]);
+  }, [pathname, usesFeedLikeScrollBehavior]);
 
   useEffect(() => {
     let cancelled = false;
@@ -354,19 +311,20 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
 
   const navIcons: Record<string, { active: string; inactive: string; darkActive?: string; darkInactive?: string }> = {
     home: { inactive: "/nav/home_i.png", active: "/nav/home_a.png", darkInactive: "/nav/home_iw.png" },
-    propositions: { inactive: "/nav/props_i.png", active: "/nav/props_a.png", darkInactive: "/nav/props_iw.png" },
-    primers: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
-    drafts: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkInactive: "/nav/primers_iw.png" },
+    propositions: { inactive: "/nav/props_i.png", active: "/nav/props_a.png", darkActive: "/nav/props_a_drk.png", darkInactive: "/nav/props_iw.png" },
+    primers: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkActive: "/nav/primers_a_drk.png", darkInactive: "/nav/primers_iw.png" },
+    drafts: { inactive: "/nav/primers_i.png", active: "/nav/primers_a.png", darkActive: "/nav/primers_a_drk.png", darkInactive: "/nav/primers_iw.png" },
     explore: { inactive: "/nav/trend_i.png", active: "/nav/trend_a.png", darkInactive: "/nav/trend_iw.png" },
-    the_floor: { inactive: "/nav/video_i.png", active: "/nav/video_a.png", darkInactive: "/nav/video_iw.png" },
-    ballot_box: { inactive: "/nav/vote_i.png", active: "/nav/vote_a.png", darkInactive: "/nav/vote_iw.png" },
-    associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkInactive: "/nav/associates_iw.png" },
+    the_floor: { inactive: "/nav/main_floor_i.png", active: "/nav/main_floor_a.png", darkActive: "/nav/main_floor_a_drk.png", darkInactive: "/nav/main_floor_iw.png" },
+    ballot_box: { inactive: "/nav/vote_i.png", active: "/nav/vote_a.png", darkActive: "/nav/vote_iw.png", darkInactive: "/nav/vote_iw.png" },
+    associates: { inactive: "/nav/associates_i.png", active: "/nav/associates_a.png", darkActive: "/nav/associates_a_drk.png", darkInactive: "/nav/associates_iw.png" },
     settings: { inactive: "/nav/settings_i.png", active: "/nav/settings_a.png", darkInactive: "/nav/settings_iw.png" },
-    memos: { inactive: "/nav/messaging_i.png", active: "/nav/messaging_a.png", darkInactive: "/nav/messaging_iw.png" },
+    memos: { inactive: "/nav/messaging_i.png", active: "/nav/messaging_a.png", darkActive: "/nav/messaging_a_drk.png", darkInactive: "/nav/messaging_iw.png" },
     communities: { inactive: "/nav/communities_i.png", active: "/nav/communities_a.png", darkInactive: "/nav/communities_iw.png" },
-    notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkInactive: "/nav/notifications_iw.png" },
-    transparency: { inactive: "/nav/blockchain_i.png", active: "/nav/blockchain_a.png", darkInactive: "/nav/blockchain_iw.png" },
-    activity_map: { inactive: "/nav/ram_i.png", active: "/nav/ram_a.png", darkInactive: "/nav/ram_iw.png" },
+    notifications: { inactive: "/nav/notifications_i.png", active: "/nav/notifications_a.png", darkActive: "/nav/notifications_a_drk.png", darkInactive: "/nav/notifications_iw.png" },
+    iswi_linc: { inactive: "/nav/blockchain_i.png", active: "/nav/blockchain_a.png", darkInactive: "/nav/blockchain_iw.png" },
+    transparency: { inactive: "/nav/t&c_i.png", active: "/nav/t&c_a.png", darkActive: "/nav/t&c_a_drk.png", darkInactive: "/nav/t&c_iw.png" },
+    activity_map: { inactive: "/nav/ram_i.png", active: "/nav/ram_a.png", darkActive: "/nav/ram_a_drk.png", darkInactive: "/nav/ram_iw.png" },
   };
 
   const navItems = [
@@ -381,7 +339,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     { id: "communities", label: "Communities", href: "/communities" },
     { id: "notifications", label: "Notifications", href: "/notifications" },
     { id: "primers", label: "Primers", href: "/primers" },
-    { id: "transparency", label: "The Chain", href: "/transparency" },
+    { id: "iswi_linc", label: "The Chain", href: "/iswi-linc" },
+    { id: "transparency", label: "Current Policies", href: "/transparency" },
     { id: "activity_map", label: "Activity Map", href: "https://map.iswi.co.za", external: true },
     { id: "settings", label: "Settings", href: "/settings" },
   ];
@@ -391,6 +350,50 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     if (!iconSet) return null;
     if (isActive) return isDark ? iconSet.darkActive ?? iconSet.active : iconSet.active;
     return isDark ? iconSet.darkInactive ?? iconSet.inactive : iconSet.inactive;
+  };
+
+  const activeMobileNavItem =
+    navItems.find((item) => item.id === activeNav) ??
+    navItems.find((item) => item.id === "home");
+  const activeMobileTitle =
+    activeMobileNavItem?.id === "transparency"
+      ? "T&C"
+      : activeMobileNavItem?.label ?? "Home";
+  const activeMobileIconSrc = activeMobileNavItem
+    ? navIconSrc(activeMobileNavItem.id, true)
+    : null;
+
+  useLayoutEffect(() => {
+    const container = mobileTitleContainerRef.current;
+    const measureNode = mobileTitleMeasureRef.current;
+    if (!container || !measureNode) {
+      setUseMobileTitleIcon(false);
+      return;
+    }
+
+    const measure = () => {
+      const nextUseIcon = measureNode.scrollWidth > container.clientWidth;
+      setUseMobileTitleIcon((current) => (current === nextUseIcon ? current : nextUseIcon));
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    resizeObserver?.observe(container);
+
+    return () => {
+      window.removeEventListener("resize", measure);
+      resizeObserver?.disconnect();
+    };
+  }, [activeMobileTitle, activeMobileIconSrc]);
+
+  const openMobileMenu = () => {
+    if (isMemosPage) {
+      window.dispatchEvent(new Event("iswi:memos-menu-open"));
+      return;
+    }
+    setMobileNavOpen(true);
   };
 
   const handleMobileAuthButton = async () => {
@@ -413,32 +416,72 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     router.push("/auth/login");
   };
 
+  const showMobileHeaderStack = () => {
+    setHideMobileHeader(false);
+    window.dispatchEvent(
+      new CustomEvent("feed-mobile-scroll", { detail: { hideHeader: false } })
+    );
+  };
+
+  const handleMobileHeaderHandlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    mobileHeaderHandleStartYRef.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleMobileHeaderHandlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const startY = mobileHeaderHandleStartYRef.current;
+    if (startY === null) return;
+    if (event.clientY - startY >= 24) {
+      mobileHeaderHandleStartYRef.current = null;
+      showMobileHeaderStack();
+    }
+  };
+
+  const handleMobileHeaderHandlePointerEnd = () => {
+    mobileHeaderHandleStartYRef.current = null;
+  };
+
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       <header
-        className={`lg:hidden overflow-hidden bg-card/95 backdrop-blur transition-all duration-300 ease-out ${
-          usesFeedLikeScrollBehavior && hideMobileHeader && !mobileNavOpen
-            ? 'max-h-0 opacity-0 -translate-y-2 border-b-0 pointer-events-none'
-            : 'max-h-28 opacity-100 translate-y-0 border-b border-border/80'
-        }`}
+        className="relative lg:hidden overflow-visible bg-card/95 backdrop-blur border-b border-border/80"
       >
-        <div className="h-14 px-3 flex items-center justify-between">
+        <div className="grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={openMobileMenu}
               aria-label="Open navigation menu"
               className="h-9 w-9 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
-            <Link href="/feed" className="flex items-center gap-2 font-bold text-primary text-lg leading-none truncate">
+            <Link href="/feed" className="flex h-14 w-10 shrink-0 items-center justify-center" aria-label="Iswi-Linc home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/iswi_icon_50.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
-              <span>Iswi</span>
+              <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
             </Link>
           </div>
-          <div className="flex items-center gap-1">
+          <div ref={mobileTitleContainerRef} className="relative min-w-0 px-2 text-center">
+            <span
+              ref={mobileTitleMeasureRef}
+              aria-hidden="true"
+              className="invisible pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 whitespace-nowrap text-base font-bold leading-none"
+            >
+              {activeMobileTitle}
+            </span>
+            {useMobileTitleIcon && activeMobileIconSrc ? (
+              <img
+                src={activeMobileIconSrc}
+                alt={activeMobileTitle}
+                className="mx-auto h-8 w-8 object-contain"
+              />
+            ) : (
+              <span className="block whitespace-nowrap text-base font-bold leading-none text-[#3C6F4D]">
+                {activeMobileTitle}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-end gap-1">
             <Link
               href="/ballot-box"
               className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors"
@@ -471,28 +514,39 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             </Link>
           </div>
         </div>
-        <div className="h-12 px-3 border-t border-border/70 flex items-center justify-between">
+        <div
+          className={`overflow-hidden border-t border-border/70 transition-all duration-300 ease-out ${
+            usesFeedLikeScrollBehavior && hideMobileHeader && !mobileNavOpen
+              ? 'max-h-0 opacity-0 pointer-events-none'
+              : 'max-h-12 opacity-100'
+          }`}
+        >
+        <div className="h-12 px-3 flex items-center justify-between">
           <Link href="/feed" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={navIconSrc("home", activeNav === "home") ?? "/nav/home_i.png"} alt="Home" className="w-5 h-5" />
-          </Link>
-          <Link href="/the-floor" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="The Floor">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/video_i.png"} alt="The Floor" className="w-5 h-5" />
           </Link>
           <Link href="/feed/explore" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Explore">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={navIconSrc("explore", activeNav === "explore") ?? "/nav/trend_i.png"} alt="Explore" className="w-5 h-5" />
           </Link>
-          <Link href="/associates" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Associates">
+          <Link href="/drafts" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Drafts">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={navIconSrc("associates", activeNav === "associates") ?? "/nav/associates_i.png"} alt="Associates" className="w-5 h-5" />
+            <img src={navIconSrc("drafts", activeNav === "drafts") ?? "/nav/primers_i.png"} alt="Drafts" className="w-5 h-5" />
+          </Link>
+          <Link href="/communities" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Communities">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("communities", activeNav === "communities") ?? "/nav/communities_i.png"} alt="Communities" className="w-5 h-5" />
+          </Link>
+          <Link href="/the-floor" className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="The Floor">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={navIconSrc("the_floor", activeNav === "the_floor") ?? "/nav/main_floor_i.png"} alt="The Floor" className="w-5 h-5" />
           </Link>
             <Link href="/notifications" className="relative h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted/70 transition-colors" aria-label="Notifications">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={navIconSrc("notifications", activeNav === "notifications") ?? "/nav/notifications_i.png"} alt="Notifications" className="w-5 h-5" />
               {unreadNotifications > 0 ? (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                   {unreadNotifications > 99 ? "99+" : unreadNotifications}
                 </span>
               ) : null}
@@ -501,6 +555,21 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <Avatar src={user?.avatar || ""} name={user?.displayName || "User"} size="sm" />
           </Link>
         </div>
+        </div>
+        {usesFeedLikeScrollBehavior && hideMobileHeader && !mobileNavOpen ? (
+          <button
+            type="button"
+            aria-label="Pull down to show hidden header controls"
+            onClick={showMobileHeaderStack}
+            onPointerDown={handleMobileHeaderHandlePointerDown}
+            onPointerMove={handleMobileHeaderHandlePointerMove}
+            onPointerUp={handleMobileHeaderHandlePointerEnd}
+            onPointerCancel={handleMobileHeaderHandlePointerEnd}
+            className="absolute left-1/2 top-full z-30 flex h-5 w-24 -translate-x-1/2 items-start justify-center rounded-b-full border-x border-b border-border/80 bg-card/95 pt-1 shadow-sm touch-none"
+          >
+            <span className="h-1.5 w-10 rounded-full bg-muted-foreground/50" />
+          </button>
+        ) : null}
       </header>
       {mobileNavOpen && (
         <div className="lg:hidden fixed inset-0 z-50">
@@ -514,8 +583,8 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
             <div className="flex items-center justify-between mb-4">
               <p className="flex items-center gap-2 text-lg font-bold text-primary">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons/iswi_icon_50.png" alt="Iswi logo" className="w-6 h-6 shrink-0" />
-                <span>Iswi</span>
+                <img src={mobileBrandIconSrc} alt="Iswi-Linc" className="h-10 w-10 shrink-0 object-contain" />
+                <span>Iswi-Linc</span>
               </p>
               <div className="flex items-center gap-2">
                 <button
@@ -565,11 +634,11 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
                         className="relative -top-1 w-7 h-7 border-0 custom-checkbox checkbox-no-bg"
                       />
                       {iconSrc ? <img src={iconSrc} alt="" className="w-5 h-5" /> : null}
-                      <span className="font-medium text-foreground group-hover:text-primary">
+                      <span className="font-medium text-foreground group-hover:text-[#30AD08]">
                         {item.label}
                       </span>
                       {item.id === "notifications" && unreadNotifications > 0 ? (
-                        <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-[18px] font-semibold text-center">
+                        <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] leading-[18px] font-semibold text-center">
                           {unreadNotifications > 99 ? "99+" : unreadNotifications}
                         </span>
                       ) : null}
@@ -609,7 +678,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
               >
                 {isAuthenticated ? (
                   <>
-                    <LogOut className="w-5 h-5" />
+                    <img src={isDark ? "/nav/logout_a_drk.png" : "/nav/logout_a.png"} alt="" className="w-5 h-5" />
                     <span>Logout</span>
                   </>
                 ) : (
@@ -681,7 +750,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
           </div>
           <div
             className={`flex flex-col min-h-0 min-w-0 overflow-y-auto scrollbar-hide ${
-              isMemosPage || isTheFloorPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-3xl"
+              isMemosPage || isTheFloorPage ? "flex-1 w-full max-w-none" : "flex-none w-full max-w-[39.6rem]"
             }`}
           >
             {children}

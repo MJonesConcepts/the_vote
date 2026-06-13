@@ -33,6 +33,8 @@ import {
   Minimize2,
   PhoneOff,
   UserPlus,
+  Users,
+  X,
   Paperclip,
   Smile,
   Check,
@@ -282,6 +284,7 @@ export default function MemosPage() {
   const [memoSearchQuery, setMemoSearchQuery] = useState('');
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const [showMobileChat, setShowMobileChat] = useState(false);
+  const [mobileMemoMenuOpen, setMobileMemoMenuOpen] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
   const [sharePreview, setSharePreview] = useState<string | null>(null);
@@ -896,6 +899,12 @@ export default function MemosPage() {
     window.addEventListener('pointerdown', primeOnGesture);
     return () => window.removeEventListener('pointerdown', primeOnGesture);
   }, [callSoundEnabled]);
+
+  useEffect(() => {
+    const openMemoMenu = () => setMobileMemoMenuOpen(true);
+    window.addEventListener('iswi:memos-menu-open', openMemoMenu);
+    return () => window.removeEventListener('iswi:memos-menu-open', openMemoMenu);
+  }, []);
 
   useEffect(() => {
     const onNativeCallTakeover = () => {
@@ -2269,6 +2278,32 @@ export default function MemosPage() {
   const isCallPanel = activePanel === 'calls';
   const isStatusPanel = activePanel === 'status';
   const isGroupPanel = activePanel === 'groups';
+  const memoPanelItems = [
+    {
+      id: 'messages' as const,
+      label: 'Messages',
+      icon: MessageCircle,
+      count: unreadMemoCount,
+    },
+    {
+      id: 'calls' as const,
+      label: 'Calls',
+      icon: Phone,
+      count: callCount,
+    },
+    {
+      id: 'status' as const,
+      label: 'Status',
+      icon: Send,
+      count: 0,
+    },
+    {
+      id: 'groups' as const,
+      label: 'Groups',
+      icon: Users,
+      count: groupsCount,
+    },
+  ];
   const memoSearchTerm = memoSearchQuery.trim().toLowerCase();
   const visibleMemos = memoSearchTerm
     ? memos.filter((memo) =>
@@ -2297,11 +2332,73 @@ export default function MemosPage() {
     <div className="h-full min-h-0 flex flex-col">
       <audio ref={ringAudioRef} preload="auto" src="/sounds/call-beep-1s.wav" />
       <audio ref={ringOutgoingAudioRef} preload="auto" src="/sounds/call-ringback-1s.wav" />
+      {mobileMemoMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-50">
+          <button
+            type="button"
+            aria-label="Close memos menu"
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setMobileMemoMenuOpen(false)}
+          />
+          <aside className="absolute left-0 top-0 h-full w-72 bg-card border-r border-border shadow-2xl overflow-y-auto">
+            <div className="p-4 space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <img src="/share/iswi-linc_icon.png" alt="" className="h-10 w-10 object-contain dark:hidden" />
+                  <img src="/share/iswi-linc_icon_drk.png" alt="" className="hidden h-10 w-10 object-contain dark:block" />
+                  <div>
+                    <p className="font-bold text-primary">Memos</p>
+                    <p className="text-xs text-muted-foreground">Messages and calls</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMemoMenuOpen(false)}
+                  className="h-9 w-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  aria-label="Close memos menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav className="space-y-2">
+                {memoPanelItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activePanel === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActivePanel(item.id);
+                        setShowMobileChat(false);
+                        setMobileMemoMenuOpen(false);
+                      }}
+                      className={clsx(
+                        'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors',
+                        active ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted'
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span>{item.label}</span>
+                      {item.count > 0 && (
+                        <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-primary px-1 text-center text-[10px] font-semibold leading-[18px] text-white">
+                          {item.count > 99 ? '99+' : item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </aside>
+        </div>
+      )}
       <div className="flex flex-1 min-h-0 w-full">
         {/* Icon Rail */}
           <div className="hidden md:flex w-[68px] flex-col items-center gap-3 py-4 border-r border-border bg-muted/30">
             <div className="w-10 h-10 rounded-2xl bg-white/70 dark:bg-white/10 flex items-center justify-center">
-              <img src="/nav/messaging_a.png" alt="Memos" className="w-6 h-6" />
+              <img src="/nav/messaging_a.png" alt="Memos" className="w-6 h-6 dark:hidden" />
+              <img src="/nav/messaging_a_drk.png" alt="Memos" className="hidden w-6 h-6 dark:block" />
             </div>
             <div className="w-8 h-px bg-border" />
             <button
@@ -2316,9 +2413,9 @@ export default function MemosPage() {
               title="Messages"
             >
               <img
-                src={activePanel === 'messages' ? '/nav/admin_a.png' : '/nav/admin_i.png'}
+                src={activePanel === 'messages' ? (isDark ? '/nav/admin_a_drk.png' : '/nav/admin_a.png') : isDark ? '/nav/messaging_iw.png' : '/nav/messaging_i.png'}
                 alt="Messages"
-                className={clsx('w-5 h-5', activePanel !== 'messages' && isDark && 'invert')}
+                className="w-5 h-5"
               />
               {unreadMemoCount > 0 && (
                 <span className="absolute -top-1 -right-1 text-[10px] bg-emerald-600 text-white rounded-full px-1.5 py-0.5">
@@ -2372,11 +2469,18 @@ export default function MemosPage() {
               )}
               title="Groups"
             >
-              <img
-                src={activePanel === 'groups' ? '/nav/associates_a.png' : '/nav/associates_i.png'}
-                alt="Groups"
-                className={clsx('w-5 h-5', activePanel !== 'groups' && isDark && 'invert')}
-              />
+              {activePanel === 'groups' ? (
+                <>
+                  <img src="/nav/associates_a.png" alt="Groups" className="w-5 h-5 dark:hidden" />
+                  <img src="/nav/associates_a_drk.png" alt="Groups" className="hidden w-5 h-5 dark:block" />
+                </>
+              ) : (
+                <img
+                  src="/nav/associates_i.png"
+                  alt="Groups"
+                  className={clsx('w-5 h-5', isDark && 'invert')}
+                />
+              )}
               {groupsCount > 0 && (
                 <span className="absolute -top-1 -right-1 text-[10px] bg-emerald-600 text-white rounded-full px-1.5 py-0.5">
                   {groupsCount}
@@ -2412,7 +2516,7 @@ export default function MemosPage() {
                 {/* ── Mobile top bar ── */}
                 <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-[hsl(165,25%,18%)] shrink-0">
                   <div className="flex items-center gap-2">
-                    <img src="/icons/iswi_icon_n.png" alt="" className="w-6 h-6 rounded" />
+                    <img src="/share/iswi-linc_icon.png" alt="" className="w-6 h-6 rounded" />
                     <div>
                       <p className="text-sm font-semibold text-[hsl(152,81%,96%)] leading-tight">
                         {resolveDisplayName(selectedConversation.otherUser)}
@@ -2424,8 +2528,8 @@ export default function MemosPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <div className="flex rounded-full border border-[hsl(165,25%,18%)] overflow-hidden text-[10px]">
-                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('px-3 py-1.5 transition', callMode === 'voice' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
-                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('px-3 py-1.5 transition', callMode === 'video' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
+                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('px-3 py-1.5 transition', callMode === 'voice' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
+                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('px-3 py-1.5 transition', callMode === 'video' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
                     </div>
                     <button type="button" onClick={() => setIsCallFullscreen(p => !p)} className="p-1.5 rounded-full text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)] transition">
                       {isCallFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -2465,7 +2569,7 @@ export default function MemosPage() {
                               'flex-1 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] transition',
                               isRequestingMediaPermission
                                 ? 'bg-[hsl(165,25%,12%)] text-[hsl(149,45%,60%)]'
-                                : 'bg-[hsl(25,95%,53%)] text-white hover:bg-[hsl(25,95%,44%)]'
+                                : 'bg-[#30AD08] text-white hover:bg-[#278F07]'
                             )}
                           >
                             {isRequestingMediaPermission ? 'Requesting…' : 'Enable'}
@@ -2587,7 +2691,7 @@ export default function MemosPage() {
                       className={clsx(
                         'pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border text-white transition',
                         isScreenSharing
-                          ? 'bg-[hsl(25,95%,53%)]/80 border-[hsl(25,95%,53%)]/60'
+                          ? 'bg-[#30AD08]/80 border-[#30AD08]/60'
                           : 'bg-[hsl(165,25%,12%)] border-[hsl(165,25%,22%)] hover:bg-[hsl(165,25%,16%)]'
                       )}
                       title={isScreenSharing ? 'Stop Sharing' : 'Share Screen'}
@@ -2634,7 +2738,7 @@ export default function MemosPage() {
                 {/* ── Desktop right panel ── */}
                 <div className="hidden md:flex flex-col w-64 border-l border-[hsl(165,25%,18%)] bg-[hsl(164,27%,8%)] p-5 shrink-0">
                   <div className="flex items-center gap-2 mb-6">
-                    <img src="/icons/iswi_icon_n.png" alt="" className="w-7 h-7 rounded" />
+                    <img src="/share/iswi-linc_icon.png" alt="" className="w-7 h-7 rounded" />
                     <span className="font-bold text-sm text-[hsl(152,81%,96%)]">Iswi Memos</span>
                   </div>
                   <div className="flex flex-col items-center text-center flex-1 justify-center gap-3">
@@ -2660,8 +2764,8 @@ export default function MemosPage() {
                   </div>
                   <div className="space-y-2 mt-auto">
                     <div className="flex rounded-xl border border-[hsl(165,25%,18%)] overflow-hidden text-xs">
-                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'voice' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
-                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'video' ? 'bg-[hsl(25,95%,53%)] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
+                      <button type="button" onClick={() => switchCallMode('voice')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'voice' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Voice</button>
+                      <button type="button" onClick={() => switchCallMode('video')} className={clsx('flex-1 py-2 font-medium transition', callMode === 'video' ? 'bg-[#30AD08] text-white' : 'text-[hsl(149,45%,60%)] hover:bg-[hsl(165,25%,12%)]')}>Video</button>
                     </div>
                     <button type="button" onClick={() => setIsCallFullscreen(p => !p)} className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs text-[hsl(149,45%,60%)] border border-[hsl(165,25%,18%)] hover:bg-[hsl(165,25%,12%)] transition">
                       {isCallFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -2714,7 +2818,7 @@ export default function MemosPage() {
                         value={memoSearchQuery}
                         onChange={(e) => setMemoSearchQuery(e.target.value)}
                         placeholder="Search memos"
-                        className="input-field pl-9 py-1.5 text-sm w-48"
+                        className="input-field pl-9 py-1.5 text-sm w-48 !bg-[#DCEAE0] dark:!bg-input"
                       />
                     </div>
                     <button
@@ -2822,7 +2926,7 @@ export default function MemosPage() {
                                     const video = repostVideos[vidId];
                                     if (!video) return null;
                                     const thumb =
-                                      video.thumbnailUrl || '/thumbnails/prop_thumb_2.png';
+                                      video.thumbnailUrl || '/thumbnails/thumb_2.png';
                                     return (
                                       <div className="mt-2">
                                         <a href={repostUrl} className="block">
@@ -3084,7 +3188,7 @@ export default function MemosPage() {
                       value={memoSearchQuery}
                       onChange={(e) => setMemoSearchQuery(e.target.value)}
                       placeholder="Search memos"
-                      className="input-field pl-9 py-1.5 text-sm w-48"
+                      className="input-field pl-9 py-1.5 text-sm w-48 !bg-[#DCEAE0] dark:!bg-input"
                     />
                   </div>
                 </div>
@@ -3419,12 +3523,12 @@ export default function MemosPage() {
 	              <div className="relative flex-1 flex flex-col items-center justify-center text-center p-8" style={patternBgStyle}>
 	                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
 	                  <img
-	                    src="/nav/messaging_i.png"
+	                    src="/nav/messaging_a.png"
                     alt="Memos"
                     className="w-10 h-10 block dark:hidden"
                   />
                   <img
-                    src="/nav/messaging_iw.png"
+                    src="/nav/messaging_a_drk.png"
                     alt="Memos"
                     className="w-10 h-10 hidden dark:block"
                   />
@@ -3550,7 +3654,7 @@ export default function MemosPage() {
                   placeholder="Search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="input-field pl-10 py-2"
+                  className="input-field pl-10 py-2 !bg-[#DCEAE0] dark:!bg-input"
                 />
               </div>
             )}
@@ -3564,7 +3668,7 @@ export default function MemosPage() {
                     className={clsx(
                       'px-3 py-1 rounded-full text-xs font-medium transition',
                       contactFilter === filter
-                        ? 'bg-primary/20 text-primary'
+                        ? 'bg-[#30AD08]/15 text-[#30AD08]'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                     )}
                   >

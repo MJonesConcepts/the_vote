@@ -5,20 +5,21 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui';
 import { useAppTheme } from '@/lib/appTheme';
+import ExpandableText from '@/components/text/ExpandableText';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const { theme } = useAppTheme();
   const isDark  = theme === 'dark';
-  const logoSrc = isDark ? '/icons/iswi_logo.png' : '/icons/iswi_logo_t.png';
+  const logoSrc = isDark ? '/share/iswi-linc_logo_drk.png' : '/share/iswi-linc_logo.png';
 
   return (
     <div className="flex flex-col w-full min-h-screen">
 
       {/* Header */}
       <header className="w-full border-b border-border bg-card/95">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-20 items-center justify-between">
-          <Link href="/" aria-label="Iswi home">
-            <img src={logoSrc} alt="Iswi" className="h-16 w-auto object-contain py-1" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-28 items-center justify-between">
+          <Link href="/" aria-label="Iswi-Linc home">
+            <img src={logoSrc} alt="Iswi-Linc" className="h-24 w-auto object-contain py-1" />
           </Link>
           <p className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold text-muted-foreground italic hidden sm:block">
             A Safe Place to use your Voice
@@ -68,7 +69,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">On-Chain Verified</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">Every vote cryptographically recorded and publicly verifiable. No one can alter the record.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">
+                    <ExpandableText text="Every vote cryptographically recorded and publicly verifiable. No one can alter the record." />
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -77,7 +80,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">Your Data Stays Yours</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">No data harvesting. No billionaire algorithms. No hidden governance.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">
+                    <ExpandableText text="No data harvesting. No billionaire algorithms. No hidden governance." />
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -86,7 +91,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div>
                   <p className="text-foreground font-semibold">Real Civic Governance</p>
-                  <p className="text-muted-foreground text-sm mt-0.5">Drafts become Propositions. Propositions go to a public vote. Communities decide; in public.</p>
+                  <p className="text-muted-foreground text-sm mt-0.5">
+                    <ExpandableText text="Drafts become Propositions. Propositions go to a public vote. Communities decide; in public." />
+                  </p>
                 </div>
               </div>
             </div>
@@ -94,11 +101,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         {/* Right — Auth form */}
-        <div className="flex-1 flex items-center justify-center p-8">
-          <div className="w-full max-w-md">
+        <div className="flex-1 flex items-center justify-center px-0 py-4 sm:p-8">
+          <div className="w-screen max-w-none sm:w-full sm:max-w-md">
             <div className="lg:hidden flex justify-center mb-8">
-              <Link href="/" aria-label="Iswi home">
-                <img src={logoSrc} alt="Iswi" className="h-10 w-auto object-contain" />
+              <Link href="/" aria-label="Iswi-Linc home">
+                <img src={logoSrc} alt="Iswi-Linc" className="h-[3.75rem] w-auto object-contain" />
               </Link>
             </div>
             {children}

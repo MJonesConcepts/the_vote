@@ -8,7 +8,9 @@ import { Mail, Lock, User, AtSign, Eye, EyeOff, Camera } from 'lucide-react';
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { useAuthStore } from '@/store/auth';
 import { ApiError } from '@/lib/api';
+import { ENABLE_ZKID } from '@/lib/flags';
 import { TermsModal } from '@/components/auth/TermsModal';
+import ZkidEnrollmentGate from '@/components/auth/ZkidEnrollmentGate';
 
 const PENDING_AVATAR_KEY = 'iswi_pending_avatar';
 const PENDING_AVATAR_TYPE_KEY = 'iswi_pending_avatar_type';
@@ -70,6 +72,8 @@ export default function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [zkidReady, setZkidReady] = useState(!ENABLE_ZKID);
+  const [zkidBlocksSignup, setZkidBlocksSignup] = useState(false);
 
   useEffect(() => {
     try {
@@ -139,13 +143,17 @@ export default function RegisterPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (ENABLE_ZKID && zkidBlocksSignup && !zkidReady) {
+      setError('ZKID enrollment requires a ready physical mobile device.');
+      return;
+    }
     if (validateFields()) setShowTerms(true);
   };
 
   const handleAgree = async () => {
     setIsLoading(true);
     try {
-      await register(
+      const result = await register(
         formData.email,
         formData.username,
         formData.displayName,
@@ -168,7 +176,14 @@ export default function RegisterPage() {
       }
 
       setShowTerms(false);
-      router.push(`/auth/verify?sent=1&email=${encodeURIComponent(formData.email)}`);
+      const verifyParams = new URLSearchParams({
+        sent: '1',
+        email: formData.email,
+      });
+      if (result?.verificationUrl) {
+        verifyParams.set('debugVerificationUrl', result.verificationUrl);
+      }
+      router.push(`/auth/verify?${verifyParams.toString()}`);
     } catch (err) {
       setShowTerms(false);
       if (err instanceof ApiError) {
@@ -198,8 +213,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="h-[100dvh] overflow-y-auto px-4 py-6 scrollbar-hide">
-        <Card className="p-8 max-w-xl mx-auto">
+    <div className="h-[100dvh] overflow-y-auto px-0 py-4 sm:px-4 sm:py-6 scrollbar-hide">
+        <Card className="w-screen max-w-none rounded-none border-x-0 p-5 sm:w-full sm:max-w-xl sm:rounded-xl sm:border sm:p-8 sm:mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-display font-bold text-foreground mb-2">
               Create your account
@@ -226,6 +241,11 @@ export default function RegisterPage() {
                 )}
               </div>
             )}
+
+            <ZkidEnrollmentGate
+              onReadyChange={setZkidReady}
+              onBlockingChange={setZkidBlocksSignup}
+            />
 
             {/* Avatar Upload */}
             <div className="flex flex-col items-center gap-3 py-4">
@@ -397,9 +417,9 @@ export default function RegisterPage() {
 
           <p className="mt-6 text-xs text-muted-foreground text-center">
             By creating an account, you agree to our{' '}
-            <Link href="/terms" className="text-muted-foreground hover:text-muted-foreground">Terms of Service</Link>
+            <Link href="/transparency" className="text-muted-foreground hover:text-muted-foreground">Terms of Service</Link>
             {' '}and{' '}
-            <Link href="/privacy" className="text-muted-foreground hover:text-muted-foreground">Privacy Policy</Link>.
+            <Link href="/transparency" className="text-muted-foreground hover:text-muted-foreground">Privacy Policy</Link>.
           </p>
         </Card>
 

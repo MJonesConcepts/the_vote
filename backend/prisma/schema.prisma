@@ -81,6 +81,8 @@ model User {
   bookmarks               Bookmark[]
   reports                 Report[]
   sessions                Session[]
+  zkidIdentities          ZkidIdentity[]
+  zkidAuditEvents         ZkidProofAuditEvent[]
   shares                  Share[]
   stories                 Story[]
   storyViews              StoryView[]
@@ -730,6 +732,76 @@ model Session {
   token     String    @unique
   expiresAt DateTime?
   createdAt DateTime  @default(now())
+}
+
+model ZkidIdentity {
+  id                String    @id @default(cuid())
+  userId            String?
+  user              User?     @relation(fields: [userId], references: [id])
+  nullifier         String    @unique
+  commitment        String
+  helperData        String
+  nationality       String
+  region            String
+  identityLayer     Int       @default(1)
+  verificationKeyId String?
+  status            String    @default("ACTIVE")
+  enrolledAt        DateTime  @default(now())
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  sessions    ZkidSession[]
+  auditEvents ZkidProofAuditEvent[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([nationality, region])
+}
+
+model ZkidSession {
+  id                    String       @id @default(cuid())
+  identityId            String
+  identity              ZkidIdentity @relation(fields: [identityId], references: [id])
+  challengeId           String       @unique
+  sessionTokenHash      String?      @unique
+  platform              String?
+  deviceAttestationHash String?
+  lastActivityAt        DateTime
+  expiresAt             DateTime
+  revokedAt             DateTime?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  auditEvents ZkidProofAuditEvent[]
+
+  @@index([identityId])
+  @@index([expiresAt])
+  @@index([revokedAt])
+}
+
+model ZkidProofAuditEvent {
+  id                String        @id @default(cuid())
+  identityId        String?
+  identity          ZkidIdentity? @relation(fields: [identityId], references: [id])
+  sessionId         String?
+  session           ZkidSession?  @relation(fields: [sessionId], references: [id])
+  userId            String?
+  user              User?         @relation(fields: [userId], references: [id])
+  eventType         String
+  status            String
+  verificationKeyId String?
+  challengeId       String?
+  proofHash         String?
+  publicSignalsHash String?
+  reason            String?
+  createdAt         DateTime      @default(now())
+
+  @@index([identityId])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([eventType, status])
+  @@index([createdAt])
 }
 
 model Share {

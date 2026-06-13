@@ -9,8 +9,8 @@ import {
   Bell,
   Shield,
   Palette,
-  LogOut,
   Camera,
+  ChevronDown,
   Save,
   Eye,
   EyeOff,
@@ -19,6 +19,7 @@ import {
 
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { users, auth, adposts, type AdPost } from '@/lib/api';
+import { useAppTheme } from '@/lib/appTheme';
 import { useAuthStore } from '@/store/auth';
 
 const TIME_ZONES = [
@@ -52,9 +53,12 @@ type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { theme } = useAppTheme();
   const { user, updateUser, logout, deleteAccount, isAuthenticated } = useAuthStore();
+  const isDark = theme === 'dark';
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -279,50 +283,71 @@ export default function SettingsPage() {
     { id: 'privacy', label: 'Privacy', icon: Eye },
     { id: 'ads', label: 'Ads', icon: BarChart2 },
   ];
+  const activeTabMeta = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
+  const ActiveTabIcon = activeTabMeta.icon;
 
   if (!user) return null;
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
-            <Settings className="w-6 h-6 text-muted-foreground" />
+      <div className="mx-auto w-full max-w-5xl px-2 sm:px-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center">
+              <Settings className="w-6 h-6 text-muted-foreground" />
+            </div>
+            <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Settings</h1>
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Settings</h1>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setSettingsMenuOpen((open) => !open)}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <ActiveTabIcon className="h-4 w-4 text-[#30AD08]" />
+              {activeTabMeta.label}
+              <ChevronDown className={clsx('h-4 w-4 text-muted-foreground transition-transform', settingsMenuOpen && 'rotate-180')} />
+            </button>
+            {settingsMenuOpen && (
+              <div className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-border bg-card p-2 shadow-xl">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(tab.id as SettingsTab);
+                      setSettingsMenuOpen(false);
+                    }}
+                    className={clsx(
+                      'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                      activeTab === tab.id
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-foreground hover:bg-muted'
+                    )}
+                  >
+                    <tab.icon className="h-4 w-4" />
+                    {tab.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSettingsMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-red-500 transition-colors hover:bg-red-500/10"
+                >
+                  <img src={isDark ? '/nav/logout_a_drk.png' : '/nav/logout_a.png'} alt="" className="h-4 w-4" />
+                  Sign Out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex gap-6">
-          {/* Sidebar */}
-          <div className="w-48 flex-shrink-0">
-            <nav className="space-y-1">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as SettingsTab)}
-                  className={clsx(
-                    'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left',
-                    activeTab === tab.id
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                  )}
-                >
-                  <tab.icon className="w-5 h-5" />
-                  {tab.label}
-                </button>
-              ))}
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-400/10 transition-all text-left"
-              >
-                <LogOut className="w-5 h-5" />
-                Sign Out
-              </button>
-            </nav>
-          </div>
-
+        <div>
           {/* Content */}
-          <div className="flex-1">
+          <div className="min-w-0">
             {success && (
               <div className="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-xl text-primary text-sm">
                 {success}

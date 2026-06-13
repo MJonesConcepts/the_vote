@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import PostDetailClient from './PostDetailClient';
+import { shouldSkipLocalServerFetch } from '@/lib/serverFetch';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.iswi.co.za/api/v1';
 
@@ -7,7 +8,9 @@ export async function generateMetadata(
   { params }: { params: { id: string } }
 ): Promise<Metadata> {
   try {
-    const res  = await fetch(`${API}/posts/${params.id}`, { next: { revalidate: 3600 } });
+    const url = `${API}/posts/${params.id}`;
+    if (shouldSkipLocalServerFetch(url)) return { title: 'Post | Iswi-Linc' };
+    const res  = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error();
     const json = await res.json();
     const post = json.data ?? json;
@@ -15,13 +18,13 @@ export async function generateMetadata(
     const author  = post.author?.displayName ?? post.author?.username ?? 'Iswi member';
     const title   = post.title ?? 'Post on Iswi';
     const excerpt = (post.content ?? '').replace(/<[^>]+>/g, '').slice(0, 160);
-    const image   = post.coverImage ?? '/share/iswi-og.png';
+    const image   = post.coverImage ?? '/share/iswi-linc_logo.png';
 
     return {
       title,
       description: excerpt || `${author} shared a post on Iswi, Africa's civic engagement platform.`,
       openGraph: {
-        title: `${title} | Iswi`,
+        title: `${title} | Iswi-Linc`,
         description: excerpt,
         url: `https://home.iswi.co.za/posts/${params.id}`,
         type: 'article',
@@ -32,21 +35,23 @@ export async function generateMetadata(
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${title} | Iswi`,
+        title: `${title} | Iswi-Linc`,
         description: excerpt,
         images: [image],
       },
       alternates: { canonical: `https://home.iswi.co.za/posts/${params.id}` },
     };
   } catch {
-    return { title: 'Post | Iswi' };
+    return { title: 'Post | Iswi-Linc' };
   }
 }
 
 export default async function PostDetailPage({ params }: { params: { id: string } }) {
   let jsonLd = null;
   try {
-    const res  = await fetch(`${API}/posts/${params.id}`, { next: { revalidate: 3600 } });
+    const url = `${API}/posts/${params.id}`;
+    if (!shouldSkipLocalServerFetch(url)) {
+    const res  = await fetch(url, { next: { revalidate: 3600 } });
     if (res.ok) {
       const json = await res.json();
       const post = json.data ?? json;
@@ -62,13 +67,14 @@ export default async function PostDetailPage({ params }: { params: { id: string 
         author: { '@type': 'Person', name: author },
         publisher: {
           '@type': 'Organization',
-          name: 'Iswi',
+          name: 'Iswi-Linc',
           url: 'https://home.iswi.co.za',
-          logo: { '@type': 'ImageObject', url: 'https://home.iswi.co.za/icons/iswi_logo.png' },
+          logo: { '@type': 'ImageObject', url: 'https://home.iswi.co.za/share/iswi-linc_logo.png' },
         },
-        image: post.coverImage ?? 'https://home.iswi.co.za/share/iswi-og.png',
+        image: post.coverImage ?? 'https://home.iswi.co.za/share/iswi-linc_logo.png',
         mainEntityOfPage: { '@type': 'WebPage', '@id': `https://home.iswi.co.za/posts/${params.id}` },
       };
+    }
     }
   } catch { /* non-critical */ }
 

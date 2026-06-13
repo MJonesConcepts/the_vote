@@ -16,11 +16,12 @@ import {
 
 import { Avatar, Card } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import { drafts, type Draft, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'next/navigation';
 import ShareDialog from '@/components/share/ShareDialog';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText from '@/components/text/ExpandableText';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 
 interface DraftCardProps {
@@ -352,7 +353,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
         if (!videoId) return null;
         return {
           provider: 'youtube',
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`,
         };
       }
 
@@ -408,8 +409,8 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
         const entry = entries[0];
         if (!entry) return;
         setIsInView(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-          if (mediaRef.current) mediaRef.current.muted = true;
+        if (!entry.isIntersecting && mediaRef.current instanceof HTMLVideoElement) {
+          mediaRef.current.pause();
         }
       },
       { root, threshold: 0.2 }
@@ -443,55 +444,62 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
   if (isRemoved) return null;
 
   return (
-    <Card className="animate-fade-in relative overflow-hidden p-4">
+    <Card className="animate-fade-in relative p-4">
       {toast && (
         <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-foreground text-background rounded-lg shadow-lg text-sm animate-fade-in">
           {toast}
         </div>
       )}
 
-      <div className="absolute top-0 left-0 right-0 h-1 bg-muted">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-[#DBFFE7]">
         <div
-          className="h-full bg-gradient-to-r from-accent to-primary transition-all duration-500"
-          style={{ width: `${progress}%` }}
+          className="h-full transition-all duration-500"
+          style={{
+            width: `${progress}%`,
+            background: 'linear-gradient(90deg, #DBFFE7 0%, #309113 100%)',
+          }}
         />
       </div>
 
-      <div className="flex items-start justify-between mb-4 pt-2">
+      <div className="flex flex-col gap-3 mb-4 pt-2 sm:flex-row sm:items-start sm:justify-between">
         {authorHref ? (
-          <Link href={authorHref} className="flex items-center gap-3">
-            <Avatar
-              userId={localDraft.author?.id ?? null}
-              src={localDraft.author?.avatar}
-              name={localDraft.author?.displayName || 'User'}
-              size="md"
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-foreground hover:underline">
+          <Link href={authorHref} className="flex min-w-0 items-start gap-3">
+            <span className="shrink-0">
+              <Avatar
+                userId={localDraft.author?.id ?? null}
+                src={localDraft.author?.avatar}
+                name={localDraft.author?.displayName || 'User'}
+                size="md"
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="truncate font-semibold text-foreground hover:underline">
                   {localDraft.author?.displayName || 'User'}
                 </span>
-                {localDraft.author?.isVerified && <span className="text-primary">✓</span>}
+                {localDraft.author?.isVerified && <span className="shrink-0 text-primary">✓</span>}
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>@{localDraft.author?.username}</span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+                <span className="truncate">@{localDraft.author?.username}</span>
                 <span>·</span>
                 <span>{timeAgo}</span>
               </div>
             </div>
           </Link>
         ) : (
-          <div className="flex items-center gap-3 cursor-default">
-            <Avatar src={null} name="Anonymous" size="md" />
-            <div>
+          <div className="flex min-w-0 items-start gap-3 cursor-default">
+            <span className="shrink-0">
+              <Avatar src={null} name="Anonymous" size="md" />
+            </span>
+            <div className="min-w-0">
               <div className="font-semibold text-foreground">Anonymous</div>
               <div className="text-sm text-muted-foreground">{timeAgo}</div>
             </div>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <span className="badge badge-primary flex items-center gap-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+          <span className="badge badge-draft flex items-center gap-1">
             <Lightbulb className="w-3 h-3" />
             Draft
           </span>
@@ -529,36 +537,23 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
         <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-primary transition-colors">
           {localDraft.title}
         </h3>
-          <RichTextRenderer
-            content={displayContent}
-            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-3 richtext-body feed-richtext"
-            liftColorsInDark
-          />
+          <p className="text-muted-foreground mb-4">
+            <ExpandableText text={displayContent} />
+          </p>
       </Link>
 
         {mediaSrc && (
-          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+          <div ref={mediaContainerRef} className={clsx('mb-4 rounded-xl', !embed && 'overflow-hidden')}>
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (
-              <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-                <iframe
-                  src={embedSrc ?? ''}
-                  className="w-full h-[350px]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  title="Embedded media"
-                />
-              </div>
+              <EmbedFrame src={embedSrc ?? ''} title="Embedded media" />
             ) : isVideo ? (
               <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
                 <video
                   src={mediaSrc}
                   controls
-                  muted
-                  autoPlay
                   playsInline
-                  loop
                   ref={mediaRef as React.RefObject<HTMLVideoElement>}
                   className="w-full max-h-[350px] object-contain"
                 />
@@ -580,7 +575,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
               Open link
             </a>
           ) : (
-              <div className="w-full max-h-96 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+              <div className="w-full aspect-square bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
                 <img
                   src={mediaSrc}
                   alt="Draft media"
@@ -618,7 +613,7 @@ export function DraftCard({ draft, onUpdate, onRemove }: DraftCardProps) {
 
         <div className="vote-bar">
           <div
-            className="vote-bar-fill bg-gradient-to-r from-accent to-primary"
+            className="vote-bar-fill"
             style={{ width: `${progress}%` }}
           />
         </div>

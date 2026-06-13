@@ -24,13 +24,22 @@ export default function ChannelDetailClient() {
   const [durationOverrides, setDurationOverrides] = useState<Record<string, string>>({});
 
   const formatDuration = (seconds?: number | null) => {
-    if (seconds == null || !Number.isFinite(seconds)) return null;
-    const s = Math.max(0, Math.floor(seconds));
+    if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) return null;
+    const s = Math.floor(seconds);
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
     const r = s % 60;
     if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     return `${m}:${String(r).padStart(2, '0')}`;
+  };
+
+  const startMutedPreview = (video: HTMLVideoElement) => {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.play().catch(() => undefined);
   };
 
   useEffect(() => {
@@ -239,23 +248,44 @@ export default function ChannelDetailClient() {
               <Link key={vid} href={`/the-floor/watch/${vid}`} className="group">
                 <div className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60">
                   <img
-                    src={video.thumbnailUrl || '/thumbnails/prop_thumb_1.png'}
+                    src={video.thumbnailUrl || '/thumbnails/thumb_1.png'}
                     alt={video.title}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
+                    className={`h-full w-full object-cover transition-transform group-hover:scale-[1.02] ${video.mediaType?.startsWith('video/') ? 'hidden md:block' : ''}`}
                   />
                   {video.mediaType?.startsWith('video/') ? (
-                    <video
-                      src={video.mediaUrl}
-                      preload="metadata"
-                      className="hidden"
-                      onLoadedMetadata={(event) => {
-                        const id = String(vid);
-                        if (!id || durationLabel) return;
-                        const label = formatDuration(event.currentTarget.duration);
-                        if (!label) return;
-                        setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
-                      }}
-                    />
+                    <>
+                      <video
+                        src={video.mediaUrl}
+                        autoPlay
+                        loop
+                        muted
+                        defaultMuted
+                        playsInline
+                        preload="metadata"
+                        className="absolute inset-0 h-full w-full object-cover md:hidden"
+                        onLoadedMetadata={(event) => {
+                          startMutedPreview(event.currentTarget);
+                          const id = String(vid);
+                          if (!id || durationLabel) return;
+                          const label = formatDuration(event.currentTarget.duration);
+                          if (!label) return;
+                          setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                        }}
+                        onCanPlay={(event) => startMutedPreview(event.currentTarget)}
+                      />
+                      <video
+                        src={video.mediaUrl}
+                        preload="metadata"
+                        className="hidden"
+                        onLoadedMetadata={(event) => {
+                          const id = String(vid);
+                          if (!id || durationLabel) return;
+                          const label = formatDuration(event.currentTarget.duration);
+                          if (!label) return;
+                          setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                        }}
+                      />
+                    </>
                   ) : null}
                   {durationLabel ? (
                     <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">

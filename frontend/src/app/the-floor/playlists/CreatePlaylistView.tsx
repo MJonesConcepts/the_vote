@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Mic, Plus, Bell, LogOut, ChevronDown, ChevronUp } from 'lucide-react';
+import { Menu, X, Mic, Plus, Bell, ChevronDown, ChevronUp } from 'lucide-react';
 import { playlists, videos, channels as channelApi, type Video, type Channel as ApiChannel } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { Avatar, Button, Input } from '@/components/ui';
@@ -10,13 +10,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 
 type NavItem = { label: string; href: string; id: string; icon: { active: string; inactive: string } };
 const floorNav: NavItem[] = [
-  { id: 'history', label: 'History', href: '/the-floor/history', icon: { active: '/nav/history_a.png', inactive: '/nav/history_iw.png' } },
-  { id: 'playlists', label: 'Playlists', href: '/the-floor/playlists', icon: { active: '/nav/playlist_a.png', inactive: '/nav/playlist_iw.png' } },
-  { id: 'favorites', label: 'Favorites', href: '/the-floor/favorites', icon: { active: '/nav/favorites_a.png', inactive: '/nav/favorites_iw.png' } },
-  { id: 'your_videos', label: 'Your videos', href: '/the-floor/your-videos', icon: { active: '/nav/video_a.png', inactive: '/nav/video_iw.png' } },
-  { id: 'settings', label: 'Settings', href: '/the-floor/settings', icon: { active: '/nav/settings_a.png', inactive: '/nav/settings_iw.png' } },
-  { id: 'help', label: 'Help', href: '/the-floor/help', icon: { active: '/nav/help_a.png', inactive: '/nav/help_w.png' } },
-  { id: 'feedback', label: 'Send feedback', href: '/the-floor/feedback', icon: { active: '/nav/feedback_a.png', inactive: '/nav/feedback_w.png' } },
+  { id: 'history', label: 'History', href: '/the-floor/history', icon: { active: '/nav/history_a_drk.png', inactive: '/nav/history_iw.png' } },
+  { id: 'playlists', label: 'Playlists', href: '/the-floor/playlists', icon: { active: '/nav/playlist_a_drk.png', inactive: '/nav/playlist_iw.png' } },
+  { id: 'favorites', label: 'Favorites', href: '/the-floor/favorites', icon: { active: '/nav/favorites_a_drk.png', inactive: '/nav/favorites_iw.png' } },
+  { id: 'your_videos', label: 'Your videos', href: '/the-floor/your-videos', icon: { active: '/nav/video_a_drk.png', inactive: '/nav/video_iw.png' } },
+  { id: 'settings', label: 'Settings', href: '/the-floor/settings', icon: { active: '/nav/settings_a_drk.png', inactive: '/nav/settings_iw.png' } },
+  { id: 'help', label: 'Help', href: '/the-floor/help', icon: { active: '/nav/help_a_drk.png', inactive: '/nav/help_w.png' } },
+  { id: 'feedback', label: 'Send feedback', href: '/the-floor/feedback', icon: { active: '/nav/feedback_a_drk.png', inactive: '/nav/feedback_w.png' } },
 ];
 
 export default function CreatePlaylistView() {
@@ -122,31 +122,51 @@ export default function CreatePlaylistView() {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-[#0c1412] text-emerald-50">
-      <header className="h-14 border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur flex items-center px-4 gap-4">
-        <button
-          className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden"
-          onClick={() => setMobileNavOpen((v) => !v)}
-          aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
-        >
-          {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-        <button
-          className="hidden lg:inline-flex p-2 rounded-lg hover:bg-emerald-900/40"
-          onClick={() => setIsNavCollapsed((v) => !v)}
-          aria-label={isNavCollapsed ? 'Expand navigation' : 'Collapse navigation'}
-        >
-          {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
-        </button>
-        <div className="flex items-center gap-2">
-          <Link href="/feed" aria-label="Back to home feed">
-            <img src="/icons/iswi_logo.png" className="h-12 w-auto object-contain shrink-0" alt="Iswi" />
+      <header className="border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur">
+        <div className="grid h-14 grid-cols-5 items-center px-4 lg:hidden">
+          <button
+            className="justify-self-center p-2 rounded-lg hover:bg-emerald-900/40"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
+          >
+            {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+          <Link href="/feed" aria-label="Back to home feed" className="justify-self-center h-10 w-10 flex items-center justify-center">
+            <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
           </Link>
-          <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-emerald-50">
-            The Floor
+          <Link href="/the-floor" aria-label="The Floor" className="justify-self-center h-12 w-12 flex items-center justify-center">
+            <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
           </Link>
+          <button className="justify-self-center p-2 rounded-full hover:bg-emerald-900/50" aria-label="Notifications">
+            <Bell className="w-5 h-5" />
+          </button>
+          {headerAvatar ? (
+            <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" className="h-12 w-12 justify-self-center" />
+          ) : (
+            <div className="h-12 w-12 justify-self-center rounded-full bg-emerald-900/50 border border-emerald-800/60" />
+          )}
         </div>
+        <div className="hidden h-14 items-center justify-between px-4 gap-4 lg:flex">
+          <button
+            className="inline-flex p-2 rounded-lg hover:bg-emerald-900/40"
+            onClick={() => setIsNavCollapsed((v) => !v)}
+            aria-label={isNavCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+          >
+            {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
+          </button>
+          <div className="flex items-center">
+            <Link href="/feed" aria-label="Back to home feed" className="mx-[15px] h-10 w-10 flex items-center justify-center shrink-0">
+              <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
+            </Link>
+            <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
+              <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
+            </Link>
+            <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-[#3C6F4D]">
+              The Floor
+            </Link>
+          </div>
 
-        <div className="flex-1 flex items-center justify-center">
+          <div className="flex-1 flex items-center justify-center">
           <div className="max-w-xl w-full flex items-center gap-2">
             <div className="flex-1 relative">
               <input
@@ -158,9 +178,9 @@ export default function CreatePlaylistView() {
               <Mic className="w-5 h-5 text-emerald-100/80" />
             </button>
           </div>
-        </div>
+          </div>
 
-        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-end gap-3">
           <Link href="/the-floor/upload" className="hidden sm:flex">
             <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
               <Plus className="w-4 h-4" />
@@ -175,6 +195,7 @@ export default function CreatePlaylistView() {
           ) : (
             <div className="w-12 h-12 rounded-full bg-emerald-900/50 border border-emerald-800/60" />
           )}
+          </div>
         </div>
       </header>
 
@@ -191,7 +212,7 @@ export default function CreatePlaylistView() {
                 className="p-2 rounded-lg hover:bg-emerald-900/40"
                 aria-label="Home"
               >
-                <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
+                <img src="/nav/home_a_drk.png" alt="" className="w-5 h-5" />
               </Link>
               {floorNav.map((item) => {
                 const isActive = item.id === 'playlists';
@@ -212,7 +233,7 @@ export default function CreatePlaylistView() {
                   className="p-2 rounded-lg hover:bg-emerald-900/40 text-emerald-200/70"
                   aria-label="Exit"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <img src="/nav/logout_a_drk.png" alt="" className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -226,7 +247,7 @@ export default function CreatePlaylistView() {
                   checked={false}
                   className="relative -top-0.5 w-7 h-7 border-0 custom-checkbox floor-checkbox checkbox-no-bg"
                 />
-                <img src="/nav/home_a.png" alt="" className="w-5 h-5" />
+                <img src="/nav/home_a_drk.png" alt="" className="w-5 h-5" />
                 <span>Home</span>
               </Link>
 
@@ -292,7 +313,7 @@ export default function CreatePlaylistView() {
                   href="/feed"
                   className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-emerald-900/40 transition-colors text-emerald-200/70"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <img src="/nav/logout_a_drk.png" alt="" className="w-4 h-4" />
                   Exit
                 </Link>
               </div>
@@ -367,7 +388,7 @@ export default function CreatePlaylistView() {
                     const selected = selectedVideoIds.has(vid);
                     const thumb =
                       video.thumbnailUrl ||
-                      (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/prop_thumb_1.png');
+                      (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/thumb_1.png');
                     return (
                       <button
                         key={vid}

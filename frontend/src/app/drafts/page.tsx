@@ -130,13 +130,14 @@ export default function DraftsPage() {
       <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
           <div className="min-w-0">
-            <span className="font-medium text-xs text-primary">Location:</span>
+            <span className="font-medium text-xs text-[#30AD08]">Location:</span>
             <p className="font-medium text-foreground text-xs truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
           </div>
           <div className="flex items-center justify-center">
-            <img src="/nav/primers_a.png" alt="" className="w-8 text-primary translate-x-full" />
+            <img src="/nav/primers_a.png" alt="" className="w-8 text-primary translate-x-full dark:hidden" />
+            <img src="/nav/primers_a_drk.png" alt="" className="hidden w-8 text-primary translate-x-full dark:block" />
           </div>
           <div className="justify-self-end">
             <button
@@ -151,42 +152,44 @@ export default function DraftsPage() {
         </div>
       </div>
 
-      <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
-        <div className="flex items-center justify-between gap-20">
-          <div className="text-center md:text-left">
-            <span className="font-medium text-sm text-primary">Location:</span>
-            <p className="font-medium text-foreground text-sm">
+      <div className="hidden md:flex items-center justify-between gap-3 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
+          <div className="min-w-0 text-center md:text-left">
+            <span className="font-medium text-sm text-[#30AD08]">Location:</span>
+            <p className="font-medium text-foreground text-sm truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
           </div>
 
-          <div className="flex flex-row items-center justify-between gap-5">
-            <div>
-              <img src="/nav/primers_a.png" alt="" className="w-9 text-primary" />
+          <div className="flex shrink-0 flex-row items-center justify-between gap-3">
+            <div className="shrink-0">
+              <img src="/nav/primers_a.png" alt="" className="w-9 text-primary dark:hidden" />
+              <img src="/nav/primers_a_drk.png" alt="" className="hidden w-9 text-primary dark:block" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-accent">Drafts</h1>
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Drafts</h1>
             </div>
           </div>
 
-          <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+          <Link href="/notifications" className="relative hidden md:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
             <img src="/nav/notifications_i.png" alt="Notifications" className="w-5 h-5 dark:hidden" />
             <img src="/nav/notifications_iw.png" alt="Notifications" className="w-5 h-5 hidden dark:block" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </Link>
-          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+          <ThemeToggleInline className="shrink-0 text-center md:text-left hidden md:block" />
         </div>
 
         {isAuthenticated && (
-          <Link href="/create?type=draft">
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
+          <Link
+            href="/create?type=draft"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#30AD08] px-3 text-sm font-medium text-white transition-colors hover:bg-[#278F07]"
+          >
+              <Plus className="w-4 h-4" />
               New Draft
-            </Button>
           </Link>
         )}
       </div>

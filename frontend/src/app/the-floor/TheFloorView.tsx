@@ -242,13 +242,22 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
   }, [isAuthenticated, isHistory, isMyVideos, isFavorites, isPlaylistsPage, user?.id]);
 
   const formatDuration = (seconds?: number | null) => {
-    if (seconds == null || !Number.isFinite(seconds)) return null;
-    const s = Math.max(0, Math.floor(seconds));
+    if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) return null;
+    const s = Math.floor(seconds);
     const h = Math.floor(s / 3600);
     const m = Math.floor((s % 3600) / 60);
     const r = s % 60;
     if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     return `${m}:${String(r).padStart(2, '0')}`;
+  };
+
+  const startMutedPreview = (video: HTMLVideoElement) => {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.play().catch(() => undefined);
   };
 
   const displayVideos = useMemo(() => {
@@ -270,7 +279,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
       const creatorAvatar = video.channel?.avatar ?? video.uploader?.avatar ?? '';
       const thumbnail =
         video.thumbnailUrl ||
-        (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/prop_thumb_1.png');
+        (video.mediaType?.startsWith('image/') ? video.mediaUrl : '/thumbnails/thumb_1.png');
       return {
         _id: vid,
         ...video,
@@ -292,7 +301,7 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
         (playlist.coverVideo?.mediaType?.startsWith('image/')
           ? playlist.coverVideo?.mediaUrl
           : null) ||
-        '/thumbnails/prop_thumb_2.png';
+        '/thumbnails/thumb_2.png';
       return {
         _id: playlist.id,
         type: 'playlist' as const,
@@ -410,64 +419,86 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                     </div>
                   ) : (
                     <div key={item._id || item.id} className="group">
-                    <Link href={`/the-floor/watch/${item._id || item.id}`} className="block">
-                      <div
-                        className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60"
-                        onMouseEnter={(e) => {
-                          const container = e.currentTarget;
-                          const vid = container.querySelector('video') as HTMLVideoElement | null;
-                          const img = container.querySelector('img') as HTMLImageElement | null;
-                          if (!vid) return;
-                          const anyVid = vid as any;
-                          if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
-                          anyVid._previewTimer = window.setTimeout(() => {
-                            if (img) img.style.opacity = '0';
-                            vid.style.opacity = '1';
-                            vid.currentTime = 0;
-                            vid.play().catch(() => undefined);
-                          }, 350);
-                        }}
-                        onMouseLeave={(e) => {
-                          const container = e.currentTarget;
-                          const vid = container.querySelector('video') as HTMLVideoElement | null;
-                          const img = container.querySelector('img') as HTMLImageElement | null;
-                          if (!vid) return;
-                          const anyVid = vid as any;
-                          if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
-                          vid.pause();
-                          vid.style.opacity = '0';
-                          if (img) img.style.opacity = '1';
-                        }}
-                      >
-                        {item.mediaType?.startsWith('video/') ? (
-                          <video
-                            src={item.mediaUrl}
-                            muted
-                            playsInline
-                            preload="metadata"
-                            onLoadedMetadata={(event) => {
-                              const id = String(item._id || item.id || '');
-                              if (!id || item.durationLabel) return;
-                              const label = formatDuration(event.currentTarget.duration);
-                              if (!label) return;
-                              setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
-                            }}
-                            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity"
+                      <Link href={`/the-floor/watch/${item._id || item.id}`} className="block">
+                        <div
+                          className="relative aspect-video rounded-xl overflow-hidden bg-emerald-950/60"
+                          onMouseEnter={(e) => {
+                            const container = e.currentTarget;
+                            const vid = container.querySelector('video[data-preview="desktop"]') as HTMLVideoElement | null;
+                            const img = container.querySelector('img') as HTMLImageElement | null;
+                            if (!vid) return;
+                            const anyVid = vid as any;
+                            if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
+                            anyVid._previewTimer = window.setTimeout(() => {
+                              if (img) img.style.opacity = '0';
+                              vid.style.opacity = '1';
+                              vid.currentTime = 0;
+                              vid.play().catch(() => undefined);
+                            }, 350);
+                          }}
+                          onMouseLeave={(e) => {
+                            const container = e.currentTarget;
+                            const vid = container.querySelector('video[data-preview="desktop"]') as HTMLVideoElement | null;
+                            const img = container.querySelector('img') as HTMLImageElement | null;
+                            if (!vid) return;
+                            const anyVid = vid as any;
+                            if (anyVid._previewTimer) window.clearTimeout(anyVid._previewTimer);
+                            vid.pause();
+                            vid.style.opacity = '0';
+                            if (img) img.style.opacity = '1';
+                          }}
+                        >
+                          {item.mediaType?.startsWith('video/') ? (
+                            <>
+                              <video
+                                src={item.mediaUrl}
+                                autoPlay
+                                loop
+                                muted
+                                defaultMuted
+                                playsInline
+                                preload="metadata"
+                                onLoadedMetadata={(event) => {
+                                  startMutedPreview(event.currentTarget);
+                                  const id = String(item._id || item.id || '');
+                                  if (!id || item.durationLabel) return;
+                                  const label = formatDuration(event.currentTarget.duration);
+                                  if (!label) return;
+                                  setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                                }}
+                                onCanPlay={(event) => startMutedPreview(event.currentTarget)}
+                                className="absolute inset-0 h-full w-full object-cover md:hidden"
+                              />
+                              <video
+                                data-preview="desktop"
+                                src={item.mediaUrl}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                onLoadedMetadata={(event) => {
+                                  const id = String(item._id || item.id || '');
+                                  if (!id || item.durationLabel) return;
+                                  const label = formatDuration(event.currentTarget.duration);
+                                  if (!label) return;
+                                  setDurationOverrides((prev) => (prev[id] ? prev : { ...prev, [id]: label }));
+                                }}
+                                className="absolute inset-0 hidden h-full w-full object-cover opacity-0 transition-opacity md:block"
+                              />
+                            </>
+                          ) : null}
+                          <img
+                            src={item.thumbnail}
+                            alt={item.title}
+                            className={`h-full w-full object-cover transition-all ${item.mediaType?.startsWith('video/') ? 'hidden md:block' : ''}`}
                           />
-                        ) : null}
-                        <img
-                          src={item.thumbnail}
-                          alt={item.title}
-                          className="w-full h-full object-cover transition-all"
-                        />
-                        {item.durationLabel ? (
-                          <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
-                            {item.durationLabel}
-                          </span>
-                        ) : null}
-                      </div>
-                    </Link>
-                    <div className="mt-3 flex gap-3">
+                          {item.durationLabel ? (
+                            <span className="absolute top-2 right-2 text-xs font-semibold bg-black/80 text-white px-2 py-0.5 rounded">
+                              {item.durationLabel}
+                            </span>
+                          ) : null}
+                        </div>
+                      </Link>
+                      <div className="mt-3 flex gap-3">
                       <Link href={`/the-floor/channel/${item.channelId || item.channel?.id || ''}`} className="flex-shrink-0">
                         <Avatar src={item.creatorAvatar} name={item.creatorName} size="sm" />
                       </Link>

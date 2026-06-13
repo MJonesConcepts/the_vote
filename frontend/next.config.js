@@ -1,5 +1,5 @@
 const isProd = process.env.NODE_ENV === 'production';
-const internalHost = process.env.TAURI_DEV_HOST || 'localhost';
+const devAssetOrigin = process.env.NEXT_DEV_ASSET_ORIGIN?.trim();
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const withPWA = require('@ducanh2912/next-pwa').default({
@@ -11,9 +11,9 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   workboxOptions: {
     disableDevLogs: true,
     runtimeCaching: [
-      // API responses — serve stale, refresh in background
+      // API calls must always hit the network, especially auth and call setup.
       {
-        urlPattern: /^https:\/\/api\.iswi\.co\.za\/api\/v1\/.*/i,
+        urlPattern: /^https:\/\/api(?:-staging)?\.iswi\.co\.za\/api\/v1\/.*/i,
         handler: 'NetworkOnly',
         options: {
           cacheName: 'iswi-api-cache',
@@ -84,7 +84,7 @@ const nextConfig = {
       },
     ],
   },
-  assetPrefix: isProd ? undefined : `http://${internalHost}:3000`,
+  assetPrefix: !isProd && devAssetOrigin ? devAssetOrigin : undefined,
 };
 
 module.exports = withPWA(nextConfig);

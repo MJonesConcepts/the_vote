@@ -448,6 +448,7 @@ export default function WatchVideoClient() {
                 ref={videoRef}
                 className="aspect-video w-full bg-black"
                 controls
+                playsInline
                 poster={video.thumbnailUrl || undefined}
                 src={video.mediaUrl}
               />

@@ -176,8 +176,8 @@ export function TermsModal({ open, onAgree, onDecline, isLoading }: TermsModalPr
           <div className="rounded-xl border border-border bg-muted/30 p-4 text-center">
             <p className="text-muted-foreground text-xs">
               This is a summary of the key points. The full Terms &amp; Conditions — 21 sections covering governing law, liability, dispute resolution, and more — are available at{' '}
-              <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
-                iswi.app/terms
+              <a href="/transparency" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+                iswi.co.za/transparency
               </a>.
             </p>
           </div>

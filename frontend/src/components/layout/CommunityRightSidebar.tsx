@@ -67,7 +67,7 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
 
       {/* Search */}
       <Card className="p-4">
-        <form onSubmit={handleSearch} className="flex items-center gap-2 bg-muted rounded-lg px-3 h-10">
+        <form onSubmit={handleSearch} className="flex items-center gap-2 rounded-lg bg-[#DCEAE0] px-3 h-10 dark:bg-muted">
           <button type="submit" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
             <Search className="w-4 h-4" />
           </button>
@@ -84,7 +84,8 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/messaging_a.png" alt="" />
+            <img src="/nav/messaging_a.png" alt="" className="dark:hidden" />
+            <img src="/nav/messaging_a_drk.png" alt="" className="hidden dark:block" />
           </div>
           <h3 className="font-semibold text-foreground">Memos</h3>
         </div>
@@ -105,7 +106,7 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
               <Link
                 key={c.id}
                 href={other.id ? `/memos?user=${encodeURIComponent(other.id)}` : '/memos'}
-                className={`block p-3 rounded-lg text-sm transition-colors ${unread ? 'bg-primary/5 border-l-2 border-primary' : 'bg-muted hover:bg-muted/80'}`}
+                className={`block p-3 rounded-lg text-sm transition-colors ${unread ? 'bg-red-600/5 border-l-2 border-red-600' : 'bg-muted hover:bg-muted/80'}`}
               >
                 <div className="flex items-center gap-2">
                   <Avatar userId={other.id} src={other.avatar} name={name} size="sm" className="w-7 h-7" />
@@ -123,7 +124,8 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <img src="/nav/associates_a.png" alt="" />
+            <img src="/nav/associates_a.png" alt="" className="dark:hidden" />
+            <img src="/nav/associates_a_drk.png" alt="" className="hidden dark:block" />
           </div>
           <h3 className="font-semibold text-foreground">Members&apos; Posts</h3>
         </div>

@@ -36,7 +36,10 @@ export function Sidebar() {
                 href={`/profile/${user.username}`}
                 className="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-muted transition-all"
               >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-white font-semibold">
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
+                  style={{ background: 'linear-gradient(135deg, #DBFFE7 0%, #309113 100%)' }}
+                >
                   {user.displayName.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -52,8 +55,8 @@ export function Sidebar() {
       {/* Footer Links */}
       <div className="text-xs text-muted-foreground space-x-3">
         <Link href="/about" className="hover:text-muted-foreground">About</Link>
-        <Link href="/privacy" className="hover:text-muted-foreground">Privacy</Link>
-        <Link href="/terms" className="hover:text-muted-foreground">Terms</Link>
+        <Link href="/transparency" className="hover:text-muted-foreground">Privacy</Link>
+        <Link href="/transparency" className="hover:text-muted-foreground">Terms</Link>
         <span>© 2024 Iswi</span>
       </div>
     </aside>

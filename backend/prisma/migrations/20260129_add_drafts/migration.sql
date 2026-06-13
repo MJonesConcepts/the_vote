@@ -1,0 +1,2 @@
+-- Baseline placeholder.
+-- This migration directory existed with documentation only; the restored database already contains this schema state.

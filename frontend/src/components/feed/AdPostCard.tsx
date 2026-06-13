@@ -5,7 +5,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { ExternalLink } from 'lucide-react';
 import { Card, Button } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import EmbedFrame from '@/components/media/EmbedFrame';
+import ExpandableText from '@/components/text/ExpandableText';
 import { adposts, API_URL, type AdPost } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import AdPostActionsMenu from './AdPostActionsMenu';
@@ -107,7 +108,7 @@ export default function AdPostCard({ ad }: Props) {
         if (!videoId) return null;
         return {
           provider: 'youtube',
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`,
         };
       }
 
@@ -164,8 +165,8 @@ export default function AdPostCard({ ad }: Props) {
         const entry = entries[0];
         if (!entry) return;
         setIsInView(entry.isIntersecting);
-        if (!entry.isIntersecting && mediaRef.current) {
-          mediaRef.current.muted = true;
+        if (!entry.isIntersecting && mediaRef.current instanceof HTMLVideoElement) {
+          mediaRef.current.pause();
         }
         if (entry.isIntersecting && !viewed && adId) {
           setViewed(true);
@@ -189,7 +190,7 @@ export default function AdPostCard({ ad }: Props) {
     <Card className="p-4">
       <div className="flex items-start justify-between mb-4">
         <div>
-          <div className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+          <div className="badge badge-ad uppercase tracking-wide">
             Sponsored
           </div>
           <div className="text-sm text-muted-foreground mt-1">{timeAgo}</div>
@@ -199,31 +200,22 @@ export default function AdPostCard({ ad }: Props) {
 
       {ad.title && <div className="text-lg font-semibold text-foreground mb-2">{ad.title}</div>}
 
-      <RichTextRenderer content={displayContent ?? ''} className="mb-4 richtext-body" />
+      <p className="mb-4 text-foreground">
+        <ExpandableText text={displayContent ?? ''} />
+      </p>
 
       {mediaSrc && (
-        <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+        <div ref={mediaContainerRef} className={`mb-4 rounded-xl ${embed ? '' : 'overflow-hidden'}`}>
           {hasImageGroup ? (
             <ImageGroup images={imageItems} />
           ) : embed ? (
-            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-              <iframe
-                src={embedSrc ?? ''}
-                className="w-full h-[350px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                title="Embedded media"
-              />
-            </div>
+            <EmbedFrame src={embedSrc ?? ''} title="Embedded media" />
           ) : isVideo ? (
             <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video
                 src={mediaSrc}
                 controls
-                muted
-                autoPlay
                 playsInline
-                loop
                 ref={mediaRef as React.RefObject<HTMLVideoElement>}
                 className="w-full max-h-[350px] object-contain"
               />
@@ -248,7 +240,7 @@ export default function AdPostCard({ ad }: Props) {
             <img
               src={mediaSrc}
               alt="Ad media"
-              className="w-full max-h-96 object-cover"
+              className="w-full aspect-square object-contain bg-[#040b08]"
               onError={(e) => {
                 console.error('Image failed to load:', mediaSrc);
                 (e.currentTarget as HTMLImageElement).style.display = 'none';

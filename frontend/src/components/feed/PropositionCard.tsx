@@ -8,10 +8,11 @@ import { clsx } from 'clsx';
 import { Clock, Users, CheckCircle2, MessageCircle, Share2, ThumbsUp, ThumbsDown } from 'lucide-react';
 
 import { Avatar, Card } from '@/components/ui';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import { propositions, type Proposition, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText from '@/components/text/ExpandableText';
 
 type VoteOption = NonNullable<Proposition['options']>[number];
 
@@ -334,7 +335,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         if (!videoId) return null;
         return {
           provider: 'youtube',
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`,
         };
       }
 
@@ -376,8 +377,8 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         const entry = entries[0];
         if (!entry) return;
         setIsInView(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-          if (mediaRef.current) mediaRef.current.muted = true;
+        if (!entry.isIntersecting && mediaRef.current instanceof HTMLVideoElement) {
+          mediaRef.current.pause();
         }
       },
       { root, threshold: 0.2 }
@@ -391,7 +392,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     const colors = [
       'from-primary to-primary/80',
       'from-blue-500 to-blue-600',
-      'from-amber-500 to-amber-600',
+      'from-[#30AD08] to-[#278F07]',
       'from-purple-500 to-purple-600',
       'from-rose-500 to-rose-600',
     ];
@@ -440,12 +441,12 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
         <div className="flex items-center gap-2">
           {isActive ? (
-            <span className="badge bg-primary/10 text-primary border border-primary/30 flex items-center gap-1">
+            <span className="badge badge-proposition flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {timeLeftLabel}
             </span>
           ) : (
-            <span className="badge bg-muted text-muted-foreground flex items-center gap-1">
+            <span className="badge badge-proposition flex items-center gap-1 opacity-80">
               <CheckCircle2 className="w-3 h-3" />
               Closed
             </span>
@@ -454,39 +455,26 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
       </div>
 
       <Link href={`/propositions/${localProp.id}`}>
-        <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-primary transition-colors">
+        <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-[#F2AF0D] transition-colors">
           {localProp.title}
         </h3>
         {!compact && (
-          <RichTextRenderer
-            content={displayContent}
-            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-2 richtext-body feed-richtext"
-            liftColorsInDark
-          />
+          <p className="text-muted-foreground mb-4">
+            <ExpandableText text={displayContent} />
+          </p>
         )}
       </Link>
 
       {mediaSrc && (
-        <div ref={mediaContainerRef} className="relative mb-4 rounded-xl overflow-hidden">
+        <div ref={mediaContainerRef} className={clsx('relative mb-4 rounded-xl', !embed && 'overflow-hidden')}>
           {embed ? (
-            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-              <iframe
-                src={isInView ? embed.src : 'about:blank'}
-                className="w-full h-[350px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                title="Embedded media"
-              />
-            </div>
+            <EmbedFrame src={isInView ? embed.src : 'about:blank'} title="Embedded media" />
           ) : isVideo ? (
             <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video
                 src={mediaSrc}
                 controls
-                muted
-                autoPlay
                 playsInline
-                loop
                 ref={mediaRef as React.RefObject<HTMLVideoElement>}
                 className="w-full max-h-[350px] object-contain"
               />
@@ -508,7 +496,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
               Open link
             </a>
           ) : (
-            <div className="w-full max-h-60 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+            <div className="w-full aspect-square bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
               <img
                 src={mediaSrc}
                 alt="Proposition media"
@@ -520,8 +508,8 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           {localProp.propositionCode && (
             <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
               <span
-                className="w-[90%] text-center text-primary font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
-                style={{ fontSize: 'clamp(2rem, 6vw, 6rem)', lineHeight: '1.1' }}
+                className="w-[90%] max-w-[32rem] break-words text-center text-[#F2AF0D] font-black tracking-widest uppercase drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] select-none"
+                style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', lineHeight: '1.1' }}
               >
                 {localProp.propositionCode}
               </span>
@@ -544,7 +532,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
                 'w-full relative overflow-hidden rounded-xl transition-all duration-300',
                 'border-2',
                 isSelected
-                  ? 'border-primary bg-primary/10'
+                  ? 'border-[#30AD08] bg-[#30AD08]/10'
                   : 'border-border hover:border-border/80 bg-muted/30',
                 !hasVoted && isActive && isAuthenticated && 'hover:bg-muted/50 cursor-pointer',
                 (hasVoted || !isActive || !isAuthenticated) && 'cursor-default'
@@ -562,8 +550,8 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
 
               <div className="relative flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
-                  {isSelected && <CheckCircle2 className="w-5 h-5 text-primary" />}
-                  <span className={clsx('font-medium', isSelected ? 'text-primary' : 'text-foreground')}>
+                  {isSelected && <CheckCircle2 className="w-5 h-5 text-[#F2AF0D]" />}
+                  <span className={clsx('font-medium', isSelected ? 'text-[#F2AF0D]' : 'text-foreground')}>
                     {option.text}
                   </span>
                 </div>
@@ -573,7 +561,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
                     <span className="text-sm text-muted-foreground">
                       {option.voteCount} vote{option.voteCount !== 1 ? 's' : ''}
                     </span>
-                    <span className={clsx('font-semibold', isSelected ? 'text-primary' : 'text-foreground')}>
+                    <span className={clsx('font-semibold', isSelected ? 'text-[#F2AF0D]' : 'text-foreground')}>
                       {(option.percentage ?? 0).toFixed(1)}%
                     </span>
                   </div>
@@ -657,10 +645,10 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         </div>
 
         {!hasVoted && isActive && isAuthenticated && (
-          <span className="text-sm text-primary">Click an option to vote</span>
+          <span className="text-sm text-[#F2AF0D]">Click an option to vote</span>
         )}
         {hasVoted && (
-          <span className="text-sm text-primary flex items-center gap-1">
+          <span className="text-sm text-[#F2AF0D] flex items-center gap-1">
             <CheckCircle2 className="w-4 h-4" />
             Voted
           </span>

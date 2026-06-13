@@ -18,6 +18,7 @@ import {
 
 import { Card, Button, Avatar } from "@/components/ui";
 import ImageGroup from "@/components/media/ImageGroup";
+import EmbedFrame from "@/components/media/EmbedFrame";
 import {
   posts,
   primers,
@@ -33,7 +34,7 @@ import {
   type Video,
 } from "@/lib/api";
 import ShareDialog from "@/components/share/ShareDialog";
-import RichTextRenderer from "@/components/richtext/RichTextRenderer";
+import ExpandableText from "@/components/text/ExpandableText";
 import { useAuthStore } from "@/store/auth";
 
 const safeNum = (n: any) => (typeof n === "number" && Number.isFinite(n) ? n : 0);
@@ -430,7 +431,7 @@ export default function PostDetailClient() {
         if (!videoId) return null;
         return {
           provider: "youtube",
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`,
         };
       }
 
@@ -551,8 +552,8 @@ export default function PostDetailClient() {
         const entry = entries[0];
         if (!entry) return;
         setIsInView(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-          if (mediaRef.current) mediaRef.current.muted = true;
+        if (!entry.isIntersecting && mediaRef.current instanceof HTMLVideoElement) {
+          mediaRef.current.pause();
         }
       },
       { root, threshold: 0.2 }
@@ -667,7 +668,9 @@ export default function PostDetailClient() {
           </button>
         </div>
 
-        <RichTextRenderer content={displayContent ?? ""} className="text-foreground text-lg whitespace-pre-wrap mb-4 richtext-body" />
+        <p className="text-foreground text-lg mb-4">
+          <ExpandableText text={displayContent ?? ""} />
+        </p>
 
         {repostUrl && repostItem && repostType && (
           <div className="mb-6 rounded-xl border border-border bg-muted/30 p-4">
@@ -719,7 +722,7 @@ export default function PostDetailClient() {
             {(() => {
               if (repostType === "video") {
                 const vidId = (repostItem as any)?.id ?? (repostItem as any)?._id ?? "";
-                const thumb = (repostItem as any).thumbnailUrl || "/thumbnails/prop_thumb_2.png";
+                const thumb = (repostItem as any).thumbnailUrl || "/thumbnails/thumb_2.png";
                 return (
                   <Link href={`/the-floor/watch/${vidId}`} className="block">
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-black/70">
@@ -754,7 +757,7 @@ export default function PostDetailClient() {
                     else if (u.pathname.startsWith("/shorts/")) videoId = u.pathname.split("/shorts/")[1] || "";
                     else videoId = u.searchParams.get("v") || "";
                     if (!videoId) return null;
-                    return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`;
+                    return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`;
                   }
                   if (host.includes("facebook.com") || host === "fb.watch") {
                     return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(src)}&show_text=false&width=560`;
@@ -767,15 +770,12 @@ export default function PostDetailClient() {
 
               if (embed) {
                 return (
-                  <div className="w-full max-h-[200px] bg-black flex items-center justify-center rounded-lg overflow-hidden">
-                    <iframe
-                      src={embed}
-                      className="w-full h-[200px]"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      title="Reposted media"
-                    />
-                  </div>
+                  <EmbedFrame
+                    src={embed}
+                    title="Reposted media"
+                    className="w-full max-h-[200px] bg-black flex items-center justify-center rounded-lg"
+                    iframeClassName="w-full h-[200px]"
+                  />
                 );
               }
 
@@ -814,28 +814,17 @@ export default function PostDetailClient() {
         )}
 
         {mediaSrc && (
-          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+          <div ref={mediaContainerRef} className={clsx("mb-4 rounded-xl", !embed && "overflow-hidden")}>
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (
-              <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
-                <iframe
-                  src={isInView ? embed.src : "about:blank"}
-                  className="w-full h-[350px]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  title="Embedded media"
-                />
-              </div>
+              <EmbedFrame src={isInView ? embed.src : "about:blank"} title="Embedded media" />
             ) : isVideo ? (
               <div className="w-full max-h-[350px] bg-black flex items-center justify-center">
                 <video
                   src={mediaSrc}
                   controls
-                  muted
-                  autoPlay
                   playsInline
-                  loop
                   ref={mediaRef as React.RefObject<HTMLVideoElement>}
                   className="w-full max-h-[350px] object-contain"
                 />
@@ -991,7 +980,7 @@ export default function PostDetailClient() {
                       <span className="text-sm text-muted-foreground">{cTime}</span>
                     </div>
 
-                    <p className="text-muted-foreground whitespace-pre-wrap">{c.content}</p>
+                    <p className="text-muted-foreground"><ExpandableText text={c.content} /></p>
 
                     {(() => {
                       const cs = getCommentState(c);
@@ -1061,7 +1050,7 @@ export default function PostDetailClient() {
                                         )}
                                         {rDate && <span className="text-xs text-muted-foreground">{formatDistanceToNow(rDate, { addSuffix: true })}</span>}
                                       </div>
-                                      <p className="text-sm text-muted-foreground whitespace-pre-wrap">{reply.content}</p>
+                                      <p className="text-sm text-muted-foreground"><ExpandableText text={reply.content} /></p>
                                       <div className="flex items-center gap-3 mt-1.5">
                                         <button onClick={() => handleCommentYay(reply)} className={clsx("flex items-center gap-1 text-xs transition-colors", rs.hasYayed ? "text-accent" : "text-muted-foreground hover:text-accent")}>
                                           <ThumbsUp className="w-3 h-3" />{rs.yayCount > 0 && rs.yayCount}

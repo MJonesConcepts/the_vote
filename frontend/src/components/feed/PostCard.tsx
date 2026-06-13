@@ -9,12 +9,13 @@ import { ThumbsUp, ThumbsDown, MessageCircle, Share2, Bookmark } from 'lucide-re
 
 import { Avatar, Card } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import { posts, primers, propositions, videos, communities, API_URL } from '@/lib/api';
 import type { Post, Primer, Proposition, Video, Community } from '@/lib/api';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 import { useAuthStore } from '@/store/auth';
 import ShareDialog from '@/components/share/ShareDialog';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText, { getPlainText } from '@/components/text/ExpandableText';
 import { showToast } from '@/lib/toast';
 
 interface PostCardProps {
@@ -150,7 +151,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
     try {
       const url = new URL(repostUrl);
       const parts = url.pathname.split('/').filter(Boolean);
-      const type = parts[0] as 'posts' | 'primers' | 'propositions' | 'the-floor' | undefined;
+      const type = parts[0] as 'posts' | 'primers' | 'propositions' | 'the-floor' | 'communities' | undefined;
       const id = parts[1];
       const maybeVideoId = parts[2];
       if (!type || !id) return;
@@ -375,7 +376,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
         if (!videoId) return null;
         return {
           provider: 'youtube',
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`,
         };
       }
 
@@ -432,8 +433,8 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
         const entry = entries[0];
         if (!entry) return;
         setIsInView(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-          if (mediaRef.current) mediaRef.current.muted = true;
+        if (!entry.isIntersecting && mediaRef.current instanceof HTMLVideoElement) {
+          mediaRef.current.pause();
         }
       },
       { root, threshold: 0.2 }
@@ -466,8 +467,8 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
         const entry = entries[0];
         if (!entry) return;
         setRepostInView(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-          if (repostMediaRef.current) repostMediaRef.current.muted = true;
+        if (!entry.isIntersecting && repostMediaRef.current instanceof HTMLVideoElement) {
+          repostMediaRef.current.pause();
         }
       },
       { root, threshold: 0.2 }
@@ -490,7 +491,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
           </div>
         ) : isSponsored ? (
           <div className="flex items-center gap-3">
-            <div className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-primary/10 text-primary">
+            <div className="badge badge-ad uppercase tracking-wide">
               Sponsored
             </div>
             <div className="text-sm text-muted-foreground">{timeAgo}</div>
@@ -533,7 +534,9 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       </div>
 
       <Link href={`/posts/${postId}`}>
-        <RichTextRenderer content={displayContent ?? ''} className="mb-4 richtext-body" />
+        <p className="mb-4 text-foreground">
+          <ExpandableText text={displayContent ?? ''} />
+        </p>
       </Link>
 
       {repostUrl && repostItem && repostType === 'community' && (
@@ -542,7 +545,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             {/* Cover strip */}
             <div className="h-20 bg-muted relative">
               {(repostItem as any).coverImage && (
-                <img src={(repostItem as any).coverImage} alt="" className="w-full h-full object-cover" />
+                <img src={(repostItem as any).coverImage} alt="" className="w-full h-full object-contain" />
               )}
               <div className="absolute bottom-0 translate-y-1/2 left-4">
                 <Avatar
@@ -622,16 +625,20 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
           )}
 
           <div className="text-sm text-muted-foreground whitespace-pre-wrap mb-2">
-            {repostType === 'video'
-              ? stripUrls((repostItem as any).description ?? '')
-              : stripUrls((repostItem as any).content ?? '')}
+            <ExpandableText
+              text={
+                repostType === 'video'
+                  ? stripUrls((repostItem as any).description ?? '')
+                  : stripUrls((repostItem as any).content ?? '')
+              }
+            />
           </div>
 
           <div ref={repostMediaContainerRef}>
             {(() => {
               if (repostType === 'video') {
                 const vidId = (repostItem as any)?.id ?? (repostItem as any)?._id ?? '';
-                const thumb = (repostItem as any).thumbnailUrl || '/thumbnails/prop_thumb_2.png';
+                const thumb = (repostItem as any).thumbnailUrl || '/thumbnails/thumb_2.png';
                 const rawMedia = (repostItem as any).mediaUrl ?? '';
                 const mediaType = String((repostItem as any).mediaType ?? '');
                 const videoSrc =
@@ -649,10 +656,10 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                         playsInline
                         loop
                         ref={repostMediaRef as React.RefObject<HTMLVideoElement>}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     ) : (
-                      <img src={thumb} alt="Video thumbnail" className="w-full h-full object-cover" />
+                      <img src={thumb} alt="Video thumbnail" className="w-full h-full object-contain" />
                     )}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="rounded-full bg-black/60 px-3 py-2 text-xs text-white">Watch video</div>
@@ -705,7 +712,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
                   else if (u.pathname.startsWith('/shorts/')) videoId = u.pathname.split('/shorts/')[1] || '';
                   else videoId = u.searchParams.get('v') || '';
                   if (!videoId) return null;
-                  return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`;
+                  return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`;
                 }
                 if (host.includes('facebook.com') || host === 'fb.watch') {
                   return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(src)}&show_text=false&width=560`;
@@ -720,15 +727,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
 
             if (embedSrc) {
               return (
-                <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center rounded-lg overflow-hidden">
-                  <iframe
-                    src={embedSrc}
-                    className="w-full h-[350px]"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    title="Reposted media"
-                  />
-                </div>
+                <EmbedFrame src={embedSrc} title="Reposted media" className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center rounded-lg" />
               );
             }
 
@@ -746,7 +745,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             }
 
             return (
-              <div className="w-full max-h-48 bg-[#040b08] rounded-lg overflow-hidden flex items-center justify-center">
+              <div className="w-full aspect-square bg-[#040b08] rounded-lg overflow-hidden flex items-center justify-center">
                 <img
                   src={src}
                   alt="Reposted media"
@@ -757,7 +756,16 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
             })()}
           </div>
 
-          <div className="mt-2 text-xs text-muted-foreground">
+          <div
+            className={clsx(
+              'mt-2 text-xs font-medium',
+              repostType === 'post' && 'text-post',
+              repostType === 'primer' && 'text-primer',
+              repostType === 'proposition' && 'text-proposition',
+              repostType === 'video' && 'text-ad',
+              repostType === 'community' && 'text-draft'
+            )}
+          >
             {repostType === 'post'
               ? 'Original Post'
               : repostType === 'primer'
@@ -777,28 +785,17 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       )}
 
       {mediaSrc && (
-          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+          <div ref={mediaContainerRef} className={clsx('mb-4 rounded-xl', !embed && 'overflow-hidden')}>
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
           ) : embed ? (
-            <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-              <iframe
-                src={embedSrc ?? ''}
-                className="w-full h-[350px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                title="Embedded media"
-              />
-            </div>
+            <EmbedFrame src={embedSrc ?? ''} title="Embedded media" />
           ) : isVideo ? (
             <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
               <video
                 src={mediaSrc}
                 controls
-                muted
-                autoPlay
                 playsInline
-                loop
                 ref={mediaRef as React.RefObject<HTMLVideoElement>}
                 className="w-full max-h-[350px] object-contain"
               />
@@ -820,7 +817,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               Open link
             </a>
           ) : (
-            <div className="w-full max-h-96 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+            <div className="w-full aspect-square bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
               <img
                 src={mediaSrc}
                 alt="Post media"
@@ -900,7 +897,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
       <ShareDialog
         open={shareOpen}
         onClose={() => setShareOpen(false)}
-        itemTitle={localPost.content?.slice(0, 60) || 'Post'}
+        itemTitle={getPlainText(localPost.content).slice(0, 60) || 'Post'}
         itemUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}/posts/${encodeURIComponent(postId)}`}
       />
     </Card>

@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: iswi-local-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: iswi_db
+      POSTGRES_USER: iswi_user
+      POSTGRES_PASSWORD: iswi_dev_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - iswi-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iswi_user -d iswi_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: iswi-local-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - iswi-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  blockchain:
+    image: node:22-alpine
+    container_name: iswi-local-blockchain
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      HOST: 0.0.0.0
+      BLOCKCHAIN_PORT: 4445
+      API_URL: https://host.docker.internal:3001/api/v1
+      SSL_CERT_PATH: /certs/local-dev.pem
+      SSL_KEY_PATH: /certs/local-dev-key.pem
+    ports:
+      - "4445:4445"
+    volumes:
+      - ./blockchain-node:/app
+      - ./dev-certs:/certs:ro
+      - iswi-blockchain-data:/app/data
+
+volumes:
+  iswi-postgres-data:
+  iswi-redis-data:
+  iswi-blockchain-data:

@@ -8,11 +8,11 @@ export default function ThemeToggleInline({ className }: { className?: string })
 
   return (
     <div className={className}>
-      <span className="font-medium text-sm text-primary">Theme:</span>
+      <span className="font-medium text-sm text-[#30AD08]">Theme:</span>
       <button
         type="button"
         onClick={toggle}
-        className="block font-medium text-foreground text-sm hover:text-primary transition-colors"
+        className="block font-medium text-foreground text-sm hover:text-[#30AD08] transition-colors"
       >
         {label}
       </button>

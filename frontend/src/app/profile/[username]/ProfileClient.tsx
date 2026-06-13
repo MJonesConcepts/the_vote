@@ -433,7 +433,7 @@ export default function ProfilePage() {
       onClick={() => setFollowModalOpen(false)}
     >
       <img
-        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_orange.png'}
+        src={u.avatar?.trim() ? u.avatar : '/users/anonymous_green.png'}
         alt={u.displayName}
         className="w-10 h-10 rounded-full object-cover"
       />
@@ -539,14 +539,13 @@ export default function ProfilePage() {
           />
 
           <div className="px-6 pb-6">
-            <div className="flex items-end gap-5 -mt-20 mb-4">
-              <div className="w-40 h-40 border-4 border-card rounded-full overflow-hidden bg-card">
+            <div className="flex items-end gap-5 -mt-12 md:-mt-20 mb-4">
+              <div className="w-24 h-24 md:w-40 md:h-40 shrink-0 border-4 border-card rounded-full overflow-hidden bg-card">
                 <Avatar
                   userId={(profile as any).id ?? null}
                   src={profile.avatar}
                   name={profile.displayName}
-                  size="xl"
-                  className="w-full h-full"
+                  size="full"
                 />
               </div>
               <div className="flex-1">
@@ -557,108 +556,6 @@ export default function ProfilePage() {
                     </h1>
                     {(profile as any).isVerified && (
                       <CheckCircle2 className="w-5 h-5 text-primary fill-vote-500" />
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {isOwnProfile ? (
-                      <Link href="/settings">
-                        <Button variant="secondary" size="sm">
-                          <Settings className="w-4 h-4 mr-2" />
-                          Edit Profile
-                        </Button>
-                      </Link>
-                    ) : (
-                      <>
-                        <Button
-                          variant={isFollowing ? 'secondary' : 'primary'}
-                          size="sm"
-                          onClick={handleFollowToggle}
-                          disabled={actionLoading || isBlocked}
-                        >
-                          {isFollowing ? 'Unfollow' : 'Follow'}
-                        </Button>
-
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={handleMessage}
-                          aria-label="Send memo"
-                          className="px-2"
-                        >
-                          <img src="/nav/messaging_iw.png" alt="" className="w-4 h-4" />
-                        </Button>
-
-                        <div className="relative" ref={menuRef}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setMenuOpen((v) => !v)}
-                            disabled={actionLoading}
-                            aria-expanded={menuOpen}
-                            aria-haspopup="menu"
-                          >
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-
-                          {menuOpen && (
-                            <div
-                              role="menu"
-                              className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-50"
-                            >
-                              <button
-                                type="button"
-                                role="menuitem"
-                                disabled={actionLoading || isBlocked || isAssociatePending}
-                                onClick={handleAssociateToggle}
-                                className={clsx(
-                                  'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
-                                  (actionLoading || isBlocked || isAssociatePending) &&
-                                    'opacity-50 cursor-not-allowed'
-                                )}
-                              >
-                                {isAssociatePending
-                                  ? 'Request sent'
-                                  : isAssociated
-                                    ? 'Disassociate'
-                                    : 'Associate request'}
-                              </button>
-
-                              <div className="h-px bg-border" />
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                disabled={actionLoading}
-                                onClick={handleBlockToggle}
-                                className={clsx(
-                                  'w-full text-left px-4 py-3 text-sm transition',
-                                  isBlocked
-                                    ? 'hover:bg-muted'
-                                    : 'text-destructive hover:bg-destructive/10',
-                                  actionLoading && 'opacity-50 cursor-not-allowed'
-                                )}
-                              >
-                                {isBlocked ? 'Unblock' : 'Block'}
-                              </button>
-
-                              <div className="h-px bg-border" />
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setReportOpen(true);
-                                  setMenuOpen(false);
-                                }}
-                                className="w-full text-left px-4 py-3 text-sm hover:bg-muted transition"
-                              >
-                                Report user
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </>
                     )}
                   </div>
                 </div>
@@ -700,7 +597,7 @@ export default function ProfilePage() {
                 onClick={() => openFollowModal('following')}
                 className="hover:underline"
               >
-                <span className="font-semibold text-foreground">
+                <span className="font-semibold text-[#3C6F4D]">
                   {(profile as any).followingCount ?? 0}
                 </span>
                 <span className="text-muted-foreground ml-1">Following</span>
@@ -721,6 +618,110 @@ export default function ProfilePage() {
                 </span>
                 <span className="text-muted-foreground ml-1">Associates</span>
               </div>
+            </div>
+
+            <div className="mt-4 flex w-full items-center gap-2">
+              {isOwnProfile ? (
+                <Link href="/settings" className="w-full sm:w-auto">
+                  <Button variant="secondary" size="sm" className="w-full sm:w-auto">
+                    <Settings className="w-4 h-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </Link>
+              ) : (
+                <>
+                  <Button
+                    variant={isFollowing ? 'secondary' : 'primary'}
+                    size="sm"
+                    onClick={handleFollowToggle}
+                    disabled={actionLoading || isBlocked}
+                    className="flex-1 sm:flex-none"
+                  >
+                    {isFollowing ? 'Unfollow' : 'Follow'}
+                  </Button>
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleMessage}
+                    aria-label="Send memo"
+                    className="px-2"
+                  >
+                    <img src="/nav/admin_a.png" alt="" className="w-4 h-4 dark:hidden" />
+                    <img src="/nav/admin_a_drk.png" alt="" className="hidden w-4 h-4 dark:block" />
+                  </Button>
+
+                  <div className="relative" ref={menuRef}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setMenuOpen((v) => !v)}
+                      disabled={actionLoading}
+                      aria-expanded={menuOpen}
+                      aria-haspopup="menu"
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </Button>
+
+                    {menuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-50"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={actionLoading || isBlocked || isAssociatePending}
+                          onClick={handleAssociateToggle}
+                          className={clsx(
+                            'w-full text-left px-4 py-3 text-sm hover:bg-muted transition',
+                            (actionLoading || isBlocked || isAssociatePending) &&
+                              'opacity-50 cursor-not-allowed'
+                          )}
+                        >
+                          {isAssociatePending
+                            ? 'Request sent'
+                            : isAssociated
+                              ? 'Disassociate'
+                              : 'Associate request'}
+                        </button>
+
+                        <div className="h-px bg-border" />
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={actionLoading}
+                          onClick={handleBlockToggle}
+                          className={clsx(
+                            'w-full text-left px-4 py-3 text-sm transition',
+                            isBlocked
+                              ? 'hover:bg-muted'
+                              : 'text-destructive hover:bg-destructive/10',
+                            actionLoading && 'opacity-50 cursor-not-allowed'
+                          )}
+                        >
+                          {isBlocked ? 'Unblock' : 'Block'}
+                        </button>
+
+                        <div className="h-px bg-border" />
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setReportOpen(true);
+                            setMenuOpen(false);
+                          }}
+                          className="w-full text-left px-4 py-3 text-sm hover:bg-muted transition"
+                        >
+                          Report user
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </Card>
@@ -773,7 +774,7 @@ export default function ProfilePage() {
             className={clsx(
               'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all',
               activeTab === 'propositions'
-                ? 'bg-muted text-foreground'
+                ? 'bg-muted text-[#F2AF0D]'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

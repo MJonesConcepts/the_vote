@@ -15,7 +15,9 @@
     "db:setup-indexes": "tsx scripts/setup-sparse-indexes.ts",
     "db:cleanup": "tsx scripts/cleanup-duplicates.ts",
     "lint": "eslint src --ext .ts",
-    "test": "jest"
+    "test": "jest",
+    "test:zkid": "tsx scripts/check-zkid-validation.ts",
+    "test:zkid-flow": "tsx scripts/check-zkid-flow.ts"
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.19",
@@ -29,6 +31,7 @@
     "express-rate-limit": "^7.4.1",
     "express-validator": "^7.2.0",
     "firebase-admin": "^13.10.0",
+    "google-auth-library": "^10.6.2",
     "helmet": "^8.0.0",
     "ioredis": "^5.4.1",
     "jsonwebtoken": "^9.0.2",

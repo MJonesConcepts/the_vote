@@ -16,7 +16,7 @@ export const validate = (schema: ZodSchema) => {
         res.status(400).json({
           success: false,
           message: 'Validation error',
-          errors: error.errors.map((e) => ({
+          errors: error.issues.map((e) => ({
             field: e.path.join('.'),
             message: e.message,
           })),
@@ -105,8 +105,79 @@ export const verifyEmailSchema = z.object({
 });
 
 export const resendVerificationSchema = z.object({
+  body: z
+    .object({
+      email: z.string().email("Valid email is required").optional(),
+      emailOrUsername: z.string().min(1, "Email or username is required").optional(),
+    })
+    .refine((value) => Boolean(value.email || value.emailOrUsername), {
+      message: "Email or username is required",
+      path: ["emailOrUsername"],
+    }),
+});
+
+const zkidHex = z
+  .string()
+  .regex(/^0x[a-fA-F0-9]+$/, 'Expected a 0x-prefixed hex value')
+  .min(10)
+  .max(4096);
+
+export const zkidEnrollmentChallengeSchema = z.object({
   body: z.object({
-    email: z.string().email("Valid email is required"),
+    deviceAttestation: z.string().min(10).max(10000),
+    platform: z.enum(['android', 'ios']),
+  }),
+});
+
+export const zkidEnrollmentSubmitSchema = z.object({
+  body: z.object({
+    nullifier: zkidHex,
+    commitment: zkidHex,
+    proof: z.unknown(),
+    publicSignals: z.array(z.string()).min(1),
+    nationality: z.string().length(2),
+    region: z.string().min(1).max(120),
+    helperData: zkidHex,
+    challengeId: z.string().min(1).max(120),
+  }),
+});
+
+export const zkidSessionChallengeSchema = z.object({
+  body: z.object({
+    nullifier: zkidHex,
+  }),
+});
+
+export const zkidSessionVerifySchema = z.object({
+  body: z.object({
+    nullifier: zkidHex,
+    proof: z.unknown(),
+    publicSignals: z.array(z.string()).min(1),
+    challengeId: z.string().min(1).max(120),
+    timestamp: z.number().int().positive(),
+  }),
+});
+
+export const zkidActivitySchema = z.object({
+  body: z.object({
+    lastActivityAt: z.number().int().positive(),
+  }),
+});
+
+export const zkidDeviceCheckSchema = z.object({
+  body: z.object({
+    checkedAt: z.string().datetime().optional(),
+    platform: z.enum(['android', 'ios']).optional(),
+    supported: z.boolean(),
+    isPhysicalDevice: z.boolean().optional(),
+    hasCamera: z.boolean().optional(),
+    hasBiometricHardware: z.boolean().optional(),
+    hasBiometricEnrollment: z.boolean().optional(),
+    attestationAvailable: z.boolean().optional(),
+    attestationNonce: z.string().min(16).max(500).optional(),
+    attestationToken: z.string().min(100).max(20000).optional(),
+    reason: z.string().max(500).optional(),
+    source: z.string().max(80).optional(),
   }),
 });
 

@@ -10,6 +10,7 @@ blockchain-node/data/
 dist/
 iswi-node/dist/
 iswi-desktop/dist/
+frontend/src-tauri/target/
 
 # Electron build artifacts
 *.blockmap
@@ -20,6 +21,7 @@ builder-effective-config.yaml
 # Next.js build caches
 frontend/.next/
 frontend/out/
+frontend/public/downloads/*.apk
 chain-explorer/.next/
 
 # Android build artifacts
@@ -27,16 +29,31 @@ iswi-android/android/build/
 iswi-android/android/.gradle/
 iswi-android/android/capacitor-cordova-android-plugins/build/
 iswi-android/android/app/build/
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/capacitor-cordova-android-plugins/build/
 
 # Android sensitive credentials — never commit these
 iswi-android/android/app/google-services.json
 iswi-android/android/app/service_account.json
+frontend/android/app/google-services.json
+frontend/android/app/service_account.json
+
+# iOS local build/dependency output
+frontend/ios/App/Pods/
+frontend/ios/App/DerivedData/
+frontend/ios/App/build/
 
 # MemPalace per-project files
 mempalace.yaml
 entities.json
 
 # Local session/dev files
+local-dumps/
+android-release/
+dev-certs/
+apps_*-full.txt
 knowledge_graph.sqlite3
 knowledge_graph.sqlite3-shm
 knowledge_graph.sqlite3-wal

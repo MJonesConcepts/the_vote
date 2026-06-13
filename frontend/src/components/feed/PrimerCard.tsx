@@ -16,11 +16,12 @@ import {
 
 import { Avatar, Card } from '@/components/ui';
 import ImageGroup from '@/components/media/ImageGroup';
+import EmbedFrame from '@/components/media/EmbedFrame';
 import { primers, type Primer, API_URL } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { useRouter } from 'next/navigation';
 import ShareDialog from '@/components/share/ShareDialog';
-import RichTextRenderer from '@/components/richtext/RichTextRenderer';
+import ExpandableText from '@/components/text/ExpandableText';
 import PostActionsMenu from '@/components/feed/PostActionsMenu';
 
 interface PrimerCardProps {
@@ -354,7 +355,7 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
         if (!videoId) return null;
         return {
           provider: 'youtube',
-          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1`,
+          src: `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&playsinline=1`,
         };
       }
 
@@ -410,8 +411,8 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
         const entry = entries[0];
         if (!entry) return;
         setIsInView(entry.isIntersecting);
-        if (!entry.isIntersecting) {
-          if (mediaRef.current) mediaRef.current.muted = true;
+        if (!entry.isIntersecting && mediaRef.current instanceof HTMLVideoElement) {
+          mediaRef.current.pause();
         }
       },
       { root, threshold: 0.2 }
@@ -445,17 +446,20 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
   if (isRemoved) return null;
 
   return (
-    <Card className="animate-fade-in relative overflow-hidden p-4">
+    <Card className="animate-fade-in relative p-4">
       {toast && (
         <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-foreground text-background rounded-lg shadow-lg text-sm animate-fade-in">
           {toast}
         </div>
       )}
 
-      <div className="absolute top-0 left-0 right-0 h-1 bg-muted">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-[#DBFFE7]">
         <div
-          className="h-full bg-gradient-to-r from-accent to-primary transition-all duration-500"
-          style={{ width: `${progress}%` }}
+          className="h-full transition-all duration-500"
+          style={{
+            width: `${progress}%`,
+            background: 'linear-gradient(90deg, #DBFFE7 0%, #309113 100%)',
+          }}
         />
       </div>
 
@@ -493,7 +497,7 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
         )}
 
         <div className="flex items-center gap-2">
-          <span className="badge badge-primary flex items-center gap-1">
+          <span className="badge badge-primer flex items-center gap-1">
             <Lightbulb className="w-3 h-3" />
             Primer
           </span>
@@ -531,36 +535,23 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
         <h3 className="text-lg font-semibold text-foreground mb-2 hover:text-primary transition-colors">
           {localPrimer.title}
         </h3>
-          <RichTextRenderer
-            content={displayContent}
-            className="text-muted-foreground whitespace-pre-wrap mb-4 line-clamp-3 richtext-body feed-richtext"
-            liftColorsInDark
-          />
+          <p className="text-muted-foreground mb-4">
+            <ExpandableText text={displayContent} />
+          </p>
       </Link>
 
         {mediaSrc && (
-          <div ref={mediaContainerRef} className="mb-4 rounded-xl overflow-hidden">
+          <div ref={mediaContainerRef} className={clsx('mb-4 rounded-xl', !embed && 'overflow-hidden')}>
             {hasImageGroup ? (
               <ImageGroup images={imageItems} />
             ) : embed ? (
-              <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
-                <iframe
-                  src={embedSrc ?? ''}
-                  className="w-full h-[350px]"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  title="Embedded media"
-                />
-              </div>
+              <EmbedFrame src={embedSrc ?? ''} title="Embedded media" />
             ) : isVideo ? (
               <div className="w-full max-h-[350px] bg-[#040b08] flex items-center justify-center">
                 <video
                   src={mediaSrc}
                   controls
-                  muted
-                  autoPlay
                   playsInline
-                  loop
                   ref={mediaRef as React.RefObject<HTMLVideoElement>}
                   className="w-full max-h-[350px] object-contain"
                 />
@@ -582,7 +573,7 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
               Open link
             </a>
           ) : (
-              <div className="w-full max-h-96 bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
+              <div className="w-full aspect-square bg-[#040b08] rounded-xl overflow-hidden flex items-center justify-center">
                 <img
                   src={mediaSrc}
                   alt="Primer media"
@@ -620,7 +611,7 @@ export function PrimerCard({ primer, onUpdate, onRemove }: PrimerCardProps) {
 
         <div className="vote-bar">
           <div
-            className="vote-bar-fill bg-gradient-to-r from-accent to-primary"
+            className="vote-bar-fill"
             style={{ width: `${progress}%` }}
           />
         </div>

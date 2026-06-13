@@ -16,37 +16,37 @@ const featuredPropositions = [
     id: 'Prop: #AP-00101D',
     title: 'Which is the best Hair Do?',
     votes: 1200,
-    image: '/thumbnails/prop_thumb_1.png',
+    image: '/thumbnails/thumb_1.png',
   },
   {
     id: 'Prop: #AP-00017D',
     title: 'Should Trump be Arrested?',
     votes: 890,
-    image: '/thumbnails/prop_thumb_2.png',
+    image: '/thumbnails/thumb_2.png',
   },
   {
     id: 'Prop: #AP-00026D',
     title: 'What is the all time best Vacation spot?',
     votes: 756,
-    image: '/thumbnails/prop_thumb_3.png',
+    image: '/thumbnails/thumb_3.png',
   },
   {
     id: 'Prop: #AP-00109D',
     title: 'Remote vs Office. Which is more efficient',
     votes: 542,
-    image: '/thumbnails/prop_thumb_4.png',
+    image: '/thumbnails/thumb_4.png',
   },
   {
     id: 'Prop: #AP-00010D',
     title: 'Will AI be a benefit to humanity despite bad users',
     votes: 923,
-    image: '/thumbnails/prop_thumb_5.png',
+    image: '/thumbnails/thumb_5.png',
   },
   {
     id: 'Prop: #AP-00074D',
     title: 'Is climate change a real concern?',
     votes: 1105,
-    image: '/thumbnails/prop_thumb_6.png',
+    image: '/thumbnails/thumb_6.png',
   },
 ];
 
@@ -108,12 +108,15 @@ const handleItemRemove = (itemId: string) => {
 };
 
 const carouselThumbs = [
-  '/thumbnails/prop_thumb_1.png',
-  '/thumbnails/prop_thumb_2.png',
-  '/thumbnails/prop_thumb_3.png',
-  '/thumbnails/prop_thumb_4.png',
-  '/thumbnails/prop_thumb_5.png',
-  '/thumbnails/prop_thumb_6.png',
+  '/thumbnails/thumb_1.png',
+  '/thumbnails/thumb_2.png',
+  '/thumbnails/thumb_3.png',
+  '/thumbnails/thumb_4.png',
+  '/thumbnails/thumb_5.png',
+  '/thumbnails/thumb_6.png',
+  '/thumbnails/thumb_7.png',
+  '/thumbnails/thumb_8.png',
+  '/thumbnails/thumb_9.png',
 ];
 
 type CarouselItem = {
@@ -153,7 +156,6 @@ type CarouselItem = {
   const [carouselPosition, setCarouselPosition] = useState(0);
   const [carouselItems, setCarouselItems] = useState<CarouselItem[]>([]);
   const [isCarouselLoading, setIsCarouselLoading] = useState(false);
-  const [hideMobileTopStack, setHideMobileTopStack] = useState(false);
 
   // cursor-based infinite feed
   const cursorRef = useRef<string | undefined>(undefined);
@@ -262,15 +264,6 @@ type CarouselItem = {
     void loadMore(true);
   }, [loadMore]);
 
-  useEffect(() => {
-    const onMobileScroll = (event: Event) => {
-      const customEvent = event as CustomEvent<{ hideHeader?: boolean }>;
-      setHideMobileTopStack(Boolean(customEvent.detail?.hideHeader));
-    };
-    window.addEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
-    return () => window.removeEventListener('feed-mobile-scroll', onMobileScroll as EventListener);
-  }, []);
-
   // observer
   useEffect(() => {
     if (!rootEl || !targetEl) return;
@@ -317,19 +310,13 @@ type CarouselItem = {
   
 
   return (
-    <div className="flex flex-col h-full min-h-0">
-      <div
-        className={`overflow-hidden transition-all duration-300 ease-out ${
-          hideMobileTopStack
-            ? 'max-h-0 opacity-0 -translate-y-2 pointer-events-none md:max-h-[520px] md:opacity-100 md:translate-y-0 md:pointer-events-auto'
-            : 'max-h-[520px] opacity-100 translate-y-0'
-        }`}
-      >
+    <div ref={setRootEl} className="h-full min-h-0 overflow-y-auto scrollbar-hide pr-2 space-y-3">
+      <div>
       {/* Header - Mobile */}
       <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center h-full gap-2">
           <div className="min-w-0">
-            <span className="font-medium text-xs text-primary">Location:</span>
+            <span className="font-medium text-xs text-[#30AD08]">Location:</span>
             <p className="font-medium text-foreground text-xs truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
@@ -346,35 +333,35 @@ type CarouselItem = {
       </div>
 
       {/* Header - Desktop */}
-      <div className="hidden md:flex items-center justify-between bg-card h-14 border border-border rounded-lg mb-3 px-2 flex-shrink-0">
-        <div className="flex items-center justify-between gap-25">
-          <div className="text-center md:text-left">
-            <span className="font-medium text-sm text-primary">Location:</span>
-            <p className="font-medium text-foreground text-sm">
+      <div className="hidden md:flex items-center justify-between gap-5 bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
+          <div className="min-w-0 text-center md:text-left">
+            <span className="font-medium text-sm text-[#30AD08]">Location:</span>
+            <p className="font-medium text-foreground text-sm truncate">
               {user?.location || 'Unknown location'} ({time})
             </p>
           </div>
-          <div className="flex flex-row items-center justify-between gap-5 ">
+          <div className="flex shrink-0 flex-row items-center justify-between gap-3">
             <div>
               <img src='/nav/trend_a.png' alt="" className="w-9 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display font-bold text-primary">Explore</h1>
+              <h1 className="text-2xl font-display font-bold text-[#3C6F4D]">Explore</h1>
             </div>
           </div>
           
-          <Link href="/notifications" className="relative hidden md:flex p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+          <Link href="/notifications" className="relative hidden md:flex shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
             <img src="/nav/notifications_i.png" alt="Notifications" className="w-5 h-5 dark:hidden" />
             <img src="/nav/notifications_iw.png" alt="Notifications" className="w-5 h-5 hidden dark:block" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] leading-4 font-semibold text-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] leading-4 font-semibold text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </Link>
-          <ThemeToggleInline className="text-center md:text-left hidden md:block" />
+          <ThemeToggleInline className="shrink-0 text-center md:text-left hidden md:block" />
         </div>
-        <button onClick={handleRefresh} disabled={isLoading} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+        <button onClick={handleRefresh} disabled={isLoading} className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
           <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
         </button>
       </div>
@@ -412,7 +399,7 @@ type CarouselItem = {
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/50 transition-colors" />
                   <div className="absolute inset-0 flex flex-col justify-between p-3">
                     <div className="space-y-1">
-                      <h3 className="font-bold text-xl text-primary drop-shadow-lg">
+                      <h3 className="font-bold text-xl text-[#F2AF0D] drop-shadow-lg">
                         {`Prop: ${proposition.code}`}
                       </h3>
                       <h4 className="font-bold text-sm line-clamp-2 text-white drop-shadow-lg">
@@ -449,7 +436,10 @@ type CarouselItem = {
 
       {/* Post Composer */}
       <div className="flex items-start gap-2 mb-3 flex-shrink-0">
-        <div className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-xl">
+        <div
+          className="w-11 h-11 border border-border rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center text-white font-bold text-xl"
+          style={{ background: 'linear-gradient(135deg, #DBFFE7 0%, #309113 100%)' }}
+        >
           {user?.displayName?.charAt(0) || 'G'}
         </div>
         <div className="flex flex-1 flex-col gap-2">
@@ -462,24 +452,21 @@ type CarouselItem = {
               className="h-11 w-full border border-border rounded-l-lg bg-card placeholder-muted-foreground text-foreground text-sm px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
             />
             <button type="submit" disabled={!postDraft.trim() || isPosting}
-              className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors">
+              className="h-11 flex items-center justify-center w-20 border border-l-0 border-border rounded-r-lg bg-[#92DA92] text-[#12351E] text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed hover:bg-[#82C982] transition-colors">
               {isPosting ? 'Posting...' : 'Post'}
             </button>
           </form>
           {postError && <div className="text-xs text-destructive">{postError}</div>}
         </div>
         <Link href={isAuthenticated ? '/create' : '/auth/login'} className="flex-shrink-0">
-          <button className={['h-11 px-3 flex items-center gap-1.5 rounded-xl font-medium text-sm transition-all', isAuthenticated ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : 'bg-muted hover:bg-muted/80 text-muted-foreground'].join(' ')}>
+          <button className={['h-11 px-3 flex items-center gap-1.5 rounded-xl font-medium text-sm transition-all', isAuthenticated ? 'bg-[#2DCF2E] hover:bg-[#26BA28] text-white' : 'bg-muted hover:bg-muted/80 text-muted-foreground'].join(' ')}>
             <PlusCircle className="w-4 h-4" /><span className="hidden sm:inline">Create</span>
           </button>
         </Link>
       </div>
 
       {/* Feed with Infinite Scroll */}
-      <div
-        ref={setRootEl}
-        className="flex-1 min-h-0 overflow-y-auto scrollbar-hide pr-2"
-      >
+      <div>
         <div className="space-y-3">
           {isInitialLoad ? (
             <div className="space-y-4">

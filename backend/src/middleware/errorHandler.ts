@@ -43,9 +43,14 @@ export const errorHandler = (
     message = 'Token expired';
   }
 
-  // Log error in development
-  if (config.nodeEnv === 'development') {
-    console.error('Error:', err);
+  if (config.nodeEnv === 'development' || statusCode >= 500) {
+    console.error('Error:', {
+      message: err.message,
+      name: err.name,
+      path: req.originalUrl,
+      method: req.method,
+      stack: err.stack,
+    });
   }
 
   res.status(statusCode).json({
