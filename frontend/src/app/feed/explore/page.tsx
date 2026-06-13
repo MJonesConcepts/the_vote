@@ -150,7 +150,6 @@ const CAROUSEL_GAP = 16;
       setIsPosting(false);
     }
   };
-  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
  const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
   const [time, setTime] = useState('');
   const [items, setItems] = useState<FeedItemType[]>([]);
@@ -271,7 +270,7 @@ const CAROUSEL_GAP = 16;
 
   // observer
   useEffect(() => {
-    if (!rootEl || !targetEl) return;
+    if (!targetEl) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -282,7 +281,7 @@ const CAROUSEL_GAP = 16;
         void loadMore(false);
       },
       {
-        root: rootEl,
+        root: null,
         threshold: 0.1,
         rootMargin: '200px',
       }
@@ -290,7 +289,7 @@ const CAROUSEL_GAP = 16;
 
     observer.observe(targetEl);
     return () => observer.disconnect();
-  }, [rootEl, targetEl, loadMore]);
+  }, [targetEl, loadMore]);
 
   useEffect(() => {
     const viewport = carouselViewportRef.current;
@@ -339,7 +338,7 @@ const CAROUSEL_GAP = 16;
   
 
   return (
-    <div ref={setRootEl} className="h-full min-h-0 overflow-y-auto scrollbar-hide pr-2 space-y-3">
+    <div className="pr-2 space-y-3">
       <div>
       {/* Header - Mobile */}
       <div className="md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">

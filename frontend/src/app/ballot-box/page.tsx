@@ -287,7 +287,7 @@ export default function BallotBoxPage() {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 relative">
+    <div className="relative space-y-4">
       {/* Toast notification */}
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-foreground text-background rounded-lg shadow-lg text-sm animate-fade-in">
@@ -537,7 +537,7 @@ export default function BallotBoxPage() {
       </div>
 
       {/* Propositions Feed */}
-      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-4 pr-2">
+      <div className="space-y-4 pr-2">
         {isInitialLoad ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (

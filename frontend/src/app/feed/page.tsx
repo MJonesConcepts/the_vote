@@ -57,7 +57,6 @@ export default function FeedPage() {
   const [postError, setPostError] = useState('');
   const [isPosting, setIsPosting] = useState(false);
   const [pastedMedia, setPastedMedia] = useState<PastedMedia | null>(null);
-  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [targetEl, setTargetEl] = useState<HTMLDivElement | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   
@@ -299,14 +298,14 @@ export default function FeedPage() {
       },
       { 
         threshold: 0.1,
-        root: rootEl,
+        root: null,
         rootMargin: '200px'
       }
     );
 
     observer.observe(targetEl);
     return () => observer.disconnect();
-  }, [loadFeed, rootEl, targetEl]);
+  }, [loadFeed, targetEl]);
 
   useEffect(() => {
     const updateViewport = () => setIsMobileViewport(window.innerWidth < 1024);
@@ -399,7 +398,7 @@ export default function FeedPage() {
   };
 
   return (
-    <div ref={setRootEl} className="h-full min-h-0 overflow-y-auto scrollbar-hide space-y-3">
+    <div className="space-y-3">
       <div>
         {/* Header Strip - Mobile */}
         <div className="max-w-3xl w-full mx-auto md:hidden bg-card h-14 border border-border rounded-lg mb-3 px-3 flex-shrink-0">
