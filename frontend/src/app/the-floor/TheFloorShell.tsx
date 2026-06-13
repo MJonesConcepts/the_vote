@@ -82,31 +82,43 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
     <div className="fixed inset-0 flex flex-col bg-[#0c1412] text-slate-100">
       {/* ── Header ── */}
       <header className="border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur shrink-0">
-        <div className="h-14 flex items-center justify-between px-4 gap-0 lg:gap-3">
+        <div className="grid h-14 grid-cols-5 items-center px-4 lg:hidden">
+          <button
+            className="justify-self-center p-2 rounded-lg hover:bg-emerald-900/40"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-label="Toggle navigation"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <Link href="/feed" aria-label="Back to home feed" className="justify-self-center h-10 w-10 flex items-center justify-center">
+            <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
+          </Link>
+          <Link href="/the-floor" aria-label="The Floor" className="justify-self-center h-12 w-12 flex items-center justify-center">
+            <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
+          </Link>
+          <button className="justify-self-center h-12 w-12 rounded-full hover:bg-emerald-900/50 flex items-center justify-center" aria-label="Notifications">
+            <Bell className="w-5 h-5" />
+          </button>
+          <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" className="h-12 w-12 justify-self-center" />
+        </div>
+        <div className="hidden h-14 items-center justify-between px-4 gap-3 lg:flex">
           {/* Left: hamburger / collapse + logo */}
-          <div className="flex flex-1 items-center justify-between min-w-0 lg:flex-none lg:justify-start lg:gap-3">
+          <div className="flex items-center min-w-0 gap-3">
             <button
-              className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden"
-              onClick={() => setMobileNavOpen((v) => !v)}
-              aria-label="Toggle navigation"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <button
-              className="hidden lg:inline-flex p-2 rounded-lg hover:bg-emerald-900/40"
+              className="inline-flex p-2 rounded-lg hover:bg-emerald-900/40"
               onClick={() => setIsNavCollapsed((v) => !v)}
               aria-label={isNavCollapsed ? 'Expand navigation' : 'Collapse navigation'}
             >
               {isNavCollapsed ? <Menu className="w-5 h-5" /> : <X className="w-5 h-5" />}
             </button>
-            <div className="flex flex-1 items-center justify-evenly min-w-0 lg:flex-none lg:justify-start">
-              <Link href="/feed" aria-label="Back to home feed" className="mx-0 h-10 w-10 flex items-center justify-center shrink-0 lg:mx-[15px]">
+            <div className="flex items-center min-w-0">
+              <Link href="/feed" aria-label="Back to home feed" className="mx-[15px] h-10 w-10 flex items-center justify-center shrink-0">
                 <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
               </Link>
               <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
                 <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
               </Link>
-              <Link href="/the-floor" className="hidden h-12 items-center text-2xl font-display font-bold leading-none text-[#3C6F4D] truncate lg:flex">
+              <Link href="/the-floor" className="h-12 flex items-center text-2xl font-display font-bold leading-none text-[#3C6F4D] truncate">
                 The Floor
               </Link>
             </div>
@@ -131,7 +143,7 @@ export default function TheFloorShell({ children }: { children: React.ReactNode 
           </div>
 
           {/* Right: create, bell, avatar */}
-          <div className="flex flex-1 items-center justify-end gap-2 shrink-0 lg:flex-none">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             {isPlaylistsPage ? (
               <Link href="/the-floor/playlists/create" className="hidden sm:flex">
                 <Button size="sm" className="h-9 gap-1.5 bg-[#30AD08] px-3 text-white hover:bg-[#278F07]">

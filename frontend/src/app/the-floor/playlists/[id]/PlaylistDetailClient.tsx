@@ -184,24 +184,41 @@ export default function PlaylistDetailClient() {
 
   return (
     <div className="fixed inset-0 bg-[#0c1412] text-emerald-50 flex flex-col">
-      <header className="h-14 border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur flex items-center justify-between px-4 gap-0 lg:gap-4">
-        <button className="p-2 rounded-lg hover:bg-emerald-900/40 lg:hidden" aria-label="Toggle navigation">
-          <Menu className="w-5 h-5" />
-        </button>
-        <div className="flex flex-1 items-center justify-evenly lg:flex-none lg:justify-start">
-          <X className="w-5 h-5 hidden lg:block text-emerald-200/60" />
-          <Link href="/feed" aria-label="Back to home feed" className="mx-0 h-10 w-10 flex items-center justify-center shrink-0 lg:mx-[15px]">
+      <header className="border-b border-emerald-900/60 bg-[#111c19]/90 backdrop-blur">
+        <div className="grid h-14 grid-cols-5 items-center px-4 lg:hidden">
+          <button className="justify-self-center p-2 rounded-lg hover:bg-emerald-900/40" aria-label="Toggle navigation">
+            <Menu className="w-5 h-5" />
+          </button>
+          <Link href="/feed" aria-label="Back to home feed" className="justify-self-center h-10 w-10 flex items-center justify-center">
             <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
           </Link>
-          <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
+          <Link href="/the-floor" aria-label="The Floor" className="justify-self-center h-12 w-12 flex items-center justify-center">
             <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
           </Link>
-          <Link href="/the-floor" className="hidden text-sm sm:text-base font-display font-bold text-[#3C6F4D] lg:block">
-            The Floor
-          </Link>
+          <button className="justify-self-center p-2 rounded-full hover:bg-emerald-900/50" aria-label="Notifications">
+            <Bell className="w-5 h-5" />
+          </button>
+          {headerAvatar ? (
+            <Avatar src={headerAvatar} name={user?.displayName || 'User'} size="sm" className="h-12 w-12 justify-self-center" />
+          ) : (
+            <div className="h-12 w-12 justify-self-center rounded-full bg-emerald-900/50 border border-emerald-800/60" />
+          )}
         </div>
+        <div className="hidden h-14 items-center justify-between px-4 gap-4 lg:flex">
+          <X className="w-5 h-5 text-emerald-200/60" />
+          <div className="flex items-center">
+            <Link href="/feed" aria-label="Back to home feed" className="mx-[15px] h-10 w-10 flex items-center justify-center shrink-0">
+              <img src="/share/iswi-linc_icon_drk.png" className="h-10 w-10 object-contain" alt="Iswi-Linc" />
+            </Link>
+            <Link href="/the-floor" aria-label="The Floor" className="h-12 w-12 flex items-center justify-center shrink-0">
+              <img src="/nav/video_a_drk.png" className="h-12 w-12 object-contain" alt="" />
+            </Link>
+            <Link href="/the-floor" className="text-sm sm:text-base font-display font-bold text-[#3C6F4D]">
+              The Floor
+            </Link>
+          </div>
 
-        <div className="flex-1 flex items-center justify-center">
+          <div className="flex-1 flex items-center justify-center">
           <div className="max-w-xl w-full flex items-center gap-2">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-200/70" />
@@ -214,9 +231,9 @@ export default function PlaylistDetailClient() {
               <Mic className="w-5 h-5 text-emerald-100/80" />
             </button>
           </div>
-        </div>
+          </div>
 
-        <div className="flex flex-1 items-center justify-end gap-3 lg:flex-none">
+          <div className="flex items-center justify-end gap-3">
           <Link href="/the-floor/upload" className="hidden sm:flex">
             <Button size="sm" className="gap-2 bg-emerald-500 text-emerald-950 hover:bg-emerald-400">
               <Plus className="w-4 h-4" />
@@ -231,6 +248,7 @@ export default function PlaylistDetailClient() {
           ) : (
             <div className="w-8 h-8 rounded-full bg-emerald-900/50 border border-emerald-800/60" />
           )}
+          </div>
         </div>
       </header>
 
