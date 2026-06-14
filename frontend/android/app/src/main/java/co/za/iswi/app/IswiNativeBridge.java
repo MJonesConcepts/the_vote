@@ -15,23 +15,27 @@ import com.google.firebase.messaging.FirebaseMessaging;
 
 public class IswiNativeBridge {
     private static final int NOTIFICATION_PERMISSION_REQUEST = 4101;
+    private static final String PREFS_NAME = "iswi_native";
+    private static final String KEY_FCM_TOKEN = "fcmToken";
+    private static final String KEY_AUTH_TOKEN = "authToken";
+    private static final String KEY_API_URL = "apiUrl";
     private final Activity activity;
     private final SharedPreferences prefs;
 
     public IswiNativeBridge(Activity activity) {
         this.activity = activity;
-        this.prefs = activity.getSharedPreferences(IswiCallManager.PREFS_NAME, Context.MODE_PRIVATE);
+        this.prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     @JavascriptInterface
     public String getFcmToken() {
-        return prefs.getString(IswiCallManager.KEY_FCM_TOKEN, "");
+        return prefs.getString(KEY_FCM_TOKEN, "");
     }
 
     @JavascriptInterface
     public String requestFcmToken() {
         FirebaseMessaging.getInstance().getToken()
-            .addOnSuccessListener(token -> IswiCallManager.saveFcmToken(activity, token))
+            .addOnSuccessListener(token -> saveFcmToken(activity, token))
             .addOnFailureListener(error -> {
                 // The web side will retry after the next app/session load.
             });
@@ -39,32 +43,18 @@ public class IswiNativeBridge {
     }
 
     @JavascriptInterface
-    public String getPendingCall() {
-        String pending = prefs.getString(IswiCallManager.KEY_PENDING_CALL, "");
-        if (!pending.isEmpty()) {
-            prefs.edit().remove(IswiCallManager.KEY_PENDING_CALL).apply();
-        }
-        return pending;
-    }
-
-    @JavascriptInterface
     public void setAuthToken(String token) {
-        prefs.edit().putString(IswiCallManager.KEY_AUTH_TOKEN, token == null ? "" : token).apply();
+        prefs.edit().putString(KEY_AUTH_TOKEN, token == null ? "" : token).apply();
     }
 
     @JavascriptInterface
     public void setApiUrl(String apiUrl) {
-        prefs.edit().putString(IswiCallManager.KEY_API_URL, apiUrl == null ? "" : apiUrl).apply();
+        prefs.edit().putString(KEY_API_URL, apiUrl == null ? "" : apiUrl).apply();
     }
 
     @JavascriptInterface
     public void clearAuthToken() {
-        prefs.edit().remove(IswiCallManager.KEY_AUTH_TOKEN).apply();
-    }
-
-    @JavascriptInterface
-    public void endCall() {
-        IswiCallManager.cancelCallNotification(activity);
+        prefs.edit().remove(KEY_AUTH_TOKEN).apply();
     }
 
     @JavascriptInterface
@@ -80,5 +70,12 @@ public class IswiNativeBridge {
                 NOTIFICATION_PERMISSION_REQUEST
             )
         );
+    }
+
+    static void saveFcmToken(Context context, String token) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_FCM_TOKEN, token == null ? "" : token)
+            .apply();
     }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth";
 import { API_URL, getToken as getAuthToken } from "@/lib/api";
 
@@ -11,7 +10,6 @@ import { API_URL, getToken as getAuthToken } from "@/lib/api";
 // No-op in any other environment.
 export default function AndroidBridge() {
   const { isAuthenticated } = useAuthStore();
-  const router = useRouter();
   const registered = useRef(false);
 
   useEffect(() => {
@@ -71,41 +69,6 @@ export default function AndroidBridge() {
       if (timer) clearTimeout(timer);
     };
   }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    if (typeof window === "undefined") return;
-    const native = (window as any).__iswiNative;
-    if (!native?.getPendingCall) return;
-
-    const consumePendingCall = () => {
-      let raw = "";
-      try {
-        raw = native.getPendingCall?.() || "";
-      } catch {
-        return;
-      }
-      if (!raw) return;
-
-      try {
-        const parsed = JSON.parse(raw);
-        const fromUserId = String(parsed?.fromUserId || parsed?.callerId || "").trim();
-        if (!fromUserId) return;
-        sessionStorage.setItem("iswi_pending_call", raw);
-        router.push(`/memos?user=${encodeURIComponent(fromUserId)}&call=1`);
-      } catch {
-        // ignore malformed native payloads
-      }
-    };
-
-    consumePendingCall();
-    const interval = window.setInterval(consumePendingCall, 1000);
-    window.addEventListener("iswi:incoming-call-native", consumePendingCall);
-    return () => {
-      window.clearInterval(interval);
-      window.removeEventListener("iswi:incoming-call-native", consumePendingCall);
-    };
-  }, [isAuthenticated, router]);
 
   return null;
 }

@@ -643,15 +643,8 @@ export default function MemosPage() {
     if (!isAuthenticated) return;
     if (typeof window === 'undefined') return;
     try {
-      // Prefer the native JavascriptInterface — survives client-side navigation.
-      // Fall back to sessionStorage for the web-only accept path.
-      let raw: string | null = null;
-      const native = typeof window !== 'undefined' && (window as any).__iswiNative;
-      if (native?.getPendingCall) {
-        const nativeVal: string = native.getPendingCall();
-        if (nativeVal) raw = nativeVal;
-      }
-      if (!raw) raw = sessionStorage.getItem('iswi_pending_call');
+      // AppLayout stores web-accepted calls here so Memos can open the call UI.
+      const raw = sessionStorage.getItem('iswi_pending_call');
       if (!raw) return;
       const parsed = JSON.parse(raw || '{}');
       const conversationId = String(parsed?.conversationId || '').trim();
@@ -660,8 +653,7 @@ export default function MemosPage() {
       const createdAt = String(parsed?.createdAt || new Date().toISOString());
       if (!conversationId || !fromUserId) return;
       if (parsed?.accepted === false) return;
-      // Native Answer was tapped — call already accepted. Set pendingIncomingCallRef
-      // so the auto-open useEffect connects the call.
+      // The call was already accepted from outside Memos; connect it here.
       pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
       setSuppressIncomingCallCard(true);
     } catch {
@@ -736,8 +728,8 @@ export default function MemosPage() {
     }
     setIncomingCall(null);
 
-    // Emit call:accept so the caller stops ringing. When accepting from the
-    // Android notification the global listener never ran, so we must send it here.
+    // Emit call:accept so the caller stops ringing if Memos is opening from
+    // a stored accepted-call handoff.
     // Retry up to 5 times — socket may not be ready yet on fresh app load.
     (async () => {
       const cid = pending.conversationId;
@@ -903,14 +895,6 @@ export default function MemosPage() {
     window.addEventListener('iswi:memos-menu-open', openMemoMenu);
     return () => window.removeEventListener('iswi:memos-menu-open', openMemoMenu);
   }, []);
-
-  useEffect(() => {
-    const onNativeCallTakeover = () => {
-      if (callRoomRef.current) closeCall({ notifyPeer: false });
-    };
-    window.addEventListener('iswi:incoming-call-native', onNativeCallTakeover);
-    return () => window.removeEventListener('iswi:incoming-call-native', onNativeCallTakeover);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Socket connection
   useEffect(() => {
@@ -1094,7 +1078,6 @@ export default function MemosPage() {
       (data: { conversationId: string; fromUserId: string; mode: 'voice' | 'video'; createdAt: string }) => {
         if (!data?.conversationId || !data?.fromUserId) return;
         if (data.fromUserId === currentUser?.id) return;
-        if (typeof window !== 'undefined' && (window as any).__iswiNative) return;
         const pending = pendingIncomingCallRef.current;
         if (
           suppressIncomingCallCardRef.current &&
@@ -1792,7 +1775,6 @@ export default function MemosPage() {
   const handleAcceptIncomingCall = async () => {
     if (!incomingCall) return;
     stopRingPulse();
-    (window as any).__iswiNative?.endCall?.();
     const conversation =
       conversations.find((c) => c.id === incomingCall.conversationId) || null;
     if (!conversation) {
@@ -1810,7 +1792,6 @@ export default function MemosPage() {
   const handleRejectIncomingCall = async () => {
     if (!incomingCall) return;
     stopRingPulse();
-    (window as any).__iswiNative?.endCall?.();
     await emitSocketEvent('call:reject', {
       toUserId: incomingCall.fromUserId,
       conversationId: incomingCall.conversationId,
@@ -1998,7 +1979,6 @@ export default function MemosPage() {
     callRoomRef.current?.disconnect();
     callRoomRef.current = null;
     setCallRoomInstance(null);
-    (window as any).__iswiNative?.endCall?.();
     setIsCallOpen(false);
     setIsCallFullscreen(false);
     setCallSession(null);
