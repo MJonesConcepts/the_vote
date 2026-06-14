@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(IswiZkidPlugin.class);
         super.onCreate(savedInstanceState);
         installNativeBridge();
+        IswiTelecomManager.registerPhoneAccount(this);
         handleCallIntent(getIntent());
     }
 

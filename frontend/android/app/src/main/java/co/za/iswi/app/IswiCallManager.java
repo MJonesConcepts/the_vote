@@ -66,6 +66,9 @@ public final class IswiCallManager {
         if (isBlank(callerId) || isBlank(conversationId)) return;
         ensureCallChannel(context);
         savePendingCall(context, callerName, callerId, conversationId, mode, false);
+        if (IswiTelecomManager.reportIncomingCall(context, callerName, callerId, conversationId, mode)) {
+            return;
+        }
         wakeScreen(context);
         startIncomingAlert(context);
         showIncomingCallNotification(context, callerName, callerId, conversationId, mode);
@@ -73,6 +76,7 @@ public final class IswiCallManager {
 
     public static void handleCallEnd(Context context, String conversationId) {
         cancelCallNotification(context);
+        IswiConnectionService.endCall(conversationId);
         String pending = prefs(context).getString(KEY_PENDING_CALL, "");
         if (pending.contains(conversationId == null ? "" : conversationId)) {
             prefs(context).edit().remove(KEY_PENDING_CALL).apply();
@@ -91,12 +95,20 @@ public final class IswiCallManager {
     public static void markCallAccepted(Context context, String callerName, String callerId, String conversationId, String mode) {
         savePendingCall(context, callerName, callerId, conversationId, mode, true);
         cancelCallNotification(context);
+        IswiConnectionService.setCallActive(conversationId);
         relayCallDecision(context, "call-accept", callerId, conversationId);
     }
 
     public static void declineCall(Context context, Intent intent) {
         String callerId = value(intent, "callerId");
         String conversationId = value(intent, "conversationId");
+        prefs(context).edit().remove(KEY_PENDING_CALL).apply();
+        cancelCallNotification(context);
+        IswiConnectionService.rejectCall(conversationId);
+        relayCallDecision(context, "call-reject", callerId, conversationId);
+    }
+
+    public static void rejectCall(Context context, String callerName, String callerId, String conversationId, String mode) {
         prefs(context).edit().remove(KEY_PENDING_CALL).apply();
         cancelCallNotification(context);
         relayCallDecision(context, "call-reject", callerId, conversationId);
@@ -114,6 +126,15 @@ public final class IswiCallManager {
     public static void cancelCallNotification(Context context) {
         stopIncomingAlert();
         NotificationManagerCompat.from(context).cancel(CALL_NOTIFICATION_ID);
+    }
+
+    public static void showIncomingCallUi(Context context, String callerName, String callerId, String conversationId, String mode) {
+        if (isBlank(callerId) || isBlank(conversationId)) return;
+        ensureCallChannel(context);
+        savePendingCall(context, callerName, callerId, conversationId, mode, false);
+        wakeScreen(context);
+        startIncomingAlert(context);
+        showIncomingCallNotification(context, callerName, callerId, conversationId, mode);
     }
 
     public static void stopIncomingAlert() {
