@@ -100,7 +100,11 @@ export default function AndroidBridge() {
 
     consumePendingCall();
     const interval = window.setInterval(consumePendingCall, 1000);
-    return () => window.clearInterval(interval);
+    window.addEventListener("iswi:native-call-accepted", consumePendingCall);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("iswi:native-call-accepted", consumePendingCall);
+    };
   }, [isAuthenticated, router]);
 
   return null;

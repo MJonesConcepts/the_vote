@@ -122,6 +122,13 @@ public class IswiIncomingCallActivity extends Activity {
         intent.setAction(action);
         payload.putInto(intent);
         startService(intent);
+        if (IswiCallForegroundService.ACTION_ACCEPT.equals(action)) {
+            Intent openIntent = new Intent(this, MainActivity.class);
+            openIntent.setAction(IswiCallForegroundService.ACTION_ACCEPT);
+            openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            payload.withAccepted(true).putInto(openIntent);
+            startActivity(openIntent);
+        }
         finish();
     }
 

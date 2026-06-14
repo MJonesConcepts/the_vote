@@ -201,7 +201,7 @@ public class IswiCallForegroundService extends Service {
         Intent intent = new Intent(this, MainActivity.class);
         intent.setAction(ACTION_ACCEPT);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        payload.putInto(intent);
+        payload.withAccepted(true).putInto(intent);
         startActivity(intent);
     }
 
