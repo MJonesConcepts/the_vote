@@ -1094,6 +1094,7 @@ export default function MemosPage() {
       (data: { conversationId: string; fromUserId: string; mode: 'voice' | 'video'; createdAt: string }) => {
         if (!data?.conversationId || !data?.fromUserId) return;
         if (data.fromUserId === currentUser?.id) return;
+        if (typeof window !== 'undefined' && (window as any).__iswiNative) return;
         const pending = pendingIncomingCallRef.current;
         if (
           suppressIncomingCallCardRef.current &&

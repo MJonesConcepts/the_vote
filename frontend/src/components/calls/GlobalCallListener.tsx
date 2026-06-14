@@ -30,6 +30,9 @@ export default function GlobalCallListener() {
   const [ringBlocked, setRingBlocked] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== "undefined" && (window as any).__iswiNative) {
+      return;
+    }
     if (!isAuthenticated) {
       socketRef.current?.disconnect();
       socketRef.current = null;

@@ -11,6 +11,7 @@ import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
@@ -38,7 +39,7 @@ public final class IswiCallManager {
     public static final String ACTION_DECLINE_CALL = "co.iswi.app.action.DECLINE_CALL";
     public static final String ACTION_END_CALL = "co.iswi.app.action.END_CALL";
 
-    private static final String CHANNEL_CALLS = "iswi_calls_v2";
+    private static final String CHANNEL_CALLS = "iswi_calls_v3";
     private static final int CALL_NOTIFICATION_ID = 8401;
     private static final Object ALERT_LOCK = new Object();
     private static Ringtone activeRingtone = null;
@@ -63,12 +64,9 @@ public final class IswiCallManager {
 
     public static void handleCallInvite(Context context, String callerName, String callerId, String conversationId, String mode) {
         if (isBlank(callerId) || isBlank(conversationId)) return;
-        if (isAppInForeground()) {
-            cancelCallNotification(context);
-            return;
-        }
         ensureCallChannel(context);
         savePendingCall(context, callerName, callerId, conversationId, mode, false);
+        wakeScreen(context);
         startIncomingAlert(context);
         showIncomingCallNotification(context, callerName, callerId, conversationId, mode);
     }
@@ -240,9 +238,7 @@ public final class IswiCallManager {
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
             .setContentIntent(contentIntent)
-            .setFullScreenIntent(fullScreenIntent, true)
-            .addAction(android.R.drawable.sym_call_missed, "Decline", declineIntent)
-            .addAction(android.R.drawable.sym_call_outgoing, "Answer", acceptIntent);
+            .setFullScreenIntent(fullScreenIntent, true);
 
         try {
             NotificationManagerCompat.from(context).notify(CALL_NOTIFICATION_ID, builder.build());
@@ -296,6 +292,22 @@ public final class IswiCallManager {
             } catch (Exception ignored) {
                 activeVibrator = null;
             }
+        }
+    }
+
+    private static void wakeScreen(Context context) {
+        try {
+            PowerManager powerManager = (PowerManager) context.getApplicationContext().getSystemService(Context.POWER_SERVICE);
+            if (powerManager == null) return;
+            PowerManager.WakeLock wakeLock = powerManager.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK |
+                PowerManager.ACQUIRE_CAUSES_WAKEUP |
+                PowerManager.ON_AFTER_RELEASE,
+                "Iswi:IncomingCallWakeLock"
+            );
+            wakeLock.acquire(5000);
+        } catch (Exception ignored) {
+            // Full-screen notification and activity flags are still attempted.
         }
     }
 
@@ -361,8 +373,7 @@ public final class IswiCallManager {
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
-        Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-        channel.setSound(ringtoneUri, attrs);
+        channel.setSound(null, attrs);
         channel.setVibrationPattern(new long[] { 0, 900, 450, 900, 1200 });
         manager.createNotificationChannel(channel);
     }
