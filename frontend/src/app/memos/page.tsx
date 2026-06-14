@@ -327,6 +327,7 @@ export default function MemosPage() {
     createdAt: string;
   } | null>(null);
   const [suppressIncomingCallCard, setSuppressIncomingCallCard] = useState(false);
+  const suppressIncomingCallCardRef = useRef(false);
   const incomingCallRef = useRef<{
     conversationId: string;
     fromUserId: string;
@@ -658,18 +659,11 @@ export default function MemosPage() {
       const mode = parsed?.mode === 'voice' ? 'voice' : 'video';
       const createdAt = String(parsed?.createdAt || new Date().toISOString());
       if (!conversationId || !fromUserId) return;
-      if (parsed?.accepted === false) {
-        // Lock screen full-screen intent — user has NOT accepted yet.
-        // Only set incomingCall to show the Accept/Decline card.
-        // Do NOT set pendingIncomingCallRef — the auto-open useEffect watches
-        // that ref and would auto-answer the call without user input.
-        setIncomingCall({ conversationId, fromUserId, mode, createdAt });
-      } else {
-        // Notification Answer button was tapped — call already accepted.
-        // Set pendingIncomingCallRef so the auto-open useEffect connects the call.
-        pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
-        setSuppressIncomingCallCard(true);
-      }
+      if (parsed?.accepted === false) return;
+      // Native Answer was tapped — call already accepted. Set pendingIncomingCallRef
+      // so the auto-open useEffect connects the call.
+      pendingIncomingCallRef.current = { conversationId, fromUserId, mode, createdAt };
+      setSuppressIncomingCallCard(true);
     } catch {
       // ignore
     }
@@ -877,6 +871,10 @@ export default function MemosPage() {
   useEffect(() => {
     incomingCallRef.current = incomingCall;
   }, [incomingCall]);
+
+  useEffect(() => {
+    suppressIncomingCallCardRef.current = suppressIncomingCallCard;
+  }, [suppressIncomingCallCard]);
 
   useEffect(() => {
     const unlock = () => {
@@ -1098,7 +1096,7 @@ export default function MemosPage() {
         if (data.fromUserId === currentUser?.id) return;
         const pending = pendingIncomingCallRef.current;
         if (
-          suppressIncomingCallCard &&
+          suppressIncomingCallCardRef.current &&
           pending &&
           pending.conversationId === data.conversationId &&
           pending.fromUserId === data.fromUserId
@@ -1181,7 +1179,7 @@ export default function MemosPage() {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [isAuthenticated, currentUser?.id, suppressIncomingCallCard]);
+  }, [isAuthenticated, currentUser?.id]);
 
   // Join/leave conversation rooms
   useEffect(() => {

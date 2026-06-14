@@ -17,6 +17,7 @@ import android.os.VibratorManager;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.Person;
 
 import org.json.JSONObject;
 
@@ -170,6 +171,17 @@ public final class IswiCallManager {
         return intent;
     }
 
+    public static Intent incomingCallUiIntent(Context context, String action, String callerName, String callerId, String conversationId, String mode) {
+        Intent intent = new Intent(context, IswiIncomingCallActivity.class);
+        intent.setAction(action);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.putExtra("callerName", callerName);
+        intent.putExtra("callerId", callerId);
+        intent.putExtra("conversationId", conversationId);
+        intent.putExtra("mode", normalizeMode(mode));
+        return intent;
+    }
+
     public static void openMemosForCall(Context context, String callerId, boolean accepted) {
         Intent intent = new Intent(context, MainActivity.class);
         intent.setAction(ACTION_OPEN_CALL);
@@ -191,19 +203,19 @@ public final class IswiCallManager {
         PendingIntent contentIntent = PendingIntent.getActivity(
             context,
             10,
-            appCallIntent(context, callerName, callerId, conversationId, mode),
+            incomingCallUiIntent(context, ACTION_OPEN_CALL, callerName, callerId, conversationId, mode),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         PendingIntent fullScreenIntent = PendingIntent.getActivity(
             context,
             11,
-            appCallIntent(context, callerName, callerId, conversationId, mode),
+            incomingCallUiIntent(context, ACTION_OPEN_CALL, callerName, callerId, conversationId, mode),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         PendingIntent acceptIntent = PendingIntent.getActivity(
             context,
             12,
-            appAcceptCallIntent(context, callerName, callerId, conversationId, mode),
+            incomingCallUiIntent(context, ACTION_ACCEPT_CALL, callerName, callerId, conversationId, mode),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         PendingIntent declineIntent = PendingIntent.getBroadcast(
@@ -212,11 +224,15 @@ public final class IswiCallManager {
             callIntent(context, ACTION_DECLINE_CALL, callerName, callerId, conversationId, mode),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
+        Person caller = new Person.Builder()
+            .setName(isBlank(callerName) ? "Iswi-Linc caller" : callerName)
+            .build();
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_CALLS)
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle(title)
             .setContentText(body)
+            .setStyle(NotificationCompat.CallStyle.forIncomingCall(caller, declineIntent, acceptIntent))
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
