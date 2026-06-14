@@ -2,40 +2,45 @@ package co.iswi.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 
 import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.firebase.messaging.FirebaseMessaging;
 
+import org.json.JSONObject;
+
 public class IswiNativeBridge {
     private static final int NOTIFICATION_PERMISSION_REQUEST = 4101;
-    private static final String PREFS_NAME = "iswi_native";
-    private static final String KEY_FCM_TOKEN = "fcmToken";
-    private static final String KEY_AUTH_TOKEN = "authToken";
-    private static final String KEY_API_URL = "apiUrl";
     private final Activity activity;
     private final SharedPreferences prefs;
 
     public IswiNativeBridge(Activity activity) {
         this.activity = activity;
-        this.prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        this.prefs = IswiCallStore.prefs(activity);
     }
 
     @JavascriptInterface
     public String getFcmToken() {
-        return prefs.getString(KEY_FCM_TOKEN, "");
+        return prefs.getString(IswiCallStore.KEY_FCM_TOKEN, "");
     }
 
     @JavascriptInterface
     public String requestFcmToken() {
         FirebaseMessaging.getInstance().getToken()
-            .addOnSuccessListener(token -> saveFcmToken(activity, token))
+            .addOnSuccessListener(token -> IswiCallStore.saveFcmToken(activity, token))
             .addOnFailureListener(error -> {
                 // The web side will retry after the next app/session load.
             });
@@ -43,18 +48,23 @@ public class IswiNativeBridge {
     }
 
     @JavascriptInterface
+    public String getPendingCall() {
+        return IswiCallStore.consumePendingCall(activity);
+    }
+
+    @JavascriptInterface
     public void setAuthToken(String token) {
-        prefs.edit().putString(KEY_AUTH_TOKEN, token == null ? "" : token).apply();
+        prefs.edit().putString(IswiCallStore.KEY_AUTH_TOKEN, token == null ? "" : token).apply();
     }
 
     @JavascriptInterface
     public void setApiUrl(String apiUrl) {
-        prefs.edit().putString(KEY_API_URL, apiUrl == null ? "" : apiUrl).apply();
+        prefs.edit().putString(IswiCallStore.KEY_API_URL, apiUrl == null ? "" : apiUrl).apply();
     }
 
     @JavascriptInterface
     public void clearAuthToken() {
-        prefs.edit().remove(KEY_AUTH_TOKEN).apply();
+        prefs.edit().remove(IswiCallStore.KEY_AUTH_TOKEN).apply();
     }
 
     @JavascriptInterface
@@ -72,10 +82,84 @@ public class IswiNativeBridge {
         );
     }
 
-    static void saveFcmToken(Context context, String token) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_FCM_TOKEN, token == null ? "" : token)
-            .apply();
+    @JavascriptInterface
+    public String getCallReadiness() {
+        try {
+            JSONObject status = new JSONObject();
+            status.put("notificationsEnabled", NotificationManagerCompat.from(activity).areNotificationsEnabled());
+            status.put("notificationPermissionGranted", hasPermission(Manifest.permission.POST_NOTIFICATIONS) || Build.VERSION.SDK_INT < 33);
+            status.put("manageOwnCallsGranted", hasPermission(Manifest.permission.MANAGE_OWN_CALLS));
+            status.put("batteryOptimizationsIgnored", isIgnoringBatteryOptimizations());
+            status.put("canUseFullScreenIntent", canUseFullScreenIntent());
+            status.put("callChannelId", IswiCallForegroundService.CHANNEL_CALLS);
+            status.put("callChannelImportance", callChannelImportance());
+            status.put("sdk", Build.VERSION.SDK_INT);
+            return status.toString();
+        } catch (Exception ignored) {
+            return "{}";
+        }
+    }
+
+    @JavascriptInterface
+    public void openFullScreenIntentSettings() {
+        if (Build.VERSION.SDK_INT < 34) {
+            openAppNotificationSettings();
+            return;
+        }
+        Intent intent = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+        intent.setData(Uri.parse("package:" + activity.getPackageName()));
+        openSettings(intent);
+    }
+
+    @JavascriptInterface
+    public void openAppNotificationSettings() {
+        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, activity.getPackageName());
+        openSettings(intent);
+    }
+
+    @JavascriptInterface
+    public void openBatterySettings() {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(Uri.parse("package:" + activity.getPackageName()));
+        openSettings(intent);
+    }
+
+    private boolean hasPermission(String permission) {
+        return ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean canUseFullScreenIntent() {
+        if (Build.VERSION.SDK_INT < 34) return true;
+        NotificationManager manager = (NotificationManager) activity.getSystemService(Context.NOTIFICATION_SERVICE);
+        return manager != null && manager.canUseFullScreenIntent();
+    }
+
+    private boolean isIgnoringBatteryOptimizations() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        PowerManager powerManager = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
+        return powerManager != null && powerManager.isIgnoringBatteryOptimizations(activity.getPackageName());
+    }
+
+    private int callChannelImportance() {
+        if (Build.VERSION.SDK_INT < 26) return -1;
+        NotificationManager manager = (NotificationManager) activity.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return -1;
+        NotificationChannel channel = manager.getNotificationChannel(IswiCallForegroundService.CHANNEL_CALLS);
+        return channel == null ? 0 : channel.getImportance();
+    }
+
+    private void openSettings(Intent intent) {
+        activity.runOnUiThread(() -> {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(intent);
+            } catch (Exception ignored) {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(Uri.parse("package:" + activity.getPackageName()))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(fallback);
+            }
+        });
     }
 }

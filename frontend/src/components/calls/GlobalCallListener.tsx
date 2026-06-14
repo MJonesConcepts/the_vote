@@ -113,6 +113,11 @@ export default function GlobalCallListener() {
       target.on("call:invite", (data: IncomingCall) => {
         if (!data?.conversationId || !data?.fromUserId) return;
         if (data.fromUserId === user?.id) return;
+        if (
+          typeof window !== "undefined" &&
+          (window as any).__iswiNative &&
+          document.visibilityState === "hidden"
+        ) return;
         // Electron desktop IPC fires regardless of which page we're on — the
         // memos guard below only prevents the in-app dialog from double-rendering.
         if (typeof window !== "undefined" && (window as any).iswiDesktop) {

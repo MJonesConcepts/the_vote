@@ -935,8 +935,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\memos\\page.tsx": {
-    "mtime": 1781458210.1940691,
-    "ast_hash": "62ce29f951b8339acd0bf024d0f36b3d",
+    "mtime": 1781459110.2520823,
+    "ast_hash": "a5d275bc92a138e89b42041fd8383a9f",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\notifications\\layout.tsx": {
@@ -1165,8 +1165,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\android\\AndroidBridge.tsx": {
-    "mtime": 1781458110.0556605,
-    "ast_hash": "1b512df1e7dbb382f5034e8cfdf22f36",
+    "mtime": 1781459078.423388,
+    "ast_hash": "2df4c26304affed0d1b9f7214c42fadc",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\AuthProvider.tsx": {
@@ -1195,8 +1195,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\calls\\GlobalCallListener.tsx": {
-    "mtime": 1781458240.4221816,
-    "ast_hash": "36b8d6b58b8a3002c5c37b4cfbf1720f",
+    "mtime": 1781459097.9281244,
+    "ast_hash": "ca9563444058c57272f29f279f4ed998",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\community\\CommunityInviteModal.tsx": {
@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1781458336.2006948,
+    "mtime": 1781459199.637002,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2960,13 +2960,13 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiFirebaseMessagingService.java": {
-    "mtime": 1781458074.7598379,
-    "ast_hash": "6409cc2b32c1093721843fffdf661216",
+    "mtime": 1781459032.6681063,
+    "ast_hash": "8f0779b3e4d8d736de73931ef199c173",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiNativeBridge.java": {
-    "mtime": 1781458066.209094,
-    "ast_hash": "11c03db53f33d1456a2424a2caac073f",
+    "mtime": 1781459063.250172,
+    "ast_hash": "1a37a967def694b981355ffa56f19edb",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\iswi-93b32-firebase-adminsdk-fbsvc-979cd99db7.json": {
@@ -2980,13 +2980,33 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\sw.js": {
-    "mtime": 1781458315.6764712,
-    "ast_hash": "7a4affe3f45fedc88f0c9df093630cd1",
+    "mtime": 1781459149.7362466,
+    "ast_hash": "e2609927c3b52b8d0d7a0f4581a447e0",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\workbox-be70015f.js": {
-    "mtime": 1781458315.6764712,
+    "mtime": 1781459149.7362466,
     "ast_hash": "83c2bcd9473b60291c342cd65be8e55f",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallForegroundService.java": {
+    "mtime": 1781459181.7160146,
+    "ast_hash": "9a839fe7efbf2531feae3773eddf5cee",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallPayload.java": {
+    "mtime": 1781458925.4293008,
+    "ast_hash": "21453adb649f23ff76a3295a90c078c4",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallStore.java": {
+    "mtime": 1781458935.2444315,
+    "ast_hash": "45dbd99876f2d0ff33cfbc668747f729",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiIncomingCallActivity.java": {
+    "mtime": 1781459124.8417554,
+    "ast_hash": "22c2de1b4afc23433b40fc7f95b23830",
     "semantic_hash": ""
   }
 }
