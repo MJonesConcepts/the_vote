@@ -51,6 +51,17 @@ const TIME_ZONES = [
 
 type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
 
+type AndroidCallReadiness = {
+  notificationsEnabled?: boolean;
+  notificationPermissionGranted?: boolean;
+  manageOwnCallsGranted?: boolean;
+  batteryOptimizationsIgnored?: boolean;
+  canUseFullScreenIntent?: boolean;
+  callChannelId?: string;
+  callChannelImportance?: number;
+  sdk?: number;
+};
+
 export default function SettingsPage() {
   const router = useRouter();
   const { theme } = useAppTheme();
@@ -74,6 +85,8 @@ export default function SettingsPage() {
     daily: { date: string; views: number; clicks: number }[];
   } | null>(null);
   const [adminAds, setAdminAds] = useState<AdPost[]>([]);
+  const [callReadiness, setCallReadiness] = useState<AndroidCallReadiness | null>(null);
+  const [callReadinessError, setCallReadinessError] = useState('');
 
   // Profile form
   const [profileForm, setProfileForm] = useState({
@@ -147,6 +160,39 @@ export default function SettingsPage() {
       })
       .finally(() => setAdsLoading(false));
   }, [activeTab]);
+
+  const loadCallReadiness = () => {
+    setCallReadinessError('');
+    if (typeof window === 'undefined') return;
+    const native = (window as any).__iswiNative;
+    if (!native?.getCallReadiness) {
+      setCallReadiness(null);
+      setCallReadinessError('Android call readiness is only available inside the Iswi-Linc Android app.');
+      return;
+    }
+    try {
+      const raw = native.getCallReadiness();
+      setCallReadiness(JSON.parse(raw || '{}'));
+    } catch {
+      setCallReadiness(null);
+      setCallReadinessError('Unable to read Android call readiness.');
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'notifications') loadCallReadiness();
+  }, [activeTab]);
+
+  const callNativeSetting = (
+    method: 'openFullScreenIntentSettings' | 'openAppNotificationSettings' | 'openBatterySettings'
+  ) => {
+    if (typeof window === 'undefined') return;
+    try {
+      (window as any).__iswiNative?.[method]?.();
+    } catch {
+      // ignore native settings failures
+    }
+  };
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -643,35 +689,97 @@ export default function SettingsPage() {
 
             {/* Notifications Tab */}
             {activeTab === 'notifications' && (
-              <Card>
-                <h2 className="text-lg font-semibold text-foreground mb-6">
-                  Notification Preferences
-                </h2>
-                <div className="space-y-4">
-                  {[
-                    { id: 'yays', label: 'Yays on your content', desc: 'When someone yays your posts, primers, or propositions' },
-                    { id: 'comments', label: 'Comments', desc: 'When someone comments on your content' },
-                    { id: 'follows', label: 'New followers', desc: 'When someone follows you' },
-                    { id: 'memos', label: 'Direct memos', desc: 'When you receive a new memo' },
-                    { id: 'votes', label: 'Proposition updates', desc: 'When voting ends on propositions you participated in' },
-                    { id: 'primer', label: 'Primer conversions', desc: 'When your primer becomes a proposition' },
-                  ].map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between p-4 bg-muted/30 rounded-xl"
-                    >
-                      <div>
-                        <p className="font-medium text-foreground">{item.label}</p>
-                        <p className="text-sm text-muted-foreground">{item.desc}</p>
+              <div className="space-y-4">
+                <Card>
+                  <h2 className="text-lg font-semibold text-foreground mb-6">
+                    Notification Preferences
+                  </h2>
+                  <div className="space-y-4">
+                    {[
+                      { id: 'yays', label: 'Yays on your content', desc: 'When someone yays your posts, primers, or propositions' },
+                      { id: 'comments', label: 'Comments', desc: 'When someone comments on your content' },
+                      { id: 'follows', label: 'New followers', desc: 'When someone follows you' },
+                      { id: 'memos', label: 'Direct memos', desc: 'When you receive a new memo' },
+                      { id: 'votes', label: 'Proposition updates', desc: 'When voting ends on propositions you participated in' },
+                      { id: 'primer', label: 'Primer conversions', desc: 'When your primer becomes a proposition' },
+                    ].map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between p-4 bg-muted/30 rounded-xl"
+                      >
+                        <div>
+                          <p className="font-medium text-foreground">{item.label}</p>
+                          <p className="text-sm text-muted-foreground">{item.desc}</p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input type="checkbox" className="sr-only peer" defaultChecked />
+                          <div className="w-11 h-6 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
+                        </label>
                       </div>
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" className="sr-only peer" defaultChecked />
-                        <div className="w-11 h-6 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                      </label>
+                    ))}
+                  </div>
+                </Card>
+
+                <Card>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h2 className="text-lg font-semibold text-foreground">Android Call Readiness</h2>
+                      <p className="text-sm text-muted-foreground">
+                        Native incoming-call permissions and full-screen status.
+                      </p>
                     </div>
-                  ))}
-                </div>
-              </Card>
+                    <Button type="button" size="sm" variant="secondary" onClick={loadCallReadiness}>
+                      Refresh
+                    </Button>
+                  </div>
+
+                  {callReadinessError ? (
+                    <p className="mt-4 rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
+                      {callReadinessError}
+                    </p>
+                  ) : callReadiness ? (
+                    <div className="mt-4 space-y-3">
+                      {[
+                        ['Full-screen incoming-call UI', callReadiness.canUseFullScreenIntent],
+                        ['Notifications enabled', callReadiness.notificationsEnabled],
+                        ['Notification permission granted', callReadiness.notificationPermissionGranted],
+                        ['Phone-call service permission', callReadiness.manageOwnCallsGranted],
+                        ['Battery unrestricted/ignored', callReadiness.batteryOptimizationsIgnored],
+                      ].map(([label, value]) => (
+                        <div key={String(label)} className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 p-3">
+                          <span className="text-sm text-foreground">{label}</span>
+                          <span
+                            className={clsx(
+                              'rounded-full px-2.5 py-1 text-xs font-semibold',
+                              value
+                                ? 'bg-[#DBFFE7] text-[#309113]'
+                                : 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-200'
+                            )}
+                          >
+                            {value ? 'Allowed' : 'Blocked'}
+                          </span>
+                        </div>
+                      ))}
+                      <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-3">
+                        <Button type="button" size="sm" variant="secondary" onClick={() => callNativeSetting('openFullScreenIntentSettings')}>
+                          Full-screen
+                        </Button>
+                        <Button type="button" size="sm" variant="secondary" onClick={() => callNativeSetting('openAppNotificationSettings')}>
+                          Notifications
+                        </Button>
+                        <Button type="button" size="sm" variant="secondary" onClick={() => callNativeSetting('openBatterySettings')}>
+                          Battery
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        SDK {callReadiness.sdk ?? 'unknown'} · Channel {callReadiness.callChannelId ?? 'not created'} · Importance {callReadiness.callChannelImportance ?? 'unknown'}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-4 text-sm text-muted-foreground">Tap Refresh to check Android call readiness.</p>
+                  )}
+                </Card>
+              </div>
             )}
 
             {/* Privacy Tab */}

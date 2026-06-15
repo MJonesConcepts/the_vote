@@ -8,6 +8,8 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private boolean nativeBridgeInstalled = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(IswiZkidPlugin.class);
@@ -23,10 +25,18 @@ public class MainActivity extends BridgeActivity {
         handleCallIntent(intent);
     }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        installNativeBridge();
+    }
+
     private void installNativeBridge() {
+        if (nativeBridgeInstalled) return;
         WebView webView = getBridge().getWebView();
         if (webView == null) return;
         webView.addJavascriptInterface(new IswiNativeBridge(this), "__iswiNative");
+        nativeBridgeInstalled = true;
     }
 
     private void handleCallIntent(Intent intent) {
