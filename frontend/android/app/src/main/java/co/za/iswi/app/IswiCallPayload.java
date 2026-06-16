@@ -1,6 +1,7 @@
 package co.iswi.app;
 
 import android.content.Intent;
+import android.os.Bundle;
 
 import org.json.JSONObject;
 
@@ -43,6 +44,21 @@ final class IswiCallPayload {
         );
     }
 
+    static IswiCallPayload fromBundle(Bundle bundle) {
+        if (bundle == null) return null;
+        String callerId = bundle.getString("callerId");
+        String conversationId = bundle.getString("conversationId");
+        if (value(callerId).isEmpty() || value(conversationId).isEmpty()) return null;
+        return new IswiCallPayload(
+            bundle.getString("callerName"),
+            callerId,
+            conversationId,
+            bundle.getString("mode"),
+            bundle.getString("createdAt"),
+            bundle.getBoolean("accepted", false)
+        );
+    }
+
     Intent putInto(Intent intent) {
         intent.putExtra("callerName", callerName);
         intent.putExtra("callerId", callerId);
@@ -51,6 +67,16 @@ final class IswiCallPayload {
         intent.putExtra("createdAt", createdAt);
         intent.putExtra("accepted", accepted);
         return intent;
+    }
+
+    Bundle putInto(Bundle bundle) {
+        bundle.putString("callerName", callerName);
+        bundle.putString("callerId", callerId);
+        bundle.putString("conversationId", conversationId);
+        bundle.putString("mode", mode);
+        bundle.putString("createdAt", createdAt);
+        bundle.putBoolean("accepted", accepted);
+        return bundle;
     }
 
     IswiCallPayload withAccepted(boolean nextAccepted) {

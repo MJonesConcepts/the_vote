@@ -112,12 +112,17 @@ public class IswiCallForegroundService extends Service {
             startForeground(CALL_NOTIFICATION_ID, notification);
         }
         startIncomingAlert();
+        if (Build.VERSION.SDK_INT >= 26 && Build.VERSION.SDK_INT <= 29) {
+            IswiTelecomIncomingCallLauncher.launch(this, payload);
+        }
     }
 
     private void handleAccept(IswiCallPayload payload) {
         IswiCallPayload resolved = payload == null ? activePayload : payload;
         if (resolved != null) {
             IswiCallPayload accepted = resolved.withAccepted(true);
+            IswiTelecomConnection connection = IswiTelecomCallState.getCurrentConnection();
+            if (connection != null) connection.answerFromUi();
             IswiCallStore.savePendingCall(this, accepted);
             relayCallDecision("call-accept", accepted);
             openMemos(accepted);
@@ -128,6 +133,8 @@ public class IswiCallForegroundService extends Service {
     private void handleDecline(IswiCallPayload payload) {
         IswiCallPayload resolved = payload == null ? activePayload : payload;
         if (resolved != null) {
+            IswiTelecomConnection connection = IswiTelecomCallState.getCurrentConnection();
+            if (connection != null) connection.rejectFromUi();
             relayCallDecision("call-reject", resolved);
         }
         stopCallPresentation();

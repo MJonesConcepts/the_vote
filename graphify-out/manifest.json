@@ -630,7 +630,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\capacitor.settings.gradle": {
-    "mtime": 1781632961.4025927,
+    "mtime": 1781634465.268191,
     "ast_hash": "cfba214e1819c842c2112b1cbf957ee8",
     "semantic_hash": ""
   },
@@ -655,7 +655,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\capacitor.build.gradle": {
-    "mtime": 1781632961.4025927,
+    "mtime": 1781634465.268191,
     "ast_hash": "f0fd5207eede879e71517c8fdf32408f",
     "semantic_hash": ""
   },
@@ -665,22 +665,22 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\capacitor.config.json": {
-    "mtime": 1781632961.272107,
+    "mtime": 1781634465.1358557,
     "ast_hash": "5b6e443f5df7d780f08ff78eee021d38",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\capacitor.plugins.json": {
-    "mtime": 1781632961.3526604,
+    "mtime": 1781634465.2161996,
     "ast_hash": "603aa5b56a1f2e6d8b6324b7e82f6039",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\public\\cordova.js": {
-    "mtime": 1781632961.3995924,
+    "mtime": 1781634465.265198,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\public\\cordova_plugins.js": {
-    "mtime": 1781632961.3995924,
+    "mtime": 1781634465.265198,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
@@ -695,12 +695,12 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\capacitor-cordova-android-plugins\\build.gradle": {
-    "mtime": 1781632961.4048383,
+    "mtime": 1781634465.27119,
     "ast_hash": "2af61653d70c95d20802c8b5c433ba90",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\capacitor-cordova-android-plugins\\cordova.variables.gradle": {
-    "mtime": 1781632961.4058385,
+    "mtime": 1781634465.27119,
     "ast_hash": "d2372a0ae9aa60abb8d03e7f06bf9194",
     "semantic_hash": ""
   },
@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1781634423.1349607,
+    "mtime": 1781635554.772781,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2980,13 +2980,13 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallForegroundService.java": {
-    "mtime": 1781631121.4362302,
-    "ast_hash": "532dc1b668c25695ed45d0d35aabb965",
+    "mtime": 1781635516.0630798,
+    "ast_hash": "00315218b1dc46b694011c9487a70d48",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallPayload.java": {
-    "mtime": 1781458925.4293008,
-    "ast_hash": "21453adb649f23ff76a3295a90c078c4",
+    "mtime": 1781635489.1459029,
+    "ast_hash": "15e505329b0de1c2d6c38f4eb23bc8f1",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallStore.java": {
@@ -2995,13 +2995,38 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiIncomingCallActivity.java": {
-    "mtime": 1781632904.5065255,
-    "ast_hash": "703012c18924196449e2104ec8bdd464",
+    "mtime": 1781635522.6485918,
+    "ast_hash": "b41db98a8820fc00523e49744613951c",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiLockScreen.java": {
     "mtime": 1781634405.871925,
     "ast_hash": "f229cff11f3f792fba7ac8199d1f524a",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiPhoneAccountRegistrar.java": {
+    "mtime": 1781635471.4892392,
+    "ast_hash": "c9ffedb66607d90db7f0abd19d6e878b",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiTelecomCallState.java": {
+    "mtime": 1781635453.713705,
+    "ast_hash": "537aa53eb2616ed6acd14aa6214ecd71",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiTelecomConnection.java": {
+    "mtime": 1781635536.9232888,
+    "ast_hash": "00d2507a0676540bdaceca0cfc0c53b0",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiTelecomIncomingCallLauncher.java": {
+    "mtime": 1781635497.774667,
+    "ast_hash": "d52dbcc085a450a864a1a6e9fda41ada",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiVoiceConnectionService.java": {
+    "mtime": 1781635479.915864,
+    "ast_hash": "fc0ad76e2f490105d2dffc19ca70540e",
     "semantic_hash": ""
   }
 }

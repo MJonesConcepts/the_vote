@@ -202,6 +202,12 @@ public class IswiIncomingCallActivity extends Activity {
             finish();
             return;
         }
+        IswiTelecomConnection connection = IswiTelecomCallState.getCurrentConnection();
+        if (IswiCallForegroundService.ACTION_ACCEPT.equals(action) && connection != null) {
+            connection.answerFromUi();
+        } else if (IswiCallForegroundService.ACTION_DECLINE.equals(action) && connection != null) {
+            connection.rejectFromUi();
+        }
         Intent intent = new Intent(this, IswiCallForegroundService.class);
         intent.setAction(action);
         payload.putInto(intent);
