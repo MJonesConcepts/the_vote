@@ -120,8 +120,14 @@ public class IswiNativeBridge {
 
     @JavascriptInterface
     public void openBatterySettings() {
-        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-            .setData(Uri.parse("package:" + activity.getPackageName()));
+        Intent intent;
+        if (Build.VERSION.SDK_INT >= 23 && !isIgnoringBatteryOptimizations()) {
+            intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                .setData(Uri.parse("package:" + activity.getPackageName()));
+        } else {
+            intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.parse("package:" + activity.getPackageName()));
+        }
         openSettings(intent);
     }
 

@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1781627835.1514897,
+    "mtime": 1781629953.242172,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2965,8 +2965,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiNativeBridge.java": {
-    "mtime": 1781459063.250172,
-    "ast_hash": "1a37a967def694b981355ffa56f19edb",
+    "mtime": 1781629887.250245,
+    "ast_hash": "c456835cb53f3b44611fdfdfbd5db43a",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\iswi-93b32-firebase-adminsdk-fbsvc-979cd99db7.json": {
@@ -2977,16 +2977,6 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\scripts\\configure-firebase-env.mjs": {
     "mtime": 1781380370.3686206,
     "ast_hash": "17133e029aa5c479fa5e9141c731e64f",
-    "semantic_hash": ""
-  },
-  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\sw.js": {
-    "mtime": 1781627816.1879883,
-    "ast_hash": "66d8ba7adf5e788490b8de1e6e610f0e",
-    "semantic_hash": ""
-  },
-  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\public\\workbox-be70015f.js": {
-    "mtime": 1781627816.1879883,
-    "ast_hash": "83c2bcd9473b60291c342cd65be8e55f",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiCallForegroundService.java": {
