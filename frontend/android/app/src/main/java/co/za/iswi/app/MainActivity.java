@@ -45,6 +45,7 @@ public class MainActivity extends BridgeActivity {
         if (!IswiCallForegroundService.ACTION_ACCEPT.equals(action) && !IswiCallForegroundService.ACTION_OPEN.equals(action)) {
             return;
         }
+        IswiLockScreen.prepareForCall(this);
 
         IswiCallPayload payload = IswiCallPayload.fromIntent(intent);
         if (payload == null) return;

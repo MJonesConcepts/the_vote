@@ -1,16 +1,11 @@
 package co.iswi.app;
 
 import android.app.Activity;
-import android.app.KeyguardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -35,20 +30,7 @@ public class IswiIncomingCallActivity extends Activity {
     }
 
     private void configureLockScreenDisplay() {
-        Window window = getWindow();
-        window.addFlags(
-            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
-                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
-        );
-        if (Build.VERSION.SDK_INT >= 27) {
-            setShowWhenLocked(true);
-            setTurnScreenOn(true);
-            KeyguardManager keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-            if (keyguardManager != null) {
-                keyguardManager.requestDismissKeyguard(this, null);
-            }
-        }
+        IswiLockScreen.prepareForCall(this);
     }
 
     private void readPayload(Intent intent) {
@@ -123,6 +105,7 @@ public class IswiIncomingCallActivity extends Activity {
         payload.putInto(intent);
         startService(intent);
         if (IswiCallForegroundService.ACTION_ACCEPT.equals(action)) {
+            IswiLockScreen.requestDismissKeyguard(this);
             Intent openIntent = new Intent(this, MainActivity.class);
             openIntent.setAction(IswiCallForegroundService.ACTION_ACCEPT);
             openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
