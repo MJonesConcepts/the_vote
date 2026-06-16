@@ -1,6 +1,8 @@
 package co.iswi.app;
 
 import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -11,7 +13,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class IswiIncomingCallActivity extends Activity {
+    private static final int REQUEST_ACCEPT_AUTH = 6201;
     private IswiCallPayload payload = null;
+    private boolean acceptingAfterAuth = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -19,6 +23,9 @@ public class IswiIncomingCallActivity extends Activity {
         configureLockScreenDisplay();
         readPayload(getIntent());
         setContentView(buildView());
+        if (IswiCallForegroundService.ACTION_ACCEPT.equals(getIntent().getAction())) {
+            authenticateThenAccept();
+        }
     }
 
     @Override
@@ -27,6 +34,21 @@ public class IswiIncomingCallActivity extends Activity {
         setIntent(intent);
         readPayload(intent);
         setContentView(buildView());
+        if (IswiCallForegroundService.ACTION_ACCEPT.equals(intent.getAction())) {
+            authenticateThenAccept();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_ACCEPT_AUTH) return;
+        if (resultCode == RESULT_OK && acceptingAfterAuth) {
+            acceptingAfterAuth = false;
+            performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
+        } else {
+            acceptingAfterAuth = false;
+        }
     }
 
     private void configureLockScreenDisplay() {
@@ -86,7 +108,7 @@ public class IswiIncomingCallActivity extends Activity {
         answer.setText("Answer");
         answer.setTextColor(Color.WHITE);
         answer.setBackgroundColor(Color.rgb(48, 173, 8));
-        answer.setOnClickListener(v -> sendServiceAction(IswiCallForegroundService.ACTION_ACCEPT));
+        answer.setOnClickListener(v -> authenticateThenAccept());
         LinearLayout.LayoutParams answerParams = new LinearLayout.LayoutParams(0, dp(54), 1);
         answerParams.setMargins(dp(8), 0, 0, 0);
         actions.addView(answer, answerParams);
@@ -96,6 +118,36 @@ public class IswiIncomingCallActivity extends Activity {
     }
 
     private void sendServiceAction(String action) {
+        if (IswiCallForegroundService.ACTION_ACCEPT.equals(action)) {
+            authenticateThenAccept();
+            return;
+        }
+        performServiceAction(action);
+    }
+
+    private void authenticateThenAccept() {
+        if (payload == null) {
+            finish();
+            return;
+        }
+        Intent credentialIntent = createCredentialAuthIntent();
+        if (credentialIntent == null) {
+            performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
+            return;
+        }
+        acceptingAfterAuth = true;
+        startActivityForResult(credentialIntent, REQUEST_ACCEPT_AUTH);
+    }
+
+    private Intent createCredentialAuthIntent() {
+        KeyguardManager keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        if (keyguardManager == null || !keyguardManager.isKeyguardLocked() || !keyguardManager.isDeviceSecure()) {
+            return null;
+        }
+        return keyguardManager.createConfirmDeviceCredentialIntent("Answer Iswi-Linc call", "Confirm to answer this call");
+    }
+
+    private void performServiceAction(String action) {
         if (payload == null) {
             finish();
             return;

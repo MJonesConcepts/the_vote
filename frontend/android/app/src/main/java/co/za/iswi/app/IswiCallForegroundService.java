@@ -155,10 +155,10 @@ public class IswiCallForegroundService extends Service {
             payload.putInto(new Intent(this, IswiIncomingCallActivity.class).setAction(ACTION_OPEN)),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-        PendingIntent acceptIntent = PendingIntent.getService(
+        PendingIntent acceptIntent = PendingIntent.getActivity(
             this,
             12,
-            payload.putInto(new Intent(this, IswiCallForegroundService.class).setAction(ACTION_ACCEPT)),
+            payload.putInto(new Intent(this, IswiIncomingCallActivity.class).setAction(ACTION_ACCEPT)),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         PendingIntent declineIntent = PendingIntent.getService(
