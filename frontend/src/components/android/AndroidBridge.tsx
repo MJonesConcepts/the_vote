@@ -1,9 +1,25 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth";
 import { API_URL, getToken as getAuthToken } from "@/lib/api";
+import { Button } from "@/components/ui";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+type AndroidCallReadiness = {
+  batteryOptimizationsIgnored?: boolean;
+  canUseFullScreenIntent?: boolean;
+};
+
+const CALL_READINESS_COMPLETE_KEY = "iswi_android_call_readiness_complete_v1";
 
 // Registers the device FCM token with the backend when running inside the
 // Iswi Android app. Uses __iswiNative.getFcmToken() — a JavascriptInterface
@@ -12,7 +28,10 @@ import { API_URL, getToken as getAuthToken } from "@/lib/api";
 export default function AndroidBridge() {
   const { isAuthenticated } = useAuthStore();
   const router = useRouter();
+  const pathname = usePathname();
   const registered = useRef(false);
+  const promptedThisSession = useRef(false);
+  const [showCallReadinessPrompt, setShowCallReadinessPrompt] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -107,5 +126,71 @@ export default function AndroidBridge() {
     };
   }, [isAuthenticated, router]);
 
-  return null;
+  useEffect(() => {
+    if (!isAuthenticated) {
+      promptedThisSession.current = false;
+      setShowCallReadinessPrompt(false);
+      return;
+    }
+    if (typeof window === "undefined") return;
+    if (promptedThisSession.current) return;
+    if (window.localStorage.getItem(CALL_READINESS_COMPLETE_KEY) === "true") return;
+
+    const timer = window.setTimeout(() => {
+      const native = (window as any).__iswiNative;
+      if (!native?.getCallReadiness) return;
+
+      try {
+        const readiness = JSON.parse(native.getCallReadiness?.() || "{}") as AndroidCallReadiness;
+        const ready = Boolean(readiness.canUseFullScreenIntent && readiness.batteryOptimizationsIgnored);
+        if (ready) {
+          window.localStorage.setItem(CALL_READINESS_COMPLETE_KEY, "true");
+          return;
+        }
+
+        promptedThisSession.current = true;
+        setShowCallReadinessPrompt(true);
+        if (pathname !== "/settings") {
+          router.replace("/settings?tab=notifications&callReadiness=1");
+        }
+      } catch {
+        // Avoid blocking app use if native readiness data is unavailable or malformed.
+      }
+    }, 1200);
+
+    return () => window.clearTimeout(timer);
+  }, [isAuthenticated, pathname, router]);
+
+  const openCallReadinessSettings = () => {
+    setShowCallReadinessPrompt(false);
+    router.replace("/settings?tab=notifications&callReadiness=1");
+  };
+
+  return (
+    <Dialog open={showCallReadinessPrompt} onOpenChange={setShowCallReadinessPrompt}>
+      <DialogContent className="max-w-md" showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>Android Call Readiness</DialogTitle>
+          <DialogDescription>
+            To receive Iswi-Linc calls reliably, Android requires two manual settings: full-screen
+            incoming-call UI and unrestricted battery use. These settings are mandatory if you want
+            calls to ring, wake the screen, and open the answer flow.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3 rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
+          <p>1. Tap Full-screen and allow Iswi-Linc to show incoming calls.</p>
+          <p>2. Tap Battery and allow unrestricted or ignored battery optimization.</p>
+          <p>3. Return to Settings and tap Refresh until both show Allowed.</p>
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={() => setShowCallReadinessPrompt(false)}>
+            Later
+          </Button>
+          <Button type="button" onClick={openCallReadinessSettings}>
+            Open setup
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }

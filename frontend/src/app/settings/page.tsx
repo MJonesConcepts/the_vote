@@ -172,7 +172,11 @@ export default function SettingsPage() {
     }
     try {
       const raw = native.getCallReadiness();
-      setCallReadiness(JSON.parse(raw || '{}'));
+      const parsed = JSON.parse(raw || '{}');
+      setCallReadiness(parsed);
+      if (parsed?.canUseFullScreenIntent && parsed?.batteryOptimizationsIgnored) {
+        window.localStorage.setItem('iswi_android_call_readiness_complete_v1', 'true');
+      }
     } catch {
       setCallReadiness(null);
       setCallReadinessError('Unable to read Android call readiness.');
