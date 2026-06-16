@@ -22,6 +22,8 @@ final class IswiLockScreen {
         if (Build.VERSION.SDK_INT >= 27) {
             activity.setShowWhenLocked(true);
             activity.setTurnScreenOn(true);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
             requestDismissKeyguard(activity);
         }
     }

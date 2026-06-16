@@ -3,15 +3,18 @@ package co.iswi.app;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private static final String TAG = "IswiCall";
     private boolean nativeBridgeInstalled = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        prepareLockScreenIfCallIntent(getIntent());
         registerPlugin(IswiZkidPlugin.class);
         super.onCreate(savedInstanceState);
         installNativeBridge();
@@ -20,6 +23,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onNewIntent(Intent intent) {
+        prepareLockScreenIfCallIntent(intent);
         super.onNewIntent(intent);
         setIntent(intent);
         handleCallIntent(intent);
@@ -39,16 +43,28 @@ public class MainActivity extends BridgeActivity {
         nativeBridgeInstalled = true;
     }
 
+    private void prepareLockScreenIfCallIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (IswiCallForegroundService.ACTION_ACCEPT.equals(action) || IswiCallForegroundService.ACTION_OPEN.equals(action)) {
+            Log.i(TAG, "Preparing MainActivity for lock-screen call handoff action=" + action);
+            IswiLockScreen.prepareForCall(this);
+        }
+    }
+
     private void handleCallIntent(Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
         if (!IswiCallForegroundService.ACTION_ACCEPT.equals(action) && !IswiCallForegroundService.ACTION_OPEN.equals(action)) {
             return;
         }
-        IswiLockScreen.prepareForCall(this);
+        Log.i(TAG, "Handling call intent in MainActivity action=" + action);
 
         IswiCallPayload payload = IswiCallPayload.fromIntent(intent);
-        if (payload == null) return;
+        if (payload == null) {
+            Log.w(TAG, "Call intent missing payload");
+            return;
+        }
         IswiCallPayload accepted = payload.withAccepted(true);
         IswiCallStore.savePendingCall(this, accepted);
 

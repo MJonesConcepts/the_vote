@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -14,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class IswiIncomingCallActivity extends Activity {
+    private static final String TAG = "IswiCall";
     private IswiCallPayload payload = null;
     private boolean authenticationInProgress = false;
     private boolean answerInProgress = false;
@@ -133,21 +135,33 @@ public class IswiIncomingCallActivity extends Activity {
             return;
         }
         KeyguardManager keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        boolean keyguardLocked = keyguardManager != null && keyguardManager.isKeyguardLocked();
+        boolean deviceSecure = keyguardManager != null && keyguardManager.isDeviceSecure();
+        Log.i(TAG, "Answer tapped sdk=" + Build.VERSION.SDK_INT + " keyguardLocked=" + keyguardLocked + " deviceSecure=" + deviceSecure);
+        if (Build.VERSION.SDK_INT <= 29 && keyguardLocked) {
+            Log.i(TAG, "Older Android lock-screen answer: accepting and opening call UI over keyguard");
+            showConnectingState();
+            performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
+            return;
+        }
         if (
             keyguardManager == null ||
-                !keyguardManager.isKeyguardLocked() ||
-                !keyguardManager.isDeviceSecure() ||
+                !keyguardLocked ||
+                !deviceSecure ||
                 Build.VERSION.SDK_INT < 26
         ) {
+            Log.i(TAG, "Answer does not require keyguard dismissal");
             showConnectingState();
             performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
             return;
         }
         authenticationInProgress = true;
         showUnlockingState();
+        Log.i(TAG, "Requesting keyguard dismissal before answer");
         keyguardManager.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
             @Override
             public void onDismissSucceeded() {
+                Log.i(TAG, "Keyguard dismissal succeeded");
                 authenticationInProgress = false;
                 showConnectingState();
                 performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
@@ -155,12 +169,14 @@ public class IswiIncomingCallActivity extends Activity {
 
             @Override
             public void onDismissCancelled() {
+                Log.w(TAG, "Keyguard dismissal cancelled");
                 authenticationInProgress = false;
                 resetAnswerState("Unlock cancelled. Tap Answer to try again.");
             }
 
             @Override
             public void onDismissError() {
+                Log.w(TAG, "Keyguard dismissal error");
                 authenticationInProgress = false;
                 resetAnswerState("Unlock could not start. Tap Answer to try again.");
             }
@@ -208,12 +224,15 @@ public class IswiIncomingCallActivity extends Activity {
         } else if (IswiCallForegroundService.ACTION_DECLINE.equals(action) && connection != null) {
             connection.rejectFromUi();
         }
+        Log.i(TAG, "Sending call service action=" + action);
         Intent intent = new Intent(this, IswiCallForegroundService.class);
         intent.setAction(action);
         payload.putInto(intent);
         startService(intent);
         if (IswiCallForegroundService.ACTION_ACCEPT.equals(action)) {
-            IswiLockScreen.requestDismissKeyguard(this);
+            if (Build.VERSION.SDK_INT >= 30) {
+                IswiLockScreen.requestDismissKeyguard(this);
+            }
             Intent openIntent = new Intent(this, MainActivity.class);
             openIntent.setAction(IswiCallForegroundService.ACTION_ACCEPT);
             openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
