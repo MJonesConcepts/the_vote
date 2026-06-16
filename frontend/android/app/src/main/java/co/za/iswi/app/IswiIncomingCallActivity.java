@@ -5,6 +5,7 @@ import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -13,9 +14,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class IswiIncomingCallActivity extends Activity {
-    private static final int REQUEST_ACCEPT_AUTH = 6201;
     private IswiCallPayload payload = null;
-    private boolean acceptingAfterAuth = false;
+    private boolean authenticationInProgress = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,18 +36,6 @@ public class IswiIncomingCallActivity extends Activity {
         setContentView(buildView());
         if (IswiCallForegroundService.ACTION_ACCEPT.equals(intent.getAction())) {
             authenticateThenAccept();
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_ACCEPT_AUTH) return;
-        if (resultCode == RESULT_OK && acceptingAfterAuth) {
-            acceptingAfterAuth = false;
-            performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
-        } else {
-            acceptingAfterAuth = false;
         }
     }
 
@@ -126,25 +114,39 @@ public class IswiIncomingCallActivity extends Activity {
     }
 
     private void authenticateThenAccept() {
+        if (authenticationInProgress) return;
         if (payload == null) {
             finish();
             return;
         }
-        Intent credentialIntent = createCredentialAuthIntent();
-        if (credentialIntent == null) {
+        KeyguardManager keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        if (
+            keyguardManager == null ||
+                !keyguardManager.isKeyguardLocked() ||
+                !keyguardManager.isDeviceSecure() ||
+                Build.VERSION.SDK_INT < 26
+        ) {
             performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
             return;
         }
-        acceptingAfterAuth = true;
-        startActivityForResult(credentialIntent, REQUEST_ACCEPT_AUTH);
-    }
+        authenticationInProgress = true;
+        keyguardManager.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+            @Override
+            public void onDismissSucceeded() {
+                authenticationInProgress = false;
+                performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
+            }
 
-    private Intent createCredentialAuthIntent() {
-        KeyguardManager keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-        if (keyguardManager == null || !keyguardManager.isKeyguardLocked() || !keyguardManager.isDeviceSecure()) {
-            return null;
-        }
-        return keyguardManager.createConfirmDeviceCredentialIntent("Answer Iswi-Linc call", "Confirm to answer this call");
+            @Override
+            public void onDismissCancelled() {
+                authenticationInProgress = false;
+            }
+
+            @Override
+            public void onDismissError() {
+                authenticationInProgress = false;
+            }
+        });
     }
 
     private void performServiceAction(String action) {
