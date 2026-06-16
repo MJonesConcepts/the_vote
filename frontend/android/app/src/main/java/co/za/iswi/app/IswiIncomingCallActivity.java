@@ -16,6 +16,10 @@ import android.widget.TextView;
 public class IswiIncomingCallActivity extends Activity {
     private IswiCallPayload payload = null;
     private boolean authenticationInProgress = false;
+    private boolean answerInProgress = false;
+    private TextView statusText = null;
+    private Button rejectButton = null;
+    private Button answerButton = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,34 +82,43 @@ public class IswiIncomingCallActivity extends Activity {
         name.setPadding(0, dp(18), 0, dp(30));
         root.addView(name, matchWidthWrapHeight());
 
+        statusText = new TextView(this);
+        statusText.setText("Ringing...");
+        statusText.setTextColor(Color.rgb(220, 234, 224));
+        statusText.setTextSize(15);
+        statusText.setGravity(Gravity.CENTER);
+        statusText.setPadding(0, 0, 0, dp(18));
+        root.addView(statusText, matchWidthWrapHeight());
+
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER);
         actions.setPadding(0, dp(8), 0, 0);
 
-        Button reject = new Button(this);
-        reject.setText("Reject");
-        reject.setTextColor(Color.WHITE);
-        reject.setBackgroundColor(Color.rgb(97, 33, 33));
-        reject.setOnClickListener(v -> sendServiceAction(IswiCallForegroundService.ACTION_DECLINE));
+        rejectButton = new Button(this);
+        rejectButton.setText("Reject");
+        rejectButton.setTextColor(Color.WHITE);
+        rejectButton.setBackgroundColor(Color.rgb(97, 33, 33));
+        rejectButton.setOnClickListener(v -> sendServiceAction(IswiCallForegroundService.ACTION_DECLINE));
         LinearLayout.LayoutParams rejectParams = new LinearLayout.LayoutParams(0, dp(54), 1);
         rejectParams.setMargins(0, 0, dp(8), 0);
-        actions.addView(reject, rejectParams);
+        actions.addView(rejectButton, rejectParams);
 
-        Button answer = new Button(this);
-        answer.setText("Answer");
-        answer.setTextColor(Color.WHITE);
-        answer.setBackgroundColor(Color.rgb(48, 173, 8));
-        answer.setOnClickListener(v -> authenticateThenAccept());
+        answerButton = new Button(this);
+        answerButton.setText("Answer");
+        answerButton.setTextColor(Color.WHITE);
+        answerButton.setBackgroundColor(Color.rgb(48, 173, 8));
+        answerButton.setOnClickListener(v -> authenticateThenAccept());
         LinearLayout.LayoutParams answerParams = new LinearLayout.LayoutParams(0, dp(54), 1);
         answerParams.setMargins(dp(8), 0, 0, 0);
-        actions.addView(answer, answerParams);
+        actions.addView(answerButton, answerParams);
 
         root.addView(actions, matchWidthWrapHeight());
         return root;
     }
 
     private void sendServiceAction(String action) {
+        if (answerInProgress && !IswiCallForegroundService.ACTION_DECLINE.equals(action)) return;
         if (IswiCallForegroundService.ACTION_ACCEPT.equals(action)) {
             authenticateThenAccept();
             return;
@@ -114,7 +127,7 @@ public class IswiIncomingCallActivity extends Activity {
     }
 
     private void authenticateThenAccept() {
-        if (authenticationInProgress) return;
+        if (authenticationInProgress || answerInProgress) return;
         if (payload == null) {
             finish();
             return;
@@ -126,27 +139,62 @@ public class IswiIncomingCallActivity extends Activity {
                 !keyguardManager.isDeviceSecure() ||
                 Build.VERSION.SDK_INT < 26
         ) {
+            showConnectingState();
             performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
             return;
         }
         authenticationInProgress = true;
+        showUnlockingState();
         keyguardManager.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
             @Override
             public void onDismissSucceeded() {
                 authenticationInProgress = false;
+                showConnectingState();
                 performServiceAction(IswiCallForegroundService.ACTION_ACCEPT);
             }
 
             @Override
             public void onDismissCancelled() {
                 authenticationInProgress = false;
+                resetAnswerState("Unlock cancelled. Tap Answer to try again.");
             }
 
             @Override
             public void onDismissError() {
                 authenticationInProgress = false;
+                resetAnswerState("Unlock could not start. Tap Answer to try again.");
             }
         });
+    }
+
+    private void showUnlockingState() {
+        answerInProgress = true;
+        if (statusText != null) statusText.setText("Unlock to answer...");
+        if (answerButton != null) {
+            answerButton.setEnabled(false);
+            answerButton.setText("Unlocking...");
+        }
+        if (rejectButton != null) rejectButton.setEnabled(true);
+    }
+
+    private void showConnectingState() {
+        answerInProgress = true;
+        if (statusText != null) statusText.setText("Connecting...");
+        if (answerButton != null) {
+            answerButton.setEnabled(false);
+            answerButton.setText("Connecting...");
+        }
+        if (rejectButton != null) rejectButton.setEnabled(false);
+    }
+
+    private void resetAnswerState(String message) {
+        answerInProgress = false;
+        if (statusText != null) statusText.setText(message);
+        if (answerButton != null) {
+            answerButton.setEnabled(true);
+            answerButton.setText("Answer");
+        }
+        if (rejectButton != null) rejectButton.setEnabled(true);
     }
 
     private void performServiceAction(String action) {
