@@ -331,6 +331,67 @@ export default function SettingsPage() {
   ];
   const activeTabMeta = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
   const ActiveTabIcon = activeTabMeta.icon;
+  const renderAndroidCallReadinessCard = () => (
+    <Card>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">Android Call Readiness</h2>
+          <p className="text-sm text-muted-foreground">
+            Native incoming-call permissions and full-screen status.
+          </p>
+        </div>
+        <Button type="button" size="sm" variant="secondary" onClick={loadCallReadiness}>
+          Refresh
+        </Button>
+      </div>
+
+      {callReadinessError ? (
+        <p className="mt-4 rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
+          {callReadinessError}
+        </p>
+      ) : callReadiness ? (
+        <div className="mt-4 space-y-3">
+          {[
+            ['Full-screen incoming-call UI', callReadiness.canUseFullScreenIntent],
+            ['Notifications enabled', callReadiness.notificationsEnabled],
+            ['Notification permission granted', callReadiness.notificationPermissionGranted],
+            ['Phone-call service permission', callReadiness.manageOwnCallsGranted],
+            ['Battery unrestricted/ignored', callReadiness.batteryOptimizationsIgnored],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 p-3">
+              <span className="text-sm text-foreground">{label}</span>
+              <span
+                className={clsx(
+                  'rounded-full px-2.5 py-1 text-xs font-semibold',
+                  value
+                    ? 'bg-[#DBFFE7] text-[#309113]'
+                    : 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-200'
+                )}
+              >
+                {value ? 'Allowed' : 'Blocked'}
+              </span>
+            </div>
+          ))}
+          <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-3">
+            <Button type="button" size="sm" variant="secondary" onClick={() => callNativeSetting('openFullScreenIntentSettings')}>
+              Full-screen
+            </Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => callNativeSetting('openAppNotificationSettings')}>
+              Notifications
+            </Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => callNativeSetting('openBatterySettings')}>
+              Battery
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            SDK {callReadiness.sdk ?? 'unknown'} - Channel {callReadiness.callChannelId ?? 'not created'} - Importance {callReadiness.callChannelImportance ?? 'unknown'}
+          </p>
+        </div>
+      ) : (
+        <p className="mt-4 text-sm text-muted-foreground">Tap Refresh to check Android call readiness.</p>
+      )}
+    </Card>
+  );
 
   if (!user) return null;
 
@@ -394,6 +455,10 @@ export default function SettingsPage() {
         <div>
           {/* Content */}
           <div className="min-w-0">
+            <div className="mb-6">
+              {renderAndroidCallReadinessCard()}
+            </div>
+
             {success && (
               <div className="mb-6 p-4 bg-primary/10 border border-primary/20 rounded-xl text-primary text-sm">
                 {success}
