@@ -1,16 +1,16 @@
 # Graph Report - iswi  (2026-06-16)
 
 ## Corpus Check
-- 423 files · ~727,028 words
+- 423 files · ~727,030 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2939 nodes · 5536 edges · 200 communities (160 shown, 40 thin omitted)
+- 2939 nodes · 5536 edges · 198 communities (158 shown, 40 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 61 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2d1e2dba`
+- Built from commit: `0263d451`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -79,7 +79,6 @@
 - [[_COMMUNITY_Community 61|Community 61]]
 - [[_COMMUNITY_Community 62|Community 62]]
 - [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 64|Community 64]]
 - [[_COMMUNITY_Community 65|Community 65]]
 - [[_COMMUNITY_Community 66|Community 66]]
 - [[_COMMUNITY_Community 67|Community 67]]
@@ -91,7 +90,6 @@
 - [[_COMMUNITY_Community 73|Community 73]]
 - [[_COMMUNITY_Community 74|Community 74]]
 - [[_COMMUNITY_Community 75|Community 75]]
-- [[_COMMUNITY_Community 76|Community 76]]
 - [[_COMMUNITY_Community 78|Community 78]]
 - [[_COMMUNITY_Community 80|Community 80]]
 - [[_COMMUNITY_Community 82|Community 82]]
@@ -200,7 +198,7 @@
 - `CommunitiesPage()` --calls--> `useAuthStore`  [EXTRACTED]
   frontend/src/app/communities/page.tsx → frontend/src/store/auth.ts
 
-## Communities (200 total, 40 thin omitted)
+## Communities (198 total, 40 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.16
@@ -208,7 +206,7 @@ Nodes (11): LeftSidebar(), MainLayout(), MainLayoutProps, RightSidebar(), Sideba
 
 ### Community 1 - "Community 1"
 Cohesion: 0.05
-Nodes (8): authController, CommentController, DraftController, FeedController, NotificationController, SearchController, StoryController, ApiResponse
+Nodes (7): authController, CommentController, DraftController, FeedController, NotificationController, SearchController, StoryController
 
 ### Community 2 - "Community 2"
 Cohesion: 0.06
@@ -251,16 +249,16 @@ Cohesion: 0.07
 Nodes (26): TermsModal(), TermsModalProps, Channel, channels, Playlist, playlists, Video, videos (+18 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.07
-Nodes (52): ACCESS_EXPIRES_IN, authenticate(), JWT_REFRESH_SECRET, JWT_SECRET, optionalAuth(), REFRESH_EXPIRES_IN, blockSuperuserInteractions(), requireSuperuser() (+44 more)
+Cohesion: 0.09
+Nodes (33): removeAvatar(), storage, upload, uploadAvatar(), uploadCoverImage(), communityController, ACCESS_EXPIRES_IN, authenticate() (+25 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.17
-Nodes (9): disabled, zkidController, zkidActivitySchema, zkidDeviceCheckSchema, zkidEnrollmentChallengeSchema, zkidEnrollmentSubmitSchema, zkidSessionChallengeSchema, zkidSessionVerifySchema (+1 more)
+Cohesion: 0.06
+Nodes (42): memoUpload, storage, uploadMemoMedia(), disabled, zkidController, addPlaylistItemSchema, adminNotificationSchema, callInviteSchema (+34 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.05
-Nodes (29): cacheHelpers, CallPayload, getApp(), sendCallInvitePush(), ReportService, SocketService, AuthRequest, AuthResponse (+21 more)
+Nodes (28): cacheHelpers, CallPayload, getApp(), sendCallInvitePush(), ReportService, SocketService, AuthRequest, AuthResponse (+20 more)
 
 ### Community 15 - "Community 15"
 Cohesion: 0.06
@@ -372,7 +370,7 @@ Nodes (33): IswiCallForegroundService, IswiCallPayload, IswiCallStore, IswiFireb
 
 ### Community 46 - "Community 46"
 Cohesion: 0.08
-Nodes (27): config, router, CreateAdPostPayload, blockchain, BlockType, Community, getChainUrl(), record() (+19 more)
+Nodes (27): config, CreateAdPostPayload, blockchain, BlockType, Community, getChainUrl(), record(), ChannelInput (+19 more)
 
 ### Community 47 - "Community 47"
 Cohesion: 0.12
@@ -426,10 +424,6 @@ Nodes (8): fetchJson(), sitemap(), generateMetadata(), generateMetadata(), PostD
 Cohesion: 0.15
 Nodes (14): categories, ContentType, FieldErrorKey, MediaFile, Visibility, CarouselItem, carouselThumbs, MemoType (+6 more)
 
-### Community 64 - "Community 64"
-Cohesion: 0.21
-Nodes (9): removeAvatar(), storage, upload, uploadAvatar(), uploadCoverImage(), communityController, updateProfileSchema, router (+1 more)
-
 ### Community 65 - "Community 65"
 Cohesion: 0.23
 Nodes (5): geolocateIp(), isPrivateIp(), router, PresenceRecord, PresenceService
@@ -469,10 +463,6 @@ Nodes (11): auth_provider_x509_cert_url, auth_uri, client_email, client_id, clie
 ### Community 75 - "Community 75"
 Cohesion: 0.12
 Nodes (14): GuestAuthTabsCard(), GuestTab, LoginField, SignupField, TIME_ZONES, ApiResponse, PresenceManager(), AssociatesState (+6 more)
-
-### Community 76 - "Community 76"
-Cohesion: 0.40
-Nodes (3): memoUpload, storage, uploadMemoMedia()
 
 ### Community 78 - "Community 78"
 Cohesion: 0.24
@@ -699,7 +689,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `@tanstack/react-query`, `@tanstack/react-query-devtools`, `react-intersection-observer` to the rest of the system?**
   _911 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.052525252525252523 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.054878048780487805 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.05552617662612375 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
