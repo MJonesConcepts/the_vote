@@ -9,7 +9,7 @@ function isStagingHost() {
 
 function chainUrl() {
   if (process.env.NEXT_PUBLIC_CHAIN_URL) return process.env.NEXT_PUBLIC_CHAIN_URL;
-  if (isStagingHost()) return 'https://chain-staging.iswi.co.za';
+  if (isStagingHost()) return '/api/chain';
   return typeof window === 'undefined' ? 'http://localhost:4444' : 'https://chain.iswi.co.za';
 }
 
