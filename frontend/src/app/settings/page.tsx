@@ -85,7 +85,7 @@ type AndroidNodeStatus = {
 export default function SettingsPage() {
   const router = useRouter();
   const { theme } = useAppTheme();
-  const { user, updateUser, logout, deleteAccount, isAuthenticated } = useAuthStore();
+  const { user, updateUser, logout, deleteAccount, isAuthenticated, isLoading: authLoading } = useAuthStore();
   const isDark = theme === 'dark';
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
@@ -141,12 +141,12 @@ export default function SettingsPage() {
     }
   }, [user]);
 
-  // Redirect if not authenticated
+  // Redirect if not authenticated — wait for auth check to finish first
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!authLoading && !isAuthenticated) {
       router.push('/auth/login');
     }
-  }, [isAuthenticated, router]);
+  }, [authLoading, isAuthenticated, router]);
 
   // Read initial tab from URL on the client to avoid static export failures.
   useEffect(() => {

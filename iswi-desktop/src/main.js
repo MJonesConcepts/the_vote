@@ -56,12 +56,13 @@ function showWindowNoActivate(win) {
 }
 
 const isDev       = process.argv.includes('--dev');
-const isStaging   = process.argv.includes('--staging') || process.env.ISWI_ENV === 'staging';
-const ISWI_URL    = process.env.ISWI_URL || (isDev ? 'http://localhost:3000' : (isStaging ? 'https://staging.iswi.co.za' : 'https://home.iswi.co.za'));
-const API_URL     = process.env.ISWI_API_URL || (isDev ? 'http://localhost:3001/api/v1' : (isStaging ? 'https://api-staging.iswi.co.za/api/v1' : 'https://api.iswi.co.za/api/v1'));
+const isProd      = process.argv.includes('--prod') || process.env.ISWI_ENV === 'production';
+const isStaging   = !isDev && !isProd;
+const ISWI_URL    = process.env.ISWI_URL    || (isDev ? 'http://localhost:3000'          : (isProd ? 'https://home.iswi.co.za'              : 'https://staging.iswi.co.za'));
+const API_URL     = process.env.ISWI_API_URL || (isDev ? 'http://localhost:3001/api/v1'   : (isProd ? 'https://api.iswi.co.za/api/v1'        : 'https://api-staging.iswi.co.za/api/v1'));
 const SOCKET_URL  = process.env.ISWI_SOCKET_URL || API_URL.replace(/\/api\/v1$/, '');
-const CHAIN_URL   = process.env.ISWI_CHAIN_URL || (isDev ? 'http://localhost:4444' : (isStaging ? 'https://staging-chain.iswi.co.za' : 'https://chain.iswi.co.za'));
-const EXPLORER_URL = process.env.ISWI_EXPLORER_URL || (isDev ? 'http://localhost:3002' : (isStaging ? 'https://staging-chain.iswi.co.za' : 'https://chain.iswi.co.za'));
+const CHAIN_URL   = process.env.ISWI_CHAIN_URL   || (isDev ? 'http://localhost:4444'     : (isProd ? 'https://chain.iswi.co.za'             : 'https://staging-chain.iswi.co.za'));
+const EXPLORER_URL = process.env.ISWI_EXPLORER_URL || (isDev ? 'http://localhost:3002'   : (isProd ? 'https://chain.iswi.co.za'             : 'https://staging-chain.iswi.co.za'));
 const FIRST_LAUNCH = path.join(__dirname, 'first-launch.html');
 
 let mainWindow  = null;
@@ -187,7 +188,7 @@ ipcMain.on('preload-ready', (_event, info) => log('preload ran in renderer:', JS
 // Docs acknowledged — save agreement, optionally install linc, load app
 ipcMain.on('agreements-complete', (_event, data) => {
   agreements().save({ tcAccepted: true, installLinc: data.installLinc });
-  if (data.installLinc) {
+  if (data.installLinc && nodeService) {
     nodeService.setEnabled(true);
     refreshTrayMenu();
   }
@@ -206,14 +207,15 @@ ipcMain.on('focus-window', () => {
   }
 });
 
-ipcMain.handle('desktop-node:get-status', () => nodeService.getStatus());
+ipcMain.handle('desktop-node:get-status', () => nodeService ? nodeService.getStatus() : { available: false });
 ipcMain.handle('desktop-node:set-enabled', (_event, enabled) => {
+  if (!nodeService) return { available: false };
   const status = nodeService.setEnabled(Boolean(enabled));
   refreshTrayMenu();
   setDesktopMenu();
   return status;
 });
-ipcMain.handle('desktop-node:sync-now', () => nodeService.syncNow());
+ipcMain.handle('desktop-node:sync-now', () => nodeService ? nodeService.syncNow() : { available: false });
 ipcMain.handle('desktop-open-external', (_event, url) => {
   if (typeof url !== 'string') return false;
   if (!/^https:\/\/(staging-chain|chain)\.iswi\.co\.za(\/.*)?$/.test(url)) return false;
@@ -508,39 +510,34 @@ function showMainWindow() {
   mainWindow.focus();
 }
 
-function openVerificationNodeSettings() {
+function navigateInApp(path) {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   showMainWindow();
-  mainWindow.loadURL(`${ISWI_URL}/settings?tab=node`);
+  mainWindow.webContents.send('navigate', path);
+}
+
+function openVerificationNodeSettings() {
+  navigateInApp('/settings?tab=node');
 }
 
 function setDesktopMenu() {
-  const nodeStatus = nodeService ? nodeService.getStatus() : { enabled: false };
   const menu = Menu.buildFromTemplate([
     {
       label: 'Iswi-Linc',
       submenu: [
-        { label: 'Open Iswi-Linc', click: showMainWindow },
-        { label: 'Settings', click: () => { showMainWindow(); mainWindow.loadURL(`${ISWI_URL}/settings`); } },
+        { label: 'About',    click: () => navigateInApp('/about') },
+        { label: 'Support',  click: () => navigateInApp('/support') },
+        { label: 'Settings', click: () => navigateInApp('/settings?tab=profile') },
         { type: 'separator' },
         { label: 'Quit Iswi-Linc', click: () => { app.isQuitting = true; app.quit(); } },
       ],
     },
     {
-      label: 'Verification Node',
+      label: 'Transparency',
       submenu: [
-        { label: 'Open Verification Node Settings', click: openVerificationNodeSettings },
-        {
-          label: nodeStatus.enabled ? 'Disable Node Function' : 'Enable Node Function',
-          click: () => {
-            if (!nodeService) return;
-            nodeService.setEnabled(!nodeStatus.enabled);
-            refreshTrayMenu();
-            setDesktopMenu();
-          },
-        },
-        { label: 'Sync Now', enabled: Boolean(nodeStatus.enabled), click: () => nodeService && nodeService.syncNow() },
-        { label: 'Open Node Explorer', click: () => shell.openExternal(`${EXPLORER_URL}/nodes`) },
+        { label: 'Terms & Conditions',       click: () => navigateInApp('/transparency') },
+        { label: 'Regional Activity Map',    click: () => shell.openExternal('https://map.iswi.co.za') },
+        { label: 'Verification Node Explorer', click: () => shell.openExternal(EXPLORER_URL) },
       ],
     },
     {
@@ -570,12 +567,13 @@ function refreshTrayMenu() {
     {
       label: nodeStatus.enabled ? 'Disable Iswi-Linc Node' : 'Enable Iswi-Linc Node',
       click: () => {
+        if (!nodeService) return;
         nodeService.setEnabled(!nodeStatus.enabled);
         refreshTrayMenu();
         setDesktopMenu();
       },
     },
-    { label: 'Sync Iswi-Linc Node Now', enabled: Boolean(nodeStatus.enabled), click: () => nodeService.syncNow() },
+    { label: 'Sync Iswi-Linc Node Now', enabled: Boolean(nodeStatus.enabled), click: () => nodeService && nodeService.syncNow() },
     { label: 'Open Chain Explorer', click: () => shell.openExternal(EXPLORER_URL) },
     { type: 'separator' },
     { label: 'Quit Iswi-Linc', click: () => { app.isQuitting = true; app.quit(); } },

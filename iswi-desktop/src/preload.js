@@ -27,4 +27,8 @@ contextBridge.exposeInMainWorld('iswiDesktop', {
   openExternal:    (url) => ipcRenderer.invoke('desktop-open-external', url),
   onShowIncomingCall: (cb) =>
     ipcRenderer.on('show-incoming-call', (_e, caller) => cb(caller)),
+  onNavigate: (cb) => {
+    ipcRenderer.removeAllListeners('navigate');
+    ipcRenderer.on('navigate', (_e, path) => cb(path));
+  },
 });

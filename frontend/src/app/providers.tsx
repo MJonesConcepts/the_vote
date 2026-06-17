@@ -4,6 +4,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
 import AppThemeController from '@/components/ui/AppThemeController';
 import { idbPersister, CACHE_MAX_AGE } from '@/lib/queryPersist';
@@ -11,6 +12,7 @@ import { clearLegacyApiCache, updateActiveServiceWorker } from '@/lib/clearLegac
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const checkAuth = useAuthStore((s) => s.checkAuth);
+  const router = useRouter();
 
   const [queryClient] = useState(
     () =>
@@ -31,6 +33,12 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
     void clearLegacyApiCache();
     void checkAuth();
   }, [checkAuth]);
+
+  useEffect(() => {
+    const wd = (window as any).iswiDesktop;
+    if (!wd?.onNavigate) return;
+    wd.onNavigate((path: string) => router.push(path));
+  }, [router]);
 
   return (
     <PersistQueryClientProvider

@@ -5,6 +5,16 @@ const path = require('path');
 const crypto = require('crypto');
 
 const SYNC_INTERVAL_MS = 6 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 30 * 1000;
+
+function fetchWithTimeout(url, options = {}) {
+  const ac = new AbortController();
+  const tid = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, ac.signal])
+    : ac.signal;
+  return fetch(url, { ...options, signal }).finally(() => clearTimeout(tid));
+}
 
 function trimSlash(value) {
   return String(value || '').replace(/\/+$/, '');
@@ -39,6 +49,8 @@ class DesktopNodeService {
     this.headersPath = path.join(userDataPath, 'chain-headers.json');
     this.timer = null;
     this.syncing = false;
+    this._abortController = null;
+    this._cachedHeaders = null;
     this.state = this.loadState();
   }
 
@@ -60,22 +72,35 @@ class DesktopNodeService {
   }
 
   saveState() {
-    ensureDir(this.statePath);
-    fs.writeFileSync(this.statePath, JSON.stringify(this.state, null, 2));
-  }
-
-  loadHeaders() {
     try {
-      const headers = JSON.parse(fs.readFileSync(this.headersPath, 'utf8'));
-      return Array.isArray(headers) ? headers : [];
-    } catch {
-      return [];
+      ensureDir(this.statePath);
+      fs.writeFileSync(this.statePath, JSON.stringify(this.state, null, 2));
+    } catch (err) {
+      this.log('saveState failed (non-fatal):', err.message);
     }
   }
 
+  loadHeaders() {
+    if (this._cachedHeaders) return this._cachedHeaders;
+    try {
+      const headers = JSON.parse(fs.readFileSync(this.headersPath, 'utf8'));
+      this._cachedHeaders = Array.isArray(headers) ? headers : [];
+    } catch {
+      this._cachedHeaders = [];
+    }
+    return this._cachedHeaders;
+  }
+
   saveHeaders(headers) {
-    ensureDir(this.headersPath);
-    fs.writeFileSync(this.headersPath, JSON.stringify(headers, null, 2));
+    try {
+      ensureDir(this.headersPath);
+      const tmp = this.headersPath + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify(headers, null, 2));
+      fs.renameSync(tmp, this.headersPath);
+      this._cachedHeaders = headers;
+    } catch (err) {
+      this.log('saveHeaders failed (non-fatal):', err.message);
+    }
   }
 
   getStatus() {
@@ -112,7 +137,7 @@ class DesktopNodeService {
     this.state.enabled = true;
     this.saveState();
     if (this.timer) clearInterval(this.timer);
-    this.syncNow();
+    this.syncNow().catch((err) => this.log('initial sync error:', err.message));
     this.timer = setInterval(() => this.syncNow(), SYNC_INTERVAL_MS);
   }
 
@@ -121,6 +146,7 @@ class DesktopNodeService {
     this.timer = null;
     this.state.enabled = false;
     this.syncing = false;
+    if (this._abortController) { this._abortController.abort(); this._abortController = null; }
     this.saveState();
   }
 
@@ -128,24 +154,36 @@ class DesktopNodeService {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.syncing = false;
+    if (this._abortController) { this._abortController.abort(); this._abortController = null; }
     this.saveState();
   }
 
   async syncNow() {
     if (this.syncing) return this.getStatus();
     this.syncing = true;
+    this._abortController = new AbortController();
+    const { signal } = this._abortController;
     this.state.lastError = '';
     this.saveState();
     try {
-      const headers = await this.syncHeaders();
+      const headers = await this.syncHeaders(signal);
       const result = this.verifyHeaders(headers);
-      await this.sendHeartbeat();
+      // Commit validation results before heartbeat — network issues must not discard a good sync
       this.state.valid = result.valid;
       this.state.headerCount = headers.length;
       this.state.tipIndex = headers.length ? headers[headers.length - 1].idx : -1;
       this.state.tampered = result.tampered;
       this.state.lastError = result.valid ? '' : result.reason;
       this.state.lastSyncAt = Date.now();
+      if (!result.valid) {
+        this.log('[WARN] desktop node tampering detected:', result.reason);
+      }
+      // Heartbeat is best-effort; failure does not invalidate a successful sync
+      try {
+        await this.sendHeartbeat(signal);
+      } catch (hbErr) {
+        this.log('desktop node heartbeat failed (non-fatal):', hbErr.message);
+      }
       this.log('desktop node sync complete', JSON.stringify(this.getStatus()));
     } catch (error) {
       this.state.lastError = error && error.message ? error.message : 'Node sync failed';
@@ -153,12 +191,13 @@ class DesktopNodeService {
       this.log('desktop node sync failed', this.state.lastError);
     } finally {
       this.syncing = false;
+      this._abortController = null;
       this.saveState();
     }
     return this.getStatus();
   }
 
-  async syncHeaders() {
+  async syncHeaders(signal) {
     const headers = this.loadHeaders();
     const seen = new Set(headers.map((h) => h.idx));
     const tip = headers.length ? headers[headers.length - 1] : null;
@@ -167,21 +206,27 @@ class DesktopNodeService {
 
     while (true) {
       const url = `${this.chainUrl}/headers?since=${since}&page=${page}&limit=500`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Header sync failed: HTTP ${res.status}`);
+      const res = await fetchWithTimeout(url, { signal });
+      if (!res.ok) throw new Error(`Header sync failed: HTTP ${res.status} — ${url}`);
       const json = await res.json();
       const batch = Array.isArray(json.data) ? json.data : [];
       if (!batch.length) break;
       for (const h of batch) {
         const idx = Number(h.index);
         if (Number.isNaN(idx) || seen.has(idx)) continue;
+        const hash = typeof h.hash === 'string' && h.hash ? h.hash : null;
+        const previousHash = typeof h.previousHash === 'string' ? h.previousHash : null;
+        if (!hash || previousHash === null) {
+          this.log(`[WARN] skipping header at index ${idx}: missing hash or previousHash`);
+          continue;
+        }
         seen.add(idx);
         headers.push({
           idx,
           timestamp: String(h.timestamp || ''),
           type: String(h.type || ''),
-          previous_hash: String(h.previousHash || ''),
-          hash: String(h.hash || ''),
+          previous_hash: previousHash,
+          hash,
           merkle_root: h.merkleRoot ?? null,
         });
       }
@@ -207,19 +252,21 @@ class DesktopNodeService {
     return { valid: true, tampered: null, reason: '' };
   }
 
-  async sendHeartbeat() {
+  async sendHeartbeat(signal) {
+    const url = `${this.apiUrl}/nodes/heartbeat`;
     const body = {
       nodeId: this.state.nodeId,
       computeType: 'desktop',
       version: this.version,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     };
-    const res = await fetch(`${this.apiUrl}/nodes/heartbeat`, {
+    const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal,
     });
-    if (!res.ok) throw new Error(`Heartbeat failed: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`Heartbeat failed: HTTP ${res.status} — ${url}`);
   }
 }
 

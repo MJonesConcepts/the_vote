@@ -15,7 +15,7 @@
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
-    "electron": "^41.5.0",
+    "electron": "41.6.1",
     "electron-builder": "^26.8.1"
   },
   "build": {
@@ -28,6 +28,12 @@
     "files": [
       "src/**/*",
       "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../iswi-node/dist/Iswi-linc Setup 1.0.0.exe",
+        "to": "iswi-linc-setup.exe"
+      }
     ],
     "win": {
       "target": [

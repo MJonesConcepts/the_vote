@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 const CHAIN_URL = process.env.NEXT_PUBLIC_CHAIN_URL || 'http://localhost:4444';
 const API_URL   = process.env.NEXT_PUBLIC_API_URL   || 'http://localhost:3001/api/v1';
-const EXPLORER_HOST = process.env.NEXT_PUBLIC_EXPLORER_HOST || 'chain.iswi.co.za';
+const EXPLORER_HOST = process.env.NEXT_PUBLIC_EXPLORER_HOST || 'staging-chain.iswi.co.za';
 
 type Block = {
   index: number;
