@@ -3,8 +3,27 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 
-const CHAIN_URL = process.env.NEXT_PUBLIC_CHAIN_URL || 'http://localhost:4444';
-const API_URL   = process.env.NEXT_PUBLIC_API_URL   || 'http://localhost:3001/api/v1';
+function isStagingHost() {
+  return typeof window !== 'undefined' && window.location.hostname.includes('staging-chain');
+}
+
+function chainUrl() {
+  if (process.env.NEXT_PUBLIC_CHAIN_URL) return process.env.NEXT_PUBLIC_CHAIN_URL;
+  if (isStagingHost()) return 'https://chain-staging.iswi.co.za';
+  return typeof window === 'undefined' ? 'http://localhost:4444' : 'https://chain.iswi.co.za';
+}
+
+function apiUrl() {
+  if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
+  if (isStagingHost()) return 'https://api-staging.iswi.co.za/api/v1';
+  return typeof window === 'undefined' ? 'http://localhost:3001/api/v1' : 'https://api.iswi.co.za/api/v1';
+}
+
+function explorerHostLabel() {
+  if (process.env.NEXT_PUBLIC_EXPLORER_HOST) return process.env.NEXT_PUBLIC_EXPLORER_HOST;
+  if (typeof window !== 'undefined') return window.location.hostname;
+  return 'chain.iswi.co.za';
+}
 
 type Block = {
   index: number;
@@ -76,10 +95,10 @@ export default function ChainExplorer() {
       if (search) params.set('search', search);
       if (typeFilter !== 'ALL') params.set('type', typeFilter);
       const [chainRes, statsRes, verifyRes, nodeRes] = await Promise.all([
-        fetch(`${CHAIN_URL}/chain?${params}`),
-        fetch(`${CHAIN_URL}/stats`),
-        fetch(`${CHAIN_URL}/verify`),
-        fetch(`${API_URL}/nodes/count`),
+        fetch(`${chainUrl()}/chain?${params}`),
+        fetch(`${chainUrl()}/stats`),
+        fetch(`${chainUrl()}/verify`),
+        fetch(`${apiUrl()}/nodes/count`),
       ]);
       if (!chainRes.ok) throw new Error('unreachable');
       const chain = await chainRes.json();
@@ -103,7 +122,7 @@ export default function ChainExplorer() {
     setLookupLoading(true);
     setLookupResult(null);
     try {
-      const res = await fetch(`${CHAIN_URL}/record?userId=${encodeURIComponent(lookup.trim())}`);
+      const res = await fetch(`${chainUrl()}/record?userId=${encodeURIComponent(lookup.trim())}`);
       const json = await res.json();
       setLookupResult(json.data ?? []);
     } catch { setLookupResult([]); }
@@ -119,7 +138,7 @@ export default function ChainExplorer() {
             <img src="/iswi-linc-icon.png" alt="Iswi-linc" className="w-8 h-8 rounded-lg shrink-0" />
             <div>
               <h1 className="font-bold text-lg leading-none">Iswi-Linc</h1>
-              <p className="text-xs text-gray-500">chain.iswi.co.za — public audit ledger</p>
+              <p className="text-xs text-gray-500">{explorerHostLabel()} - public audit ledger</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">

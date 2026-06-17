@@ -219,17 +219,19 @@ export default function SettingsPage() {
     }
   };
 
-  const loadNodeStatus = () => {
+  const loadNodeStatus = async () => {
     setNodeStatusError('');
     if (typeof window === 'undefined') return;
     const native = (window as any).__iswiNative;
-    if (!native?.getNodeStatus) {
+    const desktop = (window as any).iswiDesktop;
+    if (!native?.getNodeStatus && !desktop?.getNodeStatus) {
       setNodeStatus(null);
-      setNodeStatusError('The Iswi-Linc node is only available inside the Android app.');
+      setNodeStatusError('The Iswi-Linc node is only available inside the Android and desktop apps.');
       return;
     }
     try {
-      const parsed = JSON.parse(native.getNodeStatus?.() || '{}') as AndroidNodeStatus;
+      const raw = native?.getNodeStatus ? native.getNodeStatus() : await desktop.getNodeStatus();
+      const parsed = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw as AndroidNodeStatus;
       setNodeStatus(parsed);
       if (parsed?.available === false) {
         setNodeStatusError('The native node service is not available in this build.');
@@ -240,16 +242,18 @@ export default function SettingsPage() {
     }
   };
 
-  const setNodeEnabled = (enabled: boolean) => {
+  const setNodeEnabled = async (enabled: boolean) => {
     setNodeStatusError('');
     if (typeof window === 'undefined') return;
     const native = (window as any).__iswiNative;
-    if (!native?.setNodeEnabled) {
-      setNodeStatusError('The Iswi-Linc node is only available inside the Android app.');
+    const desktop = (window as any).iswiDesktop;
+    if (!native?.setNodeEnabled && !desktop?.setNodeEnabled) {
+      setNodeStatusError('The Iswi-Linc node is only available inside the Android and desktop apps.');
       return;
     }
     try {
-      const parsed = JSON.parse(native.setNodeEnabled(enabled) || '{}') as AndroidNodeStatus;
+      const raw = native?.setNodeEnabled ? native.setNodeEnabled(enabled) : await desktop.setNodeEnabled(enabled);
+      const parsed = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw as AndroidNodeStatus;
       setNodeStatus(parsed);
       window.setTimeout(loadNodeStatus, 1200);
     } catch {
@@ -257,16 +261,18 @@ export default function SettingsPage() {
     }
   };
 
-  const syncNodeNow = () => {
+  const syncNodeNow = async () => {
     setNodeStatusError('');
     if (typeof window === 'undefined') return;
     const native = (window as any).__iswiNative;
-    if (!native?.syncNodeNow) {
-      setNodeStatusError('The Iswi-Linc node is only available inside the Android app.');
+    const desktop = (window as any).iswiDesktop;
+    if (!native?.syncNodeNow && !desktop?.syncNodeNow) {
+      setNodeStatusError('The Iswi-Linc node is only available inside the Android and desktop apps.');
       return;
     }
     try {
-      const parsed = JSON.parse(native.syncNodeNow() || '{}') as AndroidNodeStatus;
+      const raw = native?.syncNodeNow ? native.syncNodeNow() : await desktop.syncNodeNow();
+      const parsed = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw as AndroidNodeStatus;
       setNodeStatus(parsed);
       window.setTimeout(loadNodeStatus, 1500);
     } catch {
