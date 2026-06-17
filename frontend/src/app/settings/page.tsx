@@ -289,7 +289,13 @@ export default function SettingsPage() {
     const explorerBase = chainUrl.includes('staging-chain.iswi.co.za')
       ? 'https://staging-chain.iswi.co.za'
       : 'https://chain.iswi.co.za';
-    window.open(`${explorerBase}/nodes`, '_blank', 'noopener,noreferrer');
+    const explorerUrl = `${explorerBase}/nodes`;
+    const desktop = (window as any).iswiDesktop;
+    if (desktop?.openExternal) {
+      desktop.openExternal(explorerUrl);
+      return;
+    }
+    window.open(explorerUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

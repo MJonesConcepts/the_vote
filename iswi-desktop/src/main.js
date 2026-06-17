@@ -210,9 +210,16 @@ ipcMain.handle('desktop-node:get-status', () => nodeService.getStatus());
 ipcMain.handle('desktop-node:set-enabled', (_event, enabled) => {
   const status = nodeService.setEnabled(Boolean(enabled));
   refreshTrayMenu();
+  setDesktopMenu();
   return status;
 });
 ipcMain.handle('desktop-node:sync-now', () => nodeService.syncNow());
+ipcMain.handle('desktop-open-external', (_event, url) => {
+  if (typeof url !== 'string') return false;
+  if (!/^https:\/\/(staging-chain|chain)\.iswi\.co\.za(\/.*)?$/.test(url)) return false;
+  shell.openExternal(url);
+  return true;
+});
 
 // ── Incoming call ─────────────────────────────────────────────────────────────
 
@@ -495,22 +502,77 @@ function createTray() {
 
 // ── App lifecycle ─────────────────────────────────────────────────────────────
 
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function openVerificationNodeSettings() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  showMainWindow();
+  mainWindow.loadURL(`${ISWI_URL}/settings?tab=node`);
+}
+
+function setDesktopMenu() {
+  const nodeStatus = nodeService ? nodeService.getStatus() : { enabled: false };
+  const menu = Menu.buildFromTemplate([
+    {
+      label: 'Iswi-Linc',
+      submenu: [
+        { label: 'Open Iswi-Linc', click: showMainWindow },
+        { label: 'Settings', click: () => { showMainWindow(); mainWindow.loadURL(`${ISWI_URL}/settings`); } },
+        { type: 'separator' },
+        { label: 'Quit Iswi-Linc', click: () => { app.isQuitting = true; app.quit(); } },
+      ],
+    },
+    {
+      label: 'Verification Node',
+      submenu: [
+        { label: 'Open Verification Node Settings', click: openVerificationNodeSettings },
+        {
+          label: nodeStatus.enabled ? 'Disable Node Function' : 'Enable Node Function',
+          click: () => {
+            if (!nodeService) return;
+            nodeService.setEnabled(!nodeStatus.enabled);
+            refreshTrayMenu();
+            setDesktopMenu();
+          },
+        },
+        { label: 'Sync Now', enabled: Boolean(nodeStatus.enabled), click: () => nodeService && nodeService.syncNow() },
+        { label: 'Open Node Explorer', click: () => shell.openExternal(`${EXPLORER_URL}/nodes`) },
+      ],
+    },
+    {
+      label: 'View',
+      submenu: [
+        { role: 'reload' },
+        { role: 'toggleDevTools' },
+        { type: 'separator' },
+        { role: 'resetZoom' },
+        { role: 'zoomIn' },
+        { role: 'zoomOut' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' },
+      ],
+    },
+  ]);
+  Menu.setApplicationMenu(menu);
+}
+
 function refreshTrayMenu() {
   if (!tray) return;
   const nodeStatus = nodeService ? nodeService.getStatus() : { enabled: false };
   const menu = Menu.buildFromTemplate([
-    { label: 'Open Iswi-Linc', click: () => { mainWindow.show(); mainWindow.focus(); } },
-    { label: 'Open Verification Node Settings', click: () => {
-      mainWindow.show();
-      mainWindow.focus();
-      mainWindow.loadURL(`${ISWI_URL}/settings?tab=node`);
-    } },
+    { label: 'Open Iswi-Linc', click: showMainWindow },
+    { label: 'Open Verification Node Settings', click: openVerificationNodeSettings },
     { type: 'separator' },
     {
       label: nodeStatus.enabled ? 'Disable Iswi-Linc Node' : 'Enable Iswi-Linc Node',
       click: () => {
         nodeService.setEnabled(!nodeStatus.enabled);
         refreshTrayMenu();
+        setDesktopMenu();
       },
     },
     { label: 'Sync Iswi-Linc Node Now', enabled: Boolean(nodeStatus.enabled), click: () => nodeService.syncNow() },
@@ -556,6 +618,7 @@ if (!app.requestSingleInstanceLock()) {
       log('protocol registered' + (isDev ? ', AUMID set (dev)' : ''));
     }
     createWindow();
+    setDesktopMenu();
     createTray();
     // Handle iswi:// protocol URL if the app was launched by clicking a toast button
     const launchUrl = process.argv.find(arg => arg.startsWith('iswi://'));

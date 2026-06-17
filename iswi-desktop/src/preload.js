@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('iswiDesktop', {
   getNodeStatus:   () => ipcRenderer.invoke('desktop-node:get-status'),
   setNodeEnabled:  (enabled) => ipcRenderer.invoke('desktop-node:set-enabled', Boolean(enabled)),
   syncNodeNow:     () => ipcRenderer.invoke('desktop-node:sync-now'),
+  openExternal:    (url) => ipcRenderer.invoke('desktop-open-external', url),
   onShowIncomingCall: (cb) =>
     ipcRenderer.on('show-incoming-call', (_e, caller) => cb(caller)),
 });
