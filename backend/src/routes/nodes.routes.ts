@@ -8,6 +8,7 @@ const HEALTHY_MS: Record<string, number> = {
   desktop:    3 * 60 * 60 * 1000,  // 3 hours — user may close laptop
   mobile:     3 * 60 * 60 * 1000,  // 3 hours — same as desktop
 };
+const STALE_NODE_MS = 3 * 24 * 60 * 60 * 1000;
 
 type NodeRow = {
   id: string; nodeId: string; computeType: string; region: string;
@@ -18,6 +19,10 @@ type NodeRow = {
 function isHealthy(lastSeen: Date, computeType: string): boolean {
   const threshold = HEALTHY_MS[computeType] ?? HEALTHY_MS.desktop;
   return Date.now() - new Date(lastSeen).getTime() < threshold;
+}
+
+function activeNodeCutoff(): Date {
+  return new Date(Date.now() - STALE_NODE_MS);
 }
 
 function extractIp(raw: string): string {
@@ -106,14 +111,20 @@ router.post('/heartbeat', async (req: Request, res: Response) => {
 
 // GET /api/v1/nodes/count
 router.get('/count', async (_req: Request, res: Response) => {
-  const nodes = await prisma.node.findMany({ select: { lastSeen: true, computeType: true } });
+  const nodes = await prisma.node.findMany({
+    where: { lastSeen: { gte: activeNodeCutoff() } },
+    select: { lastSeen: true, computeType: true },
+  });
   const healthy = nodes.filter((n: { lastSeen: Date; computeType: string }) => isHealthy(n.lastSeen, n.computeType)).length;
   res.json({ success: true, data: { total: nodes.length, online: healthy, offline: nodes.length - healthy } });
 });
 
 // GET /api/v1/nodes
 router.get('/', async (_req: Request, res: Response) => {
-  const nodes = await prisma.node.findMany({ orderBy: { lastSeen: 'desc' } });
+  const nodes = await prisma.node.findMany({
+    where: { lastSeen: { gte: activeNodeCutoff() } },
+    orderBy: { lastSeen: 'desc' },
+  });
   res.json({
     success: true,
     data: nodes.map((n: NodeRow) => ({

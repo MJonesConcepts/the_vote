@@ -23,7 +23,7 @@ const CALL_READINESS_COMPLETE_KEY = "iswi_android_call_readiness_complete_v1";
 const BLOCKCHAIN_URL =
   process.env.NEXT_PUBLIC_BLOCKCHAIN_URL ||
   (API_URL.includes("api-staging.iswi.co.za")
-    ? "https://chain-staging.iswi.co.za"
+    ? "https://staging-chain.iswi.co.za"
     : API_URL.replace(/\/api\/v1$/, "/blockchain"));
 
 // Registers the device FCM token with the backend when running inside the
@@ -157,7 +157,7 @@ export default function AndroidBridge() {
         promptedThisSession.current = true;
         setShowCallReadinessPrompt(true);
         if (pathname !== "/settings") {
-          router.replace("/settings?tab=notifications&callReadiness=1");
+          router.replace("/settings?tab=call-readiness");
         }
       } catch {
         // Avoid blocking app use if native readiness data is unavailable or malformed.
@@ -169,7 +169,7 @@ export default function AndroidBridge() {
 
   const openCallReadinessSettings = () => {
     setShowCallReadinessPrompt(false);
-    router.replace("/settings?tab=notifications&callReadiness=1");
+    router.replace("/settings?tab=call-readiness");
   };
 
   return (

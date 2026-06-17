@@ -228,7 +228,7 @@ public class IswiNodeForegroundService extends Service {
         String explicit = prefs.getString(KEY_CHAIN_URL, "");
         if (explicit != null && !explicit.isEmpty()) return trimSlash(explicit);
         String apiUrl = prefs.getString(IswiCallStore.KEY_API_URL, "");
-        if (apiUrl != null && apiUrl.contains("api-staging.iswi.co.za")) return "https://chain-staging.iswi.co.za";
+        if (apiUrl != null && apiUrl.contains("api-staging.iswi.co.za")) return "https://staging-chain.iswi.co.za";
         if (apiUrl != null && apiUrl.contains("api.iswi.co.za")) return "https://chain.iswi.co.za";
         return "https://chain.iswi.co.za";
     }
