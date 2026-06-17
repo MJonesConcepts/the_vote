@@ -590,8 +590,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\capacitor.config.ts": {
-    "mtime": 1781380774.7842348,
-    "ast_hash": "940e0a385dbd4bcdd23fabeda526f736",
+    "mtime": 1781654745.4716818,
+    "ast_hash": "a5476713856540283c88edae68e15e2c",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\next-env.d.ts": {
@@ -630,7 +630,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\capacitor.settings.gradle": {
-    "mtime": 1781635600.3322551,
+    "mtime": 1781654972.6924,
     "ast_hash": "cfba214e1819c842c2112b1cbf957ee8",
     "semantic_hash": ""
   },
@@ -655,7 +655,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\capacitor.build.gradle": {
-    "mtime": 1781635600.3322551,
+    "mtime": 1781654972.6933947,
     "ast_hash": "f0fd5207eede879e71517c8fdf32408f",
     "semantic_hash": ""
   },
@@ -665,22 +665,22 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\capacitor.config.json": {
-    "mtime": 1781635600.2008805,
-    "ast_hash": "5b6e443f5df7d780f08ff78eee021d38",
+    "mtime": 1781654972.5063987,
+    "ast_hash": "1448fc9c728e747ef75275b046d7b07c",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\capacitor.plugins.json": {
-    "mtime": 1781635600.2812772,
+    "mtime": 1781654972.6083975,
     "ast_hash": "603aa5b56a1f2e6d8b6324b7e82f6039",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\public\\cordova.js": {
-    "mtime": 1781635600.3292553,
+    "mtime": 1781654972.689399,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\assets\\public\\cordova_plugins.js": {
-    "mtime": 1781635600.3292553,
+    "mtime": 1781654972.689399,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
@@ -695,12 +695,12 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\capacitor-cordova-android-plugins\\build.gradle": {
-    "mtime": 1781635600.3342588,
+    "mtime": 1781654972.7044005,
     "ast_hash": "2af61653d70c95d20802c8b5c433ba90",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\capacitor-cordova-android-plugins\\cordova.variables.gradle": {
-    "mtime": 1781635600.3354452,
+    "mtime": 1781654972.7044005,
     "ast_hash": "d2372a0ae9aa60abb8d03e7f06bf9194",
     "semantic_hash": ""
   },
@@ -1050,8 +1050,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\settings\\page.tsx": {
-    "mtime": 1781632484.6522713,
-    "ast_hash": "265cda3720e6ec44e49f6d8862433b0d",
+    "mtime": 1781654821.430914,
+    "ast_hash": "10142b1d881ff445ee537d2621d3019b",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\app\\the-floor\\layout.tsx": {
@@ -1165,8 +1165,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\android\\AndroidBridge.tsx": {
-    "mtime": 1781632476.1553583,
-    "ast_hash": "eb586bfb5048e6ec6b831e9d7f06c340",
+    "mtime": 1781654750.3924282,
+    "ast_hash": "41a9c05f7708720b9aa25466d989069b",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\src\\components\\auth\\AuthProvider.tsx": {
@@ -1940,7 +1940,7 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\graphify-out\\converted\\ZKID_Developer_Implementation_Plan_9766b11f.md": {
-    "mtime": 1781647657.8579807,
+    "mtime": 1781654988.1204588,
     "ast_hash": "05e2e11473acc02e0a0349a43f8e139a",
     "semantic_hash": ""
   },
@@ -2965,8 +2965,8 @@
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiNativeBridge.java": {
-    "mtime": 1781629887.250245,
-    "ast_hash": "c456835cb53f3b44611fdfdfbd5db43a",
+    "mtime": 1781654730.1571834,
+    "ast_hash": "2b7dc885a0f5cd378f1961061a6ad869",
     "semantic_hash": ""
   },
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\iswi-93b32-firebase-adminsdk-fbsvc-979cd99db7.json": {
@@ -3027,6 +3027,191 @@
   "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiVoiceConnectionService.java": {
     "mtime": 1781635479.915864,
     "ast_hash": "fc0ad76e2f490105d2dffc19ca70540e",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiNodeForegroundService.java": {
+    "mtime": 1781654718.3678732,
+    "ast_hash": "ba03c83740e21480d1d80e74da3e1695",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\frontend\\android\\app\\src\\main\\java\\co\\za\\iswi\\app\\IswiNodeStore.java": {
+    "mtime": 1781654653.757848,
+    "ast_hash": "a4862fe2cefac8a0e83168d9a4f0667c",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app.json": {
+    "mtime": 1778133577.4432793,
+    "ast_hash": "9cfdf6fe2fa71475955de20604382a76",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\babel.config.js": {
+    "mtime": 1778105068.3207574,
+    "ast_hash": "f752f3b8d92406ded2e93349e84f7e44",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\eas.json": {
+    "mtime": 1778106956.5226538,
+    "ast_hash": "bf2f8d0b251d6d306b7cebba2262a47b",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\expo-env.d.ts": {
+    "mtime": 1778106309.1328142,
+    "ast_hash": "0dd9dccdb4b08595bc83df70d6a154d3",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\package.json": {
+    "mtime": 1778126813.5898387,
+    "ast_hash": "1dd9390c38c4bc4e36b421b1a9737986",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\tsconfig.json": {
+    "mtime": 1778106309.1328142,
+    "ast_hash": "bbb834bc0e8b7e24cfc8982db09cd558",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\.expo\\devices.json": {
+    "mtime": 1778106309.1058936,
+    "ast_hash": "e5f6eb13c875f326cfd5915d3364614f",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app\\index.tsx": {
+    "mtime": 1778105117.9688444,
+    "ast_hash": "84afe4e45b7b8bd1104c762ba900e7f2",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app\\login.tsx": {
+    "mtime": 1778105137.19029,
+    "ast_hash": "f43f393a8a7884f4b322d52c55a71fff",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app\\_layout.tsx": {
+    "mtime": 1778139167.3467562,
+    "ast_hash": "5ffc8fc56dd1dd0031ea8c476023e71c",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app\\(tabs)\\index.tsx": {
+    "mtime": 1778190241.6257274,
+    "ast_hash": "c212ac6e5fa02cb7119801776b2842a8",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app\\(tabs)\\records.tsx": {
+    "mtime": 1778105206.1094465,
+    "ast_hash": "e532b68f664e1069e7d90fca5f0c9594",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app\\(tabs)\\verify.tsx": {
+    "mtime": 1778105226.7460864,
+    "ast_hash": "53181189f197386318f5bc2f3dd37660",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\app\\(tabs)\\_layout.tsx": {
+    "mtime": 1778105147.583844,
+    "ast_hash": "b3a23b84dd806f7aacf611d0e5de7b9a",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\plugins\\withForegroundService.js": {
+    "mtime": 1778125473.9171405,
+    "ast_hash": "b25d0fddaf07793dbd88c292a530f318",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\auth-context.ts": {
+    "mtime": 1778105083.9443216,
+    "ast_hash": "9ebbfc987f695e803d1ac56dbaab2ee2",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\auth-store.ts": {
+    "mtime": 1778105082.3525383,
+    "ast_hash": "668c9e7229680f51de39b0c31dcc6fdd",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\chain-store.ts": {
+    "mtime": 1778105093.4998903,
+    "ast_hash": "02617ba427fa7da56f04f92f2807f6d2",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\constants.ts": {
+    "mtime": 1778105079.6786335,
+    "ast_hash": "d3b974a2344ab5d31b6f3e43569d0c50",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\foreground-service.ts": {
+    "mtime": 1778139156.089311,
+    "ast_hash": "2b4b955946b7d13c6f6de4536e64bc99",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\sync-manager.ts": {
+    "mtime": 1778113388.1150973,
+    "ast_hash": "e7e39ac4d85f59515ae5e120fe5791e4",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\sync-task.ts": {
+    "mtime": 1778105106.24964,
+    "ast_hash": "ebef23bd270fb2e1019c557207a8f5b8",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\src\\verifier.ts": {
+    "mtime": 1778105096.1003876,
+    "ast_hash": "e7962134fbcba402eb5e3ac822b3d098",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\package.json": {
+    "mtime": 1777938780.2800033,
+    "ast_hash": "3587670ffbd477b60b5de6999be183f5",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\src\\auth-store.js": {
+    "mtime": 1777772845.3483746,
+    "ast_hash": "c73749deaa9ac48d4b4a6efc8d184945",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\src\\chain-store.js": {
+    "mtime": 1777772806.187745,
+    "ast_hash": "c42f5c40ee7b00025768b9410250b506",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\src\\main.js": {
+    "mtime": 1778113366.4533646,
+    "ast_hash": "fae81d95a770ae83b0064df8344db7a5",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\src\\sync-manager.js": {
+    "mtime": 1778103152.268519,
+    "ast_hash": "f11230f9fb913a5495fc0c1a46837ef6",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\src\\verifier.js": {
+    "mtime": 1777772822.8579128,
+    "ast_hash": "d178e832b99a883b628696ad9eb317f2",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\.expo\\README.md": {
+    "mtime": 1778106309.0896099,
+    "ast_hash": "2d3a37a405a8f9ffb72ff12bdd3b0adf",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\ui\\index.html": {
+    "mtime": 1778190236.6266928,
+    "ast_hash": "40a285de7f3604672f112f1b9995ef1c",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-linc-android\\assets\\icon.png": {
+    "mtime": 1777940529.83574,
+    "ast_hash": "a6ab8c4208cb3a90c7cc66b5fc0a7bee",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\assets\\icon.png": {
+    "mtime": 1777856445.4711637,
+    "ast_hash": "3db824c461a5c7d1f9bcc93a79423497",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\assets\\iswi-linc-icon.png": {
+    "mtime": 1777940529.83574,
+    "ast_hash": "a6ab8c4208cb3a90c7cc66b5fc0a7bee",
+    "semantic_hash": ""
+  },
+  "D:\\SSDOffload\\Downloads\\Iswi\\iswi\\iswi-node\\assets\\tray.png": {
+    "mtime": 1777856445.4711637,
+    "ast_hash": "3db824c461a5c7d1f9bcc93a79423497",
     "semantic_hash": ""
   }
 }

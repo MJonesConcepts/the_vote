@@ -20,6 +20,11 @@ type AndroidCallReadiness = {
 };
 
 const CALL_READINESS_COMPLETE_KEY = "iswi_android_call_readiness_complete_v1";
+const BLOCKCHAIN_URL =
+  process.env.NEXT_PUBLIC_BLOCKCHAIN_URL ||
+  (API_URL.includes("api-staging.iswi.co.za")
+    ? "https://chain-staging.iswi.co.za"
+    : API_URL.replace(/\/api\/v1$/, "/blockchain"));
 
 // Registers the device FCM token with the backend when running inside the
 // Iswi Android app. Uses __iswiNative.getFcmToken() — a JavascriptInterface
@@ -52,6 +57,7 @@ export default function AndroidBridge() {
 
     native.setAuthToken?.(authToken);
     native.setApiUrl?.(API_URL);
+    native.setChainUrl?.(BLOCKCHAIN_URL);
     native.requestNotificationPermission?.();
 
     let cancelled = false;

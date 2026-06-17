@@ -63,6 +63,11 @@ public class IswiNativeBridge {
     }
 
     @JavascriptInterface
+    public void setChainUrl(String chainUrl) {
+        prefs.edit().putString(IswiNodeForegroundService.KEY_CHAIN_URL, chainUrl == null ? "" : chainUrl).apply();
+    }
+
+    @JavascriptInterface
     public void clearAuthToken() {
         prefs.edit().remove(IswiCallStore.KEY_AUTH_TOKEN).apply();
     }
@@ -97,6 +102,35 @@ public class IswiNativeBridge {
             return status.toString();
         } catch (Exception ignored) {
             return "{}";
+        }
+    }
+
+    @JavascriptInterface
+    public String getNodeStatus() {
+        try {
+            return IswiNodeForegroundService.getStatus(activity).toString();
+        } catch (Exception ignored) {
+            return "{\"available\":false}";
+        }
+    }
+
+    @JavascriptInterface
+    public String setNodeEnabled(boolean enabled) {
+        try {
+            IswiNodeForegroundService.setEnabled(activity, enabled);
+            return getNodeStatus();
+        } catch (Exception ignored) {
+            return "{\"available\":false}";
+        }
+    }
+
+    @JavascriptInterface
+    public String syncNodeNow() {
+        try {
+            IswiNodeForegroundService.syncOnce(activity);
+            return getNodeStatus();
+        } catch (Exception ignored) {
+            return "{\"available\":false}";
         }
     }
 

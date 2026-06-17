@@ -15,6 +15,7 @@ import {
   Eye,
   EyeOff,
   BarChart2,
+  Server,
 } from 'lucide-react';
 
 import { Card, Button, Input, Avatar } from '@/components/ui';
@@ -49,7 +50,7 @@ const TIME_ZONES = [
   { value: 'Pacific/Auckland', label: 'Auckland' },
 ];
 
-type SettingsTab = 'profile' | 'account' | 'notifications' | 'privacy' | 'ads';
+type SettingsTab = 'profile' | 'account' | 'notifications' | 'node' | 'privacy' | 'ads';
 
 type AndroidCallReadiness = {
   notificationsEnabled?: boolean;
@@ -59,6 +60,23 @@ type AndroidCallReadiness = {
   canUseFullScreenIntent?: boolean;
   callChannelId?: string;
   callChannelImportance?: number;
+  sdk?: number;
+};
+
+type AndroidNodeStatus = {
+  available?: boolean;
+  enabled?: boolean;
+  syncing?: boolean;
+  nodeId?: string;
+  apiUrl?: string;
+  chainUrl?: string;
+  lastSyncAt?: number;
+  lastError?: string;
+  valid?: boolean;
+  headerCount?: number;
+  tipIndex?: number;
+  tampered?: number | null;
+  intervalMs?: number;
   sdk?: number;
 };
 
@@ -87,6 +105,8 @@ export default function SettingsPage() {
   const [adminAds, setAdminAds] = useState<AdPost[]>([]);
   const [callReadiness, setCallReadiness] = useState<AndroidCallReadiness | null>(null);
   const [callReadinessError, setCallReadinessError] = useState('');
+  const [nodeStatus, setNodeStatus] = useState<AndroidNodeStatus | null>(null);
+  const [nodeStatusError, setNodeStatusError] = useState('');
 
   // Profile form
   const [profileForm, setProfileForm] = useState({
@@ -129,7 +149,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab && ['profile', 'account', 'notifications', 'privacy', 'ads'].includes(tab)) {
+    if (tab && ['profile', 'account', 'notifications', 'node', 'privacy', 'ads'].includes(tab)) {
       setActiveTab(tab as SettingsTab);
     }
   }, []);
@@ -185,6 +205,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (activeTab === 'notifications') loadCallReadiness();
+    if (activeTab === 'node') loadNodeStatus();
   }, [activeTab]);
 
   const callNativeSetting = (
@@ -195,6 +216,61 @@ export default function SettingsPage() {
       (window as any).__iswiNative?.[method]?.();
     } catch {
       // ignore native settings failures
+    }
+  };
+
+  const loadNodeStatus = () => {
+    setNodeStatusError('');
+    if (typeof window === 'undefined') return;
+    const native = (window as any).__iswiNative;
+    if (!native?.getNodeStatus) {
+      setNodeStatus(null);
+      setNodeStatusError('The Iswi-Linc node is only available inside the Android app.');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(native.getNodeStatus?.() || '{}') as AndroidNodeStatus;
+      setNodeStatus(parsed);
+      if (parsed?.available === false) {
+        setNodeStatusError('The native node service is not available in this build.');
+      }
+    } catch {
+      setNodeStatus(null);
+      setNodeStatusError('Unable to read Iswi-Linc node status.');
+    }
+  };
+
+  const setNodeEnabled = (enabled: boolean) => {
+    setNodeStatusError('');
+    if (typeof window === 'undefined') return;
+    const native = (window as any).__iswiNative;
+    if (!native?.setNodeEnabled) {
+      setNodeStatusError('The Iswi-Linc node is only available inside the Android app.');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(native.setNodeEnabled(enabled) || '{}') as AndroidNodeStatus;
+      setNodeStatus(parsed);
+      window.setTimeout(loadNodeStatus, 1200);
+    } catch {
+      setNodeStatusError(enabled ? 'Unable to enable the node.' : 'Unable to disable the node.');
+    }
+  };
+
+  const syncNodeNow = () => {
+    setNodeStatusError('');
+    if (typeof window === 'undefined') return;
+    const native = (window as any).__iswiNative;
+    if (!native?.syncNodeNow) {
+      setNodeStatusError('The Iswi-Linc node is only available inside the Android app.');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(native.syncNodeNow() || '{}') as AndroidNodeStatus;
+      setNodeStatus(parsed);
+      window.setTimeout(loadNodeStatus, 1500);
+    } catch {
+      setNodeStatusError('Unable to start a node sync.');
     }
   };
 
@@ -330,6 +406,7 @@ export default function SettingsPage() {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'node', label: 'Iswi-Linc Node', icon: Server },
     { id: 'privacy', label: 'Privacy', icon: Eye },
     { id: 'ads', label: 'Ads', icon: BarChart2 },
   ];
@@ -846,6 +923,94 @@ export default function SettingsPage() {
                     </div>
                   ) : (
                     <p className="mt-4 text-sm text-muted-foreground">Tap Refresh to check Android call readiness.</p>
+                  )}
+                </Card>
+              </div>
+            )}
+
+            {/* Iswi-Linc Node Tab */}
+            {activeTab === 'node' && (
+              <div className="space-y-4">
+                <Card>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <h2 className="text-lg font-semibold text-foreground">Iswi-Linc Verification Node</h2>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Let this Android app keep a local copy of chain headers, verify the hash chain, and report a mobile node heartbeat.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button type="button" size="sm" variant="secondary" onClick={loadNodeStatus}>
+                        Refresh
+                      </Button>
+                      <Button type="button" size="sm" onClick={syncNodeNow} disabled={!nodeStatus?.enabled}>
+                        Sync now
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between gap-4 rounded-xl bg-muted/30 p-4">
+                    <div>
+                      <p className="font-medium text-foreground">Node function</p>
+                      <p className="text-sm text-muted-foreground">
+                        {nodeStatus?.enabled ? 'Running as part of Iswi-Linc.' : 'Disabled on this device.'}
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="sr-only peer"
+                        checked={Boolean(nodeStatus?.enabled)}
+                        onChange={(event) => setNodeEnabled(event.target.checked)}
+                      />
+                      <div className="w-11 h-6 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
+                    </label>
+                  </div>
+
+                  {nodeStatusError ? (
+                    <p className="mt-4 rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
+                      {nodeStatusError}
+                    </p>
+                  ) : nodeStatus ? (
+                    <div className="mt-4 space-y-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="rounded-xl bg-muted/30 p-4">
+                          <p className="text-xs uppercase text-muted-foreground">Chain</p>
+                          <p className="mt-1 text-xl font-semibold text-foreground">{nodeStatus.valid === false ? 'Invalid' : 'Valid'}</p>
+                        </div>
+                        <div className="rounded-xl bg-muted/30 p-4">
+                          <p className="text-xs uppercase text-muted-foreground">Headers</p>
+                          <p className="mt-1 text-xl font-semibold text-foreground">{nodeStatus.headerCount ?? 0}</p>
+                        </div>
+                        <div className="rounded-xl bg-muted/30 p-4">
+                          <p className="text-xs uppercase text-muted-foreground">Tip</p>
+                          <p className="mt-1 text-xl font-semibold text-foreground">{nodeStatus.tipIndex ?? -1}</p>
+                        </div>
+                      </div>
+
+                      {nodeStatus.lastError ? (
+                        <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
+                          {nodeStatus.lastError}
+                        </p>
+                      ) : (
+                        <p className="rounded-lg bg-[#DBFFE7] p-3 text-sm text-[#309113] dark:bg-[#12351d] dark:text-[#92DA92]">
+                          {nodeStatus.syncing ? 'Sync running...' : 'No node errors reported.'}
+                        </p>
+                      )}
+
+                      <div className="space-y-2 text-xs text-muted-foreground">
+                        <p>Node ID: {nodeStatus.nodeId || 'not created'}</p>
+                        <p>Chain URL: {nodeStatus.chainUrl || 'not configured'}</p>
+                        <p>
+                          Last sync:{' '}
+                          {nodeStatus.lastSyncAt
+                            ? new Date(nodeStatus.lastSyncAt).toLocaleString()
+                            : 'not yet synced'}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="mt-4 text-sm text-muted-foreground">Tap Refresh to check node status.</p>
                   )}
                 </Card>
               </div>

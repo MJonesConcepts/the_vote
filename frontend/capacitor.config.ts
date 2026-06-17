@@ -4,7 +4,7 @@ const serverUrl = process.env.CAPACITOR_SERVER_URL?.trim();
 
 const config: CapacitorConfig = {
   appId: 'co.iswi.app',
-  appName: 'Iswi',
+  appName: 'Iswi-Linc',
   webDir: 'capacitor-web',
   server: serverUrl
     ? {
