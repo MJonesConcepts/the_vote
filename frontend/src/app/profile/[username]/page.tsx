@@ -21,7 +21,7 @@ export async function generateMetadata(
 
     return {
       title: `${name} (@${params.username})`,
-      description: bio || `${name}'s profile on Iswi | Africa's civic engagement platform.`,
+      description: bio || `${name}'s profile on Iswi-Linc | Africa's civic engagement platform.`,
       openGraph: {
         title: `${name} on Iswi`,
         description: bio || `View ${name}'s posts, votes, and civic activity on Iswi.`,

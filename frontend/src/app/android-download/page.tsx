@@ -39,7 +39,7 @@ export default function AndroidDownloadPage() {
             <Smartphone className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold">Iswi Android</h1>
+            <h1 className="text-2xl font-semibold">Iswi-Linc Android</h1>
             <p className="text-sm text-slate-300">{apk?.description || 'APK install'}</p>
           </div>
         </div>

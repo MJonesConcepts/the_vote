@@ -127,7 +127,7 @@ function createWindow() {
     height:    800,
     minWidth:  375,
     minHeight: 600,
-    title:     'Iswi',
+    title:     'Iswi-Linc',
     icon:      path.join(__dirname, '..', 'assets', 'icon.png'),
     backgroundColor: '#0c1410',
     webPreferences: {
@@ -169,7 +169,7 @@ function createWindow() {
       mainWindow.hide();
       if (process.platform === 'win32' && tray) {
         tray.displayBalloon({
-          title:    'Iswi is running in the background',
+          title:    'Iswi-Linc is running in the background',
           content:  'You will still receive message and call notifications.',
           iconType: 'info',
         });
@@ -474,14 +474,14 @@ function createTray() {
   const icon     = nativeImage.createFromPath(iconPath);
 
   tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
-  tray.setToolTip('Iswi — A Safe Place to use your Voice');
+  tray.setToolTip('Iswi-Linc — A Safe Place to use your Voice');
 
   const menu = Menu.buildFromTemplate([
-    { label: 'Open Iswi',          click: () => { mainWindow.show(); mainWindow.focus(); } },
+    { label: 'Open Iswi-Linc',     click: () => { mainWindow.show(); mainWindow.focus(); } },
     { type: 'separator' },
     { label: 'Open Chain Explorer', click: () => shell.openExternal('https://chain.iswi.co.za') },
     { type: 'separator' },
-    { label: 'Quit Iswi',           click: () => { app.isQuitting = true; app.quit(); } },
+    { label: 'Quit Iswi-Linc',      click: () => { app.isQuitting = true; app.quit(); } },
   ]);
 
   tray.setContextMenu(menu);
@@ -499,7 +499,7 @@ function refreshTrayMenu() {
   if (!tray) return;
   const nodeStatus = nodeService ? nodeService.getStatus() : { enabled: false };
   const menu = Menu.buildFromTemplate([
-    { label: 'Open Iswi', click: () => { mainWindow.show(); mainWindow.focus(); } },
+    { label: 'Open Iswi-Linc', click: () => { mainWindow.show(); mainWindow.focus(); } },
     { type: 'separator' },
     {
       label: nodeStatus.enabled ? 'Disable Iswi-Linc Node' : 'Enable Iswi-Linc Node',
@@ -511,7 +511,7 @@ function refreshTrayMenu() {
     { label: 'Sync Iswi-Linc Node Now', enabled: Boolean(nodeStatus.enabled), click: () => nodeService.syncNow() },
     { label: 'Open Chain Explorer', click: () => shell.openExternal(EXPLORER_URL) },
     { type: 'separator' },
-    { label: 'Quit Iswi', click: () => { app.isQuitting = true; app.quit(); } },
+    { label: 'Quit Iswi-Linc', click: () => { app.isQuitting = true; app.quit(); } },
   ]);
   tray.setContextMenu(menu);
 }

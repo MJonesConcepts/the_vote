@@ -69,7 +69,7 @@ export default function VerifyEmailPage() {
             <h1 className="text-2xl font-bold text-foreground mb-2">Profile verified</h1>
             <p className="text-muted-foreground mb-6">{message} You can now sign in.</p>
             <Link href={`/auth/login?email=${encodeURIComponent(email)}`}>
-              <Button type="button">Sign in to Iswi</Button>
+              <Button type="button">Sign in to Iswi-Linc</Button>
             </Link>
           </>
         ) : status === "error" ? (

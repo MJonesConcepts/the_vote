@@ -27,7 +27,7 @@ const BLOCKCHAIN_URL =
     : API_URL.replace(/\/api\/v1$/, "/blockchain"));
 
 // Registers the device FCM token with the backend when running inside the
-// Iswi Android app. Uses __iswiNative.getFcmToken() — a JavascriptInterface
+// Iswi-Linc Android app. Uses __iswiNative.getFcmToken() — a JavascriptInterface
 // injected by MainActivity that persists across page navigations.
 // No-op in any other environment.
 export default function AndroidBridge() {

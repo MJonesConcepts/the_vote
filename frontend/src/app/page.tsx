@@ -41,7 +41,7 @@ export default function HomePage() {
               <Button variant="ghost" size="sm">Explore</Button>
             </Link>
             <Link href="/auth/register">
-              <Button size="sm">Join Iswi</Button>
+              <Button size="sm">Join Iswi-Linc</Button>
             </Link>
           </div>
         </div>

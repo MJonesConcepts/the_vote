@@ -220,7 +220,7 @@ export default function RegisterPage() {
               Create your account
             </h2>
             <p className="text-muted-foreground">
-              Join Iswi and start making your voice heard
+              Join Iswi-Linc and start making your voice heard
             </p>
           </div>
 

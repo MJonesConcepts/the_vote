@@ -695,7 +695,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
       <Dialog open={showGuestPrompt} onOpenChange={(open) => setShowGuestPrompt(open)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Join Iswi</DialogTitle>
+            <DialogTitle>Join Iswi-Linc</DialogTitle>
             <DialogDescription>
               Create an account to follow, comment, vote, and connect. Or keep browsing as a guest.
             </DialogDescription>

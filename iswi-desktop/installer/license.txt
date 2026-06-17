@@ -1,4 +1,4 @@
-ISWI | TERMS OF USE | ALPHA VERSION
+Iswi-Linc | TERMS OF USE | ALPHA VERSION
 ==========================================
 
 By selecting "I accept the agreement" and clicking Next, you agree to all of the following.
@@ -9,24 +9,24 @@ By selecting "I accept the agreement" and clicking Next, you agree to all of the
    You will be invited to create a permanent account before production launch.
 
 2. TRANSPARENCY IS THE PRODUCT
-   Every vote; proposal; comment and civic action you take on Iswi is permanently
-   and publicly recorded on the Iswi blockchain. These records are cryptographically
+   Every vote; proposal; comment and civic action you take on Iswi-Linc is permanently
+   and publicly recorded on the Iswi-Linc blockchain. These records are cryptographically
    signed; immutable; and publicly auditable by anyone with internet access.
-   Your civic participation on Iswi is; by design; a matter of public record.
+   Your civic participation on Iswi-Linc is; by design; a matter of public record.
    Do not post content you would not want permanently associated with your civic identity.
 
 3. YOUR DATA BELONGS TO YOU
-   Iswi does not sell; rent; profile; or monetise your personal data. We do not serve
-   advertising. Your data is used solely to operate the Iswi platform for your benefit.
-   You retain ownership of all content you create on Iswi.
+   Iswi-Linc does not sell; rent; profile; or monetise your personal data. We do not serve
+   advertising. Your data is used solely to operate the Iswi-Linc platform for your benefit.
+   You retain ownership of all content you create on Iswi-Linc.
 
 4. NO ALGORITHMIC MANIPULATION
-   Iswi does not use engagement-maximising algorithms that prioritise outrage;
+   Iswi-Linc does not use engagement-maximising algorithms that prioritise outrage;
    division; or addictive behaviour. The feed is chronological and community-governed.
 
 5. CIVIC INTEGRITY AND COMMUNITY STANDARDS
    You agree to engage in good faith; with respect; and with the intention of
-   contributing positively to public discourse. You will not use Iswi to:
+   contributing positively to public discourse. You will not use Iswi-Linc to:
      - Harass; threaten; or defame any individual or group
      - Spread deliberate and material misinformation
      - Incite hatred; violence; or discrimination
@@ -36,11 +36,11 @@ By selecting "I accept the agreement" and clicking Next, you agree to all of the
 
 6. ON-CHAIN PERMANENCE AND IMMUTABILITY
    Votes and verified civic actions are written to a public; immutable blockchain.
-   These records cannot be deleted or altered; including by Iswi. This is the
+   These records cannot be deleted or altered; including by Iswi-Linc. This is the
    mechanism by which civic accountability is maintained.
 
 7. PLATFORM GOVERNANCE AND EVOLUTION
-   Iswi is community-governed. All significant platform decisions are published
+   Iswi-Linc is community-governed. All significant platform decisions are published
    publicly. Platform rules will evolve with community input.
 
 8. ISWI-LINC AND NODE OPERATION
@@ -50,17 +50,17 @@ By selecting "I accept the agreement" and clicking Next, you agree to all of the
    generated node identifier. Node operation is entirely voluntary.
 
 9. PRIVACY
-   Iswi collects only the minimum data necessary to operate the platform. We do
+   Iswi-Linc collects only the minimum data necessary to operate the platform. We do
    not collect location data; browsing history; or contact lists. You have the
    right to request your data and to request account deletion at any time.
 
 10. SECURITY
-    In the event of a security breach affecting your data; Iswi will notify you
+    In the event of a security breach affecting your data; Iswi-Linc will notify you
     promptly and disclose the breach publicly; consistent with our transparency
     commitments.
 
 11. LIMITATION OF LIABILITY
-    Iswi is provided as-is. During the alpha period; Iswi makes no warranty
+    Iswi-Linc is provided as-is. During the alpha period; Iswi-Linc makes no warranty
     regarding uptime; data preservation; or feature availability.
 
 12. GOVERNING LAW
