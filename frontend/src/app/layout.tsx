@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     template: '%s | Iswi-Linc',
   },
   description:
-    'Iswi is a 100% transparent social-civic platform for adults who want a platform that works for them and not against them. No billionaire algorithms; your data stays yours. Debate, vote, and hold civic decisions accountable on-chain.',
+    'Iswi-Linc is a 100% transparent social-civic platform for adults who want a platform that works for them and not against them. No billionaire algorithms; your data stays yours. Debate, vote, and hold civic decisions accountable on-chain.',
   keywords: [
     'civic engagement', 'voting', 'democracy', 'South Africa', 'Africa',
     'propositions', 'community', 'transparent governance', 'blockchain voting',
@@ -147,7 +147,7 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Iswi-Linc',
-    alternateName: ['Iswi Platform', 'Iswi-Linc Platform', 'iswi.co.za'],
+    alternateName: ['Iswi-Linc Platform', 'Iswi Platform', 'iswi.co.za'],
     url: BASE_URL,
     description: 'A 100% transparent social-civic platform | A safe place to use your voice.',
     potentialAction: {

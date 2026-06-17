@@ -57,7 +57,7 @@ export function Sidebar() {
         <Link href="/about" className="hover:text-muted-foreground">About</Link>
         <Link href="/transparency" className="hover:text-muted-foreground">Privacy</Link>
         <Link href="/transparency" className="hover:text-muted-foreground">Terms</Link>
-        <span>© 2024 Iswi</span>
+        <span>© 2024 Iswi-Linc</span>
       </div>
     </aside>
   );

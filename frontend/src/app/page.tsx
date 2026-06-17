@@ -69,7 +69,7 @@ export default function HomePage() {
             </h1>
 
             <p className="text-base lg:text-lg text-muted-foreground mb-6 leading-relaxed">
-              Iswi is a 100% transparent social-civic platform that works for you; not against you.
+              Iswi-Linc is a 100% transparent social-civic platform that works for you; not against you.
               Every vote, every decision, every debate recorded on a transparent public blockchain.
               No billionaire algorithms. No data harvesting.
             </p>

@@ -244,7 +244,7 @@ export default function CommunityLayout({ children }: CommunityLayoutProps) {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Iswi"
+              placeholder="Search Iswi-Linc"
               className="flex-1 min-w-0 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
             />
           </form>

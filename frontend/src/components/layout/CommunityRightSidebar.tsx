@@ -74,7 +74,7 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
           <input
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search Iswi..."
+            placeholder="Search Iswi-Linc..."
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
           />
         </form>
@@ -175,7 +175,7 @@ export function CommunityRightSidebar({ communityId, memberIds }: Props) {
           </div>
           <div className="bg-card/60 rounded p-3 cursor-pointer hover:bg-card transition-colors">
             <p className="text-xs font-medium text-primary mb-1">Featured Ad</p>
-            <p className="text-sm text-foreground line-clamp-2">Decentralized voting is the way to true democracy, Iswi is your first glimpse</p>
+            <p className="text-sm text-foreground line-clamp-2">Decentralized voting is the way to true democracy, Iswi-Linc is your first glimpse</p>
           </div>
         </div>
       </Card>

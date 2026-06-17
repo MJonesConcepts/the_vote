@@ -58,7 +58,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </h1>
 
             <p className="text-lg text-muted-foreground max-w-md mb-10">
-              Iswi is a 100% transparent social-civic platform that works for you; not against you.
+              Iswi-Linc is a 100% transparent social-civic platform that works for you; not against you.
               No billionaire algorithms. No data harvesting.
             </p>
 

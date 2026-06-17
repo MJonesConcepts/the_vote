@@ -62,7 +62,7 @@ export default function NodesPage() {
           <Link href="/" className="text-gray-500 hover:text-gray-900 text-sm">← Explorer</Link>
           <div>
             <h1 className="font-bold text-lg leading-none">Verification Nodes</h1>
-            <p className="text-xs text-gray-500">Independent nodes syncing and verifying the Iswi blockchain</p>
+            <p className="text-xs text-gray-500">Independent nodes syncing and verifying the Iswi-Linc blockchain</p>
           </div>
           {!loading && (
             <div className="ml-auto flex items-center gap-2 text-sm">
@@ -90,7 +90,7 @@ export default function NodesPage() {
         {error   && <p className="text-red-500 text-sm">{error}</p>}
 
         {!loading && !error && nodes.length === 0 && (
-          <p className="text-gray-400 text-sm">No nodes registered yet. Download Iswi-linc to become the first.</p>
+          <p className="text-gray-400 text-sm">No nodes registered yet. Download Iswi-Linc to become the first.</p>
         )}
 
         {!loading && nodes.length > 0 && (

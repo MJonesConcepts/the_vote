@@ -170,7 +170,7 @@ export function RightSidebar() {
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search Iswi..."
+            placeholder="Search Iswi-Linc..."
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
           />
         </form>
@@ -275,7 +275,7 @@ export function RightSidebar() {
           <div className="bg-[#DCEAE0]/80 rounded p-3 cursor-pointer hover:bg-[#DCEAE0] dark:bg-card/60 dark:hover:bg-card transition-colors">
             <p className="text-xs font-medium text-primary mb-1">Featured Ad</p>
             <p className="text-sm text-foreground line-clamp-2">
-              Decentralized voting is the way to true democracy, Iswi is your first glimpse
+              Decentralized voting is the way to true democracy, Iswi-Linc is your first glimpse
             </p>
           </div>
         </div>

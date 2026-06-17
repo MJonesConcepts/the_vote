@@ -16,7 +16,7 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "Iswi-Linc",
-  description: "Public audit ledger for the Iswi civic blockchain. Independently verify votes, posts, and civic actions on-chain.",
+  description: "Public audit ledger for the Iswi-Linc civic blockchain. Independently verify votes, posts, and civic actions on-chain.",
   icons: { icon: '/iswi-linc-icon.png' },
 };
 

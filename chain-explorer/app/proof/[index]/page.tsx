@@ -126,7 +126,7 @@ export default async function ProofPage({ params }: { params: Promise<{ index: s
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6">
               <h2 className="font-semibold text-emerald-800 mb-2">How to verify this independently</h2>
               <ol className="text-sm text-emerald-700 space-y-1 list-decimal list-inside">
-                <li>Download <strong>Iswi-linc</strong> — it stores block headers on your device</li>
+                <li>Download <strong>Iswi-Linc</strong> — it stores block headers on your device</li>
                 <li>Find block #{result.index} in your local headers — it stores Merkle Root: <code className="font-mono text-xs">{shortHash(result.merkleRoot)}</code></li>
                 <li>Hash any field using SHA-256 with format <code className="font-mono text-xs">key:value</code></li>
                 <li>Apply the sibling hashes in the proof path — the result must equal your locally stored Merkle Root</li>
