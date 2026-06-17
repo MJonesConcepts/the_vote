@@ -65,6 +65,7 @@ type AndroidCallReadiness = {
 
 type AndroidNodeStatus = {
   available?: boolean;
+  platform?: string;
   enabled?: boolean;
   syncing?: boolean;
   nodeId?: string;
@@ -107,6 +108,7 @@ export default function SettingsPage() {
   const [callReadinessError, setCallReadinessError] = useState('');
   const [nodeStatus, setNodeStatus] = useState<AndroidNodeStatus | null>(null);
   const [nodeStatusError, setNodeStatusError] = useState('');
+  const nodeDeviceLabel = nodeStatus?.platform === 'desktop' ? 'desktop app' : nodeStatus?.sdk ? 'Android app' : 'app';
 
   // Profile form
   const [profileForm, setProfileForm] = useState({
@@ -887,7 +889,7 @@ export default function SettingsPage() {
                     <div>
                       <h2 className="text-lg font-semibold text-foreground">Iswi-Linc Verification Node</h2>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Let this Android app keep a local copy of chain headers, verify the hash chain, and report a mobile node heartbeat.
+                        Let this {nodeDeviceLabel} keep a local copy of chain headers, verify the hash chain, and report an Iswi-Linc node heartbeat.
                       </p>
                     </div>
                     <div className="flex gap-2">

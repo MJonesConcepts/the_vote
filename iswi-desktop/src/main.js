@@ -479,7 +479,7 @@ function createTray() {
   const menu = Menu.buildFromTemplate([
     { label: 'Open Iswi-Linc',     click: () => { mainWindow.show(); mainWindow.focus(); } },
     { type: 'separator' },
-    { label: 'Open Chain Explorer', click: () => shell.openExternal('https://chain.iswi.co.za') },
+    { label: 'Open Chain Explorer', click: () => shell.openExternal(EXPLORER_URL) },
     { type: 'separator' },
     { label: 'Quit Iswi-Linc',      click: () => { app.isQuitting = true; app.quit(); } },
   ]);

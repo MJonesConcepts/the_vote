@@ -16,7 +16,7 @@ contextBridge.exposeInMainWorld('iswiCall', {
   decline: (data) => ipcRenderer.send('call-decline', data),
 });
 
-// Bridge for the main Iswi web app
+// Bridge for the main Iswi-Linc web app
 contextBridge.exposeInMainWorld('iswiDesktop', {
   platform:        process.platform,
   focusWindow:     () => ipcRenderer.send('focus-window'),

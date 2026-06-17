@@ -10,6 +10,17 @@ function trimSlash(value) {
   return String(value || '').replace(/\/+$/, '');
 }
 
+function normalizeChainUrl(value) {
+  const normalized = trimSlash(value);
+  if (
+    normalized.includes('chain-staging.iswi.co.za') ||
+    normalized.includes('chain-stanging.iswi.co.za')
+  ) {
+    return 'https://staging-chain.iswi.co.za';
+  }
+  return normalized;
+}
+
 function ensureDir(filePath) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
 }
@@ -21,7 +32,7 @@ function hashJson(value) {
 class DesktopNodeService {
   constructor({ userDataPath, apiUrl, chainUrl, version, logger }) {
     this.apiUrl = trimSlash(apiUrl);
-    this.chainUrl = trimSlash(chainUrl);
+    this.chainUrl = normalizeChainUrl(chainUrl);
     this.version = version || '0.1.0';
     this.log = typeof logger === 'function' ? logger : () => {};
     this.statePath = path.join(userDataPath, 'node-state.json');
@@ -72,6 +83,7 @@ class DesktopNodeService {
     const tip = headers.length ? headers[headers.length - 1] : null;
     return {
       available: true,
+      platform: 'desktop',
       enabled: Boolean(this.state.enabled),
       syncing: this.syncing,
       nodeId: this.state.nodeId,
