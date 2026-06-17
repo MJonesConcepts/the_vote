@@ -64,7 +64,9 @@ public class IswiNativeBridge {
 
     @JavascriptInterface
     public void setChainUrl(String chainUrl) {
-        prefs.edit().putString(IswiNodeForegroundService.KEY_CHAIN_URL, chainUrl == null ? "" : chainUrl).apply();
+        prefs.edit()
+            .putString(IswiNodeForegroundService.KEY_CHAIN_URL, IswiNodeForegroundService.normalizeChainUrl(chainUrl))
+            .apply();
     }
 
     @JavascriptInterface

@@ -39,6 +39,14 @@ export default function AndroidBridge() {
   const [showCallReadinessPrompt, setShowCallReadinessPrompt] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const native = (window as any).__iswiNative;
+    if (!native) return;
+    native.setApiUrl?.(API_URL);
+    native.setChainUrl?.(BLOCKCHAIN_URL);
+  }, []);
+
+  useEffect(() => {
     if (!isAuthenticated) {
       registered.current = false;
       if (typeof window !== "undefined") {

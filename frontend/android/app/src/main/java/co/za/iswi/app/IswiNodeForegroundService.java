@@ -226,11 +226,28 @@ public class IswiNodeForegroundService extends Service {
     private static String getChainUrl(Context context) {
         SharedPreferences prefs = IswiCallStore.prefs(context);
         String explicit = prefs.getString(KEY_CHAIN_URL, "");
-        if (explicit != null && !explicit.isEmpty()) return trimSlash(explicit);
+        if (explicit != null && !explicit.isEmpty()) {
+            String normalized = normalizeChainUrl(explicit);
+            if (!normalized.equals(explicit)) {
+                prefs.edit().putString(KEY_CHAIN_URL, normalized).apply();
+            }
+            return normalized;
+        }
         String apiUrl = prefs.getString(IswiCallStore.KEY_API_URL, "");
         if (apiUrl != null && apiUrl.contains("api-staging.iswi.co.za")) return "https://staging-chain.iswi.co.za";
         if (apiUrl != null && apiUrl.contains("api.iswi.co.za")) return "https://chain.iswi.co.za";
         return "https://chain.iswi.co.za";
+    }
+
+    static String normalizeChainUrl(String value) {
+        String normalized = trimSlash(value == null ? "" : value);
+        if (
+            normalized.contains("chain-staging.iswi.co.za") ||
+            normalized.contains("chain-stanging.iswi.co.za")
+        ) {
+            return "https://staging-chain.iswi.co.za";
+        }
+        return normalized;
     }
 
     private JSONObject getJson(String url) throws Exception {
