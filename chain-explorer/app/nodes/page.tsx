@@ -3,13 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
-function apiUrl() {
-  if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
-  if (typeof window !== 'undefined' && window.location.hostname.includes('staging-chain')) {
-    return 'https://api-staging.iswi.co.za/api/v1';
-  }
-  return typeof window === 'undefined' ? 'http://localhost:3001/api/v1' : 'https://api.iswi.co.za/api/v1';
-}
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 type Node = {
   id: string;
@@ -52,7 +46,7 @@ export default function NodesPage() {
   const [error, setError]     = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`${apiUrl()}/nodes`)
+    fetch(`${API_URL}/nodes`)
       .then(r => r.json())
       .then(j => { setNodes(j.data ?? []); setLoading(false); })
       .catch(() => { setError('Could not load node list.'); setLoading(false); });

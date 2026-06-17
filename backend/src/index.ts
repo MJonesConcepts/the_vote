@@ -116,6 +116,46 @@ if (config.nodeEnv === 'development') {
   });
 }
 
+const blockchainProxyUrl = (
+  process.env.BLOCKCHAIN_PUBLIC_PROXY_URL ||
+  process.env.BLOCKCHAIN_URL ||
+  'http://localhost:4444'
+).replace(/\/+$/, '');
+
+app.all('/blockchain/*', async (req, res, next) => {
+  try {
+    const { 0: upstreamPath = '' } = req.params as { 0?: string };
+    const upstream = new URL(`${blockchainProxyUrl}/${upstreamPath}`);
+    const queryStart = req.originalUrl.indexOf('?');
+    if (queryStart >= 0) {
+      upstream.search = req.originalUrl.slice(queryStart);
+    }
+
+    const upstreamRes = await fetch(upstream, {
+      method: req.method,
+      headers: {
+        accept: req.get('accept') || 'application/json',
+        'content-type': req.get('content-type') || 'application/json',
+      },
+      body: req.method === 'GET' || req.method === 'HEAD'
+        ? undefined
+        : JSON.stringify(req.body ?? {}),
+    });
+
+    res.status(upstreamRes.status);
+    upstreamRes.headers.forEach((value, key) => {
+      if (!['connection', 'content-encoding', 'transfer-encoding'].includes(key.toLowerCase())) {
+        res.setHeader(key, value);
+      }
+    });
+
+    const body = Buffer.from(await upstreamRes.arrayBuffer());
+    res.send(body);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // API routes
 app.use(`/api/${config.apiVersion}`, routes);
 
