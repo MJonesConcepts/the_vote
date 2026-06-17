@@ -78,6 +78,7 @@ type AndroidNodeStatus = {
   tipIndex?: number;
   tampered?: number | null;
   intervalMs?: number;
+  storeHash?: string;
   sdk?: number;
 };
 
@@ -282,6 +283,15 @@ export default function SettingsPage() {
     }
   };
 
+  const openNodeExplorer = () => {
+    if (typeof window === 'undefined') return;
+    const chainUrl = nodeStatus?.chainUrl || '';
+    const explorerBase = chainUrl.includes('staging-chain.iswi.co.za')
+      ? 'https://staging-chain.iswi.co.za'
+      : 'https://chain.iswi.co.za';
+    window.open(`${explorerBase}/nodes`, '_blank', 'noopener,noreferrer');
+  };
+
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -415,7 +425,7 @@ export default function SettingsPage() {
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'call-readiness', label: 'Android Call Readiness', icon: Bell },
-    { id: 'node', label: 'Iswi-Linc Node', icon: Server },
+    { id: 'node', label: 'Iswi-Linc Verification Node', icon: Server },
     { id: 'privacy', label: 'Privacy', icon: Eye },
     { id: 'ads', label: 'Ads', icon: BarChart2 },
   ];
@@ -892,12 +902,15 @@ export default function SettingsPage() {
                         Let this {nodeDeviceLabel} keep a local copy of chain headers, verify the hash chain, and report an Iswi-Linc node heartbeat.
                       </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button type="button" size="sm" variant="secondary" onClick={loadNodeStatus}>
                         Refresh
                       </Button>
                       <Button type="button" size="sm" onClick={syncNodeNow} disabled={!nodeStatus?.enabled}>
                         Sync now
+                      </Button>
+                      <Button type="button" size="sm" variant="secondary" onClick={openNodeExplorer}>
+                        View network
                       </Button>
                     </div>
                   </div>
@@ -926,7 +939,11 @@ export default function SettingsPage() {
                     </p>
                   ) : nodeStatus ? (
                     <div className="mt-4 space-y-3">
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                        <div className="rounded-xl bg-muted/30 p-4">
+                          <p className="text-xs uppercase text-muted-foreground">Node</p>
+                          <p className="mt-1 text-xl font-semibold text-foreground">{nodeStatus.enabled ? 'Enabled' : 'Disabled'}</p>
+                        </div>
                         <div className="rounded-xl bg-muted/30 p-4">
                           <p className="text-xs uppercase text-muted-foreground">Chain</p>
                           <p className="mt-1 text-xl font-semibold text-foreground">{nodeStatus.valid === false ? 'Invalid' : 'Valid'}</p>
@@ -951,19 +968,46 @@ export default function SettingsPage() {
                         </p>
                       )}
 
-                      <div className="space-y-2 text-xs text-muted-foreground">
-                        <p>Node ID: {nodeStatus.nodeId || 'not created'}</p>
-                        <p>Chain URL: {nodeStatus.chainUrl || 'not configured'}</p>
-                        <p>
-                          Last sync:{' '}
-                          {nodeStatus.lastSyncAt
-                            ? new Date(nodeStatus.lastSyncAt).toLocaleString()
-                            : 'not yet synced'}
-                        </p>
+                      <div className="grid grid-cols-1 gap-3 text-xs text-muted-foreground md:grid-cols-2">
+                        <div className="rounded-xl bg-muted/30 p-3">
+                          <p className="uppercase tracking-wide">Node ID</p>
+                          <p className="mt-1 break-all text-foreground">{nodeStatus.nodeId || 'not created'}</p>
+                        </div>
+                        <div className="rounded-xl bg-muted/30 p-3">
+                          <p className="uppercase tracking-wide">Chain URL</p>
+                          <p className="mt-1 break-all text-foreground">{nodeStatus.chainUrl || 'not configured'}</p>
+                        </div>
+                        <div className="rounded-xl bg-muted/30 p-3">
+                          <p className="uppercase tracking-wide">Last sync</p>
+                          <p className="mt-1 text-foreground">
+                            {nodeStatus.lastSyncAt
+                              ? new Date(nodeStatus.lastSyncAt).toLocaleString()
+                              : 'not yet synced'}
+                          </p>
+                        </div>
+                        <div className="rounded-xl bg-muted/30 p-3">
+                          <p className="uppercase tracking-wide">Local store hash</p>
+                          <p className="mt-1 break-all text-foreground">{nodeStatus.storeHash || 'not available'}</p>
+                        </div>
+                        <div className="rounded-xl bg-muted/30 p-3">
+                          <p className="uppercase tracking-wide">Sync interval</p>
+                          <p className="mt-1 text-foreground">
+                            {nodeStatus.intervalMs ? `${Math.round(nodeStatus.intervalMs / 1000)} seconds` : 'not configured'}
+                          </p>
+                        </div>
+                        <div className="rounded-xl bg-muted/30 p-3">
+                          <p className="uppercase tracking-wide">Tamper check</p>
+                          <p className="mt-1 text-foreground">
+                            {nodeStatus.tampered == null ? 'No tampering detected' : `Mismatch at block #${nodeStatus.tampered}`}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-4 text-sm text-muted-foreground">Tap Refresh to check node status.</p>
+                    <div className="mt-4 rounded-xl bg-muted/30 p-4 text-sm text-muted-foreground">
+                      <p>Choose Iswi-Linc Verification Node from this Settings menu, then tap Refresh to check node status.</p>
+                      <p className="mt-2">In the Windows desktop app this panel controls the integrated local verification node.</p>
+                    </div>
                   )}
                 </Card>
               </div>

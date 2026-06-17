@@ -500,6 +500,11 @@ function refreshTrayMenu() {
   const nodeStatus = nodeService ? nodeService.getStatus() : { enabled: false };
   const menu = Menu.buildFromTemplate([
     { label: 'Open Iswi-Linc', click: () => { mainWindow.show(); mainWindow.focus(); } },
+    { label: 'Open Verification Node Settings', click: () => {
+      mainWindow.show();
+      mainWindow.focus();
+      mainWindow.loadURL(`${ISWI_URL}/settings?tab=node`);
+    } },
     { type: 'separator' },
     {
       label: nodeStatus.enabled ? 'Disable Iswi-Linc Node' : 'Enable Iswi-Linc Node',
