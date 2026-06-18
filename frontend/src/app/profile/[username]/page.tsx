@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import ProfileClient from './ProfileClient';
 import { shouldSkipLocalServerFetch } from '@/lib/serverFetch';
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.iswi.co.za/api/v1';
+const API = process.env.NEXT_PUBLIC_API_URL ?? 'https://api-staging.iswi.co.za/api/v1';
 
 export async function generateMetadata(
   { params }: { params: { username: string } }

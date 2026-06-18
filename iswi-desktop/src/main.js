@@ -61,8 +61,8 @@ const isStaging   = !isDev && !isProd;
 const ISWI_URL    = process.env.ISWI_URL    || (isDev ? 'http://localhost:3000'          : (isProd ? 'https://home.iswi.co.za'              : 'https://staging.iswi.co.za'));
 const API_URL     = process.env.ISWI_API_URL || (isDev ? 'http://localhost:3001/api/v1'   : (isProd ? 'https://api.iswi.co.za/api/v1'        : 'https://api-staging.iswi.co.za/api/v1'));
 const SOCKET_URL  = process.env.ISWI_SOCKET_URL || API_URL.replace(/\/api\/v1$/, '');
-const CHAIN_URL   = process.env.ISWI_CHAIN_URL   || (isDev ? 'http://localhost:4444'     : (isProd ? 'https://chain.iswi.co.za'             : 'https://staging-chain.iswi.co.za'));
-const EXPLORER_URL = process.env.ISWI_EXPLORER_URL || (isDev ? 'http://localhost:3002'   : (isProd ? 'https://chain.iswi.co.za'             : 'https://staging-chain.iswi.co.za'));
+const CHAIN_URL    = process.env.ISWI_CHAIN_URL    || (isDev ? 'http://localhost:4444'   : 'https://api.iswi.co.za/blockchain');
+const EXPLORER_URL = process.env.ISWI_EXPLORER_URL || (isDev ? 'http://localhost:3002'   : (isProd ? 'https://chain.iswi.co.za'                 : 'https://staging-chain.iswi.co.za'));
 const FIRST_LAUNCH = path.join(__dirname, 'first-launch.html');
 
 let mainWindow  = null;
@@ -212,7 +212,6 @@ ipcMain.handle('desktop-node:set-enabled', (_event, enabled) => {
   if (!nodeService) return { available: false };
   const status = nodeService.setEnabled(Boolean(enabled));
   refreshTrayMenu();
-  setDesktopMenu();
   return status;
 });
 ipcMain.handle('desktop-node:sync-now', () => nodeService ? nodeService.syncNow() : { available: false });
@@ -520,42 +519,6 @@ function openVerificationNodeSettings() {
   navigateInApp('/settings?tab=node');
 }
 
-function setDesktopMenu() {
-  const menu = Menu.buildFromTemplate([
-    {
-      label: 'Iswi-Linc',
-      submenu: [
-        { label: 'About',    click: () => navigateInApp('/about') },
-        { label: 'Support',  click: () => navigateInApp('/support') },
-        { label: 'Settings', click: () => navigateInApp('/settings?tab=profile') },
-        { type: 'separator' },
-        { label: 'Quit Iswi-Linc', click: () => { app.isQuitting = true; app.quit(); } },
-      ],
-    },
-    {
-      label: 'Transparency',
-      submenu: [
-        { label: 'Terms & Conditions',       click: () => navigateInApp('/transparency') },
-        { label: 'Regional Activity Map',    click: () => shell.openExternal('https://map.iswi.co.za') },
-        { label: 'Verification Node Explorer', click: () => shell.openExternal(EXPLORER_URL) },
-      ],
-    },
-    {
-      label: 'View',
-      submenu: [
-        { role: 'reload' },
-        { role: 'toggleDevTools' },
-        { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
-        { type: 'separator' },
-        { role: 'togglefullscreen' },
-      ],
-    },
-  ]);
-  Menu.setApplicationMenu(menu);
-}
 
 function refreshTrayMenu() {
   if (!tray) return;
@@ -615,8 +578,8 @@ if (!app.requestSingleInstanceLock()) {
       app.setAsDefaultProtocolClient('iswi');
       log('protocol registered' + (isDev ? ', AUMID set (dev)' : ''));
     }
+    Menu.setApplicationMenu(null);
     createWindow();
-    setDesktopMenu();
     createTray();
     // Handle iswi:// protocol URL if the app was launched by clicking a toast button
     const launchUrl = process.argv.find(arg => arg.startsWith('iswi://'));

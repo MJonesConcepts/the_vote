@@ -76,11 +76,10 @@ export default function ChainExplorer() {
       const params = new URLSearchParams({ page: String(page), limit: '20' });
       if (search) params.set('search', search);
       if (typeFilter !== 'ALL') params.set('type', typeFilter);
-      const [chainRes, statsRes, verifyRes, nodeRes] = await Promise.all([
+      const [chainRes, statsRes, verifyRes] = await Promise.all([
         fetch(`${CHAIN_URL}/chain?${params}`),
         fetch(`${CHAIN_URL}/stats`),
         fetch(`${CHAIN_URL}/verify`),
-        fetch(`${API_URL}/nodes/count`),
       ]);
       if (!chainRes.ok) throw new Error('unreachable');
       const chain = await chainRes.json();
@@ -88,8 +87,8 @@ export default function ChainExplorer() {
       setTotalPages(chain.totalPages);
       if (statsRes.ok)  setStats(await statsRes.json());
       if (verifyRes.ok) setVerify(await verifyRes.json());
-      if (nodeRes.ok) { const nj = await nodeRes.json(); setNodeCount(nj.data); }
       setError(null);
+      fetch(`${API_URL}/nodes/count`).then(r => r.ok ? r.json() : null).then(j => j?.data && setNodeCount(j.data)).catch(() => {});
     } catch {
       setError('Cannot reach blockchain node — it may be offline.');
     } finally {

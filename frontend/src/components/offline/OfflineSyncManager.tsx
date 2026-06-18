@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { flushQueue, getQueue } from '@/lib/offlineQueue';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'https://api.iswi.co.za/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'https://api-staging.iswi.co.za/api/v1';
 
 export default function OfflineSyncManager() {
   const isOnline    = useOnlineStatus();

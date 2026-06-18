@@ -10,7 +10,7 @@ import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 
 const CHAIN_URL = process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || 'http://localhost:4444';
 
-const EXPLORER_URL = 'https://chain.iswi.co.za';
+const EXPLORER_URL = process.env.NEXT_PUBLIC_EXPLORER_URL || 'https://staging-chain.iswi.co.za';
 
 type Block = {
   index: number;
@@ -405,7 +405,7 @@ export default function IswiLincPage() {
             </span>
           ))}
           <a
-            href="https://chain.iswi.co.za/nodes"
+            href={`${EXPLORER_URL}/nodes`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-medium"
