@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { RegisterPendingPayload, User } from "@/lib/api";
 import { auth, users, getToken, setTokens, clearTokens } from "@/lib/api";
+import { ENABLE_ZKID } from "@/lib/flags";
+import { requireZkidLoginUnlock } from "@/lib/zkid";
 
 const PENDING_AVATAR_KEY = 'iswi_pending_avatar';
 const PENDING_AVATAR_TYPE_KEY = 'iswi_pending_avatar_type';
@@ -56,7 +58,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (emailOrUsername: string, password: string) => {
     set({ isLoading: true });
 
-    const response = await auth.login(emailOrUsername, password);
+    let response: Awaited<ReturnType<typeof auth.login>>;
+    try {
+      if (ENABLE_ZKID) {
+        await requireZkidLoginUnlock();
+      }
+
+      response = await auth.login(emailOrUsername, password);
+    } catch (error) {
+      set({ isLoading: false });
+      throw error;
+    }
 
     // ✅ canonical backend response:
     // { success, data: { user, accessToken, refreshToken } }

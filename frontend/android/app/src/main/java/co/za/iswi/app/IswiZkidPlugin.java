@@ -6,6 +6,9 @@ import android.os.Build;
 
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricManager.Authenticators;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -15,6 +18,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.play.core.integrity.IntegrityManager;
 import com.google.android.play.core.integrity.IntegrityManagerFactory;
 import com.google.android.play.core.integrity.IntegrityTokenRequest;
+
+import java.util.concurrent.Executor;
 
 @CapacitorPlugin(name = "IswiZkid")
 public class IswiZkidPlugin extends Plugin {
@@ -75,6 +80,59 @@ public class IswiZkidPlugin extends Plugin {
                 "Unable to request Android Play Integrity attestation.",
                 error
             ));
+    }
+
+    @PluginMethod
+    public void authenticate(PluginCall call) {
+        Context context = getContext();
+        BiometricStatus biometricStatus = getBiometricStatus(context);
+        if (!biometricStatus.hasHardware || !biometricStatus.hasEnrollment) {
+            call.reject(biometricStatus.reason == null ? "Biometric authentication is not available." : biometricStatus.reason);
+            return;
+        }
+
+        if (!(getActivity() instanceof FragmentActivity)) {
+            call.reject("Biometric authentication is not available in this activity.");
+            return;
+        }
+
+        FragmentActivity activity = (FragmentActivity) getActivity();
+        activity.runOnUiThread(() -> {
+            Executor executor = ContextCompat.getMainExecutor(context);
+            BiometricPrompt prompt = new BiometricPrompt(
+                activity,
+                executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        JSObject response = new JSObject();
+                        response.put("success", true);
+                        response.put("platform", "android");
+                        response.put("authenticatedAt", System.currentTimeMillis());
+                        call.resolve(response);
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int errorCode, CharSequence errString) {
+                        call.reject(errString == null ? "Biometric authentication failed." : errString.toString());
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        // Keep the prompt open so Android can allow another biometric attempt.
+                    }
+                }
+            );
+
+            BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Verify your identity")
+                .setSubtitle("Use biometrics to sign in to Iswi-Linc")
+                .setAllowedAuthenticators(Authenticators.BIOMETRIC_STRONG)
+                .setNegativeButtonText("Cancel")
+                .build();
+
+            prompt.authenticate(promptInfo);
+        });
     }
 
     private BiometricStatus getBiometricStatus(Context context) {

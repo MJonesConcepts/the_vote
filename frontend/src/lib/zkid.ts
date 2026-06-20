@@ -31,6 +31,7 @@ export type ZkidNativeBridge = {
   getPlayIntegrityAttestation?: (
     options: { nonce: string }
   ) => { token: string } | string | Promise<{ token: string } | string>;
+  authenticate?: () => { success: boolean } | string | Promise<{ success: boolean } | string>;
 };
 
 const IswiZkid = registerPlugin<Required<ZkidNativeBridge>>("IswiZkid");
@@ -99,6 +100,29 @@ export async function reportZkidDeviceCheck(status: ZkidCapabilityStatus) {
       deviceRecognitionVerdict?: string[];
     };
   }>;
+}
+
+export async function requireZkidLoginUnlock() {
+  const backendStatus = await fetchZkidStatus().catch(() => null);
+  const zkidRequired = Boolean(
+    backendStatus?.data?.enabled &&
+      backendStatus.data.enrollmentRequired
+  );
+  if (!zkidRequired) return;
+
+  const bridge = getNativeBridge();
+  if (!bridge?.authenticate) {
+    if (backendStatus?.data?.allowPasswordFallback) return;
+    throw new Error("ZKID sign-in requires the Iswi-Linc mobile app with biometrics enabled.");
+  }
+
+  try {
+    const result = await bridge.authenticate();
+    const parsed = typeof result === "string" ? JSON.parse(result) : result;
+    if (!parsed?.success) throw new Error("Biometric authentication was not completed.");
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : "Biometric authentication was not completed.");
+  }
 }
 
 async function getPlayIntegrityAttestation(status: ZkidCapabilityStatus) {
