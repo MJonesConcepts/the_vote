@@ -39,11 +39,23 @@ function requireExplicitStagingIntent() {
 }
 
 async function resetAuthArtifacts(userId: string) {
-  await prisma.$transaction([
-    prisma.refreshToken.deleteMany({ where: { userId } }),
-    prisma.emailVerificationToken.deleteMany({ where: { userId } }),
-    prisma.zkidProofAuditEvent.deleteMany({ where: { userId } }),
-  ]);
+  await prisma.refreshToken.deleteMany({ where: { userId } });
+  await prisma.emailVerificationToken.deleteMany({ where: { userId } });
+  try {
+    await prisma.zkidProofAuditEvent.deleteMany({ where: { userId } });
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
+    console.warn("Skipping ZKID audit cleanup because the ZKID audit table is not present.");
+  }
+}
+
+function isMissingTableError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "P2021"
+  );
 }
 
 async function main() {
