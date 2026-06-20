@@ -80,6 +80,13 @@ export default function ZkidEnrollmentGate({ onReadyChange, onBlockingChange }: 
 
   const enrollmentRequired = Boolean(backendStatus?.enabled && backendStatus.enrollmentRequired);
   const ready = Boolean(status?.supported);
+  const platformReady = Boolean(
+    status?.platform && backendStatus?.supportedPlatforms?.includes(status.platform)
+  );
+  const platformLabel =
+    status?.platform === "android" ? "Android app" :
+    status?.platform === "ios" ? "iOS app" :
+    "Mobile app";
   const backendAllowsSignup = backendStatus ? !backendStatus.enabled || !backendStatus.enrollmentRequired : false;
   const passwordFallback = Boolean(backendStatus?.allowPasswordFallback);
 
@@ -106,8 +113,8 @@ export default function ZkidEnrollmentGate({ onReadyChange, onBlockingChange }: 
           <ReadinessItem label="Camera" ok={status.hasCamera} />
           <ReadinessItem label="Biometrics" ok={status.hasBiometricHardware} />
           <ReadinessItem label="Enrolled biometric" ok={status.hasBiometricEnrollment} />
-          <ReadinessItem label="Attestation" ok={status.attestationAvailable} />
-          <ReadinessItem label={status.platform ? status.platform.toUpperCase() : "Mobile app"} ok={ready} />
+          <ReadinessItem label="Device attestation" ok={status.attestationVerified} />
+          <ReadinessItem label={platformLabel} ok={platformReady} />
         </div>
       ) : null}
 
