@@ -12,6 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-users": "tsx prisma/seed-users.ts",
+    "db:seed-zkid-test-users": "tsx scripts/seed-zkid-test-users.ts",
     "db:setup-indexes": "tsx scripts/setup-sparse-indexes.ts",
     "db:cleanup": "tsx scripts/cleanup-duplicates.ts",
     "lint": "eslint src --ext .ts",
