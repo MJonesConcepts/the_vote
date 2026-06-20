@@ -7,6 +7,7 @@ import {
   Settings,
   User,
   Bell,
+  Fingerprint,
   Shield,
   Palette,
   Camera,
@@ -22,6 +23,15 @@ import { Card, Button, Input, Avatar } from '@/components/ui';
 import { users, auth, adposts, type AdPost } from '@/lib/api';
 import { useAppTheme } from '@/lib/appTheme';
 import { useAuthStore } from '@/store/auth';
+import {
+  fetchZkidStatus,
+  getZkidCapabilityStatus,
+  isNativeZkidApp,
+  reportZkidDeviceCheck,
+  requireZkidLoginUnlock,
+  type ZkidBackendStatus,
+  type ZkidCapabilityStatus,
+} from '@/lib/zkid';
 
 const TIME_ZONES = [
   { value: 'America/Los_Angeles', label: 'Pacific Time (US & Canada)' },
@@ -50,7 +60,7 @@ const TIME_ZONES = [
   { value: 'Pacific/Auckland', label: 'Auckland' },
 ];
 
-type SettingsTab = 'profile' | 'account' | 'notifications' | 'call-readiness' | 'node' | 'privacy' | 'ads';
+type SettingsTab = 'profile' | 'account' | 'notifications' | 'zkid' | 'call-readiness' | 'node' | 'privacy' | 'ads';
 
 type AndroidCallReadiness = {
   notificationsEnabled?: boolean;
@@ -82,6 +92,14 @@ type AndroidNodeStatus = {
   sdk?: number;
 };
 
+type ZkidSetupState = {
+  backend: ZkidBackendStatus | null;
+  device: ZkidCapabilityStatus | null;
+  localEnrolledAt: string;
+};
+
+const ZKID_LOCAL_ENROLLED_AT_KEY = 'iswi_zkid_local_enrolled_at_v1';
+
 export default function SettingsPage() {
   const router = useRouter();
   const { theme } = useAppTheme();
@@ -110,6 +128,13 @@ export default function SettingsPage() {
   const [nodeStatus, setNodeStatus] = useState<AndroidNodeStatus | null>(null);
   const [nodeStatusError, setNodeStatusError] = useState('');
   const nodeDeviceLabel = nodeStatus?.platform === 'desktop' ? 'desktop app' : nodeStatus?.sdk ? 'Android app' : 'app';
+  const [zkidSetup, setZkidSetup] = useState<ZkidSetupState>({
+    backend: null,
+    device: null,
+    localEnrolledAt: '',
+  });
+  const [zkidLoading, setZkidLoading] = useState(false);
+  const [zkidError, setZkidError] = useState('');
 
   // Profile form
   const [profileForm, setProfileForm] = useState({
@@ -152,7 +177,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab && ['profile', 'account', 'notifications', 'call-readiness', 'node', 'privacy', 'ads'].includes(tab)) {
+    if (tab && ['profile', 'account', 'notifications', 'zkid', 'call-readiness', 'node', 'privacy', 'ads'].includes(tab)) {
       setActiveTab(tab as SettingsTab);
     }
   }, []);
@@ -207,6 +232,7 @@ export default function SettingsPage() {
   };
 
   useEffect(() => {
+    if (activeTab === 'zkid') loadZkidSetupStatus();
     if (activeTab === 'call-readiness') loadCallReadiness();
     if (activeTab === 'node') loadNodeStatus();
   }, [activeTab]);
@@ -220,6 +246,70 @@ export default function SettingsPage() {
     } catch {
       // ignore native settings failures
     }
+  };
+
+  const loadZkidSetupStatus = async () => {
+    setZkidError('');
+    setZkidLoading(true);
+    try {
+      const backend = await fetchZkidStatus();
+      const localEnrolledAt =
+        typeof window === 'undefined'
+          ? ''
+          : window.localStorage.getItem(ZKID_LOCAL_ENROLLED_AT_KEY) || '';
+      const capability = await getZkidCapabilityStatus();
+      let device = capability;
+
+      if (capability.platform === 'android') {
+        const deviceCheck = await reportZkidDeviceCheck(capability);
+        device = {
+          ...capability,
+          supported: deviceCheck.data.supported,
+          attestationAvailable: deviceCheck.data.attestationAvailable,
+          attestationVerified: Boolean(deviceCheck.data.attestation?.verified),
+          reason: deviceCheck.data.reason || deviceCheck.data.attestation?.reason || capability.reason,
+        };
+      }
+
+      setZkidSetup({
+        backend: backend.data,
+        device,
+        localEnrolledAt,
+      });
+    } catch (err: any) {
+      setZkidError(err?.message || 'Unable to read ZKID setup status.');
+    } finally {
+      setZkidLoading(false);
+    }
+  };
+
+  const runZkidBiometricSetup = async () => {
+    setZkidError('');
+    setSuccess('');
+    setZkidLoading(true);
+    try {
+      if (!isNativeZkidApp()) {
+        throw new Error('ZKID biometric setup must be completed inside the Iswi-Linc Android app.');
+      }
+      await loadZkidSetupStatus();
+      await requireZkidLoginUnlock();
+      const enrolledAt = new Date().toISOString();
+      window.localStorage.setItem(ZKID_LOCAL_ENROLLED_AT_KEY, enrolledAt);
+      setZkidSetup((prev) => ({ ...prev, localEnrolledAt: enrolledAt }));
+      setSuccess('ZKID biometric check completed on this device.');
+    } catch (err: any) {
+      setZkidError(err?.message || 'ZKID biometric setup was not completed.');
+    } finally {
+      setZkidLoading(false);
+    }
+  };
+
+  const resetZkidLocalSetup = () => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(ZKID_LOCAL_ENROLLED_AT_KEY);
+    }
+    setZkidSetup((prev) => ({ ...prev, localEnrolledAt: '' }));
+    setSuccess('Local ZKID setup marker reset on this device.');
   };
 
   const loadNodeStatus = async () => {
@@ -430,6 +520,7 @@ export default function SettingsPage() {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'zkid', label: 'ZKID Biometrics', icon: Fingerprint },
     { id: 'call-readiness', label: 'Android Call Readiness', icon: Bell },
     { id: 'node', label: 'Iswi-Linc Verification Node', icon: Server },
     { id: 'privacy', label: 'Privacy', icon: Eye },
@@ -887,6 +978,94 @@ export default function SettingsPage() {
                   </div>
                 </Card>
 
+              </div>
+            )}
+
+            {/* ZKID Biometrics Tab */}
+            {activeTab === 'zkid' && (
+              <div className="space-y-4">
+                <Card>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <h2 className="text-lg font-semibold text-foreground">ZKID Biometrics</h2>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Set up this device for ZKID sign-in by checking device attestation and confirming Android biometrics.
+                      </p>
+                    </div>
+                    <Button type="button" size="sm" variant="secondary" onClick={loadZkidSetupStatus} isLoading={zkidLoading}>
+                      Refresh
+                    </Button>
+                  </div>
+
+                  {zkidError ? (
+                    <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
+                      {zkidError}
+                    </p>
+                  ) : null}
+
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {[
+                      ['ZKID backend', zkidSetup.backend?.enabled],
+                      ['Enrollment required', zkidSetup.backend?.enrollmentRequired],
+                      ['Physical device', zkidSetup.device?.isPhysicalDevice],
+                      ['Camera', zkidSetup.device?.hasCamera],
+                      ['Biometric hardware', zkidSetup.device?.hasBiometricHardware],
+                      ['Biometric enrolled in Android', zkidSetup.device?.hasBiometricEnrollment],
+                      ['Device attestation verified', zkidSetup.device?.attestationVerified],
+                      ['Android app', zkidSetup.device?.platform === 'android'],
+                    ].map(([label, value]) => (
+                      <div key={String(label)} className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 p-3">
+                        <span className="text-sm text-foreground">{label}</span>
+                        <span
+                          className={clsx(
+                            'rounded-full px-2.5 py-1 text-xs font-semibold',
+                            value
+                              ? 'bg-[#DBFFE7] text-[#309113]'
+                              : 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-200'
+                          )}
+                        >
+                          {value ? 'Ready' : 'Needed'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {zkidSetup.device?.reason ? (
+                    <p className={clsx(
+                      'mt-4 rounded-lg p-3 text-sm',
+                      zkidSetup.device.supported
+                        ? 'bg-[#DBFFE7] text-[#309113] dark:bg-[#12351d] dark:text-[#92DA92]'
+                        : 'bg-muted/40 text-muted-foreground'
+                    )}>
+                      {zkidSetup.device.reason}
+                    </p>
+                  ) : null}
+
+                  <div className="mt-5 rounded-xl bg-muted/30 p-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="font-medium text-foreground">This device</p>
+                        <p className="text-sm text-muted-foreground">
+                          {zkidSetup.localEnrolledAt
+                            ? `Biometric check completed ${new Date(zkidSetup.localEnrolledAt).toLocaleString()}.`
+                            : 'No local ZKID biometric check has been completed on this device yet.'}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" size="sm" onClick={runZkidBiometricSetup} isLoading={zkidLoading}>
+                          Set up biometrics
+                        </Button>
+                        <Button type="button" size="sm" variant="secondary" onClick={resetZkidLocalSetup}>
+                          Reset
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="mt-4 text-xs text-muted-foreground">
+                    Android manages fingerprint and face enrollment in system settings. Iswi-Linc only verifies that Android accepted the biometric challenge for this app.
+                  </p>
+                </Card>
               </div>
             )}
 

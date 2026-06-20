@@ -112,7 +112,7 @@ export async function requireZkidLoginUnlock() {
 
   const bridge = getNativeBridge();
   if (!bridge?.authenticate) {
-    if (backendStatus?.data?.allowPasswordFallback) return;
+    if (!isNativeZkidApp() && backendStatus?.data?.allowPasswordFallback) return;
     throw new Error("ZKID sign-in requires the Iswi-Linc mobile app with biometrics enabled.");
   }
 
@@ -123,6 +123,11 @@ export async function requireZkidLoginUnlock() {
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : "Biometric authentication was not completed.");
   }
+}
+
+export function isNativeZkidApp() {
+  if (typeof window === "undefined") return false;
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
 }
 
 async function getPlayIntegrityAttestation(status: ZkidCapabilityStatus) {
