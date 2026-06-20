@@ -49,7 +49,7 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - session challenge issuance.
   - 15-minute session token issuance/activity/logout.
   - audit event hashes without raw proof or biometric payload storage.
-- [ ] Test:
+- [x] Test:
   - [x] validation smoke test for ZKID request schemas.
   - [x] DB migration applies cleanly against restored local clone.
   - [x] DB-backed ZKID local flow smoke test passes.
@@ -65,7 +65,7 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
 - [x] Define the native bridge capability contract for Android/iOS.
 - [x] Block enrollment on desktop/web when ZKID is enabled.
 - [x] Implement Android native capability bridge for physical device, camera, and biometric readiness checks.
-- [ ] Implement Android Play Integrity attestation readiness check.
+- [x] Implement Android Play Integrity attestation readiness check.
 - [x] Add clear UX explaining why mobile hardware is required.
 - [ ] Test:
   - physical Android pass.
