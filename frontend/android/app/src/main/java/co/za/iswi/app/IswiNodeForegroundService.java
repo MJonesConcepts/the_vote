@@ -225,6 +225,16 @@ public class IswiNodeForegroundService extends Service {
 
     private static String getChainUrl(Context context) {
         SharedPreferences prefs = IswiCallStore.prefs(context);
+        String apiUrl = prefs.getString(IswiCallStore.KEY_API_URL, "");
+        String apiChainUrl = chainUrlForApiUrl(apiUrl);
+        if (!apiChainUrl.isEmpty()) {
+            String explicit = prefs.getString(KEY_CHAIN_URL, "");
+            if (!apiChainUrl.equals(explicit)) {
+                prefs.edit().putString(KEY_CHAIN_URL, apiChainUrl).apply();
+            }
+            return apiChainUrl;
+        }
+
         String explicit = prefs.getString(KEY_CHAIN_URL, "");
         if (explicit != null && !explicit.isEmpty()) {
             String normalized = normalizeChainUrl(explicit);
@@ -233,10 +243,26 @@ public class IswiNodeForegroundService extends Service {
             }
             return normalized;
         }
-        String apiUrl = prefs.getString(IswiCallStore.KEY_API_URL, "");
+        return "https://chain.iswi.co.za";
+    }
+
+    static void migrateChainUrlForApi(Context context, String apiUrl) {
+        String apiChainUrl = chainUrlForApiUrl(apiUrl);
+        if (!apiChainUrl.isEmpty()) {
+            IswiCallStore.prefs(context).edit().putString(KEY_CHAIN_URL, apiChainUrl).apply();
+        }
+    }
+
+    static String normalizeChainUrlForApi(String value, String apiUrl) {
+        String apiChainUrl = chainUrlForApiUrl(apiUrl);
+        if (!apiChainUrl.isEmpty()) return apiChainUrl;
+        return normalizeChainUrl(value);
+    }
+
+    private static String chainUrlForApiUrl(String apiUrl) {
         if (apiUrl != null && apiUrl.contains("api-staging.iswi.co.za")) return "https://staging-chain.iswi.co.za";
         if (apiUrl != null && apiUrl.contains("api.iswi.co.za")) return "https://chain.iswi.co.za";
-        return "https://chain.iswi.co.za";
+        return "";
     }
 
     static String normalizeChainUrl(String value) {

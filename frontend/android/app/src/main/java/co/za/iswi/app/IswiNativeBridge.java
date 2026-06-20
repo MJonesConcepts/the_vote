@@ -60,12 +60,14 @@ public class IswiNativeBridge {
     @JavascriptInterface
     public void setApiUrl(String apiUrl) {
         prefs.edit().putString(IswiCallStore.KEY_API_URL, apiUrl == null ? "" : apiUrl).apply();
+        IswiNodeForegroundService.migrateChainUrlForApi(activity, apiUrl);
     }
 
     @JavascriptInterface
     public void setChainUrl(String chainUrl) {
+        String apiUrl = prefs.getString(IswiCallStore.KEY_API_URL, "");
         prefs.edit()
-            .putString(IswiNodeForegroundService.KEY_CHAIN_URL, IswiNodeForegroundService.normalizeChainUrl(chainUrl))
+            .putString(IswiNodeForegroundService.KEY_CHAIN_URL, IswiNodeForegroundService.normalizeChainUrlForApi(chainUrl, apiUrl))
             .apply();
     }
 
