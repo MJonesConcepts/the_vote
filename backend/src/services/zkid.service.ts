@@ -93,6 +93,14 @@ function hashValue(value: unknown) {
     .digest("hex");
 }
 
+function normalizeBase64Url(value?: string) {
+  return (value ?? "")
+    .trim()
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
 function newChallengeId(prefix: string) {
   return `${prefix}_${crypto.randomUUID()}`;
 }
@@ -231,8 +239,20 @@ export class ZkidService {
       const requestPackageName = requestDetails?.requestPackageName ?? appIntegrity?.packageName;
       const appRecognitionVerdict = appIntegrity?.appRecognitionVerdict;
       const requiredDeviceVerdict = config.zkid.playIntegrity.requiredDeviceVerdict;
+      const returnedNonce = requestDetails?.nonce;
 
-      if (requestDetails?.nonce !== input.attestationNonce) {
+      if (!returnedNonce) {
+        return {
+          available: true,
+          verified: false,
+          reason: "Android Play Integrity nonce is missing from the verdict.",
+          requestPackageName,
+          appRecognitionVerdict,
+          deviceRecognitionVerdict,
+        };
+      }
+
+      if (normalizeBase64Url(returnedNonce) !== normalizeBase64Url(input.attestationNonce)) {
         return {
           available: true,
           verified: false,
