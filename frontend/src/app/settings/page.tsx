@@ -559,7 +559,7 @@ export default function SettingsPage() {
       setAdminUserReadiness(null);
       setAdminUserIdentifier('');
       setAdminUserMessage(
-        `${result.data.reusableEmail} was deleted. That email and username can be used for a fresh signup test.`
+        `${result.data.reusableEmail} (@${result.data.reusableUsername}) was deleted. That exact email and username can be used for a fresh signup test.`
       );
     } catch (err: any) {
       setAdminUserError(err?.message || 'Unable to reset/delete this user.');
@@ -1528,3 +1528,4 @@ export default function SettingsPage() {
     </div>
   );
 }
+

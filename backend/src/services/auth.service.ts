@@ -88,9 +88,16 @@ export class AuthService {
 
     const exists = await prisma.user.findFirst({
       where: { OR: [{ email }, { username }] },
-      select: { id: true },
+      select: { email: true, username: true },
     });
-    if (exists) throw new AppError("Email or username already in use", 409);
+    if (exists) {
+      const emailMatches = exists.email === email;
+      const usernameMatches = exists.username === username;
+      if (emailMatches && usernameMatches) throw new AppError("Email and username are already in use", 409);
+      if (emailMatches) throw new AppError("Email is already in use", 409);
+      if (usernameMatches) throw new AppError("Username is already in use", 409);
+      throw new AppError("Email or username already in use", 409);
+    }
 
     const passwordHash = await bcrypt.hash(input.password, 12);
 
@@ -335,6 +342,7 @@ export class AuthService {
     } catch (error) {
       console.error("Failed to resend verification email:", error);
       console.log("\n[dev] Verification link:", verifyUrl, "\n");
+      throw new AppError("Unable to send verification email right now. Try again in a few minutes.", 502);
     }
 
     return {
@@ -412,3 +420,4 @@ export class AuthService {
 }
 
 export const authService = new AuthService();
+

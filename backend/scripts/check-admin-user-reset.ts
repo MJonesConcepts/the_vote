@@ -131,6 +131,7 @@ async function main() {
     const deleteResult = await adminUserService.deleteReusableTestUser(cleanEmail);
     assert.equal(deleteResult.deleted, true);
     assert.equal(deleteResult.reusableEmail, cleanEmail);
+    assert.equal(deleteResult.reusableUsername, cleanUser.username);
 
     const deleted = await prisma.user.findUnique({ where: { id: cleanUser.id } });
     assert.equal(deleted, null);
@@ -139,6 +140,18 @@ async function main() {
     assert.equal(await prisma.zkidIdentity.count({ where: { userId: cleanUser.id } }), 0);
     assert.equal(await prisma.follow.count({ where: { OR: [{ followerId: cleanUser.id }, { followingId: cleanUser.id }] } }), 0);
     assert.equal(await prisma.notification.count({ where: { OR: [{ receiverId: cleanUser.id }, { senderId: cleanUser.id }] } }), 0);
+
+    const reusedSignup = await authService.register({
+      email: cleanEmail,
+      username: cleanUser.username,
+      displayName: "Reused Reset User",
+      location: "Cape Town",
+      timeZone: "Africa/Johannesburg",
+      password: "AdminResetTest123",
+    });
+    assert.equal(reusedSignup.pending, true);
+    const reusedUser = await prisma.user.findUnique({ where: { email: cleanEmail } });
+    assert.equal(reusedUser?.username, cleanUser.username);
 
     console.log("Admin user reset checks passed");
   } finally {
@@ -151,3 +164,4 @@ main().catch((error) => {
   console.error(error);
   process.exit(1);
 });
+
