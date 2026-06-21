@@ -3,6 +3,7 @@ package co.iswi.app;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.util.Log;
 
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricManager.Authenticators;
@@ -17,12 +18,15 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.play.core.integrity.IntegrityManager;
 import com.google.android.play.core.integrity.IntegrityManagerFactory;
+import com.google.android.play.core.integrity.IntegrityServiceException;
 import com.google.android.play.core.integrity.IntegrityTokenRequest;
 
 import java.util.concurrent.Executor;
 
 @CapacitorPlugin(name = "IswiZkid")
 public class IswiZkidPlugin extends Plugin {
+    private static final String TAG = "IswiZkid";
+
     @PluginMethod
     public void getCapabilityStatus(PluginCall call) {
         Context context = getContext();
@@ -63,10 +67,13 @@ public class IswiZkidPlugin extends Plugin {
         }
 
         IntegrityManager integrityManager = IntegrityManagerFactory.create(getContext());
-        IntegrityTokenRequest request = IntegrityTokenRequest
+        IntegrityTokenRequest.Builder requestBuilder = IntegrityTokenRequest
             .builder()
-            .setNonce(nonce)
-            .build();
+            .setNonce(nonce);
+        if (BuildConfig.ZKID_PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER > 0) {
+            requestBuilder.setCloudProjectNumber(BuildConfig.ZKID_PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER);
+        }
+        IntegrityTokenRequest request = requestBuilder.build();
 
         integrityManager
             .requestIntegrityToken(request)
@@ -76,10 +83,16 @@ public class IswiZkidPlugin extends Plugin {
                 result.put("token", response.token());
                 call.resolve(result);
             })
-            .addOnFailureListener(error -> call.reject(
-                "Unable to request Android Play Integrity attestation.",
-                error
-            ));
+            .addOnFailureListener(error -> {
+                String message = "Unable to request Android Play Integrity attestation.";
+                if (error instanceof IntegrityServiceException) {
+                    message = message + " Error code: " + ((IntegrityServiceException) error).getErrorCode();
+                } else if (error.getMessage() != null && !error.getMessage().trim().isEmpty()) {
+                    message = message + " " + error.getMessage();
+                }
+                Log.w(TAG, message, error);
+                call.reject(message, error);
+            });
     }
 
     @PluginMethod

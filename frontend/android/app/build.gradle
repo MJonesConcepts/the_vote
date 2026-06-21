@@ -1,14 +1,26 @@
 apply plugin: 'com.android.application'
 
+import groovy.json.JsonSlurper
+
 android {
     namespace = "co.iswi.app"
     compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        buildConfig = true
+    }
 
     def releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
     def releaseKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
     def releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
     def releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
     def hasReleaseSigning = releaseKeystorePath && releaseKeystorePassword && releaseKeyAlias && releaseKeyPassword
+    def playIntegrityCloudProjectNumber = System.getenv("ZKID_PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER") ?: ""
+    if (!playIntegrityCloudProjectNumber) {
+        def servicesJSON = file('google-services.json')
+        if (servicesJSON.exists() && servicesJSON.text) {
+            playIntegrityCloudProjectNumber = new JsonSlurper().parseText(servicesJSON.text).project_info?.project_number ?: ""
+        }
+    }
 
     defaultConfig {
         applicationId "co.iswi.app"
@@ -17,6 +29,7 @@ android {
         versionCode 2
         versionName "1.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "long", "ZKID_PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", "${playIntegrityCloudProjectNumber ?: "0"}L"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
