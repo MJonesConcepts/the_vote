@@ -4,6 +4,7 @@ import { GoogleAuth, type GoogleAuthOptions } from "google-auth-library";
 import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { AppError } from "../utils/helpers.js";
+import { isGroth16VerifierConfigured, verifyGroth16Proof } from "./zkid-proof.service.js";
 
 type Platform = "android" | "ios";
 
@@ -129,12 +130,13 @@ function newSessionToken() {
 
 type ProofVerificationResult = {
   accepted: boolean;
-  status: "ACCEPTED_PLACEHOLDER" | "REJECTED";
-  mode: "placeholder" | "required";
+  status: "ACCEPTED_PLACEHOLDER" | "ACCEPTED_GROTH16" | "REJECTED";
+  mode: "placeholder" | "required" | "groth16";
+  verificationKeyId?: string;
   reason: string;
 };
 
-function verifyProofBoundary(proof: unknown, publicSignals: string[]): ProofVerificationResult {
+async function verifyProofBoundary(kind: "enrollment" | "session", proof: unknown, publicSignals: string[]): Promise<ProofVerificationResult> {
   const proofRecord = typeof proof === "object" && proof !== null ? (proof as Record<string, unknown>) : null;
   if (!proofRecord || !Array.isArray(publicSignals) || publicSignals.length === 0) {
     return {
@@ -163,6 +165,17 @@ function verifyProofBoundary(proof: unknown, publicSignals: string[]): ProofVeri
     };
   }
 
+  const groth16Result = await verifyGroth16Proof(kind, proof, publicSignals);
+  if (groth16Result.configured) {
+    return {
+      accepted: groth16Result.accepted,
+      status: groth16Result.accepted ? "ACCEPTED_GROTH16" : "REJECTED",
+      mode: "groth16",
+      verificationKeyId: groth16Result.verificationKeyId,
+      reason: groth16Result.reason,
+    };
+  }
+
   return {
     accepted: false,
     status: "REJECTED",
@@ -172,6 +185,7 @@ function verifyProofBoundary(proof: unknown, publicSignals: string[]): ProofVeri
 }
 
 function getProofVerificationMode() {
+  if (isGroth16VerifierConfigured()) return "groth16";
   return config.zkid.allowPlaceholderProofs ? "placeholder" : "required";
 }
 
@@ -410,7 +424,7 @@ export class ZkidService {
       throw new AppError("Email verification is required before ZKID setup", 403);
     }
 
-    const proofVerification = verifyProofBoundary(input.proof, input.publicSignals);
+    const proofVerification = await verifyProofBoundary("enrollment", input.proof, input.publicSignals);
     if (!proofVerification.accepted) {
       await this.auditEnrollmentFailure(input, proofVerification.reason);
       throw new AppError("Invalid ZKID proof", 400);
@@ -439,12 +453,14 @@ export class ZkidService {
         nationality: input.nationality.toUpperCase(),
         region: input.region.trim(),
         identityLayer: 1,
+        verificationKeyId: proofVerification.verificationKeyId,
         status: "ACTIVE",
         auditEvents: {
           create: {
             userId,
             eventType: "ENROLLMENT_PROOF_VERIFIED",
             status: proofVerification.status,
+            verificationKeyId: proofVerification.verificationKeyId,
             challengeId: input.challengeId,
             proofHash: hashValue(input.proof),
             publicSignalsHash: hashValue(input.publicSignals),
@@ -514,7 +530,7 @@ export class ZkidService {
     if (Math.abs(Date.now() - input.timestamp) > config.zkid.sessionTtlSeconds * 1000) {
       throw new AppError("ZKID proof timestamp is stale", 401);
     }
-    const proofVerification = verifyProofBoundary(input.proof, input.publicSignals);
+    const proofVerification = await verifyProofBoundary("session", input.proof, input.publicSignals);
     if (!proofVerification.accepted) {
       await this.auditSessionFailure(session.id, session.identityId, input, proofVerification.reason);
       throw new AppError("Invalid ZKID proof", 400);
@@ -535,6 +551,7 @@ export class ZkidService {
             identityId: session.identityId,
             eventType: "SESSION_PROOF_VERIFIED",
             status: proofVerification.status,
+            verificationKeyId: proofVerification.verificationKeyId,
             challengeId: input.challengeId,
             proofHash: hashValue(input.proof),
             publicSignalsHash: hashValue(input.publicSignals),

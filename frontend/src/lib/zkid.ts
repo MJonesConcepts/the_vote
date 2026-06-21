@@ -23,7 +23,7 @@ export type ZkidBackendStatus = {
   mobileEnrollmentRequired: boolean;
   supportedPlatforms: ZkidPlatform[];
   androidPlayIntegrityConfigured?: boolean;
-  proofVerification?: "placeholder" | "required" | "enabled";
+  proofVerification?: "placeholder" | "required" | "groth16" | "enabled";
 };
 
 export type ZkidNativeBridge = {

@@ -101,6 +101,7 @@ This checklist is ordered deliberately: finish the ZKID identity/auth foundation
   - records proof/public-signal hashes only.
   - marks audit status as `ACCEPTED_PLACEHOLDER`.
 - [x] Add explicit fail-closed placeholder verifier gate with `ZKID_ALLOW_PLACEHOLDER_PROOFS`.
+- [x] Add backend Groth16 verifier adapter using snarkjs and configured verification-key JSON artifacts.
 - [ ] Add chain registry support for:
   - nullifier uniqueness.
   - commitment.

@@ -93,6 +93,14 @@ export const config = {
       (process.env.ZKID_ALLOW_PLACEHOLDER_PROOFS || '').toLowerCase() === 'true' ||
       ((process.env.ZKID_ALLOW_PLACEHOLDER_PROOFS || '') === '' && (process.env.NODE_ENV || 'development') !== 'production'),
     sessionTtlSeconds: parseInt(process.env.ZKID_SESSION_TTL_SECONDS || '900', 10),
+    proof: {
+      groth16VerificationKeyFile: process.env.ZKID_GROTH16_VERIFICATION_KEY_FILE || '',
+      enrollmentGroth16VerificationKeyFile:
+        process.env.ZKID_ENROLLMENT_GROTH16_VERIFICATION_KEY_FILE || process.env.ZKID_GROTH16_VERIFICATION_KEY_FILE || '',
+      sessionGroth16VerificationKeyFile:
+        process.env.ZKID_SESSION_GROTH16_VERIFICATION_KEY_FILE || process.env.ZKID_GROTH16_VERIFICATION_KEY_FILE || '',
+      groth16VerificationKeyId: process.env.ZKID_GROTH16_VERIFICATION_KEY_ID || '',
+    },
     playIntegrity: {
       packageName: process.env.ZKID_PLAY_INTEGRITY_PACKAGE_NAME || 'co.iswi_linc.app',
       requiredDeviceVerdict: process.env.ZKID_PLAY_INTEGRITY_REQUIRED_DEVICE_VERDICT || 'MEETS_DEVICE_INTEGRITY',
