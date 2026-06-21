@@ -11,6 +11,9 @@ router.post("/register", validate(registerSchema), authController.register);
 // Login
 router.post("/login", validate(loginSchema), authController.login);
 
+// Login policy
+router.post("/login-policy", authController.loginPolicy);
+
 // Refresh token
 router.post("/refresh", validate(refreshTokenSchema), authController.refreshToken);
 

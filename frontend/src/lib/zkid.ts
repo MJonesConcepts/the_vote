@@ -1,4 +1,4 @@
-import { API_URL, type ApiResponse } from "@/lib/api";
+import { API_URL, auth, type ApiResponse } from "@/lib/api";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
 export type ZkidPlatform = "android" | "ios";
@@ -102,12 +102,16 @@ export async function reportZkidDeviceCheck(status: ZkidCapabilityStatus) {
   }>;
 }
 
-export async function requireZkidLoginUnlock() {
+export async function requireZkidLoginUnlock(emailOrUsername?: string) {
   const backendStatus = await fetchZkidStatus().catch(() => null);
-  const zkidRequired = Boolean(
+  let zkidRequired = Boolean(
     backendStatus?.data?.enabled &&
       backendStatus.data.enrollmentRequired
   );
+  if (zkidRequired && emailOrUsername?.trim()) {
+    const policy = await auth.loginPolicy(emailOrUsername).catch(() => null);
+    if (policy) zkidRequired = Boolean(policy.data.zkidRequired);
+  }
   if (!zkidRequired) return;
 
   const bridge = getNativeBridge();

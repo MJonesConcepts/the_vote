@@ -21,6 +21,7 @@ import presenceRoutes from './presence.routes.js';
 import communityRoutes from './community.routes.js';
 import nodeRoutes from './nodes.routes.js';
 import zkidRoutes from './zkid.routes.js';
+import adminRoutes from './admin.routes.js';
 
 const router = Router();
 
@@ -56,5 +57,6 @@ router.use('/presence', presenceRoutes);
 router.use('/communities', communityRoutes);
 router.use('/nodes', nodeRoutes);
 router.use('/zkid', zkidRoutes);
+router.use('/admin', adminRoutes);
 
 export default router;

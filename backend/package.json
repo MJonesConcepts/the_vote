@@ -18,7 +18,8 @@
     "lint": "eslint src --ext .ts",
     "test": "jest",
     "test:zkid": "tsx scripts/check-zkid-validation.ts",
-    "test:zkid-flow": "tsx scripts/check-zkid-flow.ts"
+    "test:zkid-flow": "tsx scripts/check-zkid-flow.ts",
+    "test:admin-user-reset": "tsx scripts/check-admin-user-reset.ts"
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.19",

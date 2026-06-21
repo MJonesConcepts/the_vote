@@ -62,6 +62,23 @@ function buildVerificationLink(token: string) {
 }
 
 export class AuthService {
+  async getLoginPolicy(identifier: string) {
+    const key = identifier.trim().toLowerCase();
+    if (!key) throw new AppError("Email or username is required", 400);
+
+    const user = await prisma.user.findFirst({
+      where: { OR: [{ email: key }, { username: key }] },
+      select: { role: true },
+    });
+
+    return {
+      zkidRequired:
+        config.zkid.enabled &&
+        config.zkid.enrollmentRequired &&
+        user?.role !== "SUPERUSER",
+    };
+  }
+
   /**
    * POST /auth/register
    */

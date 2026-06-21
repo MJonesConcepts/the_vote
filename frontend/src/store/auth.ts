@@ -61,7 +61,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     let response: Awaited<ReturnType<typeof auth.login>>;
     try {
       if (ENABLE_ZKID) {
-        await requireZkidLoginUnlock();
+        await requireZkidLoginUnlock(emailOrUsername);
       }
 
       response = await auth.login(emailOrUsername, password);

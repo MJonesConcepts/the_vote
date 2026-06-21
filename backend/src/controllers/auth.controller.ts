@@ -4,6 +4,16 @@ import { userService } from "../services/user.service.js";
 import { ApiResponse } from "../utils/helpers.js";
 
 export const authController = {
+  async loginPolicy(req: Request, res: Response, next: NextFunction) {
+    try {
+      const identifier = req.body.emailOrUsername || req.body.email || req.body.username || "";
+      const result = await authService.getLoginPolicy(identifier);
+      res.json(ApiResponse.success(result, "Login policy loaded"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async register(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await authService.register(req.body);

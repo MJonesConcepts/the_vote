@@ -662,7 +662,17 @@ export type RefreshPayload = {
   refreshToken: string;
 };
 
+export type LoginPolicyPayload = {
+  zkidRequired: boolean;
+};
+
 export const auth = {
+  loginPolicy: (emailOrUsername: string) =>
+    fetchAPI<ApiResponse<LoginPolicyPayload>>("/auth/login-policy", {
+      method: "POST",
+      body: JSON.stringify({ emailOrUsername }),
+    }),
+
   login: (emailOrUsername: string, password: string) =>
     fetchAPI<ApiResponse<AuthPayload>>("/auth/login", {
       method: "POST",
@@ -699,6 +709,32 @@ export const auth = {
 
   deleteAccount: () =>
     fetchAPI<ApiResponse<null>>("/auth/account", { method: "DELETE" }),
+};
+
+export type AdminUserDeleteReadiness = {
+  user: Pick<User, "id" | "email" | "username" | "role">;
+  canDelete: boolean;
+  blockers: string[];
+  interactionCounts: Record<string, number>;
+};
+
+export type AdminUserDeleteResult = {
+  deletedUser: Pick<User, "id" | "email" | "username" | "role">;
+  deleted: boolean;
+  reusableEmail: string;
+  reusableUsername: string;
+};
+
+export const adminUsers = {
+  deleteReadiness: (identifier: string) =>
+    fetchAPI<ApiResponse<AdminUserDeleteReadiness>>(
+      `/admin/users/${encodeURIComponent(identifier)}/delete-readiness`
+    ),
+
+  deleteReusableTestUser: (identifier: string) =>
+    fetchAPI<ApiResponse<AdminUserDeleteResult>>(`/admin/users/${encodeURIComponent(identifier)}`, {
+      method: "DELETE",
+    }),
 };
 
 /* =====================================================
