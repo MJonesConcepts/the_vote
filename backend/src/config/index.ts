@@ -89,6 +89,9 @@ export const config = {
     enabled: (process.env.ZKID_ENABLED || '').toLowerCase() === 'true',
     enrollmentRequired: (process.env.ZKID_ENROLLMENT_REQUIRED || '').toLowerCase() === 'true',
     allowPasswordFallback: (process.env.ZKID_ALLOW_PASSWORD_FALLBACK || '').toLowerCase() === 'true',
+    allowPlaceholderProofs:
+      (process.env.ZKID_ALLOW_PLACEHOLDER_PROOFS || '').toLowerCase() === 'true' ||
+      ((process.env.ZKID_ALLOW_PLACEHOLDER_PROOFS || '') === '' && (process.env.NODE_ENV || 'development') !== 'production'),
     sessionTtlSeconds: parseInt(process.env.ZKID_SESSION_TTL_SECONDS || '900', 10),
     playIntegrity: {
       packageName: process.env.ZKID_PLAY_INTEGRITY_PACKAGE_NAME || 'co.iswi_linc.app',

@@ -127,8 +127,52 @@ function newSessionToken() {
   return `${ZKID_TOKEN_PREFIX}${crypto.randomBytes(32).toString("base64url")}`;
 }
 
-function verifyProofPlaceholder(proof: unknown, publicSignals: string[]) {
-  return Boolean(proof) && Array.isArray(publicSignals) && publicSignals.length > 0;
+type ProofVerificationResult = {
+  accepted: boolean;
+  status: "ACCEPTED_PLACEHOLDER" | "REJECTED";
+  mode: "placeholder" | "required";
+  reason: string;
+};
+
+function verifyProofBoundary(proof: unknown, publicSignals: string[]): ProofVerificationResult {
+  const proofRecord = typeof proof === "object" && proof !== null ? (proof as Record<string, unknown>) : null;
+  if (!proofRecord || !Array.isArray(publicSignals) || publicSignals.length === 0) {
+    return {
+      accepted: false,
+      status: "REJECTED",
+      mode: getProofVerificationMode(),
+      reason: "Proof payload missing",
+    };
+  }
+
+  if (proofRecord.placeholder === true) {
+    if (!config.zkid.allowPlaceholderProofs) {
+      return {
+        accepted: false,
+        status: "REJECTED",
+        mode: "required",
+        reason: "Placeholder ZKID proofs are disabled",
+      };
+    }
+
+    return {
+      accepted: true,
+      status: "ACCEPTED_PLACEHOLDER",
+      mode: "placeholder",
+      reason: "Accepted by explicit placeholder verifier gate",
+    };
+  }
+
+  return {
+    accepted: false,
+    status: "REJECTED",
+    mode: "required",
+    reason: "Real ZKID proof verifier is not configured",
+  };
+}
+
+function getProofVerificationMode() {
+  return config.zkid.allowPlaceholderProofs ? "placeholder" : "required";
 }
 
 function getPlayIntegrityAuthOptions(): GoogleAuthOptions | null {
@@ -165,7 +209,7 @@ export class ZkidService {
       mobileEnrollmentRequired: true,
       supportedPlatforms: ["android", "ios"],
       androidPlayIntegrityConfigured: Boolean(getPlayIntegrityAuthOptions()),
-      proofVerification: "placeholder",
+      proofVerification: getProofVerificationMode(),
     };
   }
 
@@ -351,7 +395,7 @@ export class ZkidService {
       challengeId,
       expiresAt,
       serverNonce: crypto.randomBytes(32).toString("hex"),
-      proofVerification: "placeholder",
+      proofVerification: getProofVerificationMode(),
     };
   }
 
@@ -366,8 +410,9 @@ export class ZkidService {
       throw new AppError("Email verification is required before ZKID setup", 403);
     }
 
-    if (!verifyProofPlaceholder(input.proof, input.publicSignals)) {
-      await this.auditEnrollmentFailure(input, "Proof payload missing");
+    const proofVerification = verifyProofBoundary(input.proof, input.publicSignals);
+    if (!proofVerification.accepted) {
+      await this.auditEnrollmentFailure(input, proofVerification.reason);
       throw new AppError("Invalid ZKID proof", 400);
     }
 
@@ -399,11 +444,11 @@ export class ZkidService {
           create: {
             userId,
             eventType: "ENROLLMENT_PROOF_VERIFIED",
-            status: "ACCEPTED_PLACEHOLDER",
+            status: proofVerification.status,
             challengeId: input.challengeId,
             proofHash: hashValue(input.proof),
             publicSignalsHash: hashValue(input.publicSignals),
-            reason: "Proof verifier not wired yet",
+            reason: proofVerification.reason,
           },
         },
       },
@@ -414,7 +459,7 @@ export class ZkidService {
       nullifier: identity.nullifier,
       identityLayer: identity.identityLayer,
       status: identity.status,
-      proofVerification: "placeholder",
+      proofVerification: proofVerification.mode,
     };
   }
 
@@ -469,8 +514,9 @@ export class ZkidService {
     if (Math.abs(Date.now() - input.timestamp) > config.zkid.sessionTtlSeconds * 1000) {
       throw new AppError("ZKID proof timestamp is stale", 401);
     }
-    if (!verifyProofPlaceholder(input.proof, input.publicSignals)) {
-      await this.auditSessionFailure(session.id, session.identityId, input, "Proof payload missing");
+    const proofVerification = verifyProofBoundary(input.proof, input.publicSignals);
+    if (!proofVerification.accepted) {
+      await this.auditSessionFailure(session.id, session.identityId, input, proofVerification.reason);
       throw new AppError("Invalid ZKID proof", 400);
     }
 
@@ -488,11 +534,11 @@ export class ZkidService {
           create: {
             identityId: session.identityId,
             eventType: "SESSION_PROOF_VERIFIED",
-            status: "ACCEPTED_PLACEHOLDER",
+            status: proofVerification.status,
             challengeId: input.challengeId,
             proofHash: hashValue(input.proof),
             publicSignalsHash: hashValue(input.publicSignals),
-            reason: "Proof verifier not wired yet",
+            reason: proofVerification.reason,
           },
         },
       },
@@ -506,7 +552,7 @@ export class ZkidService {
         nationality: session.identity.nationality,
         region: session.identity.region,
       },
-      proofVerification: "placeholder",
+      proofVerification: proofVerification.mode,
     };
   }
 
