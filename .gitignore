@@ -49,6 +49,9 @@ frontend/ios/App/build/
 mempalace.yaml
 entities.json
 
+# Graphify generated output
+graphify-out/
+
 # Local session/dev files
 local-dumps/
 android-release/
