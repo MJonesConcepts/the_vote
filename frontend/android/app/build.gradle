@@ -3,7 +3,7 @@ apply plugin: 'com.android.application'
 import groovy.json.JsonSlurper
 
 android {
-    namespace = "co.iswi.app"
+    namespace = "co.iswi_linc.app"
     compileSdk = rootProject.ext.compileSdkVersion
     buildFeatures {
         buildConfig = true
@@ -23,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "co.iswi.app"
+        applicationId "co.iswi_linc.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2

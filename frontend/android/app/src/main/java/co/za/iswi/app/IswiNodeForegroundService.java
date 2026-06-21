@@ -1,4 +1,4 @@
-package co.iswi.app;
+package co.iswi_linc.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -32,9 +32,9 @@ import java.util.TimeZone;
 import java.util.UUID;
 
 public class IswiNodeForegroundService extends Service {
-    static final String ACTION_START = "co.iswi.app.node.START";
-    static final String ACTION_STOP = "co.iswi.app.node.STOP";
-    static final String ACTION_SYNC = "co.iswi.app.node.SYNC";
+    static final String ACTION_START = "co.iswi_linc.app.node.START";
+    static final String ACTION_STOP = "co.iswi_linc.app.node.STOP";
+    static final String ACTION_SYNC = "co.iswi_linc.app.node.SYNC";
     static final String CHANNEL_NODE = "iswi_linc_node_v1";
 
     private static final String TAG = "IswiNode";

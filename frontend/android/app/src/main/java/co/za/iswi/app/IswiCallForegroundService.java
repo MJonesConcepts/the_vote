@@ -1,4 +1,4 @@
-package co.iswi.app;
+package co.iswi_linc.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -30,11 +30,11 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class IswiCallForegroundService extends Service {
-    static final String ACTION_INCOMING = "co.iswi.app.call.INCOMING";
-    static final String ACTION_ACCEPT = "co.iswi.app.call.ACCEPT";
-    static final String ACTION_DECLINE = "co.iswi.app.call.DECLINE";
-    static final String ACTION_END = "co.iswi.app.call.END";
-    static final String ACTION_OPEN = "co.iswi.app.call.OPEN";
+    static final String ACTION_INCOMING = "co.iswi_linc.app.call.INCOMING";
+    static final String ACTION_ACCEPT = "co.iswi_linc.app.call.ACCEPT";
+    static final String ACTION_DECLINE = "co.iswi_linc.app.call.DECLINE";
+    static final String ACTION_END = "co.iswi_linc.app.call.END";
+    static final String ACTION_OPEN = "co.iswi_linc.app.call.OPEN";
 
     static final String CHANNEL_CALLS = "iswi_call_service_v1";
     private static final int CALL_NOTIFICATION_ID = 8401;

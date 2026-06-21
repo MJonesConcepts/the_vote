@@ -1,4 +1,4 @@
-package co.iswi.app;
+package co.iswi_linc.app;
 
 import android.Manifest;
 import android.app.Activity;
