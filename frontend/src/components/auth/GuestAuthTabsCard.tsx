@@ -110,7 +110,7 @@ export default function GuestAuthTabsCard() {
           setGlobalError(err.message || 'Failed to sign in.');
         }
       } else {
-        setGlobalError('An unexpected error occurred.');
+        setGlobalError(err instanceof Error ? err.message : 'An unexpected error occurred.');
       }
     } finally {
       setIsLoginLoading(false);
