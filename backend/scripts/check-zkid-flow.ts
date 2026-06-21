@@ -1,16 +1,33 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import jwt from "jsonwebtoken";
 import prisma from "../src/config/database.js";
-import { zkidService } from "../src/services/zkid.service.js";
 import config from "../src/config/index.js";
+import { zkidService } from "../src/services/zkid.service.js";
 
 const suffix = crypto.randomBytes(8).toString("hex");
 const nullifier = `0x${suffix}${suffix}`;
 const commitment = `0x${crypto.randomBytes(16).toString("hex")}`;
 const helperData = `0x${crypto.randomBytes(16).toString("hex")}`;
+const email = `zkid-flow-${suffix}@example.test`;
+const username = `zkidflow${suffix}`;
 
 async function main() {
+  let userId = "";
   try {
+    const user = await prisma.user.create({
+      data: {
+        email,
+        username,
+        displayName: "ZKID Flow Test",
+        password: "not-used",
+        emailVerified: true,
+      },
+      select: { id: true },
+    });
+    userId = user.id;
+    const setupToken = jwt.sign({ userId, purpose: "zkid_setup" }, config.jwt.secret, { expiresIn: "30m" });
+
     const enrollmentChallenge = await zkidService.createEnrollmentChallenge({
       deviceAttestation: "test-attestation-token",
       platform: "android",
@@ -19,6 +36,7 @@ async function main() {
     assert.match(enrollmentChallenge.challengeId, /^enroll_/);
 
     const identity = await zkidService.submitEnrollment({
+      setupToken,
       nullifier,
       commitment,
       proof: { placeholder: true },
@@ -73,6 +91,7 @@ async function main() {
     await prisma.zkidIdentity.deleteMany({
       where: { nullifier },
     });
+    if (userId) await prisma.user.deleteMany({ where: { id: userId } });
     await prisma.$disconnect();
   }
 }
