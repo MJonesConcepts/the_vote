@@ -21,7 +21,7 @@ builder-effective-config.yaml
 # Next.js build caches
 frontend/.next/
 frontend/out/
-frontend/public/downloads/*.apk
+frontend/private/downloads/*.apk
 chain-explorer/.next/
 
 # Android build artifacts

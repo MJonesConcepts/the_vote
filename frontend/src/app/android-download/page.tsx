@@ -22,10 +22,10 @@ function formatBytes(bytes: number) {
 
 export default function AndroidDownloadPage() {
   const apk = apkCandidates.find((candidate) =>
-    fs.existsSync(path.join(process.cwd(), 'public', 'downloads', candidate.fileName))
+    fs.existsSync(path.join(process.cwd(), 'private', 'downloads', candidate.fileName))
   );
-  const apkPath = apk ? path.join(process.cwd(), 'public', 'downloads', apk.fileName) : null;
-  const apkHref = apk ? `/downloads/${apk.fileName}` : null;
+  const apkPath = apk ? path.join(process.cwd(), 'private', 'downloads', apk.fileName) : null;
+  const apkHref = apk ? `/android-download/${apk.fileName}` : null;
   const exists = Boolean(apkPath);
   const stat = apkPath ? fs.statSync(apkPath) : null;
   const updated = stat ? stat.mtime.toLocaleString('en-ZA', { hour12: false }) : null;
@@ -71,7 +71,7 @@ export default function AndroidDownloadPage() {
               <div>
                 <p className="font-medium">APK not found</p>
                 <p className="mt-1 text-sm text-slate-300">
-                  Place the APK at frontend/public/downloads/iswi-release.apk.
+                  Place the APK at frontend/private/downloads/iswi-release.apk.
                 </p>
               </div>
             </div>

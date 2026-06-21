@@ -93,7 +93,7 @@ iswi-release.apk
 To serve the APK from the staging download page, place it here:
 
 ```text
-frontend/public/downloads/iswi-release.apk
+frontend/private/downloads/iswi-release.apk
 ```
 
 Then open this page on the Android phone:
