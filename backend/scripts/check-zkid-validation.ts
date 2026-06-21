@@ -32,6 +32,7 @@ rejects("enrollment challenge platform", zkidEnrollmentChallengeSchema, {
 
 accepts("enrollment submit", zkidEnrollmentSubmitSchema, {
   body: {
+    setupToken: "x".repeat(40),
     nullifier: hex,
     commitment: hex,
     proof: { pi_a: ["1", "2"] },
@@ -44,6 +45,7 @@ accepts("enrollment submit", zkidEnrollmentSubmitSchema, {
 });
 rejects("enrollment submit hex", zkidEnrollmentSubmitSchema, {
   body: {
+    setupToken: "x".repeat(40),
     nullifier: "not-hex",
     commitment: hex,
     proof: {},

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import jwt from "jsonwebtoken";
 import { GoogleAuth, type GoogleAuthOptions } from "google-auth-library";
 import prisma from "../config/database.js";
 import config from "../config/index.js";
@@ -12,6 +13,7 @@ type EnrollmentChallengeInput = {
 };
 
 type EnrollmentSubmitInput = {
+  setupToken?: string;
   nullifier: string;
   commitment: string;
   proof: unknown;
@@ -73,6 +75,11 @@ type PlayIntegrityTokenPayload = {
   };
 };
 
+type ZkidSetupTokenPayload = {
+  userId: string;
+  purpose: "zkid_setup";
+};
+
 type PlayIntegrityVerification = {
   available: boolean;
   verified: boolean;
@@ -99,6 +106,17 @@ function normalizeBase64Url(value?: string) {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/g, "");
+}
+
+function verifyZkidSetupToken(token?: string) {
+  if (!token) throw new AppError("ZKID setup token is required", 401);
+  try {
+    const decoded = jwt.verify(token, config.jwt.secret) as Partial<ZkidSetupTokenPayload>;
+    if (decoded.purpose !== "zkid_setup" || !decoded.userId) throw new Error("Invalid setup token");
+    return decoded.userId;
+  } catch {
+    throw new AppError("Invalid or expired ZKID setup token", 401);
+  }
 }
 
 function newChallengeId(prefix: string) {
@@ -338,22 +356,38 @@ export class ZkidService {
   }
 
   async submitEnrollment(input: EnrollmentSubmitInput) {
+    const userId = verifyZkidSetupToken(input.setupToken);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, emailVerified: true },
+    });
+    if (!user || !user.emailVerified) {
+      await this.auditEnrollmentFailure(input, "Email verification required");
+      throw new AppError("Email verification is required before ZKID setup", 403);
+    }
+
     if (!verifyProofPlaceholder(input.proof, input.publicSignals)) {
       await this.auditEnrollmentFailure(input, "Proof payload missing");
       throw new AppError("Invalid ZKID proof", 400);
     }
 
-    const existing = await prisma.zkidIdentity.findUnique({
-      where: { nullifier: input.nullifier },
+    const existing = await prisma.zkidIdentity.findFirst({
+      where: {
+        OR: [
+          { nullifier: input.nullifier },
+          { userId, status: "ACTIVE", revokedAt: null },
+        ],
+      },
       select: { id: true },
     });
     if (existing) {
-      await this.auditEnrollmentFailure(input, "Duplicate nullifier");
+      await this.auditEnrollmentFailure(input, "Duplicate or already enrolled identity");
       throw new AppError("ZKID identity already enrolled", 409);
     }
 
     const identity = await prisma.zkidIdentity.create({
       data: {
+        userId,
         nullifier: input.nullifier,
         commitment: input.commitment,
         helperData: input.helperData,
@@ -363,6 +397,7 @@ export class ZkidService {
         status: "ACTIVE",
         auditEvents: {
           create: {
+            userId,
             eventType: "ENROLLMENT_PROOF_VERIFIED",
             status: "ACCEPTED_PLACEHOLDER",
             challengeId: input.challengeId,

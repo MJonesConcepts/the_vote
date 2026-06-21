@@ -24,6 +24,11 @@ type LoginInput = {
   password: string;
 };
 
+type ZkidSetupTokenPayload = {
+  userId: string;
+  purpose: "zkid_setup";
+};
+
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
@@ -41,6 +46,12 @@ function signAccessToken(userId: string) {
 function signRefreshToken(userId: string, tokenId: string) {
   return jwt.sign({ userId, tokenId }, config.jwt.refreshSecret, {
     expiresIn: config.jwt.refreshExpiresIn,
+  });
+}
+
+function signZkidSetupToken(userId: string) {
+  return jwt.sign({ userId, purpose: "zkid_setup" } satisfies ZkidSetupTokenPayload, config.jwt.secret, {
+    expiresIn: "30m",
   });
 }
 
@@ -166,6 +177,16 @@ export class AuthService {
 
     if (!user.emailVerified) {
       throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403);
+    }
+
+    if (config.zkid.enabled && config.zkid.enrollmentRequired && user.role !== "SUPERUSER") {
+      const identity = await prisma.zkidIdentity.findFirst({
+        where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+        select: { id: true },
+      });
+      if (!identity) {
+        throw new AppError("ZKID sign-in requires biometric setup for this account.", 403);
+      }
     }
 
     const accessToken = signAccessToken(user.id);
@@ -310,7 +331,21 @@ export class AuthService {
     });
     await prisma.emailVerificationToken.delete({ where: { token } });
 
-    return { verified: true, email: user.email };
+    const needsZkidSetup =
+      config.zkid.enabled &&
+      config.zkid.enrollmentRequired &&
+      user.role !== "SUPERUSER" &&
+      !(await prisma.zkidIdentity.findFirst({
+        where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+        select: { id: true },
+      }));
+
+    return {
+      verified: true,
+      email: user.email,
+      needsZkidSetup,
+      ...(needsZkidSetup ? { zkidSetupToken: signZkidSetupToken(user.id) } : {}),
+    };
   }
 
   /**

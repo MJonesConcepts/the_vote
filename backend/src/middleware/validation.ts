@@ -131,6 +131,7 @@ export const zkidEnrollmentChallengeSchema = z.object({
 
 export const zkidEnrollmentSubmitSchema = z.object({
   body: z.object({
+    setupToken: z.string().min(20).max(2048),
     nullifier: zkidHex,
     commitment: zkidHex,
     proof: z.unknown(),

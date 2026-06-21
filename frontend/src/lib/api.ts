@@ -666,6 +666,12 @@ export type LoginPolicyPayload = {
   zkidRequired: boolean;
 };
 
+export type VerifyEmailPayload = {
+  email: string;
+  needsZkidSetup?: boolean;
+  zkidSetupToken?: string;
+};
+
 export const auth = {
   loginPolicy: (emailOrUsername: string) =>
     fetchAPI<ApiResponse<LoginPolicyPayload>>("/auth/login-policy", {
@@ -686,7 +692,7 @@ export const auth = {
     }),
 
   verifyEmail: (token: string) =>
-    fetchAPI<ApiResponse<{ email: string }>>("/auth/verify-email", {
+    fetchAPI<ApiResponse<VerifyEmailPayload>>("/auth/verify-email", {
       method: "POST",
       body: JSON.stringify({ token }),
     }),

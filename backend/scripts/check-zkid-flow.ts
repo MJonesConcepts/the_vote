@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import prisma from "../src/config/database.js";
 import { zkidService } from "../src/services/zkid.service.js";
+import config from "../src/config/index.js";
 
 const suffix = crypto.randomBytes(8).toString("hex");
 const nullifier = `0x${suffix}${suffix}`;
@@ -30,6 +31,12 @@ async function main() {
 
     assert.equal(identity.nullifier, nullifier);
     assert.equal(identity.identityLayer, 1);
+
+    const linkedIdentity = await prisma.zkidIdentity.findUnique({
+      where: { nullifier },
+      select: { userId: true },
+    });
+    assert.equal(linkedIdentity?.userId, userId);
 
     const sessionChallenge = await zkidService.createSessionChallenge(nullifier);
     assert.match(sessionChallenge.challengeId, /^session_/);

@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Card, Button } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
 import { auth as authApi } from "@/lib/api";
+import { completeZkidEnrollment } from "@/lib/zkid";
 
 export default function VerifyEmailPage() {
-  const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
   const [emailParam, setEmailParam] = useState<string>("");
   const [sent, setSent] = useState(false);
@@ -20,6 +19,8 @@ export default function VerifyEmailPage() {
   const [message, setMessage] = useState<string>("");
   const [email, setEmail] = useState<string>(emailParam);
   const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [zkidSetupToken, setZkidSetupToken] = useState("");
+  const [zkidSetupStatus, setZkidSetupStatus] = useState<"idle" | "working" | "done" | "error">("idle");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -41,8 +42,13 @@ export default function VerifyEmailPage() {
       .then((result) => {
         if (!active) return;
         setEmail(result.email || emailParam);
+        setZkidSetupToken(result.needsZkidSetup ? result.zkidSetupToken ?? "" : "");
         setStatus("success");
-        setMessage("Your Iswi profile has been verified.");
+        setMessage(
+          result.needsZkidSetup
+            ? "Your email is verified. Set up ZKID biometrics to finish your account."
+            : "Your Iswi profile has been verified."
+        );
       })
       .catch((err) => {
         if (!active) return;
@@ -66,11 +72,44 @@ export default function VerifyEmailPage() {
           </>
         ) : status === "success" ? (
           <>
-            <h1 className="text-2xl font-bold text-foreground mb-2">Profile verified</h1>
-            <p className="text-muted-foreground mb-6">{message} You can now sign in.</p>
-            <Link href={`/auth/login?email=${encodeURIComponent(email)}`}>
-              <Button type="button">Sign in to Iswi-Linc</Button>
-            </Link>
+            <h1 className="text-2xl font-bold text-foreground mb-2">
+              {zkidSetupToken ? "Set up ZKID" : "Profile verified"}
+            </h1>
+            <p className="text-muted-foreground mb-6">
+              {zkidSetupToken ? message : `${message} You can now sign in.`}
+            </p>
+            {zkidSetupToken ? (
+              <div className="space-y-4">
+                <Button
+                  type="button"
+                  isLoading={zkidSetupStatus === "working"}
+                  disabled={zkidSetupStatus === "done"}
+                  onClick={async () => {
+                    setZkidSetupStatus("working");
+                    try {
+                      await completeZkidEnrollment(zkidSetupToken);
+                      setZkidSetupStatus("done");
+                      setMessage("ZKID biometrics are set up for this account. You can now sign in.");
+                    } catch (error) {
+                      setZkidSetupStatus("error");
+                      setMessage(error instanceof Error ? error.message : "Unable to complete ZKID setup.");
+                    }
+                  }}
+                >
+                  Set up biometrics
+                </Button>
+                {zkidSetupStatus === "done" ? (
+                  <Link href={`/auth/login?email=${encodeURIComponent(email)}`} className="block">
+                    <Button type="button" variant="secondary">Sign in to Iswi-Linc</Button>
+                  </Link>
+                ) : null}
+                {zkidSetupStatus === "error" ? <p className="text-sm text-destructive">{message}</p> : null}
+              </div>
+            ) : (
+              <Link href={`/auth/login?email=${encodeURIComponent(email)}`}>
+                <Button type="button">Sign in to Iswi-Linc</Button>
+              </Link>
+            )}
           </>
         ) : status === "error" ? (
           <>

@@ -102,6 +102,77 @@ export async function reportZkidDeviceCheck(status: ZkidCapabilityStatus) {
   }>;
 }
 
+export async function completeZkidEnrollment(setupToken: string) {
+  const backendStatus = await fetchZkidStatus();
+  if (!backendStatus.data.enabled || !backendStatus.data.enrollmentRequired) return;
+
+  const status = await getZkidCapabilityStatus();
+  const deviceCheck = await reportZkidDeviceCheck(status);
+  if (!status.supported || !deviceCheck.data.supported) {
+    throw new Error(deviceCheck.data.reason || status.reason || "This device is not ready for ZKID setup.");
+  }
+
+  const bridge = getNativeBridge();
+  if (!bridge?.authenticate) {
+    throw new Error("ZKID setup requires the Iswi-Linc mobile app with biometrics enabled.");
+  }
+
+  const authResult = await bridge.authenticate();
+  const parsedAuth = typeof authResult === "string" ? JSON.parse(authResult) : authResult;
+  if (!parsedAuth?.success) throw new Error("Biometric setup was not completed.");
+
+  const attestation = await getPlayIntegrityAttestation(status);
+  const challengeResponse = await fetch(`${API_URL}/zkid/enrollment/challenge`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      platform: status.platform ?? "android",
+      deviceAttestation: attestation.attestationToken ?? JSON.stringify({
+        platform: status.platform,
+        isPhysicalDevice: status.isPhysicalDevice,
+        attestationVerified: deviceCheck.data.attestation?.verified,
+      }),
+    }),
+  });
+  if (!challengeResponse.ok) throw new Error("Unable to start ZKID enrollment.");
+  const challengePayload = (await challengeResponse.json()) as ApiResponse<{ challengeId: string }>;
+  const challengeId = challengePayload.data.challengeId;
+
+  const nullifier = randomHex(32);
+  const commitment = randomHex(32);
+  const helperData = randomHex(32);
+  const submitResponse = await fetch(`${API_URL}/zkid/enrollment/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      setupToken,
+      nullifier,
+      commitment,
+      helperData,
+      challengeId,
+      nationality: "ZA",
+      region: "Mobile",
+      proof: {
+        placeholder: true,
+        biometricConfirmed: true,
+        attestationVerified: Boolean(deviceCheck.data.attestation?.verified),
+      },
+      publicSignals: [nullifier, commitment, challengeId],
+    }),
+  });
+
+  if (!submitResponse.ok) {
+    const payload = await submitResponse.json().catch(() => null);
+    throw new Error(payload?.message || "Unable to complete ZKID setup.");
+  }
+
+  return (await submitResponse.json()) as ApiResponse<{
+    identityId: string;
+    nullifier: string;
+    status: string;
+  }>;
+}
+
 export async function requireZkidLoginUnlock(emailOrUsername?: string) {
   const backendStatus = await fetchZkidStatus().catch(() => null);
   let zkidRequired = Boolean(
@@ -180,4 +251,10 @@ function createNonce() {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/g, "");
+}
+
+function randomHex(byteLength: number) {
+  const bytes = new Uint8Array(byteLength);
+  globalThis.crypto.getRandomValues(bytes);
+  return `0x${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
