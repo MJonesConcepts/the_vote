@@ -163,9 +163,10 @@ async function getPlayIntegrityAttestation(status: ZkidCapabilityStatus) {
 
 function getNativeBridge(): ZkidNativeBridge | null {
   if (typeof window === "undefined") return null;
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") return IswiZkid;
   const native = (window as any).__iswiZkid as ZkidNativeBridge | undefined;
   if (native?.getCapabilityStatus || native?.getPlayIntegrityAttestation) return native;
-  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" ? IswiZkid : null;
+  return null;
 }
 
 function createNonce() {
