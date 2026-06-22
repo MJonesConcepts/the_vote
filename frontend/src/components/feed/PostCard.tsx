@@ -762,8 +762,7 @@ export function PostCard({ post, onUpdate, onRemove }: PostCardProps) {
               repostType === 'post' && 'text-post',
               repostType === 'primer' && 'text-primer',
               repostType === 'proposition' && 'text-proposition',
-              repostType === 'video' && 'text-ad',
-              repostType === 'community' && 'text-draft'
+              repostType === 'video' && 'text-ad'
             )}
           >
             {repostType === 'post'

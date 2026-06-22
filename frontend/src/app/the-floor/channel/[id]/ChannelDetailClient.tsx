@@ -259,7 +259,6 @@ export default function ChannelDetailClient() {
                         autoPlay
                         loop
                         muted
-                        defaultMuted
                         playsInline
                         preload="metadata"
                         className="absolute inset-0 h-full w-full object-cover md:hidden"

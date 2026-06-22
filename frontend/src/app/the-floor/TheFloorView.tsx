@@ -455,7 +455,6 @@ export default function TheFloorView({ mode = 'home' }: { mode?: 'home' | 'histo
                                 autoPlay
                                 loop
                                 muted
-                                defaultMuted
                                 playsInline
                                 preload="metadata"
                                 onLoadedMetadata={(event) => {
