@@ -111,8 +111,8 @@ Missing pieces:
 - [x] `GET /admin/identity-verifications` for superuser queue.
 - [x] `GET /admin/identity-verifications/:id` for case detail.
 - [x] `GET /admin/identity-verifications/:id/evidence/:evidenceId` for controlled media access.
-- [ ] `POST /admin/identity-verifications/:id/approve` to set verified claims and trigger setup email. Verified-claim update is implemented; setup email remains.
-- [ ] `POST /admin/identity-verifications/:id/reject` with reason and retry instructions. Rejection API is implemented; user email/retry messaging remains.
+- [x] `POST /admin/identity-verifications/:id/approve` to set verified claims and trigger setup email.
+- [x] `POST /admin/identity-verifications/:id/reject` with reason and retry instructions.
 - [x] `POST /admin/identity-verifications/:id/revoke` for later fraud/reverification.
 - [ ] `POST /auth/continue-after-verification` or email magic link endpoint after admin approval.
 - [ ] Passkey registration options route.
@@ -160,8 +160,8 @@ Missing pieces:
 - [ ] Admin records checks: document legibility, document type, age, region/address, selfie/video match, liveness/manual confidence.
 - [x] Admin must choose approve/reject and enter reason/notes.
 - [x] Approval writes derived claims and case status.
-- [ ] Approval sends continue/setup email.
-- [ ] Rejection sends reason email and allows resubmission if permitted.
+- [x] Approval sends continue/setup email.
+- [x] Rejection sends reason email and allows resubmission if permitted.
 - [x] Every admin view and decision creates audit event.
 
 ## Passkey/ZKID Checklist
@@ -250,7 +250,7 @@ Missing pieces:
 - [x] Implement admin queue APIs.
 - [x] Implement approval/rejection/revocation service.
 - [ ] Implement admin UI in settings.
-- [ ] Add notification/email after decision.
+- [x] Add notification/email after decision.
 
 ### Phase 4 - User verification wizard
 

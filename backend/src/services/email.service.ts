@@ -72,3 +72,84 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, displ
 
   return data?.id;
 }
+async function sendHtmlEmail(to: string, subject: string, html: string, logLabel: string) {
+  if (!resend) {
+    console.log(`[email] No RESEND_API_KEY set. ${logLabel} email would be sent to:`, maskEmail(to));
+    return;
+  }
+
+  const { data, error } = await resend.emails.send({
+    from: config.email.from,
+    to,
+    subject,
+    html,
+  });
+
+  if (error) {
+    console.error(`[email] Resend ${logLabel} failed`, {
+      to: maskEmail(to),
+      from: config.email.from,
+      error,
+    });
+    throw new Error(`Resend error: ${error.message}`);
+  }
+
+  console.log(`[email] ${logLabel} email accepted by Resend`, {
+    to: maskEmail(to),
+    from: config.email.from,
+    id: data?.id,
+  });
+
+  return data?.id;
+}
+
+export async function sendIdentityVerificationApprovedEmail(to: string, displayName?: string) {
+  const frontendBase = config.frontendUrl.replace(/\/$/, "");
+  const setupUrl = `${frontendBase}/auth/login?identity=approved`;
+  const policiesUrl = `${frontendBase}/transparency`;
+  const greeting = displayName ? `Hi ${displayName},` : "Hi there,";
+  const subject = "Iswi-Linc identity verification approved";
+  const html = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 520px; margin: 0 auto; color: #12321d; background-color: #f7fff9; padding: 24px; border-radius: 12px; border: 1px solid #dceae0;">
+      <p style="margin: 0 0 12px 0;">${greeting}</p>
+      <p style="margin: 0 0 16px 0;">Your Iswi-Linc identity verification has been approved.</p>
+      <p style="margin: 0 0 18px 0;">Your account is still protected until you complete the required authenticator/ZKID setup. This keeps civic actions locked until your approved identity is bound to your secure device unlock.</p>
+      <p style="margin: 0 0 24px 0;">
+        <a href="${setupUrl}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
+          Continue Setup
+        </a>
+      </p>
+      <p style="font-size:12px;color:#3c6f4d;margin:0 0 8px 0;">If you did not request verification, contact Iswi support immediately.</p>
+      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi-Linc &middot; <a href="${policiesUrl}" style="color:#4b5563;">Current Policies</a></p>
+    </div>
+  `;
+
+  return sendHtmlEmail(to, subject, html, "identity approval");
+}
+
+export async function sendIdentityVerificationRejectedEmail(to: string, reason: string, displayName?: string) {
+  const frontendBase = config.frontendUrl.replace(/\/$/, "");
+  const retryUrl = `${frontendBase}/auth/login?identity=rejected`;
+  const policiesUrl = `${frontendBase}/transparency`;
+  const greeting = displayName ? `Hi ${displayName},` : "Hi there,";
+  const safeReason = reason.replace(/[<>&"]/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[char] || char));
+  const subject = "Iswi-Linc identity verification needs attention";
+  const html = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 520px; margin: 0 auto; color: #12321d; background-color: #fffdf7; padding: 24px; border-radius: 12px; border: 1px solid #f2d28a;">
+      <p style="margin: 0 0 12px 0;">${greeting}</p>
+      <p style="margin: 0 0 16px 0;">We could not approve your Iswi-Linc identity verification yet.</p>
+      <div style="background:#fff7db;border:1px solid #f2af0d;border-radius:8px;padding:12px 14px;margin:0 0 18px 0;">
+        <p style="margin:0;font-size:14px;"><strong>Reason:</strong> ${safeReason}</p>
+      </div>
+      <p style="margin: 0 0 18px 0;">You can sign in and submit updated evidence. Civic actions remain locked until verification and authenticator/ZKID setup are complete.</p>
+      <p style="margin: 0 0 24px 0;">
+        <a href="${retryUrl}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
+          Review And Resubmit
+        </a>
+      </p>
+      <p style="font-size:11px;color:#4b5563;margin:0;">Iswi-Linc &middot; <a href="${policiesUrl}" style="color:#4b5563;">Current Policies</a></p>
+    </div>
+  `;
+
+  return sendHtmlEmail(to, subject, html, "identity rejection");
+}

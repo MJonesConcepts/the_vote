@@ -5,6 +5,10 @@ import path from "node:path";
 import prisma from "../config/database.js";
 import { AppError } from "../utils/helpers.js";
 import { blockchain } from "./blockchain.service.js";
+import {
+  sendIdentityVerificationApprovedEmail,
+  sendIdentityVerificationRejectedEmail,
+} from "./email.service.js";
 
 export const IDENTITY_VERIFICATION_STATUSES = [
   "NOT_STARTED",
@@ -615,6 +619,7 @@ export async function approveIdentityVerificationCase(
         id: true,
         email: true,
         username: true,
+        displayName: true,
         identityVerificationStatus: true,
         identityVerifiedAt: true,
         ageVerified: true,
@@ -650,6 +655,35 @@ export async function approveIdentityVerificationCase(
     actorId,
     effectiveAt: reviewedAt.toISOString(),
   });
+
+  try {
+    const emailId = await sendIdentityVerificationApprovedEmail(
+      result.user.email,
+      result.user.displayName ?? result.user.username
+    );
+    await prisma.identityVerificationAuditEvent.create({
+      data: {
+        caseId,
+        userId: result.user.id,
+        actorId,
+        eventType: "APPROVAL_EMAIL_SENT",
+        metadata: emailId ? { emailId } : undefined,
+        ipHash,
+      },
+    });
+  } catch (error) {
+    console.error("Failed to send identity approval email:", error);
+    await prisma.identityVerificationAuditEvent.create({
+      data: {
+        caseId,
+        userId: result.user.id,
+        actorId,
+        eventType: "APPROVAL_EMAIL_FAILED",
+        metadata: { reason: error instanceof Error ? error.message : "Unknown email error" },
+        ipHash,
+      },
+    });
+  }
 
   return result;
 }
@@ -693,7 +727,7 @@ export async function rejectIdentityVerificationCase(
         verifiedRegion: null,
         verifiedNationality: null,
       },
-      select: { id: true, email: true, username: true, identityVerificationStatus: true, identityRejectedAt: true },
+      select: { id: true, email: true, username: true, displayName: true, identityVerificationStatus: true, identityRejectedAt: true },
     });
 
     await tx.identityVerificationAuditEvent.create({
@@ -715,6 +749,36 @@ export async function rejectIdentityVerificationCase(
     actorId,
     effectiveAt: reviewedAt.toISOString(),
   });
+
+  try {
+    const emailId = await sendIdentityVerificationRejectedEmail(
+      result.user.email,
+      decisionReason,
+      result.user.displayName ?? result.user.username
+    );
+    await prisma.identityVerificationAuditEvent.create({
+      data: {
+        caseId,
+        userId: result.user.id,
+        actorId,
+        eventType: "REJECTION_EMAIL_SENT",
+        metadata: emailId ? { emailId } : undefined,
+        ipHash,
+      },
+    });
+  } catch (error) {
+    console.error("Failed to send identity rejection email:", error);
+    await prisma.identityVerificationAuditEvent.create({
+      data: {
+        caseId,
+        userId: result.user.id,
+        actorId,
+        eventType: "REJECTION_EMAIL_FAILED",
+        metadata: { reason: error instanceof Error ? error.message : "Unknown email error" },
+        ipHash,
+      },
+    });
+  }
 
   return result;
 }
