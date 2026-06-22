@@ -7,7 +7,9 @@ import {
   Settings,
   User,
   Bell,
+  ClipboardCheck,
   Fingerprint,
+  IdCard,
   Shield,
   Palette,
   Camera,
@@ -21,6 +23,8 @@ import {
 } from 'lucide-react';
 
 import { Card, Button, Input, Avatar } from '@/components/ui';
+import { IdentityVerificationSettings } from '@/components/settings/IdentityVerificationSettings';
+import { AdminIdentityReviewSettings } from '@/components/settings/AdminIdentityReviewSettings';
 import { users, auth, adposts, adminUsers, type AdPost, type AdminUserDeleteReadiness } from '@/lib/api';
 import { useAppTheme } from '@/lib/appTheme';
 import { useAuthStore } from '@/store/auth';
@@ -61,7 +65,7 @@ const TIME_ZONES = [
   { value: 'Pacific/Auckland', label: 'Auckland' },
 ];
 
-type SettingsTab = 'profile' | 'account' | 'notifications' | 'zkid' | 'call-readiness' | 'node' | 'privacy' | 'ads' | 'user-reset';
+type SettingsTab = 'profile' | 'account' | 'notifications' | 'identity' | 'zkid' | 'call-readiness' | 'node' | 'privacy' | 'ads' | 'identity-review' | 'user-reset';
 
 type AndroidCallReadiness = {
   notificationsEnabled?: boolean;
@@ -183,7 +187,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab && ['profile', 'account', 'notifications', 'zkid', 'call-readiness', 'node', 'privacy', 'ads', 'user-reset'].includes(tab)) {
+    if (tab && ['profile', 'account', 'notifications', 'identity', 'zkid', 'call-readiness', 'node', 'privacy', 'ads', 'identity-review', 'user-reset'].includes(tab)) {
       setActiveTab(tab as SettingsTab);
     }
   }, []);
@@ -572,11 +576,13 @@ export default function SettingsPage() {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'identity', label: 'Identity Verification', icon: IdCard },
     { id: 'zkid', label: 'ZKID Biometrics', icon: Fingerprint },
     { id: 'call-readiness', label: 'Android Call Readiness', icon: Bell },
     { id: 'node', label: 'Iswi-Linc Verification Node', icon: Server },
     { id: 'privacy', label: 'Privacy', icon: Eye },
     { id: 'ads', label: 'Ads', icon: BarChart2 },
+    ...(user?.role === 'SUPERUSER' ? [{ id: 'identity-review' as SettingsTab, label: 'Identity Review', icon: ClipboardCheck }] : []),
     ...(user?.role === 'SUPERUSER' ? [{ id: 'user-reset' as SettingsTab, label: 'User Reset', icon: Trash2 }] : []),
   ];
   const activeTabMeta = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
@@ -1034,6 +1040,11 @@ export default function SettingsPage() {
               </div>
             )}
 
+            {/* Identity Verification Tab */}
+            {activeTab === 'identity' && (
+              <IdentityVerificationSettings />
+            )}
+
             {/* ZKID Biometrics Tab */}
             {activeTab === 'zkid' && (
               <div className="space-y-4">
@@ -1277,6 +1288,11 @@ export default function SettingsPage() {
                   ))}
                 </div>
               </Card>
+            )}
+
+            {/* Identity Review Tab */}
+            {activeTab === 'identity-review' && user?.role === 'SUPERUSER' && (
+              <AdminIdentityReviewSettings />
             )}
 
             {/* User Reset Tab */}
@@ -1528,4 +1544,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-

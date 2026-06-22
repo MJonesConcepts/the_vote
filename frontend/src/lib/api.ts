@@ -668,6 +668,7 @@ export type LoginPolicyPayload = {
 
 export type VerifyEmailPayload = {
   email: string;
+  needsIdentityVerification?: boolean;
   needsZkidSetup?: boolean;
   zkidSetupToken?: string;
 };
@@ -717,6 +718,120 @@ export const auth = {
     fetchAPI<ApiResponse<null>>("/auth/account", { method: "DELETE" }),
 };
 
+
+export type IdentityEvidenceType = "ID_FRONT" | "ID_BACK" | "SELFIE_VIDEO_WITH_ID" | "ADDRESS_PROOF" | "OTHER";
+
+export type IdentityEvidence = {
+  id: string;
+  type: IdentityEvidenceType | string;
+  sha256: string;
+  mimeType: string;
+  sizeBytes: number;
+  scanStatus: string;
+  uploadedAt: string;
+  retentionDeleteAt?: string | null;
+};
+
+export type IdentityVerificationCase = {
+  id: string;
+  status: string;
+  submittedAt?: string | null;
+  reviewedAt?: string | null;
+  decisionReason?: string | null;
+  expiresAt?: string | null;
+  evidence?: IdentityEvidence[];
+  user?: User & {
+    location?: string | null;
+    region?: string | null;
+    nationality?: string | null;
+    dateOfBirth?: string | null;
+    identityVerificationStatus?: string;
+    ageVerified?: boolean;
+    ageOver18?: boolean;
+    regionVerified?: boolean;
+    verifiedRegion?: string | null;
+    verifiedNationality?: string | null;
+  };
+  _count?: { evidence?: number; auditEvents?: number };
+};
+
+export type IdentityVerificationSummary = {
+  user: {
+    id: string;
+    emailVerified: boolean;
+    identityVerificationStatus: string;
+    identityVerifiedAt?: string | null;
+    identityRejectedAt?: string | null;
+    identityReviewRequiredAt?: string | null;
+    ageVerified: boolean;
+    ageOver18: boolean;
+    regionVerified: boolean;
+    verifiedRegion?: string | null;
+    verifiedNationality?: string | null;
+    role?: string | null;
+  } | null;
+  activeCase?: IdentityVerificationCase | null;
+  canPassIdentityVerificationGate: boolean;
+  canUseVoiceActions: boolean;
+};
+
+export type AdminIdentityVerificationList = {
+  cases: IdentityVerificationCase[];
+  pagination: Pagination;
+};
+
+export const identityVerification = {
+  status: () => fetchAPI<ApiResponse<IdentityVerificationSummary>>("/identity-verification/status"),
+
+  createCase: () => fetchAPI<ApiResponse<IdentityVerificationCase>>("/identity-verification/cases", { method: "POST" }),
+
+  uploadEvidence: (caseId: string, type: IdentityEvidenceType, file: File) => {
+    const formData = new FormData();
+    formData.append("type", type);
+    formData.append("evidence", file);
+    return fetchAPI<ApiResponse<IdentityEvidence>>(`/identity-verification/cases/${encodeURIComponent(caseId)}/evidence`, {
+      method: "POST",
+      body: formData,
+    });
+  },
+
+  submitCase: (caseId: string) =>
+    fetchAPI<ApiResponse<Pick<IdentityVerificationCase, "id" | "status" | "submittedAt">>>(
+      `/identity-verification/cases/${encodeURIComponent(caseId)}/submit`,
+      { method: "POST" }
+    ),
+};
+
+export const adminIdentityVerification = {
+  list: (status = "PENDING") =>
+    fetchAPI<ApiResponse<AdminIdentityVerificationList>>(
+      `/admin/identity-verifications?status=${encodeURIComponent(status)}`
+    ),
+
+  detail: (caseId: string) =>
+    fetchAPI<ApiResponse<IdentityVerificationCase>>(`/admin/identity-verifications/${encodeURIComponent(caseId)}`),
+
+  evidenceUrl: (caseId: string, evidenceId: string) =>
+    `${API_URL}/admin/identity-verifications/${encodeURIComponent(caseId)}/evidence/${encodeURIComponent(evidenceId)}`,
+
+  approve: (caseId: string, payload: { decisionReason?: string; ageOver18?: boolean; verifiedRegion?: string; verifiedNationality?: string }) =>
+    fetchAPI<ApiResponse<any>>(`/admin/identity-verifications/${encodeURIComponent(caseId)}/approve`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  reject: (caseId: string, reason: string) =>
+    fetchAPI<ApiResponse<any>>(`/admin/identity-verifications/${encodeURIComponent(caseId)}/reject`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+
+  revoke: (caseId: string, reason: string) =>
+    fetchAPI<ApiResponse<any>>(`/admin/identity-verifications/${encodeURIComponent(caseId)}/revoke`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
+};
 export type AdminUserDeleteReadiness = {
   user: Pick<User, "id" | "email" | "username" | "role">;
   canDelete: boolean;

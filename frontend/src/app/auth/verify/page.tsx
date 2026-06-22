@@ -45,9 +45,11 @@ export default function VerifyEmailPage() {
         setZkidSetupToken(result.needsZkidSetup ? result.zkidSetupToken ?? "" : "");
         setStatus("success");
         setMessage(
-          result.needsZkidSetup
-            ? "Your email is verified. Set up ZKID biometrics to finish your account."
-            : "Your Iswi profile has been verified."
+          result.needsIdentityVerification
+            ? "Your email is verified. Complete identity verification before civic actions are unlocked."
+            : result.needsZkidSetup
+              ? "Your email is verified. Set up ZKID biometrics to finish your account."
+              : "Your Iswi profile has been verified."
         );
       })
       .catch((err) => {
@@ -73,10 +75,10 @@ export default function VerifyEmailPage() {
         ) : status === "success" ? (
           <>
             <h1 className="text-2xl font-bold text-foreground mb-2">
-              {zkidSetupToken ? "Set up ZKID" : "Profile verified"}
+              {zkidSetupToken ? "Set up ZKID" : message.includes("identity verification") ? "Identity verification" : "Profile verified"}
             </h1>
             <p className="text-muted-foreground mb-6">
-              {zkidSetupToken ? message : `${message} You can now sign in.`}
+              {zkidSetupToken ? message : message.includes("identity verification") ? message : `${message} You can now sign in.`}
             </p>
             {zkidSetupToken ? (
               <div className="space-y-4">
@@ -105,6 +107,10 @@ export default function VerifyEmailPage() {
                 ) : null}
                 {zkidSetupStatus === "error" ? <p className="text-sm text-destructive">{message}</p> : null}
               </div>
+            ) : message.includes("identity verification") ? (
+              <Link href={`/auth/login?email=${encodeURIComponent(email)}&next=${encodeURIComponent("/settings?tab=identity")}`}>
+                <Button type="button">Sign in to verify identity</Button>
+              </Link>
             ) : (
               <Link href={`/auth/login?email=${encodeURIComponent(email)}`}>
                 <Button type="button">Sign in to Iswi-Linc</Button>

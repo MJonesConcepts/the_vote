@@ -33,18 +33,23 @@ export default function LoginPage() {
   const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [resendError, setResendError] = useState("");
   const [debugVerificationUrl, setDebugVerificationUrl] = useState("");
+  const [nextPath, setNextPath] = useState("/feed");
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.push("/feed");
+      router.push(nextPath);
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, nextPath, router]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const email = params.get("email");
+    const requestedNext = params.get("next");
     if (email) setEmailOrUsername(email);
+    if (requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//")) {
+      setNextPath(requestedNext);
+    }
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,7 +75,7 @@ export default function LoginPage() {
       // IMPORTANT: login() must store tokens + user inside the store (and localStorage)
       await login(emailOrUsername, password);
 
-      router.push("/feed");
+      router.push(nextPath);
      } catch (err) {
       if (err instanceof ApiError) {
         if (Array.isArray(err.body?.errors) && err.body.errors.length > 0) {
