@@ -5,6 +5,7 @@ import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { AppError } from "../utils/helpers.js";
 import { isGroth16VerifierConfigured, verifyGroth16Proof } from "./zkid-proof.service.js";
+import { blockchain } from "./blockchain.service.js";
 
 type Platform = "android" | "ios";
 
@@ -593,10 +594,11 @@ export class ZkidService {
 
   async logout(token: string) {
     const session = await this.findActiveSessionByToken(token);
-    await prisma.zkidSession.update({
+    const revokedAt = new Date();
+    const revoked = await prisma.zkidSession.update({
       where: { id: session.id },
       data: {
-        revokedAt: new Date(),
+        revokedAt,
         auditEvents: {
           create: {
             identityId: session.identityId,
@@ -606,7 +608,11 @@ export class ZkidService {
           },
         },
       },
+      include: { identity: { select: { userId: true } } },
     });
+    if (revoked.identity.userId) {
+      blockchain.zkidSignOutVerified(revoked.identity.userId, revoked.identityId, "zkid_session_logout");
+    }
     return { revoked: true };
   }
 

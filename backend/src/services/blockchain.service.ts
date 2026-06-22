@@ -21,6 +21,7 @@ type BlockType =
   | 'IDENTITY_INTERACTIONS_LOCKED'
   | 'IDENTITY_INTERACTIONS_UNLOCKED'
   | 'UZ_LOGON'
+  | 'UZ_LOGOFF'
   | 'SNAPSHOT';
 
 async function record(type: BlockType, data: Record<string, unknown>): Promise<void> {
@@ -110,6 +111,14 @@ export const blockchain = {
       identityId,
       method,
       signedInAt: new Date().toISOString(),
+    }),
+
+  zkidSignOutVerified: (userId: string, identityId: string | null, method: string) =>
+    record('UZ_LOGOFF', {
+      userId,
+      identityId,
+      method,
+      signedOutAt: new Date().toISOString(),
     }),
 
   snapshot: (counts: Record<string, number>) =>

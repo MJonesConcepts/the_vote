@@ -46,17 +46,21 @@ function makeUser(passwordHash: string) {
 function assertChainNodeAcceptsZkidLoginEvent() {
   const server = fs.readFileSync(new URL("../../blockchain-node/src/server.js", import.meta.url), "utf8");
   assert.ok(server.includes("'UZ_LOGON'") || server.includes("\"UZ_LOGON\""), "blockchain-node allowedTypes is missing UZ_LOGON");
+  assert.ok(server.includes("'UZ_LOGOFF'") || server.includes("\"UZ_LOGOFF\""), "blockchain-node allowedTypes is missing UZ_LOGOFF");
 }
 
 async function main() {
   const originalEnabled = config.zkid.enabled;
   const originalEnrollmentRequired = config.zkid.enrollmentRequired;
   const originalRecorder = blockchain.zkidSignInVerified;
+  const originalSignOutRecorder = blockchain.zkidSignOutVerified;
   const originalUserFindFirst = prisma.user.findFirst;
   const originalIdentityFindFirst = prisma.zkidIdentity.findFirst;
   const originalRefreshCreate = prisma.refreshToken.create;
+  const originalRefreshDeleteMany = prisma.refreshToken.deleteMany;
   const originalDisconnect = prisma.$disconnect;
   const recorded: Array<{ userId: string; identityId: string; method: string }> = [];
+  const recordedSignOuts: Array<{ userId: string; identityId: string | null; method: string }> = [];
 
   try {
     const user = makeUser(await bcrypt.hash(password, 4));
@@ -66,10 +70,14 @@ async function main() {
     blockchain.zkidSignInVerified = ((userId: string, identityId: string, method: string) => {
       recorded.push({ userId, identityId, method });
     }) as typeof blockchain.zkidSignInVerified;
+    blockchain.zkidSignOutVerified = ((userId: string, identityId: string | null, method: string) => {
+      recordedSignOuts.push({ userId, identityId, method });
+    }) as typeof blockchain.zkidSignOutVerified;
 
     prisma.user.findFirst = (async () => user) as typeof prisma.user.findFirst;
     prisma.zkidIdentity.findFirst = (async () => identity) as typeof prisma.zkidIdentity.findFirst;
     prisma.refreshToken.create = (async () => ({ id: "refresh-token-id" })) as typeof prisma.refreshToken.create;
+    prisma.refreshToken.deleteMany = (async () => ({ count: 1 })) as typeof prisma.refreshToken.deleteMany;
     prisma.$disconnect = (async () => undefined) as typeof prisma.$disconnect;
 
     const result = await authService.login({ emailOrUsername: user.email, password });
@@ -77,15 +85,19 @@ async function main() {
     assert.ok(result.accessToken);
     assert.ok(result.refreshToken);
     assert.deepEqual(recorded, [{ userId: user.id, identityId: identity.id, method: "password_plus_zkid" }]);
+    await authService.logout(user.id);
+    assert.deepEqual(recordedSignOuts, [{ userId: user.id, identityId: null, method: "all_sessions_logout" }]);
 
     console.log("ZKID login chain recording checks passed");
   } finally {
     blockchain.zkidSignInVerified = originalRecorder;
+    blockchain.zkidSignOutVerified = originalSignOutRecorder;
     config.zkid.enabled = originalEnabled;
     config.zkid.enrollmentRequired = originalEnrollmentRequired;
     prisma.user.findFirst = originalUserFindFirst;
     prisma.zkidIdentity.findFirst = originalIdentityFindFirst;
     prisma.refreshToken.create = originalRefreshCreate;
+    prisma.refreshToken.deleteMany = originalRefreshDeleteMany;
     prisma.$disconnect = originalDisconnect;
     await prisma.$disconnect();
   }

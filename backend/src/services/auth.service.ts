@@ -467,10 +467,12 @@ export class AuthService {
     if (refreshToken) {
       const { tokenId } = verifyRefreshToken(refreshToken);
       await prisma.refreshToken.deleteMany({ where: { id: tokenId, userId } });
+      blockchain.zkidSignOutVerified(userId, null, "refresh_token_logout");
       return { ok: true };
     }
 
     await prisma.refreshToken.deleteMany({ where: { userId } });
+    blockchain.zkidSignOutVerified(userId, null, "all_sessions_logout");
     return { ok: true };
   }
 
