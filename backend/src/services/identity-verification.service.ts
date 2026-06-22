@@ -1,4 +1,5 @@
 import prisma from "../config/database.js";
+import { blockchain } from "./blockchain.service.js";
 
 export const IDENTITY_VERIFICATION_STATUSES = [
   "NOT_STARTED",
@@ -48,6 +49,26 @@ export function canPassIdentityVerificationGate(
   if (!user) return false;
   if (user.role === "SUPERUSER") return true;
   return Boolean(user.emailVerified && isIdentityApproved(user));
+}
+
+export function recordIdentityInteractionLockOnChain(
+  userId: string,
+  status: IdentityVerificationStatus,
+  reason: string,
+  options: { caseId?: string; actorId?: string; effectiveAt?: string } = {}
+): void {
+  const eventOptions = {
+    caseId: options.caseId,
+    actorId: options.actorId,
+    effectiveAt: options.effectiveAt,
+  };
+
+  if (status === "APPROVED") {
+    blockchain.identityInteractionsUnlocked(userId, status, reason, eventOptions);
+    return;
+  }
+
+  blockchain.identityInteractionsLocked(userId, status, reason, eventOptions);
 }
 
 export async function getIdentityVerificationSummary(userId: string) {

@@ -67,6 +67,7 @@ Missing pieces:
 - Passkey is preferred after approval. Biometric/ZKID unlock remains mandatory for mobile voice interactions once implemented.
 - Pattern unlock, if added, is lower assurance and cannot replace verified identity plus ZKID for high-risk actions without explicit product approval.
 - Superuser can administer and comment/reply, but is never a voting voice.
+- User interaction lock/unlock transitions are recorded on-chain as tamper-evident security state, so any later vote/yay/nay block can be compared against the latest prior lock-state block for that user.
 
 ## Data Model Checklist
 
@@ -130,6 +131,11 @@ Missing pieces:
 - [ ] Do not apply middleware to browse/read, login, logout, email verification, identity submission, settings, comment/reply if product policy keeps admin comments open.
 - [ ] Add frontend locked-state banner and disabled controls.
 - [ ] Add API error message: `Identity verification and ZKID unlock are required before interacting.`
+- [x] Add chain block types for identity interaction lock/unlock transitions.
+- [x] Add backend chain client helpers for `IDENTITY_INTERACTIONS_LOCKED` and `IDENTITY_INTERACTIONS_UNLOCKED`.
+- [ ] Record `IDENTITY_INTERACTIONS_LOCKED` on signup/pending/rejection/revocation/expiry.
+- [ ] Record `IDENTITY_INTERACTIONS_UNLOCKED` only after identity approval plus required authenticator/ZKID unlock state.
+- [ ] Add chain verification logic that flags vote/yay/nay records when the latest prior identity-state block for that user is locked.
 
 ## Frontend UX Checklist
 
@@ -198,6 +204,7 @@ Missing pieces:
 - [ ] Integration test rejection and resubmission.
 - [ ] Integration test superuser exemption and voting block.
 - [ ] Integration test locked user cannot vote/post/yay/nay.
+- [ ] Integration test on-chain lock state flags a forged vote inserted while user was locked.
 - [ ] Integration test approved but not ZKID-unlocked user remains locked for voice actions.
 - [ ] Staging manual test with reusable superuser reset flow.
 - [ ] Android test on current and Android 10-era devices.

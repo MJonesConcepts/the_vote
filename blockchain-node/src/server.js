@@ -230,7 +230,9 @@ app.use(express.json({ limit: '5mb' }));
 
 const allowedTypes = [
   'GENESIS', 'POST_CREATED', 'DRAFT_CREATED', 'PRIMER_CREATED', 'PROPOSITION_CREATED',
-  'COMMENT', 'YAY', 'NAY', 'VOTE', 'SNAPSHOT',
+  'COMMENT', 'YAY', 'NAY', 'VOTE',
+  'IDENTITY_INTERACTIONS_LOCKED', 'IDENTITY_INTERACTIONS_UNLOCKED',
+  'SNAPSHOT',
 ];
 
 // ── Add a block ───────────────────────────────────────────────────────────────

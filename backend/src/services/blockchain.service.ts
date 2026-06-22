@@ -18,6 +18,8 @@ type BlockType =
   | 'YAY'
   | 'NAY'
   | 'VOTE'
+  | 'IDENTITY_INTERACTIONS_LOCKED'
+  | 'IDENTITY_INTERACTIONS_UNLOCKED'
   | 'SNAPSHOT';
 
 async function record(type: BlockType, data: Record<string, unknown>): Promise<void> {
@@ -70,6 +72,36 @@ export const blockchain = {
 
   vote: (userId: string, propositionId: string, optionId: string, optionText?: string) =>
     record('VOTE', { userId, propositionId, optionId, choice: optionText ?? optionId }),
+
+  identityInteractionsLocked: (
+    userId: string,
+    status: string,
+    reason: string,
+    options: { caseId?: string; actorId?: string; effectiveAt?: string } = {}
+  ) =>
+    record('IDENTITY_INTERACTIONS_LOCKED', {
+      userId,
+      status,
+      reason,
+      caseId: options.caseId,
+      actorId: options.actorId,
+      effectiveAt: options.effectiveAt ?? new Date().toISOString(),
+    }),
+
+  identityInteractionsUnlocked: (
+    userId: string,
+    status: string,
+    reason: string,
+    options: { caseId?: string; actorId?: string; effectiveAt?: string } = {}
+  ) =>
+    record('IDENTITY_INTERACTIONS_UNLOCKED', {
+      userId,
+      status,
+      reason,
+      caseId: options.caseId,
+      actorId: options.actorId,
+      effectiveAt: options.effectiveAt ?? new Date().toISOString(),
+    }),
 
   snapshot: (counts: Record<string, number>) =>
     record('SNAPSHOT', { ...counts, snapshotAt: new Date().toISOString() }),
