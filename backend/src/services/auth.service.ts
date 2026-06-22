@@ -254,6 +254,189 @@ export class AuthService {
       ...(!identity ? { zkidSetupToken: signZkidSetupToken(user.id) } : {}),
     };
   }
+  async registerMobileDevice(userId: string, input: {
+    platform: string;
+    deviceId: string;
+    deviceName?: string;
+    appInstanceId?: string;
+    pushToken?: string;
+    pushProvider?: string;
+    attestationHash?: string;
+  }) {
+    const identity = await prisma.zkidIdentity.findFirst({
+      where: { userId, status: "ACTIVE", revokedAt: null },
+      select: { id: true },
+    });
+
+    const device = await prisma.userDevice.upsert({
+      where: { userId_deviceId: { userId, deviceId: input.deviceId } },
+      create: {
+        userId,
+        zkidIdentityId: identity?.id,
+        platform: input.platform,
+        deviceId: input.deviceId,
+        deviceName: input.deviceName,
+        appInstanceId: input.appInstanceId,
+        pushToken: input.pushToken,
+        pushProvider: input.pushProvider || "FCM",
+        attestationHash: input.attestationHash,
+        lastSeenAt: new Date(),
+      },
+      update: {
+        zkidIdentityId: identity?.id,
+        platform: input.platform,
+        deviceName: input.deviceName,
+        appInstanceId: input.appInstanceId,
+        pushToken: input.pushToken,
+        pushProvider: input.pushProvider || "FCM",
+        attestationHash: input.attestationHash,
+        lastSeenAt: new Date(),
+        revokedAt: null,
+      },
+      select: {
+        id: true,
+        platform: true,
+        deviceId: true,
+        deviceName: true,
+        pushProvider: true,
+        lastSeenAt: true,
+        revokedAt: true,
+      },
+    });
+
+    return device;
+  }
+
+  async createLoginApprovalChallenge(input: LoginInput, meta: { ip?: string; userAgent?: string } = {}) {
+    const key = (input.emailOrUsername ?? input.email ?? input.username ?? "")
+      .trim()
+      .toLowerCase();
+
+    if (!key) throw new AppError("Email or username is required", 400);
+    if (!input.password) throw new AppError("Password is required", 400);
+
+    const user = await prisma.user.findFirst({
+      where: { OR: [{ email: key }, { username: key }] },
+    });
+    if (!user) throw new AppError("Invalid credentials", 401);
+
+    const ok = await bcrypt.compare(input.password, user.password);
+    if (!ok) throw new AppError("Invalid credentials", 401);
+
+    if (!user.emailVerified) {
+      throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
+    }
+    if (user.role === "SUPERUSER") {
+      throw new AppError("Superuser does not use mobile login approval.", 400, "LOGIN_APPROVAL_NOT_REQUIRED");
+    }
+
+    const identity = await prisma.zkidIdentity.findFirst({
+      where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+      select: { id: true },
+    });
+    if (!identity) {
+      throw new AppError("ZKID sign-in requires biometric setup for this account.", 403, "ZKID_SETUP_REQUIRED", { zkidSetupToken: signZkidSetupToken(user.id), email: user.email });
+    }
+
+    const devices = await prisma.userDevice.findMany({
+      where: { userId: user.id, revokedAt: null, pushToken: { not: null } },
+      orderBy: { lastSeenAt: "desc" },
+      select: { id: true },
+    });
+    if (!devices.length) {
+      throw new AppError("No enrolled mobile device is available for login approval.", 403, "LOGIN_APPROVAL_DEVICE_REQUIRED");
+    }
+
+    const challengeTokenHash = crypto.createHash("sha256").update(crypto.randomBytes(32)).digest("hex");
+    const expiresAt = new Date(Date.now() + 1000 * 60 * 5);
+    const challenge = await prisma.loginApprovalChallenge.create({
+      data: {
+        userId: user.id,
+        deviceId: devices[0].id,
+        challengeTokenHash,
+        requestedFromIp: meta.ip,
+        requestedUserAgent: meta.userAgent,
+        expiresAt,
+      },
+      select: { id: true, status: true, expiresAt: true, createdAt: true },
+    });
+
+    return { ...challenge, enrolledDeviceCount: devices.length, delivery: "pending_push" };
+  }
+
+  async getLoginApprovalChallengeStatus(challengeId: string) {
+    const challenge = await prisma.loginApprovalChallenge.findUnique({
+      where: { id: challengeId },
+      select: { id: true, status: true, expiresAt: true, approvedAt: true, rejectedAt: true, consumedAt: true },
+    });
+    if (!challenge) throw new AppError("Login approval challenge not found", 404);
+    if (challenge.status === "PENDING" && challenge.expiresAt.getTime() <= Date.now()) {
+      return prisma.loginApprovalChallenge.update({
+        where: { id: challenge.id },
+        data: { status: "EXPIRED" },
+        select: { id: true, status: true, expiresAt: true, approvedAt: true, rejectedAt: true, consumedAt: true },
+      });
+    }
+    return challenge;
+  }
+
+  async resolveLoginApprovalChallenge(userId: string, challengeId: string, action: "APPROVED" | "REJECTED", devicePublicId?: string) {
+    const challenge = await prisma.loginApprovalChallenge.findFirst({
+      where: { id: challengeId, userId },
+      include: { device: true },
+    });
+    if (!challenge) throw new AppError("Login approval challenge not found", 404);
+    if (challenge.status !== "PENDING") throw new AppError("Login approval challenge is no longer pending", 409);
+    if (challenge.expiresAt.getTime() <= Date.now()) {
+      await prisma.loginApprovalChallenge.update({ where: { id: challenge.id }, data: { status: "EXPIRED" } });
+      throw new AppError("Login approval challenge expired", 410, "LOGIN_APPROVAL_EXPIRED");
+    }
+    if (devicePublicId && challenge.device?.deviceId !== devicePublicId) {
+      throw new AppError("This device cannot approve the login challenge", 403, "LOGIN_APPROVAL_DEVICE_MISMATCH");
+    }
+
+    return prisma.loginApprovalChallenge.update({
+      where: { id: challenge.id },
+      data: {
+        status: action,
+        approvedAt: action === "APPROVED" ? new Date() : null,
+        rejectedAt: action === "REJECTED" ? new Date() : null,
+      },
+      select: { id: true, status: true, expiresAt: true, approvedAt: true, rejectedAt: true },
+    });
+  }
+
+  async consumeLoginApprovalChallenge(challengeId: string) {
+    const challenge = await prisma.loginApprovalChallenge.findUnique({
+      where: { id: challengeId },
+      include: { user: true },
+    });
+    if (!challenge) throw new AppError("Login approval challenge not found", 404);
+    if (challenge.status !== "APPROVED") throw new AppError("Login approval challenge is not approved", 409);
+    if (challenge.consumedAt) throw new AppError("Login approval challenge has already been used", 409);
+    if (challenge.expiresAt.getTime() <= Date.now()) {
+      await prisma.loginApprovalChallenge.update({ where: { id: challenge.id }, data: { status: "EXPIRED" } });
+      throw new AppError("Login approval challenge expired", 410, "LOGIN_APPROVAL_EXPIRED");
+    }
+
+    await prisma.loginApprovalChallenge.update({
+      where: { id: challenge.id },
+      data: { consumedAt: new Date(), status: "CONSUMED" },
+    });
+
+    const accessToken = signAccessToken(challenge.user.id);
+    const refreshRecord = await prisma.refreshToken.create({
+      data: {
+        userId: challenge.user.id,
+        token: crypto.randomUUID(),
+        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
+      },
+    });
+    const refreshToken = signRefreshToken(challenge.user.id, refreshRecord.id);
+    blockchain.zkidSignInVerified(challenge.user.id, "mobile-login-approval", "mobile_push_approval");
+
+    return { user: sanitizeUser(challenge.user), accessToken, refreshToken };
+  }
   /**
    * POST /auth/refresh
    */

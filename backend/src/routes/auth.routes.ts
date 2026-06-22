@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authController } from "../controllers/auth.controller.js";
 import { authenticate } from "../middleware/auth.js";
-import { validate, registerSchema, loginSchema, refreshTokenSchema, verifyEmailSchema, resendVerificationSchema } from "../middleware/validation.js";
+import { validate, registerSchema, loginSchema, refreshTokenSchema, verifyEmailSchema, resendVerificationSchema, mobileDeviceRegistrationSchema, loginApprovalChallengeSchema, loginApprovalResolutionSchema } from "../middleware/validation.js";
 
 const router = Router();
 
@@ -17,6 +17,15 @@ router.post("/login-policy", authController.loginPolicy);
 // Password-verified ZKID setup recovery
 router.post("/zkid-setup-token", validate(loginSchema), authController.zkidSetupToken);
 
+// Mobile enrolled device registration
+router.post("/mobile-devices", authenticate, validate(mobileDeviceRegistrationSchema), authController.registerMobileDevice);
+
+// Desktop/browser login approval flow
+router.post("/login-approval-challenges", validate(loginApprovalChallengeSchema), authController.createLoginApprovalChallenge);
+router.get("/login-approval-challenges/:id", authController.getLoginApprovalChallengeStatus);
+router.post("/login-approval-challenges/:id/approve", authenticate, validate(loginApprovalResolutionSchema), authController.approveLoginApprovalChallenge);
+router.post("/login-approval-challenges/:id/reject", authenticate, validate(loginApprovalResolutionSchema), authController.rejectLoginApprovalChallenge);
+router.post("/login-approval-challenges/:id/consume", authController.consumeLoginApprovalChallenge);
 // Refresh token
 router.post("/refresh", validate(refreshTokenSchema), authController.refreshToken);
 

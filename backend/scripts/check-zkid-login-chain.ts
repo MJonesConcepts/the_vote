@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import bcrypt from "bcryptjs";
 import prisma from "../src/config/database.js";
 import config from "../src/config/index.js";
@@ -40,6 +41,11 @@ function makeUser(passwordHash: string) {
     identityReviewRequiredAt: null,
     identityReviewReason: null,
   };
+}
+
+function assertChainNodeAcceptsZkidLoginEvent() {
+  const server = fs.readFileSync(new URL("../../blockchain-node/src/server.js", import.meta.url), "utf8");
+  assert.ok(server.includes("'ZKID_SIGN_IN_VERIFIED'") || server.includes("\"ZKID_SIGN_IN_VERIFIED\""), "blockchain-node allowedTypes is missing ZKID_SIGN_IN_VERIFIED");
 }
 
 async function main() {

@@ -40,6 +40,63 @@ export const authController = {
       next(error);
     }
   },
+
+  async registerMobileDevice(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.registerMobileDevice(req.user!.userId, req.body);
+      res.json(ApiResponse.success(result, "Mobile device registered"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async createLoginApprovalChallenge(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.createLoginApprovalChallenge(req.body, {
+        ip: req.ip,
+        userAgent: req.get("user-agent") || undefined,
+      });
+      res.status(201).json(ApiResponse.success(result, "Login approval challenge created"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getLoginApprovalChallengeStatus(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.getLoginApprovalChallengeStatus(req.params.id);
+      res.json(ApiResponse.success(result, "Login approval challenge loaded"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async approveLoginApprovalChallenge(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.resolveLoginApprovalChallenge(req.user!.userId, req.params.id, "APPROVED", req.body?.deviceId);
+      res.json(ApiResponse.success(result, "Login approval challenge approved"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async rejectLoginApprovalChallenge(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.resolveLoginApprovalChallenge(req.user!.userId, req.params.id, "REJECTED", req.body?.deviceId);
+      res.json(ApiResponse.success(result, "Login approval challenge rejected"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async consumeLoginApprovalChallenge(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.consumeLoginApprovalChallenge(req.params.id);
+      res.json(ApiResponse.success(result, "Login approval challenge consumed"));
+    } catch (error) {
+      next(error);
+    }
+  },
   async refreshToken(req: Request, res: Response, next: NextFunction) {
     try {
       const { refreshToken } = req.body;

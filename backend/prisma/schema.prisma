@@ -8,120 +8,122 @@ datasource db {
 }
 
 model User {
-  id                   String    @id @default(cuid())
-  mongoId              String?   @unique
-  email                String    @unique
-  username             String    @unique
-  displayName          String?
-  password             String
-  role                 String    @default("USER")
-  isVerified           Boolean   @default(false)
-  isPrivate            Boolean   @default(false)
-  isAnonymousMode      Boolean   @default(false)
-  emailVerified        Boolean   @default(false)
-  identityVerificationStatus String @default("NOT_STARTED")
-  identityVerifiedAt   DateTime?
-  identityRejectedAt   DateTime?
-  identityReviewRequiredAt DateTime?
-  ageVerified          Boolean   @default(false)
-  ageOver18            Boolean   @default(false)
-  regionVerified       Boolean   @default(false)
-  verifiedRegion       String?
-  verifiedNationality  String?
-  phoneVerified        Boolean   @default(false)
-  twoFactorEnabled     Boolean   @default(false)
-  twoFactorSecret      String?
-  passwordResetToken   String?
-  passwordResetExpires DateTime?
-  lastSeen             DateTime?
-  avatar               String?
-  bio                  String?
-  location             String?
-  region               String?
-  nationality          String?
-  dateOfBirth          DateTime?
-  website              String?
-  timeZone             String?
-  coverImage           String?
-  matrixAccessToken    String?
-  matrixUserId         String?
-  matrixDeviceId       String?
-  matrixTokenUpdatedAt DateTime?
-  googleId             String?   @unique
-  githubId             String?   @unique
-  fcmToken             String?
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  id                         String    @id @default(cuid())
+  mongoId                    String?   @unique
+  email                      String    @unique
+  username                   String    @unique
+  displayName                String?
+  password                   String
+  role                       String    @default("USER")
+  isVerified                 Boolean   @default(false)
+  isPrivate                  Boolean   @default(false)
+  isAnonymousMode            Boolean   @default(false)
+  emailVerified              Boolean   @default(false)
+  identityVerificationStatus String    @default("NOT_STARTED")
+  identityVerifiedAt         DateTime?
+  identityRejectedAt         DateTime?
+  identityReviewRequiredAt   DateTime?
+  ageVerified                Boolean   @default(false)
+  ageOver18                  Boolean   @default(false)
+  regionVerified             Boolean   @default(false)
+  verifiedRegion             String?
+  verifiedNationality        String?
+  phoneVerified              Boolean   @default(false)
+  twoFactorEnabled           Boolean   @default(false)
+  twoFactorSecret            String?
+  passwordResetToken         String?
+  passwordResetExpires       DateTime?
+  lastSeen                   DateTime?
+  avatar                     String?
+  bio                        String?
+  location                   String?
+  region                     String?
+  nationality                String?
+  dateOfBirth                DateTime?
+  website                    String?
+  timeZone                   String?
+  coverImage                 String?
+  matrixAccessToken          String?
+  matrixUserId               String?
+  matrixDeviceId             String?
+  matrixTokenUpdatedAt       DateTime?
+  googleId                   String?   @unique
+  githubId                   String?   @unique
+  fcmToken                   String?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
 
-  posts                   Post[]
-  drafts                  Draft[]
-  propositions            Proposition[]
-  votes                   Vote[]
-  comments                Comment[]
-  sentMemos               Memo[]
-  initiatedConversations  Conversation[]       @relation("ConvInitiator")
-  receivedConversations   Conversation[]       @relation("ConvReceiver")
-  channels                Channel[]
-  videos                  Video[]
-  playlists               Playlist[]
-  refreshTokens           RefreshToken[]
-  emailVerificationTokens EmailVerificationToken[]
-  receivedNotifications   Notification[]       @relation("NotifReceiver")
-  sentNotifications       Notification[]       @relation("NotifSender")
-  adPosts                 AdPost[]             @relation("AdPostAuthor")
-  approvedAdPosts         AdPost[]             @relation("AdPostApprover")
-  adPostEvents            AdPostEvent[]
-  yays                    Yay[]
-  nays                    Nay[]
-  primers                 Primer[]
-  initiatedAssociates     Associate[]          @relation("AssocInitiator")
-  receivedAssociates      Associate[]          @relation("AssocReceiver")
-  followers               Follow[]             @relation("FollowingUser")
-  following               Follow[]             @relation("FollowerUser")
-  channelSubscriptions    ChannelSubscription[]
-  videoFavorites          VideoFavorite[]
-  videoYays               VideoYay[]
-  videoNays               VideoNay[]
-  channelYays             ChannelYay[]
-  channelNays             ChannelNay[]
-  externalContacts        ExternalContact[]
-  blocksInitiated         Block[]              @relation("BlockInitiator")
-  blocksReceived          Block[]              @relation("BlockTarget")
-  bookmarks               Bookmark[]
-  reports                 Report[]
-  sessions                Session[]
-  zkidIdentities          ZkidIdentity[]
-  zkidAuditEvents         ZkidProofAuditEvent[]
-  identityVerificationCases IdentityVerificationCase[] @relation("IdentityVerificationSubject")
-  identityReviews         IdentityVerificationCase[] @relation("IdentityVerificationReviewer")
+  posts                           Post[]
+  drafts                          Draft[]
+  propositions                    Proposition[]
+  votes                           Vote[]
+  comments                        Comment[]
+  sentMemos                       Memo[]
+  initiatedConversations          Conversation[]                   @relation("ConvInitiator")
+  receivedConversations           Conversation[]                   @relation("ConvReceiver")
+  channels                        Channel[]
+  videos                          Video[]
+  playlists                       Playlist[]
+  refreshTokens                   RefreshToken[]
+  emailVerificationTokens         EmailVerificationToken[]
+  receivedNotifications           Notification[]                   @relation("NotifReceiver")
+  sentNotifications               Notification[]                   @relation("NotifSender")
+  adPosts                         AdPost[]                         @relation("AdPostAuthor")
+  approvedAdPosts                 AdPost[]                         @relation("AdPostApprover")
+  adPostEvents                    AdPostEvent[]
+  yays                            Yay[]
+  nays                            Nay[]
+  primers                         Primer[]
+  initiatedAssociates             Associate[]                      @relation("AssocInitiator")
+  receivedAssociates              Associate[]                      @relation("AssocReceiver")
+  followers                       Follow[]                         @relation("FollowingUser")
+  following                       Follow[]                         @relation("FollowerUser")
+  channelSubscriptions            ChannelSubscription[]
+  videoFavorites                  VideoFavorite[]
+  videoYays                       VideoYay[]
+  videoNays                       VideoNay[]
+  channelYays                     ChannelYay[]
+  channelNays                     ChannelNay[]
+  externalContacts                ExternalContact[]
+  blocksInitiated                 Block[]                          @relation("BlockInitiator")
+  blocksReceived                  Block[]                          @relation("BlockTarget")
+  bookmarks                       Bookmark[]
+  reports                         Report[]
+  sessions                        Session[]
+  zkidIdentities                  ZkidIdentity[]
+  zkidAuditEvents                 ZkidProofAuditEvent[]
+  enrolledDevices                 UserDevice[]
+  loginApprovalChallenges         LoginApprovalChallenge[]
+  identityVerificationCases       IdentityVerificationCase[]       @relation("IdentityVerificationSubject")
+  identityReviews                 IdentityVerificationCase[]       @relation("IdentityVerificationReviewer")
   identityVerificationAuditEvents IdentityVerificationAuditEvent[] @relation("IdentityVerificationAuditActor")
-  webAuthnCredentials     WebAuthnCredential[]
-  webAuthnChallenges      WebAuthnChallenge[]
-  shares                  Share[]
-  stories                 Story[]
-  storyViews              StoryView[]
-  mentions                Mention[]
-  polls                   Poll[]
-  pollResponses           PollResponse[]
-  groupsCreated           Group[]
-  groupMemberships        GroupMember[]
-  communitiesCreated      Community[]      @relation("CommunityCreator")
-  communitiesPrimerLead   Community[]      @relation("CommunityPrimerSuperuser")
-  communityMemberships    CommunityMember[]
+  webAuthnCredentials             WebAuthnCredential[]
+  webAuthnChallenges              WebAuthnChallenge[]
+  shares                          Share[]
+  stories                         Story[]
+  storyViews                      StoryView[]
+  mentions                        Mention[]
+  polls                           Poll[]
+  pollResponses                   PollResponse[]
+  groupsCreated                   Group[]
+  groupMemberships                GroupMember[]
+  communitiesCreated              Community[]                      @relation("CommunityCreator")
+  communitiesPrimerLead           Community[]                      @relation("CommunityPrimerSuperuser")
+  communityMemberships            CommunityMember[]
 }
 
 model Post {
-  id          String   @id @default(cuid())
-  mongoId     String?  @unique
+  id          String    @id @default(cuid())
+  mongoId     String?   @unique
   authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
-  postType    String?  @default("STANDARD")
+  author      User      @relation(fields: [authorId], references: [id])
+  postType    String?   @default("STANDARD")
   content     String
   mediaUrls   String[]
   mediaTypes  String[]
-  visibility  String   @default("PUBLIC")
-  isAnonymous Boolean  @default(false)
-  isPinned    Boolean  @default(false)
+  visibility  String    @default("PUBLIC")
+  isAnonymous Boolean   @default(false)
+  isPinned    Boolean   @default(false)
   isArchived  Boolean   @default(false)
   archivedAt  DateTime?
   viewCount   Int       @default(0)
@@ -129,7 +131,7 @@ model Post {
   updatedAt   DateTime  @updatedAt
 
   communityId  String?
-  community    Community? @relation(fields: [communityId], references: [id])
+  community    Community?    @relation(fields: [communityId], references: [id])
   comments     Comment[]
   postHashtags PostHashtag[]
   shares       Share[]
@@ -140,10 +142,10 @@ model Post {
 }
 
 model Draft {
-  id                String   @id @default(cuid())
-  mongoId           String?  @unique
+  id                String    @id @default(cuid())
+  mongoId           String?   @unique
   authorId          String
-  author            User     @relation(fields: [authorId], references: [id])
+  author            User      @relation(fields: [authorId], references: [id])
   title             String?
   content           String
   mediaUrls         String[]
@@ -151,12 +153,12 @@ model Draft {
   category          String?
   tags              String[]
   options           Json?
-  visibility        String   @default("PUBLIC")
-  isAnonymous       Boolean  @default(false)
-  allowTextResponse Boolean  @default(false)
-  votingPeriodDays  Int?     @default(42)
-  yayThreshold      Int?     @default(10)
-  viewCount         Int      @default(0)
+  visibility        String    @default("PUBLIC")
+  isAnonymous       Boolean   @default(false)
+  allowTextResponse Boolean   @default(false)
+  votingPeriodDays  Int?      @default(42)
+  yayThreshold      Int?      @default(10)
+  viewCount         Int       @default(0)
   status            String    @default("ACTIVE")
   isArchived        Boolean   @default(false)
   archivedAt        DateTime?
@@ -164,7 +166,7 @@ model Draft {
   updatedAt         DateTime  @updatedAt
 
   communityId   String?
-  community     Community? @relation(fields: [communityId], references: [id])
+  community     Community?     @relation(fields: [communityId], references: [id])
   draftHashtags DraftHashtag[]
   yays          Yay[]
   nays          Nay[]
@@ -196,8 +198,8 @@ model Primer {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  communityId     String?
-  community       Community? @relation(fields: [communityId], references: [id])
+  communityId    String?
+  community      Community?      @relation(fields: [communityId], references: [id])
   propositions   Proposition[]
   yays           Yay[]
   nays           Nay[]
@@ -233,7 +235,7 @@ model Proposition {
   updatedAt         DateTime  @updatedAt
 
   communityId         String?
-  community           Community? @relation(fields: [communityId], references: [id])
+  community           Community?           @relation(fields: [communityId], references: [id])
   votes               Vote[]
   options             VoteOption[]
   propositionResult   PropositionResult?
@@ -381,16 +383,16 @@ model Notification {
 }
 
 model Conversation {
-  id          String    @id @default(cuid())
-  mongoId     String?   @unique
-  initiatorId String
-  initiator   User      @relation("ConvInitiator", fields: [initiatorId], references: [id])
-  receiverId  String
-  receiver    User      @relation("ConvReceiver", fields: [receiverId], references: [id])
-  lastMemoAt    DateTime?
-  matrixRoomId  String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id           String    @id @default(cuid())
+  mongoId      String?   @unique
+  initiatorId  String
+  initiator    User      @relation("ConvInitiator", fields: [initiatorId], references: [id])
+  receiverId   String
+  receiver     User      @relation("ConvReceiver", fields: [receiverId], references: [id])
+  lastMemoAt   DateTime?
+  matrixRoomId String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   memos Memo[]
 }
@@ -689,19 +691,19 @@ model EmailVerificationToken {
 }
 
 model IdentityVerificationCase {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   userId         String
-  user           User     @relation("IdentityVerificationSubject", fields: [userId], references: [id], onDelete: Cascade)
-  status         String   @default("DRAFT")
+  user           User      @relation("IdentityVerificationSubject", fields: [userId], references: [id], onDelete: Cascade)
+  status         String    @default("DRAFT")
   submittedAt    DateTime?
   reviewedAt     DateTime?
   reviewedById   String?
-  reviewedBy     User?    @relation("IdentityVerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedBy     User?     @relation("IdentityVerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   decisionReason String?
-  riskFlags      String[] @default([])
+  riskFlags      String[]  @default([])
   expiresAt      DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   evidence    IdentityVerificationEvidence[]
   auditEvents IdentityVerificationAuditEvent[]
@@ -713,7 +715,7 @@ model IdentityVerificationCase {
 }
 
 model IdentityVerificationEvidence {
-  id                String   @id @default(cuid())
+  id                String                   @id @default(cuid())
   caseId            String
   case              IdentityVerificationCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
   type              String
@@ -721,11 +723,11 @@ model IdentityVerificationEvidence {
   sha256            String
   mimeType          String
   sizeBytes         Int
-  scanStatus        String   @default("PENDING")
+  scanStatus        String                   @default("PENDING")
   retentionDeleteAt DateTime?
-  uploadedAt        DateTime @default(now())
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  uploadedAt        DateTime                 @default(now())
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
 
   @@unique([caseId, type, sha256])
   @@index([caseId])
@@ -735,16 +737,16 @@ model IdentityVerificationEvidence {
 }
 
 model IdentityVerificationAuditEvent {
-  id        String   @id @default(cuid())
+  id        String                    @id @default(cuid())
   caseId    String?
   case      IdentityVerificationCase? @relation(fields: [caseId], references: [id], onDelete: SetNull)
   userId    String?
   actorId   String?
-  actor     User?    @relation("IdentityVerificationAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actor     User?                     @relation("IdentityVerificationAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
   eventType String
   metadata  Json?
   ipHash    String?
-  createdAt DateTime @default(now())
+  createdAt DateTime                  @default(now())
 
   @@index([caseId])
   @@index([userId])
@@ -754,33 +756,33 @@ model IdentityVerificationAuditEvent {
 }
 
 model WebAuthnCredential {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  credentialId    String   @unique
-  publicKey       String
-  counter         Int      @default(0)
-  transports      String[] @default([])
-  deviceType      String?
-  backedUp        Boolean  @default(false)
-  userVerified    Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  lastUsedAt      DateTime?
-  revokedAt       DateTime?
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String    @unique
+  publicKey    String
+  counter      Int       @default(0)
+  transports   String[]  @default([])
+  deviceType   String?
+  backedUp     Boolean   @default(false)
+  userVerified Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+  revokedAt    DateTime?
 
   @@index([userId])
   @@index([revokedAt])
 }
 
 model WebAuthnChallenge {
-  id        String   @id @default(cuid())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  challenge String   @unique
-  purpose   String
-  expiresAt DateTime
+  id         String    @id @default(cuid())
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge  String    @unique
+  purpose    String
+  expiresAt  DateTime
   consumedAt DateTime?
-  createdAt DateTime @default(now())
+  createdAt  DateTime  @default(now())
 
   @@index([userId])
   @@index([purpose])
@@ -848,6 +850,58 @@ model Session {
   createdAt DateTime  @default(now())
 }
 
+model UserDevice {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zkidIdentityId  String?
+  zkidIdentity    ZkidIdentity? @relation(fields: [zkidIdentityId], references: [id], onDelete: SetNull)
+  platform        String
+  deviceId        String
+  deviceName      String?
+  appInstanceId   String?
+  pushToken       String?
+  pushProvider    String        @default("FCM")
+  attestationHash String?
+  lastSeenAt      DateTime      @default(now())
+  enrolledAt      DateTime      @default(now())
+  revokedAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  loginApprovalChallenges LoginApprovalChallenge[]
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+  @@index([zkidIdentityId])
+  @@index([pushToken])
+  @@index([revokedAt])
+}
+
+model LoginApprovalChallenge {
+  id                 String      @id @default(cuid())
+  userId             String
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId           String?
+  device             UserDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  challengeTokenHash String      @unique
+  status             String      @default("PENDING")
+  requestedFromIp    String?
+  requestedUserAgent String?
+  approvedAt         DateTime?
+  rejectedAt         DateTime?
+  consumedAt         DateTime?
+  expiresAt          DateTime
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([deviceId])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([consumedAt])
+}
+
 model ZkidIdentity {
   id                String    @id @default(cuid())
   userId            String?
@@ -865,8 +919,9 @@ model ZkidIdentity {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  sessions    ZkidSession[]
-  auditEvents ZkidProofAuditEvent[]
+  sessions        ZkidSession[]
+  auditEvents     ZkidProofAuditEvent[]
+  enrolledDevices UserDevice[]
 
   @@index([userId])
   @@index([status])
@@ -1042,27 +1097,27 @@ model GroupMember {
 }
 
 model Community {
-  id          String    @id @default(cuid())
-  creatorId   String
-  creator     User      @relation("CommunityCreator", fields: [creatorId], references: [id])
-  primerSuperuserId String?
-  primerSuperuser   User?     @relation("CommunityPrimerSuperuser", fields: [primerSuperuserId], references: [id])
-  name        String
-  slug        String    @unique
-  description String?
-  avatar      String?
-  coverImage  String?
-  rules       String?
-  isPublic    Boolean   @default(true)
-  inviteCode  String?   @unique
-  memberCount Int       @default(0)
+  id                   String   @id @default(cuid())
+  creatorId            String
+  creator              User     @relation("CommunityCreator", fields: [creatorId], references: [id])
+  primerSuperuserId    String?
+  primerSuperuser      User?    @relation("CommunityPrimerSuperuser", fields: [primerSuperuserId], references: [id])
+  name                 String
+  slug                 String   @unique
+  description          String?
+  avatar               String?
+  coverImage           String?
+  rules                String?
+  isPublic             Boolean  @default(true)
+  inviteCode           String?  @unique
+  memberCount          Int      @default(0)
   requiresApproval     Boolean  @default(true)
   minAge               Int?
   maxAge               Int?
   allowedNationalities String[] @default([])
   allowedRegions       String[] @default([])
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   members      CommunityMember[]
   posts        Post[]
@@ -1088,12 +1143,12 @@ model CommunityMember {
 model Node {
   id          String   @id @default(cuid())
   nodeId      String   @unique
-  computeType String   // "mobile" | "desktop" | "datacenter"
+  computeType String // "mobile" | "desktop" | "datacenter"
   region      String   @default("Unknown")
   lat         Float    @default(0)
   lon         Float    @default(0)
-  ipPrefix    String   @default("")   // masked display: X.X.*.*
-  ipAddress   String   @default("")   // full IP for tooltip
+  ipPrefix    String   @default("") // masked display: X.X.*.*
+  ipAddress   String   @default("") // full IP for tooltip
   lastSeen    DateTime @default(now())
   firstSeen   DateTime @default(now())
   version     String   @default("1.0.0")

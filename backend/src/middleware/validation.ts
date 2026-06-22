@@ -92,6 +92,27 @@ export const loginSchema = z.object({
 });
 
 
+
+export const mobileDeviceRegistrationSchema = z.object({
+  body: z.object({
+    platform: z.enum(['android', 'ios']),
+    deviceId: z.string().min(4).max(200),
+    deviceName: z.string().max(120).optional(),
+    appInstanceId: z.string().max(200).optional(),
+    pushToken: z.string().min(10).max(4096).optional(),
+    pushProvider: z.enum(['FCM', 'APNS']).optional(),
+    attestationHash: z.string().max(256).optional(),
+  }),
+});
+
+export const loginApprovalChallengeSchema = loginSchema;
+
+export const loginApprovalResolutionSchema = z.object({
+  body: z.object({
+    deviceId: z.string().min(4).max(200).optional(),
+  }),
+});
+
 export const refreshTokenSchema = z.object({
   body: z.object({
     refreshToken: z.string().min(1, 'Refresh token is required'),
