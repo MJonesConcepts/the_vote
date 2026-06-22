@@ -19,6 +19,15 @@ model User {
   isPrivate            Boolean   @default(false)
   isAnonymousMode      Boolean   @default(false)
   emailVerified        Boolean   @default(false)
+  identityVerificationStatus String @default("NOT_STARTED")
+  identityVerifiedAt   DateTime?
+  identityRejectedAt   DateTime?
+  identityReviewRequiredAt DateTime?
+  ageVerified          Boolean   @default(false)
+  ageOver18            Boolean   @default(false)
+  regionVerified       Boolean   @default(false)
+  verifiedRegion       String?
+  verifiedNationality  String?
   phoneVerified        Boolean   @default(false)
   twoFactorEnabled     Boolean   @default(false)
   twoFactorSecret      String?
@@ -83,6 +92,11 @@ model User {
   sessions                Session[]
   zkidIdentities          ZkidIdentity[]
   zkidAuditEvents         ZkidProofAuditEvent[]
+  identityVerificationCases IdentityVerificationCase[] @relation("IdentityVerificationSubject")
+  identityReviews         IdentityVerificationCase[] @relation("IdentityVerificationReviewer")
+  identityVerificationAuditEvents IdentityVerificationAuditEvent[] @relation("IdentityVerificationAuditActor")
+  webAuthnCredentials     WebAuthnCredential[]
+  webAuthnChallenges      WebAuthnChallenge[]
   shares                  Share[]
   stories                 Story[]
   storyViews              StoryView[]
@@ -672,6 +686,106 @@ model EmailVerificationToken {
   token     String   @unique
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model IdentityVerificationCase {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation("IdentityVerificationSubject", fields: [userId], references: [id], onDelete: Cascade)
+  status         String   @default("DRAFT")
+  submittedAt    DateTime?
+  reviewedAt     DateTime?
+  reviewedById   String?
+  reviewedBy     User?    @relation("IdentityVerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  decisionReason String?
+  riskFlags      String[] @default([])
+  expiresAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  evidence    IdentityVerificationEvidence[]
+  auditEvents IdentityVerificationAuditEvent[]
+
+  @@index([userId])
+  @@index([status, submittedAt])
+  @@index([reviewedById])
+  @@index([expiresAt])
+}
+
+model IdentityVerificationEvidence {
+  id                String   @id @default(cuid())
+  caseId            String
+  case              IdentityVerificationCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  type              String
+  storageKey        String
+  sha256            String
+  mimeType          String
+  sizeBytes         Int
+  scanStatus        String   @default("PENDING")
+  retentionDeleteAt DateTime?
+  uploadedAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([caseId, type, sha256])
+  @@index([caseId])
+  @@index([type])
+  @@index([scanStatus])
+  @@index([retentionDeleteAt])
+}
+
+model IdentityVerificationAuditEvent {
+  id        String   @id @default(cuid())
+  caseId    String?
+  case      IdentityVerificationCase? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  userId    String?
+  actorId   String?
+  actor     User?    @relation("IdentityVerificationAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  eventType String
+  metadata  Json?
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([caseId])
+  @@index([userId])
+  @@index([actorId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model WebAuthnCredential {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId    String   @unique
+  publicKey       String
+  counter         Int      @default(0)
+  transports      String[] @default([])
+  deviceType      String?
+  backedUp        Boolean  @default(false)
+  userVerified    Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  lastUsedAt      DateTime?
+  revokedAt       DateTime?
+
+  @@index([userId])
+  @@index([revokedAt])
+}
+
+model WebAuthnChallenge {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge String   @unique
+  purpose   String
+  expiresAt DateTime
+  consumedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([purpose])
+  @@index([expiresAt])
+  @@index([consumedAt])
 }
 
 model ExternalContact {

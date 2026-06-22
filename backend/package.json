@@ -19,7 +19,8 @@
     "test": "jest",
     "test:zkid": "tsx scripts/check-zkid-validation.ts",
     "test:zkid-flow": "tsx scripts/check-zkid-flow.ts",
-    "test:admin-user-reset": "tsx scripts/check-admin-user-reset.ts"
+    "test:admin-user-reset": "tsx scripts/check-admin-user-reset.ts",
+    "test:identity-verification": "tsx scripts/check-identity-verification-status.ts"
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.19",

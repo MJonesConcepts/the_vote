@@ -70,20 +70,20 @@ Missing pieces:
 
 ## Data Model Checklist
 
-- [ ] Add `identityVerificationStatus` to `User`: `NOT_STARTED`, `PENDING`, `APPROVED`, `REJECTED`, `EXPIRED`, `REVOKED`.
-- [ ] Add `identityVerifiedAt`, `identityRejectedAt`, `identityReviewRequiredAt` to `User`.
-- [ ] Add derived verified claims to `User` or a separate profile table: `ageVerified`, `ageOver18`, `regionVerified`, `verifiedRegion`, `verifiedNationality`.
-- [ ] Add `IdentityVerificationCase` model.
-- [ ] Add case fields: `userId`, `status`, `submittedAt`, `reviewedAt`, `reviewedById`, `decisionReason`, `riskFlags`, `expiresAt`.
-- [ ] Add `IdentityVerificationEvidence` model.
-- [ ] Add evidence fields: `caseId`, `type`, `storageKey`, `sha256`, `mimeType`, `sizeBytes`, `uploadedAt`, `retentionDeleteAt`, `scanStatus`.
-- [ ] Add evidence types: `ID_FRONT`, `ID_BACK`, `SELFIE_VIDEO_WITH_ID`, `ADDRESS_PROOF`, `OTHER`.
-- [ ] Add `IdentityVerificationAuditEvent` model.
-- [ ] Add audit event fields: `caseId`, `userId`, `actorId`, `eventType`, `metadata`, `ipHash`, `createdAt`.
-- [ ] Add `WebAuthnCredential` model.
-- [ ] Store credential id, user id, public key, counter, transports, device type, backed-up flag, created/last used times.
-- [ ] Add `WebAuthnChallenge` or reuse a short-lived challenge table with purpose and expiry.
-- [ ] Add indexes for user status, case status, submitted date, reviewer, and retention deletion date.
+- [x] Add `identityVerificationStatus` to `User`: `NOT_STARTED`, `PENDING`, `APPROVED`, `REJECTED`, `EXPIRED`, `REVOKED`.
+- [x] Add `identityVerifiedAt`, `identityRejectedAt`, `identityReviewRequiredAt` to `User`.
+- [x] Add derived verified claims to `User` or a separate profile table: `ageVerified`, `ageOver18`, `regionVerified`, `verifiedRegion`, `verifiedNationality`.
+- [x] Add `IdentityVerificationCase` model.
+- [x] Add case fields: `userId`, `status`, `submittedAt`, `reviewedAt`, `reviewedById`, `decisionReason`, `riskFlags`, `expiresAt`.
+- [x] Add `IdentityVerificationEvidence` model.
+- [x] Add evidence fields: `caseId`, `type`, `storageKey`, `sha256`, `mimeType`, `sizeBytes`, `uploadedAt`, `retentionDeleteAt`, `scanStatus`.
+- [x] Add evidence types: `ID_FRONT`, `ID_BACK`, `SELFIE_VIDEO_WITH_ID`, `ADDRESS_PROOF`, `OTHER`.
+- [x] Add `IdentityVerificationAuditEvent` model.
+- [x] Add audit event fields: `caseId`, `userId`, `actorId`, `eventType`, `metadata`, `ipHash`, `createdAt`.
+- [x] Add `WebAuthnCredential` model.
+- [x] Store credential id, user id, public key, counter, transports, device type, backed-up flag, created/last used times.
+- [x] Add `WebAuthnChallenge` or reuse a short-lived challenge table with purpose and expiry.
+- [x] Add indexes for user status, case status, submitted date, reviewer, and retention deletion date.
 
 ## Upload And Storage Checklist
 
@@ -225,11 +225,11 @@ Missing pieces:
 
 ### Phase 1 - Database foundation
 
-- [ ] Add identity verification case/evidence/audit/passkey models.
-- [ ] Add user verification status fields.
-- [ ] Generate Prisma migration.
-- [ ] Add server-side status helpers.
-- [ ] Add tests for status transitions.
+- [x] Add identity verification case/evidence/audit/passkey models.
+- [x] Add user verification status fields.
+- [x] Generate Prisma migration.
+- [x] Add server-side status helpers.
+- [x] Add tests for status transitions.
 
 ### Phase 2 - Secure evidence upload
 
