@@ -7,6 +7,7 @@ import { AppError, sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 import { sendVerificationEmail } from "./email.service.js";
 import { recordIdentityInteractionLockOnChain } from "./identity-verification.service.js";
+import { blockchain } from "./blockchain.service.js";
 
 type RegisterInput = {
   email: string;
@@ -194,6 +195,7 @@ export class AuthService {
       if (!identity) {
         throw new AppError("ZKID sign-in requires biometric setup for this account.", 403, "ZKID_SETUP_REQUIRED", { zkidSetupToken: signZkidSetupToken(user.id), email: user.email });
       }
+      blockchain.zkidSignInVerified(user.id, identity.id, "password_plus_zkid");
     }
 
     const accessToken = signAccessToken(user.id);

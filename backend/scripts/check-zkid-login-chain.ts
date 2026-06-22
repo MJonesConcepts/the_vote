@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
+import prisma from "../src/config/database.js";
+import config from "../src/config/index.js";
+import { authService } from "../src/services/auth.service.js";
+import { blockchain } from "../src/services/blockchain.service.js";
+
+const password = "ZkidLoginChain123";
+const identity = { id: "zkid-login-chain-identity" };
+
+function makeUser(passwordHash: string) {
+  return {
+    id: "zkid-login-chain-user",
+    email: "zkid-login-chain@test.iswi.local",
+    username: "zkid_login_chain",
+    displayName: "ZKID Login Chain Test",
+    password: passwordHash,
+    emailVerified: true,
+    role: "USER",
+    identityVerificationStatus: "APPROVED",
+    identityVerifiedAt: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    avatar: null,
+    bio: null,
+    location: null,
+    website: null,
+    birthDate: null,
+    phone: null,
+    privacy: "PUBLIC",
+    isActive: true,
+    lastLoginAt: null,
+    deactivatedAt: null,
+    deactivatedBy: null,
+    deactivationReason: null,
+    deletedAt: null,
+    deletedBy: null,
+    resetAt: null,
+    resetBy: null,
+    identityReviewRequiredAt: null,
+    identityReviewReason: null,
+  };
+}
+
+async function main() {
+  const originalEnabled = config.zkid.enabled;
+  const originalEnrollmentRequired = config.zkid.enrollmentRequired;
+  const originalRecorder = blockchain.zkidSignInVerified;
+  const originalUserFindFirst = prisma.user.findFirst;
+  const originalIdentityFindFirst = prisma.zkidIdentity.findFirst;
+  const originalRefreshCreate = prisma.refreshToken.create;
+  const originalDisconnect = prisma.$disconnect;
+  const recorded: Array<{ userId: string; identityId: string; method: string }> = [];
+
+  try {
+    const user = makeUser(await bcrypt.hash(password, 4));
+
+    config.zkid.enabled = true;
+    config.zkid.enrollmentRequired = true;
+    blockchain.zkidSignInVerified = ((userId: string, identityId: string, method: string) => {
+      recorded.push({ userId, identityId, method });
+    }) as typeof blockchain.zkidSignInVerified;
+
+    prisma.user.findFirst = (async () => user) as typeof prisma.user.findFirst;
+    prisma.zkidIdentity.findFirst = (async () => identity) as typeof prisma.zkidIdentity.findFirst;
+    prisma.refreshToken.create = (async () => ({ id: "refresh-token-id" })) as typeof prisma.refreshToken.create;
+    prisma.$disconnect = (async () => undefined) as typeof prisma.$disconnect;
+
+    const result = await authService.login({ emailOrUsername: user.email, password });
+    assert.equal(result.user.id, user.id);
+    assert.ok(result.accessToken);
+    assert.ok(result.refreshToken);
+    assert.deepEqual(recorded, [{ userId: user.id, identityId: identity.id, method: "password_plus_zkid" }]);
+
+    console.log("ZKID login chain recording checks passed");
+  } finally {
+    blockchain.zkidSignInVerified = originalRecorder;
+    config.zkid.enabled = originalEnabled;
+    config.zkid.enrollmentRequired = originalEnrollmentRequired;
+    prisma.user.findFirst = originalUserFindFirst;
+    prisma.zkidIdentity.findFirst = originalIdentityFindFirst;
+    prisma.refreshToken.create = originalRefreshCreate;
+    prisma.$disconnect = originalDisconnect;
+    await prisma.$disconnect();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
