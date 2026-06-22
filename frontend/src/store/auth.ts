@@ -30,6 +30,7 @@ type AuthState = {
 
   login: (emailOrUsername: string, password: string) => Promise<void>;
   acceptAuthPayload: (payload: AuthPayload) => void;
+  clearLocalSession: () => void;
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<RegisterPendingPayload>;
   verifyEmail: (token: string) => Promise<VerifyEmailPayload>;
   logout: () => Promise<void>;
@@ -110,6 +111,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     storeUser(user);
     set({ user, isAuthenticated: true, isLoading: false });
   },
+  clearLocalSession: () => {
+    clearTokens();
+    storeUser(null);
+    set({ user: null, isAuthenticated: false, isLoading: false });
+  },
+
   register: async (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => {
     set({ isLoading: true });
     const response = await auth.register(email, username, displayName, location, timeZone, password);

@@ -11,7 +11,7 @@ import { emitNotificationCountChange } from '@/lib/notificationEvents';
 export default function NotificationDetailClient() {
   const params = useParams();
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, clearLocalSession } = useAuthStore();
 
   const id = (params.id as string | undefined) ?? '';
 
@@ -123,6 +123,9 @@ export default function NotificationDetailClient() {
       setError('');
       if (action === 'approve') {
         await authApi.approveLoginApproval(String(loginApprovalChallengeId));
+        clearLocalSession();
+        router.push('/auth/login');
+        return;
       } else {
         await authApi.rejectLoginApproval(String(loginApprovalChallengeId));
       }

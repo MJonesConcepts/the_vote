@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
 import {
   Bell,
@@ -58,7 +59,8 @@ const notificationColors: Record<string, string> = {
 };
 
 export default function NotificationsPage() {
-  const { isAuthenticated, user } = useAuthStore();
+  const router = useRouter();
+  const { isAuthenticated, user, clearLocalSession } = useAuthStore();
   const [items, setItems] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -172,6 +174,9 @@ export default function NotificationsPage() {
       setAdError(null);
       if (action === 'approve') {
         await authApi.approveLoginApproval(challengeId);
+        clearLocalSession();
+        router.push('/auth/login');
+        return;
       } else {
         await authApi.rejectLoginApproval(challengeId);
       }

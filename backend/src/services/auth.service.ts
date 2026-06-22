@@ -202,8 +202,8 @@ export class AuthService {
       });
       if (activeSessionCount > 0) {
         const challenge = await this.createLoginApprovalChallengeForUser(user.id, {
-          ip: undefined,
-          userAgent: undefined,
+          ip: meta.ip,
+          userAgent: meta.userAgent,
           reason: "separate_device_login",
         });
         throw new AppError("Approve this sign-in from your active device.", 403, "LOGIN_APPROVAL_REQUIRED", {
@@ -429,7 +429,7 @@ export class AuthService {
       throw new AppError("This device cannot approve the login challenge", 403, "LOGIN_APPROVAL_DEVICE_MISMATCH");
     }
 
-    return prisma.loginApprovalChallenge.update({
+    const resolved = await prisma.loginApprovalChallenge.update({
       where: { id: challenge.id },
       data: {
         status: action,
@@ -438,6 +438,13 @@ export class AuthService {
       },
       select: { id: true, status: true, expiresAt: true, approvedAt: true, rejectedAt: true },
     });
+
+    if (action === "APPROVED") {
+      await prisma.refreshToken.deleteMany({ where: { userId } });
+      blockchain.zkidSignOutVerified(userId, null, "approved_new_device_login");
+    }
+
+    return resolved;
   }
 
   async consumeLoginApprovalChallenge(challengeId: string) {
@@ -457,11 +464,6 @@ export class AuthService {
       where: { id: challenge.id },
       data: { consumedAt: new Date(), status: "CONSUMED" },
     });
-
-    const revoked = await prisma.refreshToken.deleteMany({ where: { userId: challenge.user.id } });
-    if (revoked.count > 0) {
-      blockchain.zkidSignOutVerified(challenge.user.id, null, "approved_new_device_login");
-    }
 
     const accessToken = signAccessToken(challenge.user.id);
     const refreshRecord = await prisma.refreshToken.create({
