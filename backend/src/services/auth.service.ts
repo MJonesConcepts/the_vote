@@ -183,7 +183,7 @@ export class AuthService {
     if (!ok) throw new AppError("Invalid credentials", 401);
 
     if (!user.emailVerified) {
-      throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403);
+      throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
     }
 
     if (config.zkid.enabled && config.zkid.enrollmentRequired && user.role !== "SUPERUSER") {
@@ -192,7 +192,7 @@ export class AuthService {
         select: { id: true },
       });
       if (!identity) {
-        throw new AppError("ZKID sign-in requires biometric setup for this account.", 403);
+        throw new AppError("ZKID sign-in requires biometric setup for this account.", 403, "ZKID_SETUP_REQUIRED", { zkidSetupToken: signZkidSetupToken(user.id), email: user.email });
       }
     }
 

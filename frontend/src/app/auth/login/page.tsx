@@ -8,6 +8,7 @@ import { Mail, Lock, Eye, EyeOff, ChevronRight } from "lucide-react";
 import { Card, Button, Input } from "@/components/ui";
 import { useAuthStore } from "@/store/auth";
 import { ApiError, auth as authApi } from "@/lib/api";
+import { completeZkidEnrollment } from "@/lib/zkid";
 
 function getOAuthBase() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -33,6 +34,8 @@ export default function LoginPage() {
   const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [resendError, setResendError] = useState("");
   const [debugVerificationUrl, setDebugVerificationUrl] = useState("");
+  const [zkidSetupToken, setZkidSetupToken] = useState("");
+  const [zkidSetupStatus, setZkidSetupStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [nextPath, setNextPath] = useState("/feed");
 
   useEffect(() => {
@@ -56,6 +59,9 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setFieldErrors({});
+    setUnverifiedEmail("");
+    setZkidSetupToken("");
+    setZkidSetupStatus("idle");
 
     if (!emailOrUsername.trim()) {
       setFieldErrors({ emailOrUsername: "Email or username is required." });
@@ -91,7 +97,13 @@ export default function LoginPage() {
           }
           setFieldErrors(nextErrors);
           setError("Please review the highlighted fields.");
-        } else if (err.status === 403) {
+        } else if (err.status === 403 && err.body?.code === "ZKID_SETUP_REQUIRED") {
+          setZkidSetupToken(err.body?.details?.zkidSetupToken || "");
+          setDebugVerificationUrl("");
+          setResendError("");
+          setResendStatus("idle");
+          setError(err.message);
+        } else if (err.status === 403 && err.body?.code === "EMAIL_NOT_VERIFIED") {
           setUnverifiedEmail(emailOrUsername);
           setDebugVerificationUrl("");
           setResendError("");
@@ -131,6 +143,35 @@ export default function LoginPage() {
                   ))}
               </ul>
             )}
+            {zkidSetupToken ? (
+              <div className="mt-3 space-y-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  isLoading={zkidSetupStatus === "working"}
+                  disabled={zkidSetupStatus === "done"}
+                  onClick={async () => {
+                    setZkidSetupStatus("working");
+                    setResendError("");
+                    try {
+                      await completeZkidEnrollment(zkidSetupToken);
+                      setZkidSetupStatus("done");
+                      setError("Biometric setup is complete. Signing you in...");
+                      await login(emailOrUsername, password);
+                      router.push(nextPath);
+                    } catch (setupErr) {
+                      setZkidSetupStatus("error");
+                      setResendError(setupErr instanceof Error ? setupErr.message : "Unable to complete biometric setup.");
+                    }
+                  }}
+                >
+                  Set up biometrics
+                </Button>
+                <p className="text-xs text-destructive/80">
+                  This account is already email verified. Complete biometric setup on this device to sign in.
+                </p>
+              </div>
+            ) : null}
             {unverifiedEmail && (
               <button
                 type="button"

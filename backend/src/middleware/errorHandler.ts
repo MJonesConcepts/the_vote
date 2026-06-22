@@ -16,10 +16,14 @@ export const errorHandler = (
   let statusCode = 500;
   let message = 'Internal server error';
   let errors: any = undefined;
+  let code: string | undefined;
+  let details: any = undefined;
 
   if (err instanceof AppError) {
     statusCode = err.statusCode;
     message = err.message;
+    code = err.code;
+    details = err.details;
   } else if (err.name === 'ValidationError') {
     statusCode = 400;
     message = 'Validation error';
@@ -57,6 +61,8 @@ export const errorHandler = (
     success: false,
     message,
     errors,
+    ...(code ? { code } : {}),
+    ...(details ? { details } : {}),
     ...(config.nodeEnv === 'development' && { stack: err.stack }),
   });
 };
