@@ -14,6 +14,9 @@ router.post("/login", validate(loginSchema), authController.login);
 // Login policy
 router.post("/login-policy", authController.loginPolicy);
 
+// Password-verified ZKID setup recovery
+router.post("/zkid-setup-token", validate(loginSchema), authController.zkidSetupToken);
+
 // Refresh token
 router.post("/refresh", validate(refreshTokenSchema), authController.refreshToken);
 

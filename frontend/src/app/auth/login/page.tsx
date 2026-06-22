@@ -35,6 +35,7 @@ export default function LoginPage() {
   const [resendError, setResendError] = useState("");
   const [debugVerificationUrl, setDebugVerificationUrl] = useState("");
   const [zkidSetupToken, setZkidSetupToken] = useState("");
+  const [zkidSetupRecoverable, setZkidSetupRecoverable] = useState(false);
   const [zkidSetupStatus, setZkidSetupStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [nextPath, setNextPath] = useState("/feed");
 
@@ -61,6 +62,7 @@ export default function LoginPage() {
     setFieldErrors({});
     setUnverifiedEmail("");
     setZkidSetupToken("");
+    setZkidSetupRecoverable(false);
     setZkidSetupStatus("idle");
 
     if (!emailOrUsername.trim()) {
@@ -97,8 +99,9 @@ export default function LoginPage() {
           }
           setFieldErrors(nextErrors);
           setError("Please review the highlighted fields.");
-        } else if (err.status === 403 && err.body?.code === "ZKID_SETUP_REQUIRED") {
+        } else if (err.status === 403 && (err.body?.code === "ZKID_SETUP_REQUIRED" || err.message.includes("biometric setup"))) {
           setZkidSetupToken(err.body?.details?.zkidSetupToken || "");
+          setZkidSetupRecoverable(true);
           setDebugVerificationUrl("");
           setResendError("");
           setResendStatus("idle");
@@ -143,7 +146,7 @@ export default function LoginPage() {
                   ))}
               </ul>
             )}
-            {zkidSetupToken ? (
+            {zkidSetupRecoverable ? (
               <div className="mt-3 space-y-2">
                 <Button
                   type="button"
@@ -154,7 +157,14 @@ export default function LoginPage() {
                     setZkidSetupStatus("working");
                     setResendError("");
                     try {
-                      await completeZkidEnrollment(zkidSetupToken);
+                      let setupToken = zkidSetupToken;
+                      if (!setupToken) {
+                        const response = await authApi.zkidSetupToken(emailOrUsername, password);
+                        setupToken = response.data.zkidSetupToken || "";
+                        setZkidSetupToken(setupToken);
+                      }
+                      if (!setupToken) throw new Error("Unable to start biometric setup for this account.");
+                      await completeZkidEnrollment(setupToken);
                       setZkidSetupStatus("done");
                       setError("Biometric setup is complete. Signing you in...");
                       await login(emailOrUsername, password);

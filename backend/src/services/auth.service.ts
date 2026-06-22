@@ -215,6 +215,43 @@ export class AuthService {
     };
   }
 
+
+  async issueZkidSetupToken(input: LoginInput) {
+    const key = (input.emailOrUsername ?? input.email ?? input.username ?? "")
+      .trim()
+      .toLowerCase();
+
+    if (!key) throw new AppError("Email or username is required", 400);
+    if (!input.password) throw new AppError("Password is required", 400);
+
+    const user = await prisma.user.findFirst({
+      where: { OR: [{ email: key }, { username: key }] },
+    });
+
+    if (!user) throw new AppError("Invalid credentials", 401);
+
+    const ok = await bcrypt.compare(input.password, user.password);
+    if (!ok) throw new AppError("Invalid credentials", 401);
+
+    if (!user.emailVerified) {
+      throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
+    }
+
+    if (user.role === "SUPERUSER") {
+      return { needsZkidSetup: false, email: user.email };
+    }
+
+    const identity = await prisma.zkidIdentity.findFirst({
+      where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+      select: { id: true },
+    });
+
+    return {
+      needsZkidSetup: !identity,
+      email: user.email,
+      ...(!identity ? { zkidSetupToken: signZkidSetupToken(user.id) } : {}),
+    };
+  }
   /**
    * POST /auth/refresh
    */

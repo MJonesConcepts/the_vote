@@ -32,6 +32,14 @@ export const authController = {
     }
   },
 
+  async zkidSetupToken(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await authService.issueZkidSetupToken(req.body);
+      res.json(ApiResponse.success(result, "ZKID setup token issued"));
+    } catch (error) {
+      next(error);
+    }
+  },
   async refreshToken(req: Request, res: Response, next: NextFunction) {
     try {
       const { refreshToken } = req.body;
