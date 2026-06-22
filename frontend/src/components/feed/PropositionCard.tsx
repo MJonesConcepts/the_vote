@@ -24,7 +24,7 @@ interface PropositionCardProps {
 
 export function PropositionCard({ proposition, compact = false, onUpdate }: PropositionCardProps) {
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
 
   const [localProp, setLocalProp] = useState<Proposition>(proposition);
   const [isVoting, setIsVoting] = useState(false);
@@ -43,7 +43,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
   const [textResponse, setTextResponse] = useState('');
 
   useEffect(() => {
-    // Don't overwrite local state while a vote is in flight — the feed re-renders
+    // Don't overwrite local state while a vote is in flight - the feed re-renders
     // frequently (notification counts, scroll events) and creates new prop references
     // even when the underlying data hasn't changed.
     if (isVoting || isYaying || isNaying) return;
@@ -86,6 +86,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
   };
 
   const isActive = localProp.status === 'VOTING';
+  const isSuperuser = user?.role === 'SUPERUSER';
 
   const votedOptionId = getVotedOptionId(localProp);
   const hasVoted = !!localProp.hasVoted || !!votedOptionId || !!localProp.userVote;
@@ -166,6 +167,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated) return requireInteractionAuth('Please login to vote');
+    if (isSuperuser) return showToast('Admin accounts can comment, but cannot vote.');
     if (!hasVoted) showToast('Select an option to vote');
   };
 
@@ -173,6 +175,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated) return requireInteractionAuth('Please login to nay propositions');
+    if (isSuperuser) return showToast('Admin accounts can comment, but cannot nay.');
     if (isNaying) return;
 
     setIsNaying(true);
@@ -210,6 +213,11 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
   };
 
   const handleVote = async (optionId: string) => {
+    if (isSuperuser) {
+      showToast('Admin accounts can comment, but cannot vote.');
+      return;
+    }
+
     if (!isAuthenticated) {
       showToast('Please login to vote');
       window.setTimeout(() => {
@@ -424,7 +432,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
                 <span className="font-semibold text-foreground hover:underline">
                   {localProp.author?.displayName || 'User'}
                 </span>
-                {localProp.author?.isVerified && <span className="text-primary">✓</span>}
+                {localProp.author?.isVerified && <CheckCircle2 className="w-4 h-4 text-primary" />}
               </div>
               <span className="text-sm text-muted-foreground">{createdAgo}</span>
             </div>
@@ -526,16 +534,16 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           return (
             <button
               key={option.id}
-              onClick={() => !hasVoted && isActive && handleVote(option.id)}
-              disabled={!isAuthenticated || isVoting || hasVoted || !isActive}
+              onClick={() => !isSuperuser && !hasVoted && isActive && handleVote(option.id)}
+              disabled={!isAuthenticated || isSuperuser || isVoting || hasVoted || !isActive}
               className={clsx(
                 'w-full relative overflow-hidden rounded-xl transition-all duration-300',
                 'border-2',
                 isSelected
                   ? 'border-[#30AD08] bg-[#30AD08]/10'
                   : 'border-border hover:border-border/80 bg-muted/30',
-                !hasVoted && isActive && isAuthenticated && 'hover:bg-muted/50 cursor-pointer',
-                (hasVoted || !isActive || !isAuthenticated) && 'cursor-default'
+                !isSuperuser && !hasVoted && isActive && isAuthenticated && 'hover:bg-muted/50 cursor-pointer',
+                (isSuperuser || hasVoted || !isActive || !isAuthenticated) && 'cursor-default'
               )}
             >
               {showResults && (
@@ -572,7 +580,7 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
         })}
       </div>
 
-      {localProp.allowTextResponse && !hasVoted && isActive && (
+      {localProp.allowTextResponse && !isSuperuser && !hasVoted && isActive && (
         <div className="mb-4">
           <label className="block text-xs text-muted-foreground mb-2">
             Optional text response
@@ -607,13 +615,13 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           <button
             type="button"
             onClick={handleNay}
-            disabled={isNaying}
+            disabled={isNaying || isSuperuser}
             className={clsx(
               'flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200',
               localProp.hasNayed
                 ? 'bg-rose-500/20 text-rose-500 ring-1 ring-rose-500/30'
                 : 'text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500',
-              isNaying && 'opacity-60 cursor-not-allowed'
+              (isNaying || isSuperuser) && 'opacity-60 cursor-not-allowed'
             )}
           >
             <ThumbsDown className={clsx('w-4 h-4', localProp.hasNayed && 'fill-current')} />
@@ -643,8 +651,10 @@ export function PropositionCard({ proposition, compact = false, onUpdate }: Prop
           <span className="text-sm">Share</span>
         </button>
         </div>
-
-        {!hasVoted && isActive && isAuthenticated && (
+        {isSuperuser && isActive && (
+          <span className="text-sm text-muted-foreground">Admin may comment but cannot vote</span>
+        )}
+        {!isSuperuser && !hasVoted && isActive && isAuthenticated && (
           <span className="text-sm text-[#F2AF0D]">Click an option to vote</span>
         )}
         {hasVoted && (

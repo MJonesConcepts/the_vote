@@ -46,6 +46,7 @@ export default function PropositionDetailClient() {
   const [commentInteractions, setCommentInteractions] = useState<Record<string, { hasYayed: boolean; hasNayed: boolean; yayCount: number; nayCount: number }>>({});
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [errorToast, setErrorToast] = useState<string | null>(null);
+  const isSuperuser = user?.role === 'SUPERUSER';
 
   const showError = (msg: string) => {
     setErrorToast(msg);
@@ -87,6 +88,7 @@ export default function PropositionDetailClient() {
 
   const canVote =
     proposition?.status === 'VOTING' &&
+    !isSuperuser &&
     !hasVoted &&
     (proposition?.allowTextResponse || (proposition?.options?.length ?? 0) > 0);
 
@@ -107,6 +109,7 @@ export default function PropositionDetailClient() {
   const handleVote = async (optionId?: string) => {
     if (!proposition) return;
     if (!isAuthenticated) return;
+    if (isSuperuser) return showError('Admin accounts can comment, but cannot vote.');
     if (isVoting) return;
     if (!canVote) return;
 
@@ -355,7 +358,7 @@ export default function PropositionDetailClient() {
                   key={option.id}
                   type="button"
                   onClick={() => handleVote(option.id)}
-                  disabled={isVoting || hasVoted}
+                  disabled={isVoting || hasVoted || isSuperuser}
                   className={clsx(
                     'w-full text-left px-4 py-3 rounded-xl border transition-all',
                     isSelected
@@ -390,13 +393,18 @@ export default function PropositionDetailClient() {
               placeholder="Share your thoughts..."
               className="w-full rounded-xl border border-border bg-muted/40 p-3 text-sm text-foreground outline-none"
             />
-            <Button onClick={() => handleVote()} disabled={isVoting || !textResponse.trim()}>
+            <Button onClick={() => handleVote()} disabled={isVoting || isSuperuser || !textResponse.trim()}>
               <Send className="w-4 h-4" />
               Submit response
             </Button>
           </div>
         ) : null}
 
+        {isSuperuser && proposition?.status === 'VOTING' && (
+          <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+            Admin may comment and reply, but cannot vote.
+          </div>
+        )}
         {isVotingClosed && (
           <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
@@ -532,9 +540,9 @@ export default function PropositionDetailClient() {
 
                   {replyingToId === comment.id && (
                     <div className="mt-2 flex gap-2">
-                      <input autoFocus value={replyText} onChange={(e) => setReplyText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleReplySubmit(comment.id); } }} placeholder="Write a reply…" className="flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent" />
+                      <input autoFocus value={replyText} onChange={(e) => setReplyText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleReplySubmit(comment.id); } }} placeholder="Write a reply..." className="flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent" />
                       <button onClick={() => handleReplySubmit(comment.id)} disabled={isSubmittingReply || !replyText.trim()} className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:opacity-50">
-                        <Send className="w-3 h-3" />{isSubmittingReply ? '…' : 'Send'}
+                        <Send className="w-3 h-3" />{isSubmittingReply ? '...' : 'Send'}
                       </button>
                     </div>
                   )}

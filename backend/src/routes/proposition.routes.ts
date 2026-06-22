@@ -111,6 +111,7 @@ router.get(
 router.post(
   '/:id/vote',
   authenticate,
+  blockSuperuserInteractions,
   validate(voteSchema),
   asyncHandler(async (req: Request, res: Response) => {
     const { optionId, isAnonymous, textResponse } = req.body;
