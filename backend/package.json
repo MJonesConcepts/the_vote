@@ -63,6 +63,7 @@
     "@types/passport-github2": "^1.2.9",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/uuid": "^10.0.0",
+    "circomlib": "^2.0.5",
     "mongodb": "^6.3.0",
     "prisma": "^5.22.0",
     "tsx": "^4.19.2",

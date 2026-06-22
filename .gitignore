@@ -52,6 +52,15 @@ entities.json
 # Graphify generated output
 graphify-out/
 
+
+# ZKID generated proving artifacts
+zkid/artifacts/**/*.ptau
+zkid/artifacts/**/*.zkey
+zkid/artifacts/**/*.r1cs
+zkid/artifacts/**/*.sym
+zkid/artifacts/**/*_js/
+!zkid/artifacts/**/verification_key.json
+
 # Local session/dev files
 local-dumps/
 android-release/
