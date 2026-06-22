@@ -15,12 +15,13 @@ import {
   RefreshCw,
   Megaphone,
   XCircle,
+  ShieldCheck,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 import { Card, Button, Avatar } from '@/components/ui';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
-import { notifications, adposts, type Notification } from '@/lib/api';
+import { auth as authApi, notifications, adposts, type Notification } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { emitNotificationCountChange } from '@/lib/notificationEvents';
 
@@ -37,6 +38,7 @@ const notificationIcons: Record<string, any> = {
   AD_ACTIVATION_REQUEST: Megaphone,
   AD_APPROVED: Megaphone,
   AD_REJECTED: XCircle,
+  LOGIN_APPROVAL: ShieldCheck,
 };
 
 const notificationColors: Record<string, string> = {
@@ -52,6 +54,7 @@ const notificationColors: Record<string, string> = {
   AD_ACTIVATION_REQUEST: 'text-primary bg-primary/20',
   AD_APPROVED: 'text-emerald-400 bg-emerald-400/20',
   AD_REJECTED: 'text-red-400 bg-red-400/20',
+  LOGIN_APPROVAL: 'text-primary bg-primary/20',
 };
 
 export default function NotificationsPage() {
@@ -65,6 +68,7 @@ export default function NotificationsPage() {
   const [adActing, setAdActing] = useState<string | null>(null); // notificationId being acted on
   const [adError, setAdError] = useState<string | null>(null);
   const [adActivated, setAdActivated] = useState<Set<string>>(new Set()); // adPostIds approved this session
+  const [loginApprovalActing, setLoginApprovalActing] = useState<string | null>(null);
 
   const resolveSenderName = (sender?: Notification['sender']) =>
     sender?.role === 'SUPERUSER' ? "Clerk's Office" : sender?.displayName || 'User';
@@ -161,6 +165,24 @@ export default function NotificationsPage() {
     }
   };
 
+
+  const handleLoginApprovalDecision = async (notificationId: string, challengeId: string, action: 'approve' | 'reject') => {
+    try {
+      setLoginApprovalActing(notificationId);
+      setAdError(null);
+      if (action === 'approve') {
+        await authApi.approveLoginApproval(challengeId);
+      } else {
+        await authApi.rejectLoginApproval(challengeId);
+      }
+      await notifications.markAsRead(notificationId).catch(() => {});
+      await loadNotifications();
+    } catch (error: any) {
+      setAdError(error?.message || 'Failed to update sign-in approval');
+    } finally {
+      setLoginApprovalActing(null);
+    }
+  };
   const handleAdDecision = async (notificationId: string, adPostId: string, action: 'approve' | 'reject') => {
     try {
       setAdActing(notificationId);
@@ -380,6 +402,38 @@ export default function NotificationsPage() {
                         </p>
                       </Link>
 
+                      {notification.type === 'LOGIN_APPROVAL' && notification.data?.challengeId && (() => {
+                        const challengeId = String(notification.data.challengeId);
+                        return (
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <span className="text-xs rounded-full px-2 py-1 bg-yellow-500/10 text-yellow-500 font-semibold">
+                              Pending
+                            </span>
+                            <Button
+                              type="button"
+                              size="sm"
+                              isLoading={loginApprovalActing === notification.id}
+                              disabled={!!loginApprovalActing}
+                              onClick={() => handleLoginApprovalDecision(notification.id, challengeId, 'approve')}
+                            >
+                              Permit new sign-in
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              isLoading={loginApprovalActing === notification.id}
+                              disabled={!!loginApprovalActing}
+                              onClick={() => handleLoginApprovalDecision(notification.id, challengeId, 'reject')}
+                            >
+                              Reject
+                            </Button>
+                            {adError && loginApprovalActing === null ? (
+                              <span className="text-xs text-red-400">{adError}</span>
+                            ) : null}
+                          </div>
+                        );
+                      })()}
                       {notification.type === 'AD_ACTIVATION_REQUEST' && notification.data?.adPostId && (() => {
                         const adPostId = notification.data.adPostId as string;
                         const isActivated = adActivated.has(adPostId);

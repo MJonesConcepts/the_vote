@@ -666,6 +666,18 @@ export type LoginPolicyPayload = {
   zkidRequired: boolean;
 };
 
+export type LoginApprovalChallengePayload = {
+  id: string;
+  status: string;
+  expiresAt: string;
+  createdAt?: string;
+  approvedAt?: string | null;
+  rejectedAt?: string | null;
+  consumedAt?: string | null;
+  delivery?: string;
+  enrolledDeviceCount?: number;
+};
+
 export type ZkidSetupTokenPayload = {
   needsZkidSetup: boolean;
   email?: string;
@@ -696,6 +708,26 @@ export const auth = {
     fetchAPI<ApiResponse<ZkidSetupTokenPayload>>("/auth/zkid-setup-token", {
       method: "POST",
       body: JSON.stringify({ emailOrUsername, password }),
+    }),
+  loginApprovalStatus: (challengeId: string) =>
+    fetchAPI<ApiResponse<LoginApprovalChallengePayload>>(`/auth/login-approval-challenges/${encodeURIComponent(challengeId)}`),
+
+  approveLoginApproval: (challengeId: string) =>
+    fetchAPI<ApiResponse<LoginApprovalChallengePayload>>(`/auth/login-approval-challenges/${encodeURIComponent(challengeId)}/approve`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+
+  rejectLoginApproval: (challengeId: string) =>
+    fetchAPI<ApiResponse<LoginApprovalChallengePayload>>(`/auth/login-approval-challenges/${encodeURIComponent(challengeId)}/reject`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+
+  consumeLoginApproval: (challengeId: string) =>
+    fetchAPI<ApiResponse<AuthPayload>>(`/auth/login-approval-challenges/${encodeURIComponent(challengeId)}/consume`, {
+      method: "POST",
+      body: JSON.stringify({}),
     }),
 
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) =>
@@ -2527,7 +2559,8 @@ export type NotificationType =
   | "PROPOSITION_ENDED"
   | "ASSOCIATE_REQUEST"
   | "ASSOCIATE_ACCEPTED"
-  | "MENTION";
+  | "MENTION"
+  | "LOGIN_APPROVAL";
 
 function normalizePaginated<T>(
   raw: any,

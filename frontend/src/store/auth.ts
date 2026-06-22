@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { RegisterPendingPayload, User, VerifyEmailPayload } from "@/lib/api";
+import type { AuthPayload, RegisterPendingPayload, User, VerifyEmailPayload } from "@/lib/api";
 import { auth, users, getToken, setTokens, clearTokens } from "@/lib/api";
 import { ENABLE_ZKID } from "@/lib/flags";
 import { requireZkidLoginUnlock } from "@/lib/zkid";
@@ -29,6 +29,7 @@ type AuthState = {
   isAuthenticated: boolean;
 
   login: (emailOrUsername: string, password: string) => Promise<void>;
+  acceptAuthPayload: (payload: AuthPayload) => void;
   register: (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => Promise<RegisterPendingPayload>;
   verifyEmail: (token: string) => Promise<VerifyEmailPayload>;
   logout: () => Promise<void>;
@@ -99,6 +100,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
 
+
+  acceptAuthPayload: (payload: AuthPayload) => {
+    const { user, accessToken, refreshToken } = payload;
+    if (!user || !accessToken || !refreshToken) {
+      throw new Error("Login approval succeeded but user/tokens were missing from the response.");
+    }
+    setTokens(accessToken, refreshToken);
+    storeUser(user);
+    set({ user, isAuthenticated: true, isLoading: false });
+  },
   register: async (email: string, username: string, displayName: string, location: string, timeZone: string, password: string) => {
     set({ isLoading: true });
     const response = await auth.register(email, username, displayName, location, timeZone, password);

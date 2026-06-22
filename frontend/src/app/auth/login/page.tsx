@@ -22,6 +22,7 @@ export default function LoginPage() {
 
   // assuming your zustand store exposes `login`
   const login = useAuthStore((s) => s.login);
+  const acceptAuthPayload = useAuthStore((s) => s.acceptAuthPayload);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const [emailOrUsername, setEmailOrUsername] = useState("");
@@ -38,6 +39,8 @@ export default function LoginPage() {
   const [zkidSetupRecoverable, setZkidSetupRecoverable] = useState(false);
   const [zkidSetupStatus, setZkidSetupStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [nextPath, setNextPath] = useState("/feed");
+  const [approvalChallengeId, setApprovalChallengeId] = useState("");
+  const [approvalStatus, setApprovalStatus] = useState<"idle" | "pending" | "approved" | "rejected" | "expired" | "error">("idle");
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -64,6 +67,8 @@ export default function LoginPage() {
     setZkidSetupToken("");
     setZkidSetupRecoverable(false);
     setZkidSetupStatus("idle");
+    setApprovalChallengeId("");
+    setApprovalStatus("idle");
 
     if (!emailOrUsername.trim()) {
       setFieldErrors({ emailOrUsername: "Email or username is required." });
@@ -106,6 +111,11 @@ export default function LoginPage() {
           setResendError("");
           setResendStatus("idle");
           setError(err.message);
+        } else if (err.status === 403 && err.body?.code === "LOGIN_APPROVAL_REQUIRED") {
+          const challengeId = String(err.body?.details?.challengeId || "");
+          setApprovalChallengeId(challengeId);
+          setApprovalStatus(challengeId ? "pending" : "error");
+          setError(challengeId ? "Approval sent to your active device. Permit the new sign-in there to continue." : err.message);
         } else if (err.status === 403 && err.body?.code === "EMAIL_NOT_VERIFIED") {
           setUnverifiedEmail(emailOrUsername);
           setDebugVerificationUrl("");
@@ -123,6 +133,46 @@ export default function LoginPage() {
     }
   };
 
+  useEffect(() => {
+    if (!approvalChallengeId || approvalStatus !== "pending") return;
+    let cancelled = false;
+    const interval = window.setInterval(async () => {
+      try {
+        const status = await authApi.loginApprovalStatus(approvalChallengeId);
+        const nextStatus = String(status.data.status || "").toUpperCase();
+        if (nextStatus === "APPROVED") {
+          window.clearInterval(interval);
+          const consumed = await authApi.consumeLoginApproval(approvalChallengeId);
+          if (cancelled) return;
+          acceptAuthPayload(consumed.data);
+          setApprovalStatus("approved");
+          router.push(nextPath);
+        } else if (nextStatus === "REJECTED") {
+          window.clearInterval(interval);
+          if (!cancelled) {
+            setApprovalStatus("rejected");
+            setError("The active device rejected this sign-in.");
+          }
+        } else if (nextStatus === "EXPIRED") {
+          window.clearInterval(interval);
+          if (!cancelled) {
+            setApprovalStatus("expired");
+            setError("The sign-in approval expired. Try signing in again.");
+          }
+        }
+      } catch (pollError) {
+        window.clearInterval(interval);
+        if (!cancelled) {
+          setApprovalStatus("error");
+          setError(pollError instanceof Error ? pollError.message : "Unable to check sign-in approval.");
+        }
+      }
+    }, 2500);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [acceptAuthPayload, approvalChallengeId, approvalStatus, nextPath, router]);
   return (
     <div className="h-[100dvh] overflow-y-auto px-0 py-4 sm:px-4 sm:py-6 scrollbar-hide">
     <Card className="w-screen max-w-none rounded-none border-x-0 p-5 sm:w-full sm:max-w-xl sm:rounded-xl sm:border sm:p-8 sm:mx-auto">
@@ -135,6 +185,9 @@ export default function LoginPage() {
         {error && (
           <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
             <p>{error}</p>
+            {approvalStatus === "pending" ? (
+              <p className="mt-2 text-xs text-destructive/80">Waiting for approval from the signed-in device...</p>
+            ) : null}
             {Object.entries(fieldErrors).filter(([, msg]) => Boolean(msg)).length > 0 && (
               <ul className="mt-2 list-disc pl-5 space-y-1">
                 {Object.entries(fieldErrors)

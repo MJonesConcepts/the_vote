@@ -57,6 +57,7 @@ async function main() {
   const originalUserFindFirst = prisma.user.findFirst;
   const originalIdentityFindFirst = prisma.zkidIdentity.findFirst;
   const originalRefreshCreate = prisma.refreshToken.create;
+  const originalRefreshCount = prisma.refreshToken.count;
   const originalRefreshDeleteMany = prisma.refreshToken.deleteMany;
   const originalDisconnect = prisma.$disconnect;
   const recorded: Array<{ userId: string; identityId: string; method: string }> = [];
@@ -77,6 +78,7 @@ async function main() {
     prisma.user.findFirst = (async () => user) as typeof prisma.user.findFirst;
     prisma.zkidIdentity.findFirst = (async () => identity) as typeof prisma.zkidIdentity.findFirst;
     prisma.refreshToken.create = (async () => ({ id: "refresh-token-id" })) as typeof prisma.refreshToken.create;
+    prisma.refreshToken.count = (async () => 0) as typeof prisma.refreshToken.count;
     prisma.refreshToken.deleteMany = (async () => ({ count: 1 })) as typeof prisma.refreshToken.deleteMany;
     prisma.$disconnect = (async () => undefined) as typeof prisma.$disconnect;
 
@@ -97,6 +99,7 @@ async function main() {
     prisma.user.findFirst = originalUserFindFirst;
     prisma.zkidIdentity.findFirst = originalIdentityFindFirst;
     prisma.refreshToken.create = originalRefreshCreate;
+    prisma.refreshToken.count = originalRefreshCount;
     prisma.refreshToken.deleteMany = originalRefreshDeleteMany;
     prisma.$disconnect = originalDisconnect;
     await prisma.$disconnect();

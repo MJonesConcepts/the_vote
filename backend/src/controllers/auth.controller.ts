@@ -25,7 +25,10 @@ export const authController = {
 
   async login(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await authService.login(req.body);
+      const result = await authService.login(req.body, {
+        ip: req.ip,
+        userAgent: req.get("user-agent") || undefined,
+      });
       res.json(ApiResponse.success(result, "Login successful"));
     } catch (error) {
       next(error);

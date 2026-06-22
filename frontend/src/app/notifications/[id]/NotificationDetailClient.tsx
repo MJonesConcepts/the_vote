@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, Button, Avatar } from '@/components/ui';
-import { notifications, users, adposts, type Notification } from '@/lib/api';
+import { auth as authApi, notifications, users, adposts, type Notification } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { emitNotificationCountChange } from '@/lib/notificationEvents';
 
@@ -110,7 +110,30 @@ export default function NotificationDetailClient() {
 
   const requestId = item?.data?.requestId;
   const adPostId = item?.data?.adPostId;
+  const loginApprovalChallengeId = item?.data?.challengeId;
 
+
+  const handleLoginApproval = async (action: 'approve' | 'reject') => {
+    if (!loginApprovalChallengeId) {
+      setError('This sign-in approval is missing its challenge id.');
+      return;
+    }
+    try {
+      setIsActing(true);
+      setError('');
+      if (action === 'approve') {
+        await authApi.approveLoginApproval(String(loginApprovalChallengeId));
+      } else {
+        await authApi.rejectLoginApproval(String(loginApprovalChallengeId));
+      }
+      await notifications.markAsRead(id).catch(() => {});
+      router.push('/notifications');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to update sign-in approval');
+    } finally {
+      setIsActing(false);
+    }
+  };
   const handleAdApprove = async () => {
     if (!adPostId) return;
     try {
@@ -241,6 +264,22 @@ export default function NotificationDetailClient() {
             </div>
           )}
 
+
+          {item.type === 'LOGIN_APPROVAL' && loginApprovalChallengeId && (
+            <div className="flex gap-3">
+              <Button onClick={() => handleLoginApproval('approve')} isLoading={isActing} className="flex-1">
+                Permit New Sign-In
+              </Button>
+              <Button
+                onClick={() => handleLoginApproval('reject')}
+                isLoading={isActing}
+                variant="secondary"
+                className="flex-1"
+              >
+                Reject
+              </Button>
+            </div>
+          )}
           {item.type === 'ASSOCIATE_REQUEST' && (
             <div className="flex gap-3">
               <Button onClick={handleAccept} isLoading={isActing} className="flex-1">

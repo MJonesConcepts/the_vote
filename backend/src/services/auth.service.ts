@@ -8,6 +8,7 @@ import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 import { sendVerificationEmail } from "./email.service.js";
 import { recordIdentityInteractionLockOnChain } from "./identity-verification.service.js";
 import { blockchain } from "./blockchain.service.js";
+import { notificationService } from "./notification.service.js";
 
 type RegisterInput = {
   email: string;
@@ -166,7 +167,7 @@ export class AuthService {
   /**
    * POST /auth/login
    */
-  async login(input: LoginInput) {
+  async login(input: LoginInput, meta: { ip?: string; userAgent?: string } = {}) {
     const key = (input.emailOrUsername ?? input.email ?? input.username ?? "")
       .trim()
       .toLowerCase();
@@ -195,6 +196,23 @@ export class AuthService {
       if (!identity) {
         throw new AppError("ZKID sign-in requires biometric setup for this account.", 403, "ZKID_SETUP_REQUIRED", { zkidSetupToken: signZkidSetupToken(user.id), email: user.email });
       }
+
+      const activeSessionCount = await prisma.refreshToken.count({
+        where: { userId: user.id, expiresAt: { gt: new Date() } },
+      });
+      if (activeSessionCount > 0) {
+        const challenge = await this.createLoginApprovalChallengeForUser(user.id, {
+          ip: undefined,
+          userAgent: undefined,
+          reason: "separate_device_login",
+        });
+        throw new AppError("Approve this sign-in from your active device.", 403, "LOGIN_APPROVAL_REQUIRED", {
+          challengeId: challenge.id,
+          expiresAt: challenge.expiresAt,
+          delivery: challenge.delivery,
+        });
+      }
+
       blockchain.zkidSignInVerified(user.id, identity.id, "password_plus_zkid");
     }
 
@@ -338,22 +356,25 @@ export class AuthService {
       throw new AppError("ZKID sign-in requires biometric setup for this account.", 403, "ZKID_SETUP_REQUIRED", { zkidSetupToken: signZkidSetupToken(user.id), email: user.email });
     }
 
+    return this.createLoginApprovalChallengeForUser(user.id, {
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+      reason: "manual_login_approval_request",
+    });
+  }
+
+  private async createLoginApprovalChallengeForUser(userId: string, meta: { ip?: string; userAgent?: string; reason?: string } = {}) {
     const devices = await prisma.userDevice.findMany({
-      where: { userId: user.id, revokedAt: null, pushToken: { not: null } },
+      where: { userId, revokedAt: null, pushToken: { not: null } },
       orderBy: { lastSeenAt: "desc" },
       select: { id: true },
     });
-    if (!devices.length) {
-      throw new AppError("No enrolled mobile device is available for login approval.", 403, "LOGIN_APPROVAL_DEVICE_REQUIRED");
-    }
-
-    const challengeTokenHash = crypto.createHash("sha256").update(crypto.randomBytes(32)).digest("hex");
     const expiresAt = new Date(Date.now() + 1000 * 60 * 5);
     const challenge = await prisma.loginApprovalChallenge.create({
       data: {
-        userId: user.id,
-        deviceId: devices[0].id,
-        challengeTokenHash,
+        userId,
+        deviceId: devices[0]?.id,
+        challengeTokenHash: crypto.createHash("sha256").update(crypto.randomBytes(32)).digest("hex"),
         requestedFromIp: meta.ip,
         requestedUserAgent: meta.userAgent,
         expiresAt,
@@ -361,7 +382,20 @@ export class AuthService {
       select: { id: true, status: true, expiresAt: true, createdAt: true },
     });
 
-    return { ...challenge, enrolledDeviceCount: devices.length, delivery: "pending_push" };
+    await notificationService.createAndSend(
+      userId,
+      "LOGIN_APPROVAL",
+      "Approve new sign-in",
+      "A new device is trying to sign in. Permit it only if this was you.",
+      undefined,
+      {
+        challengeId: challenge.id,
+        expiresAt,
+        reason: meta.reason || "separate_device_login",
+      }
+    );
+
+    return { ...challenge, enrolledDeviceCount: devices.length, delivery: "internal_notification" };
   }
 
   async getLoginApprovalChallengeStatus(challengeId: string) {
@@ -423,6 +457,11 @@ export class AuthService {
       where: { id: challenge.id },
       data: { consumedAt: new Date(), status: "CONSUMED" },
     });
+
+    const revoked = await prisma.refreshToken.deleteMany({ where: { userId: challenge.user.id } });
+    if (revoked.count > 0) {
+      blockchain.zkidSignOutVerified(challenge.user.id, null, "approved_new_device_login");
+    }
 
     const accessToken = signAccessToken(challenge.user.id);
     const refreshRecord = await prisma.refreshToken.create({
