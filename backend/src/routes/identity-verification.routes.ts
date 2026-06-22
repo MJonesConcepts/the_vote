@@ -1,0 +1,80 @@
+import { Router, Request, Response } from "express";
+import multer from "multer";
+
+import { authenticate } from "../middleware/auth.js";
+import {
+  createOrResumeIdentityVerificationCase,
+  getIdentityVerificationSummary,
+  hashAuditValue,
+  submitIdentityVerificationCase,
+  uploadIdentityEvidence,
+} from "../services/identity-verification.service.js";
+import { ApiResponse, AppError, asyncHandler } from "../utils/helpers.js";
+
+const router = Router();
+
+const evidenceUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 60 * 1024 * 1024,
+    files: 1,
+  },
+});
+
+function requestIpHash(req: Request) {
+  return hashAuditValue(req.ip || req.headers["x-forwarded-for"]?.toString());
+}
+
+router.use(authenticate);
+
+router.get(
+  "/status",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await getIdentityVerificationSummary(req.user!.userId);
+    res.json(ApiResponse.success(result));
+  })
+);
+
+router.post(
+  "/cases",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await createOrResumeIdentityVerificationCase(
+      req.user!.userId,
+      requestIpHash(req)
+    );
+    res.status(201).json(ApiResponse.success(result, "Identity verification case ready"));
+  })
+);
+
+router.post(
+  "/cases/:id/evidence",
+  evidenceUpload.single("evidence"),
+  asyncHandler(async (req: Request, res: Response) => {
+    if (!req.file) throw new AppError("No evidence file uploaded", 400);
+    if (!req.body?.type) throw new AppError("Evidence type is required", 400);
+
+    const result = await uploadIdentityEvidence(req.user!.userId, req.params.id, {
+      type: String(req.body.type) as any,
+      buffer: req.file.buffer,
+      mimeType: req.file.mimetype,
+      originalName: req.file.originalname,
+      actorIpHash: requestIpHash(req),
+    });
+
+    res.status(201).json(ApiResponse.success(result, "Identity evidence uploaded"));
+  })
+);
+
+router.post(
+  "/cases/:id/submit",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await submitIdentityVerificationCase(
+      req.user!.userId,
+      req.params.id,
+      requestIpHash(req)
+    );
+    res.json(ApiResponse.success(result, "Identity verification submitted for review"));
+  })
+);
+
+export default router;

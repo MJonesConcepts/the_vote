@@ -88,26 +88,26 @@ Missing pieces:
 
 ## Upload And Storage Checklist
 
-- [ ] Add environment variables for private verification media storage root/bucket.
-- [ ] Ensure raw identity media is not served from `frontend/public` or any public static path.
-- [ ] Add multer memory/disk limits specific to identity evidence.
-- [ ] Allow-list MIME types: JPEG, PNG, PDF for documents; MP4/WebM/MOV for selfie video if supported.
-- [ ] Validate extension and content signature, not just client MIME type.
-- [ ] Generate opaque server-side storage names.
-- [ ] Compute SHA-256 hash for every upload.
+- [x] Add environment variables for private verification media storage root/bucket.
+- [x] Ensure raw identity media is not served from `frontend/public` or any public static path.
+- [x] Add multer memory/disk limits specific to identity evidence.
+- [x] Allow-list MIME types: JPEG, PNG, PDF for documents; MP4/WebM/MOV for selfie video if supported.
+- [x] Validate extension and content signature, not just client MIME type.
+- [x] Generate opaque server-side storage names.
+- [x] Compute SHA-256 hash for every upload.
 - [ ] Enforce max file sizes and total case size.
-- [ ] Store evidence metadata in DB, not raw binaries.
+- [x] Store evidence metadata in DB, not raw binaries.
 - [ ] Add malware scanning hook/status before admin review can approve.
 - [ ] Add private signed-view/download endpoint for superuser/admin only.
 - [ ] Add retention cleanup job for rejected/approved old evidence.
-- [ ] Add audit logs when evidence is uploaded, viewed, downloaded, approved, rejected, or deleted.
+- [ ] Add audit logs when evidence is uploaded, viewed, downloaded, approved, rejected, or deleted. Evidence upload and case submit audit events are implemented; admin view/download/decision/delete audit events remain.
 
 ## Backend API Checklist
 
-- [ ] `GET /identity-verification/status` for current user.
-- [ ] `POST /identity-verification/cases` to create or resume a case after email verification.
-- [ ] `POST /identity-verification/cases/:id/evidence` for uploads.
-- [ ] `POST /identity-verification/cases/:id/submit` to lock case for review.
+- [x] `GET /identity-verification/status` for current user.
+- [x] `POST /identity-verification/cases` to create or resume a case after email verification.
+- [x] `POST /identity-verification/cases/:id/evidence` for uploads.
+- [x] `POST /identity-verification/cases/:id/submit` to lock case for review.
 - [ ] `GET /admin/identity-verifications` for superuser queue.
 - [ ] `GET /admin/identity-verifications/:id` for case detail.
 - [ ] `GET /admin/identity-verifications/:id/evidence/:evidenceId` for controlled media access.
@@ -133,7 +133,7 @@ Missing pieces:
 - [ ] Add API error message: `Identity verification and ZKID unlock are required before interacting.`
 - [x] Add chain block types for identity interaction lock/unlock transitions.
 - [x] Add backend chain client helpers for `IDENTITY_INTERACTIONS_LOCKED` and `IDENTITY_INTERACTIONS_UNLOCKED`.
-- [ ] Record `IDENTITY_INTERACTIONS_LOCKED` on signup/pending/rejection/revocation/expiry.
+- [ ] Record `IDENTITY_INTERACTIONS_LOCKED` on signup/pending/rejection/revocation/expiry. Signup, email-verified identity-required, case-created, and case-submitted lock records are implemented; rejection/revocation/expiry remain.
 - [ ] Record `IDENTITY_INTERACTIONS_UNLOCKED` only after identity approval plus required authenticator/ZKID unlock state.
 - [ ] Add chain verification logic that flags vote/yay/nay records when the latest prior identity-state block for that user is locked.
 
@@ -240,9 +240,9 @@ Missing pieces:
 
 ### Phase 2 - Secure evidence upload
 
-- [ ] Implement private upload service.
-- [ ] Implement evidence upload routes.
-- [ ] Add storage validation and audit events.
+- [x] Implement private upload service.
+- [x] Implement evidence upload routes.
+- [x] Add storage validation and audit events.
 - [ ] Add tests for allowed/rejected uploads.
 
 ### Phase 3 - Manual admin review

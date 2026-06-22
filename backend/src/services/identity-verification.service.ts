@@ -1,4 +1,9 @@
+import crypto from "node:crypto";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+
 import prisma from "../config/database.js";
+import { AppError } from "../utils/helpers.js";
 import { blockchain } from "./blockchain.service.js";
 
 export const IDENTITY_VERIFICATION_STATUSES = [
@@ -23,11 +28,42 @@ export const IDENTITY_VERIFICATION_EVIDENCE_TYPES = [
 export type IdentityVerificationEvidenceType =
   (typeof IDENTITY_VERIFICATION_EVIDENCE_TYPES)[number];
 
+const IDENTITY_CASE_ACTIVE_STATUSES = ["DRAFT", "PENDING", "REJECTED"];
+const DEFAULT_STORAGE_ROOT = path.resolve(process.cwd(), "private", "identity-evidence");
+const STORAGE_ROOT = path.resolve(
+  process.env.IDENTITY_VERIFICATION_STORAGE_ROOT || DEFAULT_STORAGE_ROOT
+);
+
+const EVIDENCE_MIME_ALLOWLIST: Record<IdentityVerificationEvidenceType, string[]> = {
+  ID_FRONT: ["image/jpeg", "image/png", "application/pdf"],
+  ID_BACK: ["image/jpeg", "image/png", "application/pdf"],
+  SELFIE_VIDEO_WITH_ID: ["video/mp4", "video/quicktime", "video/webm"],
+  ADDRESS_PROOF: ["image/jpeg", "image/png", "application/pdf"],
+  OTHER: ["image/jpeg", "image/png", "application/pdf"],
+};
+
+const EXTENSION_BY_MIME: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "application/pdf": ".pdf",
+  "video/mp4": ".mp4",
+  "video/quicktime": ".mov",
+  "video/webm": ".webm",
+};
+
 export type VoiceActionUser = {
   role?: string | null;
   emailVerified?: boolean | null;
   identityVerificationStatus?: string | null;
   identityVerifiedAt?: Date | string | null;
+};
+
+export type IdentityEvidenceUpload = {
+  type: IdentityVerificationEvidenceType;
+  buffer: Buffer;
+  mimeType: string;
+  originalName?: string;
+  actorIpHash?: string;
 };
 
 export function isIdentityApproved(user?: VoiceActionUser | null): boolean {
@@ -71,6 +107,44 @@ export function recordIdentityInteractionLockOnChain(
   blockchain.identityInteractionsLocked(userId, status, reason, eventOptions);
 }
 
+export function hashAuditValue(value?: string | null): string | undefined {
+  if (!value) return undefined;
+  return crypto.createHash("sha256").update(value).digest("hex");
+}
+
+function assertEvidenceType(type: string): asserts type is IdentityVerificationEvidenceType {
+  if (!IDENTITY_VERIFICATION_EVIDENCE_TYPES.includes(type as IdentityVerificationEvidenceType)) {
+    throw new AppError("Unsupported identity evidence type", 400);
+  }
+}
+
+function hasValidSignature(buffer: Buffer, mimeType: string): boolean {
+  if (mimeType === "image/jpeg") return buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (mimeType === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (mimeType === "application/pdf") return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+  if (mimeType === "video/mp4" || mimeType === "video/quicktime") return buffer.length > 12 && buffer.subarray(4, 8).toString("ascii") === "ftyp";
+  if (mimeType === "video/webm") return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  return false;
+}
+
+async function ensurePrivateStorageRoot() {
+  await fs.mkdir(STORAGE_ROOT, { recursive: true });
+}
+
+function buildStorageKey(userId: string, caseId: string, evidenceId: string, mimeType: string) {
+  const ext = EXTENSION_BY_MIME[mimeType] || ".bin";
+  return path.join(userId, caseId, `${evidenceId}${ext}`);
+}
+
+async function writeEvidenceFile(storageKey: string, buffer: Buffer) {
+  const targetPath = path.resolve(STORAGE_ROOT, storageKey);
+  if (!targetPath.startsWith(`${STORAGE_ROOT}${path.sep}`)) {
+    throw new AppError("Invalid evidence storage path", 400);
+  }
+  await fs.mkdir(path.dirname(targetPath), { recursive: true });
+  await fs.writeFile(targetPath, buffer, { flag: "wx" });
+}
+
 export async function getIdentityVerificationSummary(userId: string) {
   const [user, activeCase] = await Promise.all([
     prisma.user.findUnique({
@@ -91,7 +165,7 @@ export async function getIdentityVerificationSummary(userId: string) {
       },
     }),
     prisma.identityVerificationCase.findFirst({
-      where: { userId, status: { in: ["DRAFT", "PENDING", "REJECTED"] } },
+      where: { userId, status: { in: IDENTITY_CASE_ACTIVE_STATUSES } },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -100,6 +174,18 @@ export async function getIdentityVerificationSummary(userId: string) {
         reviewedAt: true,
         decisionReason: true,
         expiresAt: true,
+        evidence: {
+          orderBy: { uploadedAt: "asc" },
+          select: {
+            id: true,
+            type: true,
+            sha256: true,
+            mimeType: true,
+            sizeBytes: true,
+            scanStatus: true,
+            uploadedAt: true,
+          },
+        },
       },
     }),
   ]);
@@ -110,4 +196,184 @@ export async function getIdentityVerificationSummary(userId: string) {
     canPassIdentityVerificationGate: canPassIdentityVerificationGate(user),
     canUseVoiceActions: canUseVoiceActions(user),
   };
+}
+
+export async function createOrResumeIdentityVerificationCase(userId: string, ipHash?: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, emailVerified: true, identityVerificationStatus: true },
+  });
+  if (!user) throw new AppError("User not found", 404);
+  if (!user.emailVerified) throw new AppError("Email verification is required before identity verification", 403);
+  if (user.identityVerificationStatus === "APPROVED") throw new AppError("Identity is already approved", 400);
+
+  const existing = await prisma.identityVerificationCase.findFirst({
+    where: { userId, status: { in: ["DRAFT", "REJECTED"] } },
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (existing) return existing;
+
+  const created = await prisma.identityVerificationCase.create({
+    data: {
+      userId,
+      status: "DRAFT",
+      auditEvents: {
+        create: {
+          userId,
+          actorId: userId,
+          eventType: "CASE_CREATED",
+          ipHash,
+        },
+      },
+    },
+  });
+
+  recordIdentityInteractionLockOnChain(userId, "NOT_STARTED", "identity_case_created", {
+    caseId: created.id,
+    actorId: userId,
+  });
+
+  return created;
+}
+
+export async function uploadIdentityEvidence(
+  userId: string,
+  caseId: string,
+  upload: IdentityEvidenceUpload
+) {
+  assertEvidenceType(upload.type);
+  const allowedMimes = EVIDENCE_MIME_ALLOWLIST[upload.type];
+  if (!allowedMimes.includes(upload.mimeType)) {
+    throw new AppError("File type is not allowed for this evidence", 400);
+  }
+  if (!hasValidSignature(upload.buffer, upload.mimeType)) {
+    throw new AppError("Uploaded file content does not match the declared file type", 400);
+  }
+
+  const identityCase = await prisma.identityVerificationCase.findFirst({
+    where: { id: caseId, userId },
+    select: { id: true, status: true },
+  });
+  if (!identityCase) throw new AppError("Identity verification case not found", 404);
+  if (identityCase.status !== "DRAFT" && identityCase.status !== "REJECTED") {
+    throw new AppError("Evidence can only be uploaded before submission", 400);
+  }
+
+  await ensurePrivateStorageRoot();
+  const sha256 = crypto.createHash("sha256").update(upload.buffer).digest("hex");
+  const duplicate = await prisma.identityVerificationEvidence.findFirst({
+    where: { caseId, type: upload.type, sha256 },
+    select: { id: true },
+  });
+  if (duplicate) throw new AppError("This evidence file has already been uploaded for the case", 409);
+
+  const evidenceId = crypto.randomUUID();
+  const storageKey = buildStorageKey(userId, caseId, evidenceId, upload.mimeType);
+
+  await writeEvidenceFile(storageKey, upload.buffer);
+
+  const evidence = await prisma.identityVerificationEvidence.create({
+    data: {
+      id: evidenceId,
+      caseId,
+      type: upload.type,
+      storageKey,
+      sha256,
+      mimeType: upload.mimeType,
+      sizeBytes: upload.buffer.length,
+      scanStatus: "PENDING",
+    },
+    select: {
+      id: true,
+      type: true,
+      sha256: true,
+      mimeType: true,
+      sizeBytes: true,
+      scanStatus: true,
+      uploadedAt: true,
+    },
+  });
+
+  await prisma.identityVerificationAuditEvent.create({
+    data: {
+      caseId,
+      userId,
+      actorId: userId,
+      eventType: "EVIDENCE_UPLOADED",
+      metadata: {
+        evidenceId: evidence.id,
+        type: evidence.type,
+        sha256: evidence.sha256,
+        mimeType: evidence.mimeType,
+        sizeBytes: evidence.sizeBytes,
+        originalName: upload.originalName,
+      },
+      ipHash: upload.actorIpHash,
+    },
+  });
+
+  return evidence;
+}
+
+export async function submitIdentityVerificationCase(userId: string, caseId: string, ipHash?: string) {
+  const identityCase = await prisma.identityVerificationCase.findFirst({
+    where: { id: caseId, userId },
+    include: { evidence: true },
+  });
+  if (!identityCase) throw new AppError("Identity verification case not found", 404);
+  if (identityCase.status !== "DRAFT" && identityCase.status !== "REJECTED") {
+    throw new AppError("Identity verification case cannot be submitted", 400);
+  }
+
+  const uploadedTypes = new Set(identityCase.evidence.map((e) => e.type));
+  for (const requiredType of ["ID_FRONT", "SELFIE_VIDEO_WITH_ID", "ADDRESS_PROOF"] as const) {
+    if (!uploadedTypes.has(requiredType)) throw new AppError(`Missing required evidence: ${requiredType}`, 400);
+  }
+
+  const submittedAt = new Date();
+  const result = await prisma.$transaction(async (tx) => {
+    const updatedCase = await tx.identityVerificationCase.update({
+      where: { id: caseId },
+      data: {
+        status: "PENDING",
+        submittedAt,
+        decisionReason: null,
+      },
+      select: {
+        id: true,
+        status: true,
+        submittedAt: true,
+      },
+    });
+
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        identityVerificationStatus: "PENDING",
+        identityReviewRequiredAt: submittedAt,
+        identityRejectedAt: null,
+      },
+    });
+
+    await tx.identityVerificationAuditEvent.create({
+      data: {
+        caseId,
+        userId,
+        actorId: userId,
+        eventType: "CASE_SUBMITTED",
+        ipHash,
+      },
+    });
+
+    return updatedCase;
+  });
+
+  recordIdentityInteractionLockOnChain(userId, "PENDING", "identity_case_submitted", {
+    caseId,
+    actorId: userId,
+    effectiveAt: submittedAt.toISOString(),
+  });
+
+  return result;
 }

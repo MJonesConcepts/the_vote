@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import { AppError, sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 import { sendVerificationEmail } from "./email.service.js";
+import { recordIdentityInteractionLockOnChain } from "./identity-verification.service.js";
 
 type RegisterInput = {
   email: string;
@@ -146,6 +147,12 @@ export class AuthService {
       await ensureSuperuserConnectionsForUser(user.id);
     } catch (error) {
       console.error("Failed to link superuser follows:", error);
+    }
+
+    if (user.role !== "SUPERUSER") {
+      recordIdentityInteractionLockOnChain(user.id, "NOT_STARTED", "signup_requires_email_and_identity", {
+        actorId: user.id,
+      });
     }
 
     return {
@@ -325,13 +332,27 @@ export class AuthService {
     }
 
     const user = record.user;
+    const verifiedAt = new Date();
     await prisma.user.update({
       where: { id: user.id },
-      data: { emailVerified: true },
+      data: {
+        emailVerified: true,
+        identityReviewRequiredAt: user.role === "SUPERUSER" ? null : verifiedAt,
+      },
     });
+    if (user.role !== "SUPERUSER") {
+      recordIdentityInteractionLockOnChain(user.id, "NOT_STARTED", "email_verified_identity_required", {
+        actorId: user.id,
+        effectiveAt: verifiedAt.toISOString(),
+      });
+    }
     await prisma.emailVerificationToken.delete({ where: { token } });
 
+    const needsIdentityVerification =
+      user.role !== "SUPERUSER" && user.identityVerificationStatus !== "APPROVED";
+
     const needsZkidSetup =
+      !needsIdentityVerification &&
       config.zkid.enabled &&
       config.zkid.enrollmentRequired &&
       user.role !== "SUPERUSER" &&
@@ -343,6 +364,7 @@ export class AuthService {
     return {
       verified: true,
       email: user.email,
+      needsIdentityVerification,
       needsZkidSetup,
       ...(needsZkidSetup ? { zkidSetupToken: signZkidSetupToken(user.id) } : {}),
     };
@@ -455,4 +477,3 @@ export class AuthService {
 }
 
 export const authService = new AuthService();
-
