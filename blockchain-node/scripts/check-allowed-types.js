@@ -5,7 +5,7 @@ const server = fs.readFileSync(new URL('../src/server.js', import.meta.url), 'ut
 const requiredTypes = [
   'IDENTITY_INTERACTIONS_LOCKED',
   'IDENTITY_INTERACTIONS_UNLOCKED',
-  'ZKID_SIGN_IN_VERIFIED',
+  'UZ_LOGON',
 ];
 
 for (const type of requiredTypes) {

@@ -45,7 +45,7 @@ function makeUser(passwordHash: string) {
 
 function assertChainNodeAcceptsZkidLoginEvent() {
   const server = fs.readFileSync(new URL("../../blockchain-node/src/server.js", import.meta.url), "utf8");
-  assert.ok(server.includes("'ZKID_SIGN_IN_VERIFIED'") || server.includes("\"ZKID_SIGN_IN_VERIFIED\""), "blockchain-node allowedTypes is missing ZKID_SIGN_IN_VERIFIED");
+  assert.ok(server.includes("'UZ_LOGON'") || server.includes("\"UZ_LOGON\""), "blockchain-node allowedTypes is missing UZ_LOGON");
 }
 
 async function main() {

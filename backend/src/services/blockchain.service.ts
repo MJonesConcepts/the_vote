@@ -20,7 +20,7 @@ type BlockType =
   | 'VOTE'
   | 'IDENTITY_INTERACTIONS_LOCKED'
   | 'IDENTITY_INTERACTIONS_UNLOCKED'
-  | 'ZKID_SIGN_IN_VERIFIED'
+  | 'UZ_LOGON'
   | 'SNAPSHOT';
 
 async function record(type: BlockType, data: Record<string, unknown>): Promise<void> {
@@ -105,7 +105,7 @@ export const blockchain = {
     }),
 
   zkidSignInVerified: (userId: string, identityId: string, method: string) =>
-    record('ZKID_SIGN_IN_VERIFIED', {
+    record('UZ_LOGON', {
       userId,
       identityId,
       method,
