@@ -2,11 +2,103 @@ import { Router, Request, Response } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { requireSuperuser } from "../middleware/permissions.js";
 import { adminUserService } from "../services/admin-user.service.js";
+import {
+  approveIdentityVerificationCase,
+  getAdminIdentityVerificationCase,
+  getIdentityEvidenceForAdmin,
+  hashAuditValue,
+  listAdminIdentityVerificationCases,
+  rejectIdentityVerificationCase,
+  revokeIdentityVerificationCase,
+} from "../services/identity-verification.service.js";
 import { ApiResponse, asyncHandler } from "../utils/helpers.js";
 
 const router = Router();
 
 router.use(authenticate, requireSuperuser);
+
+function requestIpHash(req: Request) {
+  return hashAuditValue(req.ip || req.headers["x-forwarded-for"]?.toString());
+}
+
+router.get(
+  "/identity-verifications",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await listAdminIdentityVerificationCases({
+      status: req.query.status?.toString(),
+      page: req.query.page ? Number(req.query.page) : undefined,
+      limit: req.query.limit ? Number(req.query.limit) : undefined,
+    });
+    res.json(ApiResponse.success(result));
+  })
+);
+
+router.get(
+  "/identity-verifications/:id",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await getAdminIdentityVerificationCase(
+      req.params.id,
+      req.user!.userId,
+      requestIpHash(req)
+    );
+    res.json(ApiResponse.success(result));
+  })
+);
+
+router.get(
+  "/identity-verifications/:id/evidence/:evidenceId",
+  asyncHandler(async (req: Request, res: Response) => {
+    const evidence = await getIdentityEvidenceForAdmin(
+      req.params.id,
+      req.params.evidenceId,
+      req.user!.userId,
+      requestIpHash(req)
+    );
+    res.setHeader("Content-Type", evidence.mimeType);
+    res.setHeader("Content-Length", String(evidence.sizeBytes));
+    res.setHeader("Content-Disposition", `inline; filename="${evidence.fileName}"`);
+    res.send(evidence.buffer);
+  })
+);
+
+router.post(
+  "/identity-verifications/:id/approve",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await approveIdentityVerificationCase(
+      req.params.id,
+      req.user!.userId,
+      req.body || {},
+      requestIpHash(req)
+    );
+    res.json(ApiResponse.success(result, "Identity verification approved; authenticator setup still required"));
+  })
+);
+
+router.post(
+  "/identity-verifications/:id/reject",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await rejectIdentityVerificationCase(
+      req.params.id,
+      req.user!.userId,
+      req.body?.reason || req.body?.decisionReason || "",
+      requestIpHash(req)
+    );
+    res.json(ApiResponse.success(result, "Identity verification rejected"));
+  })
+);
+
+router.post(
+  "/identity-verifications/:id/revoke",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await revokeIdentityVerificationCase(
+      req.params.id,
+      req.user!.userId,
+      req.body?.reason || req.body?.decisionReason || "",
+      requestIpHash(req)
+    );
+    res.json(ApiResponse.success(result, "Identity verification revoked"));
+  })
+);
 
 router.get(
   "/users/:identifier/delete-readiness",

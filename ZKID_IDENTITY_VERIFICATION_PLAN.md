@@ -95,7 +95,7 @@ Missing pieces:
 - [x] Validate extension and content signature, not just client MIME type.
 - [x] Generate opaque server-side storage names.
 - [x] Compute SHA-256 hash for every upload.
-- [ ] Enforce max file sizes and total case size.
+- [x] Enforce max file sizes and total case size.
 - [x] Store evidence metadata in DB, not raw binaries.
 - [ ] Add malware scanning hook/status before admin review can approve.
 - [ ] Add private signed-view/download endpoint for superuser/admin only.
@@ -108,12 +108,12 @@ Missing pieces:
 - [x] `POST /identity-verification/cases` to create or resume a case after email verification.
 - [x] `POST /identity-verification/cases/:id/evidence` for uploads.
 - [x] `POST /identity-verification/cases/:id/submit` to lock case for review.
-- [ ] `GET /admin/identity-verifications` for superuser queue.
-- [ ] `GET /admin/identity-verifications/:id` for case detail.
-- [ ] `GET /admin/identity-verifications/:id/evidence/:evidenceId` for controlled media access.
-- [ ] `POST /admin/identity-verifications/:id/approve` to set verified claims and trigger setup email.
-- [ ] `POST /admin/identity-verifications/:id/reject` with reason and retry instructions.
-- [ ] `POST /admin/identity-verifications/:id/revoke` for later fraud/reverification.
+- [x] `GET /admin/identity-verifications` for superuser queue.
+- [x] `GET /admin/identity-verifications/:id` for case detail.
+- [x] `GET /admin/identity-verifications/:id/evidence/:evidenceId` for controlled media access.
+- [ ] `POST /admin/identity-verifications/:id/approve` to set verified claims and trigger setup email. Verified-claim update is implemented; setup email remains.
+- [ ] `POST /admin/identity-verifications/:id/reject` with reason and retry instructions. Rejection API is implemented; user email/retry messaging remains.
+- [x] `POST /admin/identity-verifications/:id/revoke` for later fraud/reverification.
 - [ ] `POST /auth/continue-after-verification` or email magic link endpoint after admin approval.
 - [ ] Passkey registration options route.
 - [ ] Passkey registration verification route.
@@ -156,13 +156,13 @@ Missing pieces:
 ## Manual Review Checklist
 
 - [ ] Admin sees submitted user profile, claimed region/nationality/DOB, evidence list, and upload hashes.
-- [ ] Admin can view ID image, selfie/video, and proof of address in private viewer.
+- [x] Admin can view ID image, selfie/video, and proof of address in private viewer.
 - [ ] Admin records checks: document legibility, document type, age, region/address, selfie/video match, liveness/manual confidence.
-- [ ] Admin must choose approve/reject and enter reason/notes.
-- [ ] Approval writes derived claims and case status.
+- [x] Admin must choose approve/reject and enter reason/notes.
+- [x] Approval writes derived claims and case status.
 - [ ] Approval sends continue/setup email.
 - [ ] Rejection sends reason email and allows resubmission if permitted.
-- [ ] Every admin view and decision creates audit event.
+- [x] Every admin view and decision creates audit event.
 
 ## Passkey/ZKID Checklist
 
@@ -247,8 +247,8 @@ Missing pieces:
 
 ### Phase 3 - Manual admin review
 
-- [ ] Implement admin queue APIs.
-- [ ] Implement approval/rejection/revocation service.
+- [x] Implement admin queue APIs.
+- [x] Implement approval/rejection/revocation service.
 - [ ] Implement admin UI in settings.
 - [ ] Add notification/email after decision.
 
