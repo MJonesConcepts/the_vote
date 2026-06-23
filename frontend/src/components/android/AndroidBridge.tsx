@@ -85,12 +85,14 @@ export default function AndroidBridge() {
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
+    native.refreshFcmToken?.();
+
     const registerToken = () => {
       if (cancelled || registered.current) return;
       attempts += 1;
-      const token: string = native.requestFcmToken?.() || native.getFcmToken?.() || "";
+      const token: string = native.getFcmToken?.() || "";
       if (!token) {
-        if (attempts < 8) timer = setTimeout(registerToken, 1500);
+        if (attempts < 12) timer = setTimeout(registerToken, 1500);
         return;
       }
 
@@ -120,10 +122,10 @@ export default function AndroidBridge() {
       ])
         .then(([userTokenRes, deviceRes]) => {
           if (userTokenRes.ok && deviceRes.ok) registered.current = true;
-          else if (attempts < 8) timer = setTimeout(registerToken, 1500);
+          else if (attempts < 12) timer = setTimeout(registerToken, 1500);
         })
         .catch(() => {
-          if (attempts < 8) timer = setTimeout(registerToken, 1500);
+          if (attempts < 12) timer = setTimeout(registerToken, 1500);
         });
     };
 

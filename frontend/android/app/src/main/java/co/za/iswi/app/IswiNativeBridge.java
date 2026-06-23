@@ -48,6 +48,18 @@ public class IswiNativeBridge {
     }
 
     @JavascriptInterface
+    public void refreshFcmToken() {
+        IswiCallStore.saveFcmToken(activity, "");
+        FirebaseMessaging.getInstance().deleteToken()
+            .addOnCompleteListener(task -> FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> IswiCallStore.saveFcmToken(activity, token))
+                .addOnFailureListener(error -> {
+                    // The web side polls getFcmToken() and will retry later.
+                })
+            );
+    }
+
+    @JavascriptInterface
     public String getPendingCall() {
         return IswiCallStore.consumePendingCall(activity);
     }
