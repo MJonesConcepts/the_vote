@@ -1,11 +1,20 @@
 import * as admin from 'firebase-admin';
 
 let app: admin.app.App | null = null;
+let warnedMissingServiceAccount = false;
+
+type FirebaseSendResult = 'sent' | 'not_configured' | 'failed';
 
 function getApp(): admin.app.App | null {
   if (app) return app;
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!serviceAccountJson) return null;
+  if (!serviceAccountJson) {
+    if (!warnedMissingServiceAccount) {
+      console.warn('[firebase] FIREBASE_SERVICE_ACCOUNT is not configured; push notifications are disabled.');
+      warnedMissingServiceAccount = true;
+    }
+    return null;
+  }
   try {
     const serviceAccount = JSON.parse(serviceAccountJson);
     app = admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
@@ -63,9 +72,9 @@ export async function sendCallInvitePush(
 export async function sendLoginApprovalPush(
   fcmToken: string,
   payload: LoginApprovalPayload
-): Promise<boolean> {
+): Promise<FirebaseSendResult> {
   const a = getApp();
-  if (!a) return false;
+  if (!a) return 'not_configured';
 
   try {
     await admin.messaging(a).send({
@@ -79,9 +88,9 @@ export async function sendLoginApprovalPush(
         body: payload.body ?? 'A new device is trying to sign in. Permit it only if this was you.',
       },
     });
-    return true;
+    return 'sent';
   } catch (e: any) {
     console.error('[firebase] sendLoginApprovalPush failed:', e?.message);
-    return false;
+    return 'failed';
   }
 }

@@ -412,7 +412,19 @@ export class AuthService {
       title,
       body,
     })));
-    const pushed = pushResults.some(Boolean);
+    const pushed = pushResults.some((result) => result === 'sent');
+    const pushSummary = pushResults.reduce<Record<string, number>>((summary, result) => {
+      summary[result] = (summary[result] ?? 0) + 1;
+      return summary;
+    }, {});
+    console.log('[auth] Login approval challenge created', {
+      challengeId: challenge.id,
+      userId,
+      deviceCount: devices.length,
+      tokenCount: tokens.length,
+      delivery: pushed ? 'push_notification' : 'internal_notification',
+      pushSummary,
+    });
 
     return {
       ...challenge,
