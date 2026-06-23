@@ -9,6 +9,7 @@ import { sendVerificationEmail } from "./email.service.js";
 import { recordIdentityInteractionLockOnChain } from "./identity-verification.service.js";
 import { blockchain } from "./blockchain.service.js";
 import { notificationService } from "./notification.service.js";
+import { sendLoginApprovalPush } from "./firebase.service.js";
 
 type RegisterInput = {
   email: string;
@@ -364,11 +365,14 @@ export class AuthService {
   }
 
   private async createLoginApprovalChallengeForUser(userId: string, meta: { ip?: string; userAgent?: string; reason?: string } = {}) {
-    const devices = await prisma.userDevice.findMany({
-      where: { userId, revokedAt: null, pushToken: { not: null } },
-      orderBy: { lastSeenAt: "desc" },
-      select: { id: true },
-    });
+    const [devices, userPush] = await Promise.all([
+      prisma.userDevice.findMany({
+        where: { userId, revokedAt: null, pushToken: { not: null } },
+        orderBy: { lastSeenAt: "desc" },
+        select: { id: true, pushToken: true },
+      }),
+      prisma.user.findUnique({ where: { id: userId }, select: { fcmToken: true } }),
+    ]);
     const expiresAt = new Date(Date.now() + 1000 * 60 * 5);
     const challenge = await prisma.loginApprovalChallenge.create({
       data: {
@@ -382,11 +386,14 @@ export class AuthService {
       select: { id: true, status: true, expiresAt: true, createdAt: true },
     });
 
+    const title = "Approve new sign-in";
+    const body = "A new device is trying to sign in. Permit it only if this was you.";
+
     await notificationService.createAndSend(
       userId,
       "LOGIN_APPROVAL",
-      "Approve new sign-in",
-      "A new device is trying to sign in. Permit it only if this was you.",
+      title,
+      body,
       undefined,
       {
         challengeId: challenge.id,
@@ -395,7 +402,23 @@ export class AuthService {
       }
     );
 
-    return { ...challenge, enrolledDeviceCount: devices.length, delivery: "internal_notification" };
+    const tokens = Array.from(new Set([
+      ...devices.map((device) => device.pushToken).filter((token): token is string => Boolean(token)),
+      ...(userPush?.fcmToken ? [userPush.fcmToken] : []),
+    ]));
+    const pushResults = await Promise.all(tokens.map((token) => sendLoginApprovalPush(token, {
+      challengeId: challenge.id,
+      expiresAt: expiresAt.toISOString(),
+      title,
+      body,
+    })));
+    const pushed = pushResults.some(Boolean);
+
+    return {
+      ...challenge,
+      enrolledDeviceCount: devices.length,
+      delivery: pushed ? "push_notification" : "internal_notification",
+    };
   }
 
   async getLoginApprovalChallengeStatus(challengeId: string) {

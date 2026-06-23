@@ -23,6 +23,13 @@ interface CallPayload {
   event?:         string;
 }
 
+interface LoginApprovalPayload {
+  challengeId: string;
+  expiresAt: string;
+  title?: string;
+  body?: string;
+}
+
 export async function sendCallInvitePush(
   fcmToken: string,
   payload:  CallPayload
@@ -50,5 +57,31 @@ export async function sendCallInvitePush(
   } catch (e: any) {
     // Log but don't throw — real-time socket delivery is the primary path
     console.error('[firebase] sendCallInvitePush failed:', e?.message);
+  }
+}
+
+export async function sendLoginApprovalPush(
+  fcmToken: string,
+  payload: LoginApprovalPayload
+): Promise<boolean> {
+  const a = getApp();
+  if (!a) return false;
+
+  try {
+    await admin.messaging(a).send({
+      token: fcmToken,
+      android: { priority: 'high' },
+      data: {
+        event: 'login:approval',
+        challengeId: payload.challengeId,
+        expiresAt: payload.expiresAt,
+        title: payload.title ?? 'Approve new sign-in',
+        body: payload.body ?? 'A new device is trying to sign in. Permit it only if this was you.',
+      },
+    });
+    return true;
+  } catch (e: any) {
+    console.error('[firebase] sendLoginApprovalPush failed:', e?.message);
+    return false;
   }
 }

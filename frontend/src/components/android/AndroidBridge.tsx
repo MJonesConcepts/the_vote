@@ -20,6 +20,19 @@ type AndroidCallReadiness = {
 };
 
 const CALL_READINESS_COMPLETE_KEY = "iswi_android_call_readiness_complete_v1";
+const ANDROID_DEVICE_ID_KEY = "iswi_android_device_id_v1";
+
+function getAndroidDeviceId() {
+  if (typeof window === "undefined") return "";
+  const existing = window.localStorage.getItem(ANDROID_DEVICE_ID_KEY);
+  if (existing) return existing;
+  const generated =
+    typeof window.crypto?.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : `android-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  window.localStorage.setItem(ANDROID_DEVICE_ID_KEY, generated);
+  return generated;
+}
 const BLOCKCHAIN_URL =
   process.env.NEXT_PUBLIC_BLOCKCHAIN_URL ||
   (API_URL.includes("api-staging.iswi.co.za")
@@ -81,16 +94,32 @@ export default function AndroidBridge() {
         return;
       }
 
-      fetch(`${API_URL}/users/me/fcm-token`, {
-        method:  "PUT",
-        headers: {
-          "Content-Type":  "application/json",
-          "Authorization": `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ token }),
-      })
-        .then(res => {
-          if (res.ok) registered.current = true;
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${authToken}`,
+      };
+      const deviceId = getAndroidDeviceId();
+
+      Promise.all([
+        fetch(`${API_URL}/users/me/fcm-token`, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({ token }),
+        }),
+        fetch(`${API_URL}/auth/mobile-devices`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            platform: "android",
+            deviceId,
+            deviceName: navigator.userAgent.slice(0, 120),
+            pushToken: token,
+            pushProvider: "FCM",
+          }),
+        }),
+      ])
+        .then(([userTokenRes, deviceRes]) => {
+          if (userTokenRes.ok && deviceRes.ok) registered.current = true;
           else if (attempts < 8) timer = setTimeout(registerToken, 1500);
         })
         .catch(() => {

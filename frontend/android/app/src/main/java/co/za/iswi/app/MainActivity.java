@@ -9,6 +9,7 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    static final String ACTION_OPEN_NOTIFICATIONS = "co.iswi_linc.app.login_approval.OPEN_NOTIFICATIONS";
     private static final String TAG = "IswiCall";
     private boolean nativeBridgeInstalled = false;
 
@@ -19,6 +20,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         installNativeBridge();
         handleCallIntent(getIntent());
+        handleLoginApprovalIntent(getIntent());
     }
 
     @Override
@@ -27,6 +29,7 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleCallIntent(intent);
+        handleLoginApprovalIntent(intent);
     }
 
     @Override
@@ -50,6 +53,16 @@ public class MainActivity extends BridgeActivity {
             Log.i(TAG, "Preparing MainActivity for lock-screen call handoff action=" + action);
             IswiLockScreen.prepareForCall(this);
         }
+    }
+
+    private void handleLoginApprovalIntent(Intent intent) {
+        if (intent == null || !ACTION_OPEN_NOTIFICATIONS.equals(intent.getAction())) return;
+        WebView webView = getBridge().getWebView();
+        if (webView == null) return;
+        webView.post(() -> webView.evaluateJavascript(
+            "try { window.location.href='/notifications'; } catch (e) { location.href='/notifications'; }",
+            null
+        ));
     }
 
     private void handleCallIntent(Intent intent) {
