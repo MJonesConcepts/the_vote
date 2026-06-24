@@ -77,6 +77,11 @@ function buildVerificationLink(token: string) {
   return `${base}/auth/verify?token=${encodeURIComponent(token)}`;
 }
 
+function isAndroidAppUserAgent(userAgent?: string) {
+  const ua = (userAgent || "").toLowerCase();
+  return ua.includes("android") && ua.includes("; wv)");
+}
+
 export class AuthService {
   async getLoginPolicy(identifier: string) {
     const key = identifier.trim().toLowerCase();
@@ -203,11 +208,19 @@ export class AuthService {
         where: { userId: user.id, expiresAt: { gt: new Date() } },
       });
       if (activeSessionCount > 0) {
-        const challenge = await this.createLoginApprovalChallengeForUser(user.id, {
-          ip: meta.ip,
-          userAgent: meta.userAgent,
-          reason: "separate_device_login",
-        });
+        if (isAndroidAppUserAgent(meta.userAgent)) {
+          await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
+          blockchain.zkidSignOutVerified(user.id, identity.id, "android_auth_device_handoff");
+          console.log("[auth] Android auth device cleared other active sessions", {
+            userId: user.id,
+            activeSessionCount,
+          });
+        } else {
+          const challenge = await this.createLoginApprovalChallengeForUser(user.id, {
+            ip: meta.ip,
+            userAgent: meta.userAgent,
+            reason: "separate_device_login",
+          });
         const hasLiveApprovalChannel =
           challenge.delivery === "push_notification" || socketService.isUserOnline(user.id);
 
@@ -226,12 +239,13 @@ export class AuthService {
           }).catch(() => null),
           prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
         ]);
-        console.log("[auth] Cleared stale sessions with no approval channel", {
-          userId: user.id,
-          activeSessionCount,
-          challengeId: challenge.id,
-          delivery: challenge.delivery,
-        });
+          console.log("[auth] Cleared stale sessions with no approval channel", {
+            userId: user.id,
+            activeSessionCount,
+            challengeId: challenge.id,
+            delivery: challenge.delivery,
+          });
+        }
       }
 
       blockchain.zkidSignInVerified(user.id, identity.id, "password_plus_zkid");

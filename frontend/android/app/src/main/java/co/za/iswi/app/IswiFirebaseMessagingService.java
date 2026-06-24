@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.PowerManager;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -53,6 +54,7 @@ public class IswiFirebaseMessagingService extends FirebaseMessagingService {
     }
 
     private void showLoginApprovalNotification(Map<String, String> data) {
+        wakeForLoginApproval();
         ensureSecurityChannel();
         String title = valueOrDefault(data.get("title"), "Approve new sign-in");
         String body = valueOrDefault(data.get("body"), "A new device is trying to sign in. Permit it only if this was you.");
@@ -76,6 +78,8 @@ public class IswiFirebaseMessagingService extends FirebaseMessagingService {
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setVibrate(new long[] { 0, 350, 180, 350 })
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .setContentIntent(contentIntent);
@@ -84,6 +88,22 @@ public class IswiFirebaseMessagingService extends FirebaseMessagingService {
             NotificationManagerCompat.from(this).notify(LOGIN_APPROVAL_NOTIFICATION_ID, builder.build());
         } catch (SecurityException ignored) {
             // Android 13+ notification permission may be disabled. The in-app notification remains available.
+        }
+    }
+
+    private void wakeForLoginApproval() {
+        try {
+            PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (powerManager == null) return;
+            PowerManager.WakeLock wakeLock = powerManager.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK |
+                    PowerManager.ACQUIRE_CAUSES_WAKEUP |
+                    PowerManager.ON_AFTER_RELEASE,
+                "IswiLinc:LoginApprovalWake"
+            );
+            wakeLock.acquire(5000);
+        } catch (Exception ignored) {
+            // The notification still posts if the device refuses a wake request.
         }
     }
 
@@ -98,6 +118,8 @@ public class IswiFirebaseMessagingService extends FirebaseMessagingService {
             NotificationManager.IMPORTANCE_HIGH
         );
         channel.setDescription("Sign-in approval and account security alerts");
+        channel.enableVibration(true);
+        channel.setVibrationPattern(new long[] { 0, 350, 180, 350 });
         manager.createNotificationChannel(channel);
     }
 
