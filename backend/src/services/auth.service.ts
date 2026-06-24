@@ -10,6 +10,7 @@ import { recordIdentityInteractionLockOnChain } from "./identity-verification.se
 import { blockchain } from "./blockchain.service.js";
 import { notificationService } from "./notification.service.js";
 import { sendLoginApprovalPush } from "./firebase.service.js";
+import { socketService } from "./socket.service.js";
 
 type RegisterInput = {
   email: string;
@@ -207,9 +208,28 @@ export class AuthService {
           userAgent: meta.userAgent,
           reason: "separate_device_login",
         });
-        throw new AppError("Approve this sign-in from your active device.", 403, "LOGIN_APPROVAL_REQUIRED", {
+        const hasLiveApprovalChannel =
+          challenge.delivery === "push_notification" || socketService.isUserOnline(user.id);
+
+        if (hasLiveApprovalChannel) {
+          throw new AppError("Approve this sign-in from your active device.", 403, "LOGIN_APPROVAL_REQUIRED", {
+            challengeId: challenge.id,
+            expiresAt: challenge.expiresAt,
+            delivery: challenge.delivery,
+          });
+        }
+
+        await Promise.all([
+          prisma.loginApprovalChallenge.update({
+            where: { id: challenge.id },
+            data: { status: "EXPIRED" },
+          }).catch(() => null),
+          prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
+        ]);
+        console.log("[auth] Cleared stale sessions with no approval channel", {
+          userId: user.id,
+          activeSessionCount,
           challengeId: challenge.id,
-          expiresAt: challenge.expiresAt,
           delivery: challenge.delivery,
         });
       }
