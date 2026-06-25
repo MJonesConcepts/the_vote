@@ -172,8 +172,8 @@ app.get('/', (req, res) => {
 // Health check endpoint
 app.get('/health', async (req, res) => {
   try {
-    // Prisma MongoDB does not support $queryRaw. Use a cheap read to verify DB connectivity.
-    // This works even if the collection is empty.
+    // Use a cheap Prisma read to verify DB connectivity without assuming a SQL dialect.
+    // This works even if the table is empty.
     await prisma.user.findFirst({ select: { id: true } });
     
     res.json({

@@ -32,7 +32,7 @@ export const validate = (schema: ZodSchema) => {
 // VALIDATION SCHEMAS
 // ============================================
 
-// ID validation: accepts MongoDB ObjectIds (24 hex chars) or cuid/cuid2/uuid (alphanumeric, 10-36 chars)
+// ID validation: accepts current cuid/cuid2/uuid-like IDs plus legacy 24-character hex IDs from imported data.
 const objectId = z.string().min(10).max(36).regex(/^[a-zA-Z0-9_-]+$/, 'Invalid ID format');
 
 // Media URLs must be real URLs (http/https) and must not be inline data: URLs.

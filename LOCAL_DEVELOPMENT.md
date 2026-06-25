@@ -85,9 +85,10 @@ npm run dev
 
 ```powershell
 cd frontend
-$env:TAURI_DEV_HOST="192.168.1.50"
 npm run dev -- -H 0.0.0.0
 ```
+
+For the Capacitor mobile shell, set `CAPACITOR_SERVER_URL` before running `npx cap sync` or `npx cap run android`; see `MOBILE_SHELL_TESTING.md`.
 
 ## Cloning Production Data
 

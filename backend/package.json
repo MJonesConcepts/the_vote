@@ -13,8 +13,6 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-users": "tsx prisma/seed-users.ts",
     "db:seed-zkid-test-users": "tsx scripts/seed-zkid-test-users.ts",
-    "db:setup-indexes": "tsx scripts/setup-sparse-indexes.ts",
-    "db:cleanup": "tsx scripts/cleanup-duplicates.ts",
     "lint": "eslint src --ext .ts",
     "test": "jest",
     "test:zkid": "tsx scripts/check-zkid-validation.ts",
@@ -66,7 +64,6 @@
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/uuid": "^10.0.0",
     "circomlib": "^2.0.5",
-    "mongodb": "^6.3.0",
     "prisma": "^5.22.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"

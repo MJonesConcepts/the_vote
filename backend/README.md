@@ -1,343 +1,252 @@
-# Iswi - Backend API (MongoDB)
+# Iswi Backend API
 
-A comprehensive backend for "Iswi" - a social media platform focused on voting and polling with features inspired by Facebook, Twitter, Instagram, and WhatsApp. Built with **Node.js**, **Express**, **Prisma**, and **MongoDB**.
+Backend API for Iswi-Linc: a social-civic platform with feeds, primers, propositions, voting, memos, notifications, identity verification, ZKID sessions, and audit-ledger integration.
 
-## 🗳️ Features
+## Current Architecture
 
-### Core Voting System
-- **Primers**: Pre-propositions that create propositions when they reach 10 yays
-- **Propositions**: Active voting items with customizable options and 14-day voting periods
-- **Real-time vote updates**: Live vote counts via WebSocket
-- **Poll Results**: Historical results with analytics
+- Runtime: Node.js 18+, Express, TypeScript.
+- Database: PostgreSQL through Prisma. The authoritative datasource is `backend/prisma/schema.prisma`.
+- Cache/realtime support: Redis through `ioredis`, optional in local development with `REDIS_DISABLED=true`.
+- Realtime transport: Socket.IO.
+- Audit ledger: `blockchain-node`, reached through `BLOCKCHAIN_URL`.
+- Identity stack: manual identity verification foundation, passkey data models, and ZKID session/proof plumbing.
 
-### Social Features
-- **Associates**: Friend system (like Facebook friends)
-- **Followers/Following**: Twitter-style following
-- **Yays & Nays**: Like/dislike system
-- **Comments**: Threaded discussions with replies
-- **Shares**: Repost content
+Older database-backend notes that do not match PostgreSQL are obsolete; update them before using them.
 
-### Content Types
-- **Posts**: Standard social media posts with media support
-- **Primers**: Pre-propositions for community vetting
-- **Propositions**: Formal voting items
-- **Stories**: 24-hour ephemeral content (Instagram-like)
+## Local Prerequisites
 
-### Messaging
-- **Direct Memos**: One-on-one conversations
-- **Group Chats**: Multi-user memo threads with roles
-- **Real-time delivery**: WebSocket-based instant memo delivery
-- **Read receipts**: Memo delivery and read status
-
-### Additional Features
-- **Notifications**: Real-time push notifications
-- **Search**: Full-text search across users, content, and hashtags
-- **Hashtags & Trending**: Discover popular topics
-- **Anonymous posting**: Privacy-focused content creation
-- **Blocking & Reporting**: User safety features
-
-## 🚀 Quick Start
-
-### Prerequisites
 - Node.js 18+
-- MongoDB 6+ (local or MongoDB Atlas)
-- Redis 6+
+- PostgreSQL 16, or the local Docker service from `docker-compose.local.yml`
+- Redis 7, or `REDIS_DISABLED=true`
+- Optional: local `blockchain-node` service for audit-ledger writes
 
-### Installation
+## Quick Start
 
-```bash
-# Clone and install
-cd iswi-backend
+From the repository root, start local infrastructure:
+
+```powershell
+docker compose -f docker-compose.local.yml up -d postgres redis blockchain
+```
+
+Then start the backend:
+
+```powershell
+cd backend
 npm install
-
-# Set up environment
-cp .env.example .env
-# Edit .env with your MongoDB connection string
-
-# Generate Prisma client
-npx prisma generate
-
-# Push schema to MongoDB
-npx prisma db push
-
-# Seed database (optional)
-npm run db:seed
-
-# Start development server
+npm run db:generate
+npm run db:migrate
 npm run dev
 ```
 
-### Environment Variables
+Default local URLs:
+
+- API: `http://localhost:3001/api/v1`
+- Health: `http://localhost:3001/health`
+- PostgreSQL: `localhost:5433`
+- Redis: `localhost:6379`
+- Blockchain node: `http://localhost:4445`
+
+## Environment
+
+Minimal local environment:
 
 ```env
-# Required - MongoDB Connection
-DATABASE_URL="mongodb+srv://username:password@cluster.mongodb.net/iswi?retryWrites=true&w=majority"
-# For local MongoDB:
-# DATABASE_URL="mongodb://localhost:27017/iswi"
-
-JWT_SECRET="your-secret-key"
-JWT_REFRESH_SECRET="your-refresh-secret"
-
-# Optional
-REDIS_URL="redis://localhost:6379"
-FRONTEND_URL="http://localhost:3000"
-CLOUDINARY_CLOUD_NAME="your-cloud"
+HOST=0.0.0.0
+PORT=3001
+DATABASE_URL=postgresql://iswi_user:iswi_dev_password@localhost:5433/iswi_db
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=local-dev-access-secret
+JWT_REFRESH_SECRET=local-dev-refresh-secret
+FRONTEND_URL=http://localhost:3000
+ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+BLOCKCHAIN_URL=http://localhost:4445
 ```
 
-### Docker Setup (MongoDB + Redis)
+Useful optional flags:
 
-```bash
-# Start MongoDB and Redis
-docker-compose up -d
-
-# Use this connection string
-DATABASE_URL="mongodb://root:password@localhost:27017/iswi?authSource=admin"
+```env
+REDIS_DISABLED=true
+ZKID_ENABLED=false
+ZKID_ENROLLMENT_REQUIRED=false
+ZKID_ALLOW_PASSWORD_FALLBACK=true
+ZKID_ALLOW_PLACEHOLDER_PROOFS=true
+IDENTITY_VERIFICATION_MEDIA_ROOT=../local-dumps/identity-verification
 ```
 
-## 🧪 Test Credentials
+Production must provide real `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, and `REDIS_URL`; `src/config/index.ts` rejects missing production-critical values.
 
-After running the seed (`npm run db:seed`), you can login with:
+## Scripts
 
+```powershell
+npm run dev
+npm run build
+npm start
+npm run db:generate
+npm run db:migrate
+npm run db:push
+npm run db:seed
+npm run db:seed-users
+npm run db:seed-zkid-test-users
+npm run test:zkid
+npm run test:zkid-flow
+npm run test:zkid-login-chain
+npm run test:admin-user-reset
+npm run test:identity-verification
 ```
+
+## Route Surface
+
+All API routes are mounted under `/api/v1`.
+
+Core routes:
+
+```text
+/auth
+/auth/oauth
+/users
+/posts
+/primers
+/drafts
+/propositions
+/feed
+/comments
+/search
+/notifications
+/memos
+/stories
+/channels
+/videos
+/playlists
+/communities
+/adposts
+/reports
+/presence
+```
+
+Trust, identity, and infrastructure routes:
+
+```text
+/zkid
+/identity-verification
+/admin
+/nodes
+```
+
+The root server also exposes:
+
+```text
+/health
+/blockchain/*
+```
+
+## Primer To Proposition Flow
+
+The current data model creates a new proposition from a primer and archives the primer. It does not mutate a primer into a proposition.
+
+1. A user creates a primer.
+2. Other users can yay or nay it.
+3. When the primer reaches `PRIMER_YAY_THRESHOLD` yays:
+   - a new proposition is created,
+   - the primer is marked `ARCHIVED`,
+   - the proposition receives a code such as `CP#0000001` or `MP#0000001`,
+   - supporters are notified,
+   - voting opens for the configured period.
+4. Archived primers remain available by direct link and are hidden from normal active-primer feeds.
+
+Some API response fields and Socket.IO events still use legacy names such as `converted` and `primer:converted` for frontend compatibility. In product and database terms, this means "primer created a proposition and was archived."
+
+## Identity And ZKID Status
+
+Implemented foundation:
+
+- `IdentityVerificationCase`, `IdentityVerificationEvidence`, and `IdentityVerificationAuditEvent`
+- private evidence upload metadata and controlled admin evidence access
+- manual approve/reject/revoke service path
+- user identity status and verified claim fields
+- `WebAuthnCredential` and `WebAuthnChallenge` data models
+- `ZkidIdentity`, `ZkidSession`, and `ZkidProofAuditEvent`
+- Groth16 verifier adapter plus explicit placeholder-proof gate
+- Android Play Integrity readiness plumbing for staging
+
+Still in progress:
+
+- full post-email-verification identity wizard
+- passkey registration/authentication routes and UI
+- voice-action lock middleware across all civic write actions
+- production ZK proof/enrollment hardening
+- malware scanning and retention cleanup for evidence
+- physical-device iOS validation
+
+See `../ZKID_IDENTITY_VERIFICATION_PLAN.md` and `../ZKID_TELECOM_IMPLEMENTATION_CHECKLIST.md` for the active checklist.
+
+## WebSocket Events
+
+Example connection:
+
+```javascript
+const socket = io('http://localhost:3001', {
+  auth: { token: 'your-jwt-token' },
+});
+```
+
+Common events include:
+
+```text
+memo:new
+memo:read
+vote:new
+notification:new
+primer:converted
+user:online
+```
+
+## Security Baseline
+
+- JWT access tokens plus refresh tokens
+- bcrypt password hashing
+- Helmet
+- CORS allow-listing
+- Express rate limiting
+- Zod/express-validator request validation
+- private identity evidence storage metadata
+- audit events for ZKID and identity verification paths
+
+## Troubleshooting
+
+### Database connection
+
+- Confirm PostgreSQL is running.
+- Confirm `DATABASE_URL` points at PostgreSQL.
+- For local Docker, use `postgresql://iswi_user:iswi_dev_password@localhost:5433/iswi_db`.
+
+### Redis connection
+
+- Confirm Redis is running at `REDIS_URL`, or set `REDIS_DISABLED=true` for local development paths that can tolerate no cache.
+
+### Blockchain proxy
+
+- Confirm `BLOCKCHAIN_URL` points at the local or staging chain service.
+- The backend proxies `/blockchain/*` to this upstream.
+
+### Port already in use
+
+Set a different port:
+
+```env
+PORT=3002
+```
+
+## Test Credentials
+
+After seeding:
+
+```text
 Email: mario@iswi.co.za
 Password: Password123!
 ```
 
-Other test users: ghada@iswi.co.za, danny@iswi.co.za, tasha@iswi.co.za, eric@iswi.co.za, amel@iswi.co.za (all use same password)
+Additional seeded users commonly include `ghada@iswi.co.za`, `danny@iswi.co.za`, `tasha@iswi.co.za`, `eric@iswi.co.za`, and `amel@iswi.co.za`, depending on the seed script used.
 
-## 📚 API Documentation
+## License
 
-### Authentication
-
-```
-POST /api/v1/auth/register    - Create new account
-POST /api/v1/auth/login       - Login
-POST /api/v1/auth/refresh     - Refresh access token
-POST /api/v1/auth/logout      - Logout
-GET  /api/v1/auth/me          - Get current user
-```
-
-### Users
-
-```
-GET    /api/v1/users/:id              - Get user profile
-PATCH  /api/v1/users/profile          - Update profile
-POST   /api/v1/users/:id/follow       - Follow user
-DELETE /api/v1/users/:id/follow       - Unfollow user
-POST   /api/v1/users/:id/associate    - Send associate request
-POST   /api/v1/users/:id/block        - Block user
-```
-
-### Posts
-
-```
-POST   /api/v1/posts           - Create post
-GET    /api/v1/posts/:id       - Get post
-PATCH  /api/v1/posts/:id       - Update post
-DELETE /api/v1/posts/:id       - Delete post
-POST   /api/v1/posts/:id/yay   - Yay post
-POST   /api/v1/posts/:id/nay   - Nay post
-```
-
-### Primers
-
-```
-POST   /api/v1/primers         - Create primer
-GET    /api/v1/primers/:id     - Get primer
-GET    /api/v1/primers         - List primers
-POST   /api/v1/primers/:id/yay - Yay primer (may trigger conversion!)
-```
-
-### Propositions
-
-```
-POST   /api/v1/propositions              - Create proposition
-GET    /api/v1/propositions/:id          - Get proposition
-GET    /api/v1/propositions              - List propositions
-GET    /api/v1/propositions/status/active   - Active voting
-GET    /api/v1/propositions/status/results  - Closed with results
-POST   /api/v1/propositions/:id/vote     - Cast vote
-```
-
-### Messaging
-
-```
-GET  /api/v1/memos/conversations              - List conversations
-POST /api/v1/memos/conversations/:userId      - Start conversation
-GET  /api/v1/memos/conversations/:id/memos - Get memos
-POST /api/v1/memos/conversations/:id/memos - Send memo
-POST /api/v1/memos/media                   - Upload memo media
-POST /api/v1/memos/:id/read                 - Mark memo as read
-DELETE /api/v1/memos/:id                    - Delete memo
-POST /api/v1/memos/groups                     - Create group
-```
-
-### Feed
-
-```
-GET /api/v1/feed/home              - Home feed (following)
-GET /api/v1/feed/explore           - Discover content
-GET /api/v1/feed/category/:cat     - Category feed
-GET /api/v1/feed/hashtag/:tag      - Hashtag feed
-GET /api/v1/feed/trending/hashtags - Trending topics
-```
-
-### Stories
-
-```
-POST   /api/v1/stories           - Create story
-GET    /api/v1/stories/feed      - Get stories from following
-POST   /api/v1/stories/:id/view  - View story
-DELETE /api/v1/stories/:id       - Delete story
-```
-
-### Notifications
-
-```
-GET  /api/v1/notifications           - List notifications
-POST /api/v1/notifications/:id/read  - Mark as read
-POST /api/v1/notifications/read-all  - Mark all as read
-```
-
-### Search
-
-```
-GET /api/v1/search?q=query&type=all  - Global search
-GET /api/v1/search/autocomplete?q=   - Autocomplete
-```
-
-## 🔌 WebSocket Events
-
-### Connection
-```javascript
-const socket = io('http://localhost:3001', {
-  auth: { token: 'your-jwt-token' }
-});
-```
-
-### Events
-
-```javascript
-// Join rooms
-socket.emit('join:conversation', conversationId);
-socket.emit('join:proposition', propositionId);
-
-// Listen for updates
-socket.on('memo:new', (memo) => { /* new memo */ });
-socket.on('memo:read', (data) => { /* memo read receipt */ });
-socket.on('vote:new', (data) => { /* vote update */ });
-socket.on('notification:new', (notification) => { /* new notification */ });
-socket.on('primer:converted', (data) => { /* primer created a proposition */ });
-socket.on('user:online', (userId) => { /* user came online */ });
-
-// Typing indicators
-socket.emit('typing:start', { conversationId });
-socket.emit('typing:stop', { conversationId });
-```
-
-## 📁 Project Structure
-
-```
-src/
-├── config/          # Configuration files
-│   ├── database.ts  # Prisma client
-│   ├── redis.ts     # Redis client
-│   └── index.ts     # Environment config
-├── middleware/      # Express middleware
-│   ├── auth.ts      # JWT authentication
-│   ├── validation.ts # Request validation
-│   └── errorHandler.ts
-├── routes/          # API routes
-├── services/        # Business logic
-├── types/           # TypeScript types
-├── utils/           # Helper functions
-│   ├── helpers.ts   # Utility functions
-│   └── cron.ts      # Scheduled jobs
-└── index.ts         # Entry point
-```
-
-## 🔄 Primer to Proposition Flow
-
-1. User creates a Primer with a proposal
-2. Other users can Yay or Nay the primer
-3. When a primer reaches 10 yays:
-   - Automatically creates a Proposition
-   - The Primer is archived and remains available by direct link
-   - The Proposition receives a `CP#0000001`-style code
-   - 14-day voting period begins
-   - All supporters are notified
-   - Default options: Yes, No, Unsure
-4. After voting period ends:
-   - Results are calculated
-   - All voters are notified
-   - Proposition is closed
-
-## 🔒 Security
-
-- JWT-based authentication with refresh tokens
-- Password hashing with bcrypt
-- Rate limiting on API endpoints
-- Input validation with Zod
-- CORS configuration
-- Helmet security headers
-
-## 📊 Database Schema Highlights
-
-- **User**: Full profile with privacy settings
-- **Associate**: Facebook-style friend relationships
-- **Follow**: Twitter-style following
-- **Post/Primer/Proposition**: Content types
-- **Vote/VoteOption**: Voting system
-- **Yay/Nay**: Engagement metrics
-- **Memo/Conversation/Group**: Messaging
-- **Story**: Ephemeral content
-- **Notification**: Real-time alerts
-
-## 🛠️ Development
-
-```bash
-# Run development server
-npm run dev
-
-# Generate Prisma client
-npm run db:generate
-
-# Push schema changes
-npm run db:push
-
-# Create migration
-npm run db:migrate
-
-# Seed database
-npm run db:seed
-
-# Build for production
-npm run build
-
-# Start production server
-npm start
-```
-
-## 🔧 Troubleshooting
-
-### Old MongoDB Indexes
-
-The current schema no longer uses `convertedToPropositionId` or a unique `Proposition.primerId` index. If an older database still has legacy indexes, drop them before running `npm run db:push`. See `scripts/drop-old-indexes.js`.
-
-### Connection Issues
-
-- **MongoDB Atlas**: Ensure your IP is whitelisted and credentials are correct
-- **Local MongoDB**: Check that MongoDB is running (`mongod` or Docker container)
-- **Redis**: Verify Redis is accessible at the configured URL
-
-### Port Already in Use
-
-If port 3001 is already in use:
-```bash
-# Change PORT in .env file
-PORT=3002
-```
-
-## 📄 License
-
-MIT © Iswi Team
+MIT (c) Iswi Team

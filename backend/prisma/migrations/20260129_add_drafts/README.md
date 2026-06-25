@@ -1,9 +1,13 @@
-MongoDB schema changes (Prisma)
+# Draft Migration Note
 
-Prisma Migrate doesn't generate SQL for MongoDB. Apply this schema change with:
+This directory is a historical placeholder from an earlier Prisma setup.
 
-1) npx prisma db push
-2) npx prisma generate
+The current backend datasource is PostgreSQL, defined in `backend/prisma/schema.prisma`. Use the standard migration flow for current development:
 
-If you need to backfill draft data from existing primers, write a one-off script to copy
-primer documents into draft with matching fields.
+```powershell
+cd backend
+npm run db:migrate
+npm run db:generate
+```
+
+If old draft/primer data needs to be backfilled, write and review a one-off PostgreSQL/Prisma script for the specific source dataset before running it.
