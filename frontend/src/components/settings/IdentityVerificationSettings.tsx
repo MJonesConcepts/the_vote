@@ -96,6 +96,8 @@ export function IdentityVerificationSettings() {
   const [selectedStep, setSelectedStep] = useState<IdentityEvidenceType>('ID_FRONT');
   const [loading, setLoading] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraMessage, setCameraMessage] = useState('');
   const [uploadingType, setUploadingType] = useState<string>('');
   const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState('');
@@ -123,6 +125,8 @@ export function IdentityVerificationSettings() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraReady(false);
+    setCameraMessage('');
     setRecording(false);
   };
 
@@ -186,6 +190,8 @@ export function IdentityVerificationSettings() {
     if (!canCapture) return;
     setError('');
     setMessage('');
+    setCameraMessage('Opening camera...');
+    setCameraReady(false);
     setSelectedStep(step.type);
     setCameraLoading(true);
     stopCamera();
@@ -193,17 +199,35 @@ export function IdentityVerificationSettings() {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error('This device does not expose camera capture to the app.');
       }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: step.cameraFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+
+      const constraints: MediaStreamConstraints = {
+        video: { facingMode: { ideal: step.cameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: step.mode === 'video',
-      });
+      };
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (firstError) {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: step.mode === 'video' });
+      }
+
+      const videoTrack = stream.getVideoTracks()[0];
+      if (!videoTrack) throw new Error('No camera video track was returned by this device.');
+
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+        videoRef.current.muted = true;
+        videoRef.current.playsInline = true;
+        await videoRef.current.play().catch(() => undefined);
       }
+      setCameraReady(true);
+      setCameraMessage('Camera ready. Frame the evidence, then capture it.');
     } catch (err: any) {
-      setError(err?.message || 'Unable to open the camera.');
+      stopCamera();
+      const name = err?.name ? `${err.name}: ` : '';
+      setError(`${name}${err?.message || 'Unable to open the camera.'}`);
+      setCameraMessage('Camera did not start. Check app camera permissions and try again.');
     } finally {
       setCameraLoading(false);
     }
@@ -392,16 +416,19 @@ export function IdentityVerificationSettings() {
                   </div>
 
                   <div className="overflow-hidden rounded-xl border border-border bg-black">
-                    <video ref={videoRef} muted playsInline className="aspect-video w-full object-contain" />
+                    <video ref={videoRef} muted playsInline autoPlay onCanPlay={() => setCameraReady(Boolean(streamRef.current))} className="aspect-video w-full object-contain" />
                   </div>
                   <canvas ref={canvasRef} className="hidden" />
+                  {cameraMessage ? (
+                    <p className="mt-3 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{cameraMessage}</p>
+                  ) : null}
 
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button type="button" variant="secondary" onClick={() => startCamera(selected)} isLoading={cameraLoading}>
                       <Camera className="mr-2 h-4 w-4" /> Open Camera
                     </Button>
                     {selected.mode === 'photo' ? (
-                      <Button type="button" onClick={capturePhoto} disabled={!streamRef.current || Boolean(uploadingType)} isLoading={uploadingType === selected.type}>
+                      <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === selected.type}>
                         Capture Still
                       </Button>
                     ) : recording ? (

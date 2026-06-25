@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(IswiZkidPlugin.class);
         super.onCreate(savedInstanceState);
         installNativeBridge();
+        configureMediaCapture();
         handleCallIntent(getIntent());
         handleLoginApprovalIntent(getIntent());
     }
@@ -36,6 +37,13 @@ public class MainActivity extends BridgeActivity {
     public void onStart() {
         super.onStart();
         installNativeBridge();
+        configureMediaCapture();
+    }
+
+    private void configureMediaCapture() {
+        WebView webView = getBridge().getWebView();
+        if (webView == null) return;
+        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
     }
 
     private void installNativeBridge() {
