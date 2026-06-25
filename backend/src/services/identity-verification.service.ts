@@ -2,6 +2,9 @@ import crypto from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
+import jwt from "jsonwebtoken";
+
+import config from "../config/index.js";
 import prisma from "../config/database.js";
 import { AppError } from "../utils/helpers.js";
 import { blockchain } from "./blockchain.service.js";
@@ -38,13 +41,19 @@ const STORAGE_ROOT = path.resolve(
   process.env.IDENTITY_VERIFICATION_STORAGE_ROOT || DEFAULT_STORAGE_ROOT
 );
 const MAX_CASE_BYTES = 120 * 1024 * 1024;
+const CAPTURE_SESSION_TTL_SECONDS = 30 * 60;
+const REQUIRED_LIVE_CAPTURE_TYPES = [
+  "ID_FRONT",
+  "SELFIE_VIDEO_WITH_ID",
+  "ADDRESS_PROOF",
+] as const satisfies readonly IdentityVerificationEvidenceType[];
 
 const EVIDENCE_MIME_ALLOWLIST: Record<IdentityVerificationEvidenceType, string[]> = {
-  ID_FRONT: ["image/jpeg", "image/png", "application/pdf"],
-  ID_BACK: ["image/jpeg", "image/png", "application/pdf"],
+  ID_FRONT: ["image/jpeg", "image/png"],
+  ID_BACK: ["image/jpeg", "image/png"],
   SELFIE_VIDEO_WITH_ID: ["video/mp4", "video/quicktime", "video/webm"],
-  ADDRESS_PROOF: ["image/jpeg", "image/png", "application/pdf"],
-  OTHER: ["image/jpeg", "image/png", "application/pdf"],
+  ADDRESS_PROOF: ["image/jpeg", "image/png"],
+  OTHER: ["image/jpeg", "image/png"],
 };
 
 const EXTENSION_BY_MIME: Record<string, string> = {
@@ -69,6 +78,19 @@ export type IdentityEvidenceUpload = {
   mimeType: string;
   originalName?: string;
   actorIpHash?: string;
+  captureSessionToken?: string;
+  clientCapturedAt?: string;
+  captureStep?: string;
+  userAgentHash?: string;
+  clientTimezoneOffsetMinutes?: number;
+};
+
+type IdentityCaptureSessionToken = {
+  purpose: "identity_capture";
+  userId: string;
+  caseId: string;
+  captureSessionId: string;
+  nonce: string;
 };
 
 export function isIdentityApproved(user?: VoiceActionUser | null): boolean {
@@ -121,6 +143,46 @@ function assertEvidenceType(type: string): asserts type is IdentityVerificationE
   if (!IDENTITY_VERIFICATION_EVIDENCE_TYPES.includes(type as IdentityVerificationEvidenceType)) {
     throw new AppError("Unsupported identity evidence type", 400);
   }
+}
+
+function isValidCaptureTimestamp(value?: string) {
+  if (!value) return false;
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return false;
+  const skewMs = Math.abs(Date.now() - timestamp);
+  return skewMs <= CAPTURE_SESSION_TTL_SECONDS * 1000;
+}
+
+function verifyCaptureSessionToken(
+  token: string | undefined,
+  userId: string,
+  caseId: string
+): IdentityCaptureSessionToken {
+  if (!token) {
+    throw new AppError("Live camera capture session is required for identity evidence", 400);
+  }
+
+  try {
+    const decoded = jwt.verify(token, config.jwt.secret) as Partial<IdentityCaptureSessionToken>;
+    if (
+      decoded.purpose !== "identity_capture" ||
+      decoded.userId !== userId ||
+      decoded.caseId !== caseId ||
+      !decoded.captureSessionId ||
+      !decoded.nonce
+    ) {
+      throw new AppError("Invalid identity capture session", 401);
+    }
+
+    return decoded as IdentityCaptureSessionToken;
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError("Identity capture session has expired or is invalid", 401);
+  }
+}
+
+function normalizeMimeType(mimeType: string) {
+  return mimeType.split(";")[0]?.trim().toLowerCase() || mimeType;
 }
 
 function hasValidSignature(buffer: Buffer, mimeType: string): boolean {
@@ -242,17 +304,81 @@ export async function createOrResumeIdentityVerificationCase(userId: string, ipH
   return created;
 }
 
+export async function startIdentityCaptureSession(
+  userId: string,
+  caseId: string,
+  input: { ipHash?: string; userAgentHash?: string } = {}
+) {
+  const identityCase = await prisma.identityVerificationCase.findFirst({
+    where: { id: caseId, userId },
+    select: { id: true, status: true },
+  });
+  if (!identityCase) throw new AppError("Identity verification case not found", 404);
+  if (identityCase.status !== "DRAFT" && identityCase.status !== "REJECTED") {
+    throw new AppError("Live capture can only be started before submission", 400);
+  }
+
+  const captureSessionId = crypto.randomUUID();
+  const nonce = crypto.randomBytes(24).toString("base64url");
+  const startedAt = new Date();
+  const expiresAt = new Date(startedAt.getTime() + CAPTURE_SESSION_TTL_SECONDS * 1000);
+  const token = jwt.sign(
+    {
+      purpose: "identity_capture",
+      userId,
+      caseId,
+      captureSessionId,
+      nonce,
+    } satisfies IdentityCaptureSessionToken,
+    config.jwt.secret,
+    { expiresIn: CAPTURE_SESSION_TTL_SECONDS }
+  );
+
+  await prisma.identityVerificationAuditEvent.create({
+    data: {
+      caseId,
+      userId,
+      actorId: userId,
+      eventType: "CAPTURE_SESSION_STARTED",
+      metadata: {
+        captureSessionId,
+        nonceHash: hashAuditValue(nonce),
+        startedAt: startedAt.toISOString(),
+        expiresAt: expiresAt.toISOString(),
+        requiredTypes: REQUIRED_LIVE_CAPTURE_TYPES,
+        userAgentHash: input.userAgentHash,
+      },
+      ipHash: input.ipHash,
+    },
+  });
+
+  return {
+    captureSessionId,
+    challengeNonce: nonce,
+    token,
+    serverStartedAt: startedAt.toISOString(),
+    expiresAt: expiresAt.toISOString(),
+    requiredTypes: REQUIRED_LIVE_CAPTURE_TYPES,
+  };
+}
+
 export async function uploadIdentityEvidence(
   userId: string,
   caseId: string,
   upload: IdentityEvidenceUpload
 ) {
   assertEvidenceType(upload.type);
+  const captureSession = verifyCaptureSessionToken(upload.captureSessionToken, userId, caseId);
+  if (!isValidCaptureTimestamp(upload.clientCapturedAt)) {
+    throw new AppError("A current live capture timestamp is required", 400);
+  }
+
+  const mimeType = normalizeMimeType(upload.mimeType);
   const allowedMimes = EVIDENCE_MIME_ALLOWLIST[upload.type];
-  if (!allowedMimes.includes(upload.mimeType)) {
+  if (!allowedMimes.includes(mimeType)) {
     throw new AppError("File type is not allowed for this evidence", 400);
   }
-  if (!hasValidSignature(upload.buffer, upload.mimeType)) {
+  if (!hasValidSignature(upload.buffer, mimeType)) {
     throw new AppError("Uploaded file content does not match the declared file type", 400);
   }
 
@@ -282,7 +408,7 @@ export async function uploadIdentityEvidence(
   if (duplicate) throw new AppError("This evidence file has already been uploaded for the case", 409);
 
   const evidenceId = crypto.randomUUID();
-  const storageKey = buildStorageKey(userId, caseId, evidenceId, upload.mimeType);
+  const storageKey = buildStorageKey(userId, caseId, evidenceId, mimeType);
 
   await writeEvidenceFile(storageKey, upload.buffer);
 
@@ -293,7 +419,7 @@ export async function uploadIdentityEvidence(
       type: upload.type,
       storageKey,
       sha256,
-      mimeType: upload.mimeType,
+      mimeType,
       sizeBytes: upload.buffer.length,
       scanStatus: "PENDING",
     },
@@ -313,14 +439,21 @@ export async function uploadIdentityEvidence(
       caseId,
       userId,
       actorId: userId,
-      eventType: "EVIDENCE_UPLOADED",
+      eventType: "EVIDENCE_CAPTURED",
       metadata: {
         evidenceId: evidence.id,
         type: evidence.type,
         sha256: evidence.sha256,
         mimeType: evidence.mimeType,
         sizeBytes: evidence.sizeBytes,
-        originalName: upload.originalName,
+        captureSessionId: captureSession.captureSessionId,
+        nonceHash: hashAuditValue(captureSession.nonce),
+        captureStep: upload.captureStep,
+        clientCapturedAt: upload.clientCapturedAt,
+        serverReceivedAt: new Date().toISOString(),
+        clientTimezoneOffsetMinutes: upload.clientTimezoneOffsetMinutes,
+        userAgentHash: upload.userAgentHash,
+        source: "live_camera",
       },
       ipHash: upload.actorIpHash,
     },
@@ -340,8 +473,32 @@ export async function submitIdentityVerificationCase(userId: string, caseId: str
   }
 
   const uploadedTypes = new Set(identityCase.evidence.map((e) => e.type));
-  for (const requiredType of ["ID_FRONT", "SELFIE_VIDEO_WITH_ID", "ADDRESS_PROOF"] as const) {
+  for (const requiredType of REQUIRED_LIVE_CAPTURE_TYPES) {
     if (!uploadedTypes.has(requiredType)) throw new AppError(`Missing required evidence: ${requiredType}`, 400);
+  }
+  const liveCaptureEvents = await prisma.identityVerificationAuditEvent.findMany({
+    where: {
+      caseId,
+      userId,
+      eventType: "EVIDENCE_CAPTURED",
+    },
+    select: { metadata: true },
+  });
+  const liveEvidenceIds = new Set(
+    liveCaptureEvents
+      .map((event) => {
+        const metadata = event.metadata as { evidenceId?: unknown } | null;
+        return typeof metadata?.evidenceId === "string" ? metadata.evidenceId : null;
+      })
+      .filter(Boolean)
+  );
+  for (const requiredType of REQUIRED_LIVE_CAPTURE_TYPES) {
+    const hasLiveEvidence = identityCase.evidence.some(
+      (e) => e.type === requiredType && liveEvidenceIds.has(e.id)
+    );
+    if (!hasLiveEvidence) {
+      throw new AppError(`Live camera capture is required for: ${requiredType}`, 400);
+    }
   }
 
   const submittedAt = new Date();

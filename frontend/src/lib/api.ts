@@ -769,6 +769,15 @@ export const auth = {
 
 export type IdentityEvidenceType = "ID_FRONT" | "ID_BACK" | "SELFIE_VIDEO_WITH_ID" | "ADDRESS_PROOF" | "OTHER";
 
+export type IdentityCaptureSession = {
+  captureSessionId: string;
+  challengeNonce: string;
+  token: string;
+  serverStartedAt: string;
+  expiresAt: string;
+  requiredTypes: IdentityEvidenceType[];
+};
+
 export type IdentityEvidence = {
   id: string;
   type: IdentityEvidenceType | string;
@@ -788,6 +797,13 @@ export type IdentityVerificationCase = {
   decisionReason?: string | null;
   expiresAt?: string | null;
   evidence?: IdentityEvidence[];
+  auditEvents?: {
+    id: string;
+    eventType: string;
+    metadata?: any;
+    createdAt: string;
+    actor?: Pick<User, "id" | "username" | "displayName"> | null;
+  }[];
   user?: User & {
     location?: string | null;
     region?: string | null;
@@ -833,10 +849,33 @@ export const identityVerification = {
 
   createCase: () => fetchAPI<ApiResponse<IdentityVerificationCase>>("/identity-verification/cases", { method: "POST" }),
 
-  uploadEvidence: (caseId: string, type: IdentityEvidenceType, file: File) => {
+  startCaptureSession: (caseId: string) =>
+    fetchAPI<ApiResponse<IdentityCaptureSession>>(
+      `/identity-verification/cases/${encodeURIComponent(caseId)}/capture-session`,
+      { method: "POST" }
+    ),
+
+  uploadEvidence: (
+    caseId: string,
+    type: IdentityEvidenceType,
+    file: Blob,
+    capture: {
+      captureSessionToken: string;
+      clientCapturedAt: string;
+      captureStep?: string;
+      clientTimezoneOffsetMinutes?: number;
+      fileName?: string;
+    }
+  ) => {
     const formData = new FormData();
     formData.append("type", type);
-    formData.append("evidence", file);
+    formData.append("captureSessionToken", capture.captureSessionToken);
+    formData.append("clientCapturedAt", capture.clientCapturedAt);
+    if (capture.captureStep) formData.append("captureStep", capture.captureStep);
+    if (capture.clientTimezoneOffsetMinutes !== undefined) {
+      formData.append("clientTimezoneOffsetMinutes", String(capture.clientTimezoneOffsetMinutes));
+    }
+    formData.append("evidence", file, capture.fileName || `${type.toLowerCase()}-${Date.now()}`);
     return fetchAPI<ApiResponse<IdentityEvidence>>(`/identity-verification/cases/${encodeURIComponent(caseId)}/evidence`, {
       method: "POST",
       body: formData,

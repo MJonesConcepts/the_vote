@@ -1,24 +1,75 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, FileCheck2, UploadCloud } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Camera, CheckCircle2, FileCheck2, RefreshCw, StopCircle, Video } from 'lucide-react';
 
 import { Button, Card } from '@/components/ui';
 import {
   identityVerification,
+  type IdentityCaptureSession,
   type IdentityEvidenceType,
   type IdentityVerificationSummary,
 } from '@/lib/api';
 
-const REQUIRED_EVIDENCE: { type: IdentityEvidenceType; label: string; accept: string }[] = [
-  { type: 'ID_FRONT', label: 'ID document front', accept: 'image/jpeg,image/png,application/pdf' },
-  { type: 'SELFIE_VIDEO_WITH_ID', label: 'Selfie video holding ID', accept: 'video/mp4,video/quicktime,video/webm' },
-  { type: 'ADDRESS_PROOF', label: 'Proof of address or region', accept: 'image/jpeg,image/png,application/pdf' },
+type CaptureMode = 'photo' | 'video';
+
+type CaptureStep = {
+  type: IdentityEvidenceType;
+  label: string;
+  mode: CaptureMode;
+  required: boolean;
+  cameraFacing: 'user' | 'environment';
+  prompt: string;
+};
+
+const CAPTURE_STEPS: CaptureStep[] = [
+  {
+    type: 'ID_FRONT',
+    label: 'ID document front',
+    mode: 'photo',
+    required: true,
+    cameraFacing: 'environment',
+    prompt: 'Place the ID in frame and capture it with the live camera.',
+  },
+  {
+    type: 'SELFIE_VIDEO_WITH_ID',
+    label: 'Selfie video with ID',
+    mode: 'video',
+    required: true,
+    cameraFacing: 'user',
+    prompt: 'Record yourself holding the ID beside your face for review.',
+  },
+  {
+    type: 'ADDRESS_PROOF',
+    label: 'Proof of address or region',
+    mode: 'photo',
+    required: true,
+    cameraFacing: 'environment',
+    prompt: 'Show the address or region evidence to the camera and capture it live.',
+  },
+  {
+    type: 'ID_BACK',
+    label: 'ID document back',
+    mode: 'photo',
+    required: false,
+    cameraFacing: 'environment',
+    prompt: 'Capture the back of the ID if it carries verification details.',
+  },
+  {
+    type: 'OTHER',
+    label: 'Other supporting evidence',
+    mode: 'photo',
+    required: false,
+    cameraFacing: 'environment',
+    prompt: 'Capture any extra supporting document live through the camera.',
+  },
 ];
 
-const OPTIONAL_EVIDENCE: { type: IdentityEvidenceType; label: string; accept: string }[] = [
-  { type: 'ID_BACK', label: 'ID document back', accept: 'image/jpeg,image/png,application/pdf' },
-  { type: 'OTHER', label: 'Other supporting document', accept: 'image/jpeg,image/png,application/pdf' },
+const VIDEO_MIME_OPTIONS = [
+  'video/webm;codecs=vp8,opus',
+  'video/webm;codecs=vp8',
+  'video/webm',
+  'video/mp4',
 ];
 
 function statusBadge(status?: string) {
@@ -28,20 +79,52 @@ function statusBadge(status?: string) {
   return 'bg-muted text-muted-foreground';
 }
 
+function supportedVideoMime() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  return VIDEO_MIME_OPTIONS.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+}
+
+function extensionForMime(mimeType: string) {
+  if (mimeType.includes('mp4')) return 'mp4';
+  if (mimeType.includes('webm')) return 'webm';
+  return 'bin';
+}
+
 export function IdentityVerificationSettings() {
   const [summary, setSummary] = useState<IdentityVerificationSummary | null>(null);
+  const [captureSession, setCaptureSession] = useState<IdentityCaptureSession | null>(null);
+  const [selectedStep, setSelectedStep] = useState<IdentityEvidenceType>('ID_FRONT');
   const [loading, setLoading] = useState(false);
+  const [cameraLoading, setCameraLoading] = useState(false);
   const [uploadingType, setUploadingType] = useState<string>('');
+  const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recordingStartedAtRef = useRef<string>('');
+
   const activeCase = summary?.activeCase ?? null;
   const userStatus = summary?.user?.identityVerificationStatus ?? 'NOT_STARTED';
+  const selected = CAPTURE_STEPS.find((step) => step.type === selectedStep) || CAPTURE_STEPS[0];
   const uploadedTypes = useMemo(
     () => new Set((activeCase?.evidence ?? []).map((e) => e.type)),
     [activeCase]
   );
-  const requiredComplete = REQUIRED_EVIDENCE.every((item) => uploadedTypes.has(item.type));
+  const requiredComplete = CAPTURE_STEPS.filter((item) => item.required).every((item) => uploadedTypes.has(item.type));
+  const canCapture = Boolean(activeCase && activeCase.status !== 'PENDING' && userStatus !== 'APPROVED');
+
+  const stopCamera = () => {
+    recorderRef.current?.state === 'recording' && recorderRef.current.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setRecording(false);
+  };
 
   const loadStatus = async () => {
     setError('');
@@ -58,6 +141,7 @@ export function IdentityVerificationSettings() {
 
   useEffect(() => {
     loadStatus();
+    return stopCamera;
   }, []);
 
   const startCase = async () => {
@@ -75,20 +159,137 @@ export function IdentityVerificationSettings() {
     }
   };
 
-  const uploadEvidence = async (type: IdentityEvidenceType, file?: File | null) => {
-    if (!file || !activeCase) return;
+  const beginCaptureSession = async () => {
+    if (!activeCase) return null;
     setError('');
     setMessage('');
-    setUploadingType(type);
+    setLoading(true);
     try {
-      await identityVerification.uploadEvidence(activeCase.id, type, file);
-      await loadStatus();
-      setMessage('Evidence uploaded.');
+      const response = await identityVerification.startCaptureSession(activeCase.id);
+      setCaptureSession(response.data);
+      setMessage('Live capture session started.');
+      return response.data;
     } catch (err: any) {
-      setError(err?.message || 'Unable to upload evidence.');
+      setError(err?.message || 'Unable to start live capture session.');
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const ensureCaptureSession = async () => {
+    if (captureSession && Date.parse(captureSession.expiresAt) > Date.now() + 5000) return captureSession;
+    return beginCaptureSession();
+  };
+
+  const startCamera = async (step: CaptureStep) => {
+    if (!canCapture) return;
+    setError('');
+    setMessage('');
+    setSelectedStep(step.type);
+    setCameraLoading(true);
+    stopCamera();
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('This device does not expose camera capture to the app.');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: step.cameraFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: step.mode === 'video',
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Unable to open the camera.');
+    } finally {
+      setCameraLoading(false);
+    }
+  };
+
+  const uploadCapturedBlob = async (step: CaptureStep, blob: Blob, capturedAt: string) => {
+    if (!activeCase) return;
+    const session = await ensureCaptureSession();
+    if (!session) return;
+
+    setUploadingType(step.type);
+    setError('');
+    setMessage('');
+    try {
+      const ext = step.mode === 'photo' ? 'jpg' : extensionForMime(blob.type);
+      await identityVerification.uploadEvidence(activeCase.id, step.type, blob, {
+        captureSessionToken: session.token,
+        clientCapturedAt: capturedAt,
+        captureStep: step.type,
+        clientTimezoneOffsetMinutes: new Date().getTimezoneOffset(),
+        fileName: `${step.type.toLowerCase()}-${Date.now()}.${ext}`,
+      });
+      await loadStatus();
+      setMessage(`${step.label} captured and logged.`);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to save live capture.');
     } finally {
       setUploadingType('');
     }
+  };
+
+  const capturePhoto = async () => {
+    if (!videoRef.current || !canvasRef.current) return;
+    const step = selected;
+    if (step.mode !== 'photo') return;
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    canvas.width = video.videoWidth || 1280;
+    canvas.height = video.videoHeight || 720;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const capturedAt = new Date().toISOString();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    if (!blob) {
+      setError('Unable to capture still image from camera.');
+      return;
+    }
+    await uploadCapturedBlob(step, blob, capturedAt);
+  };
+
+  const startRecording = async () => {
+    const step = selected;
+    if (step.mode !== 'video') return;
+    if (!streamRef.current) await startCamera(step);
+    if (!streamRef.current) return;
+    if (typeof MediaRecorder === 'undefined') {
+      setError('This browser does not support live video recording.');
+      return;
+    }
+
+    const mimeType = supportedVideoMime();
+    chunksRef.current = [];
+    recordingStartedAtRef.current = new Date().toISOString();
+    const recorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
+    recorderRef.current = recorder;
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) chunksRef.current.push(event.data);
+    };
+    recorder.onstop = async () => {
+      const type = recorder.mimeType || mimeType || 'video/webm';
+      const blob = new Blob(chunksRef.current, { type });
+      chunksRef.current = [];
+      setRecording(false);
+      if (blob.size === 0) {
+        setError('No video data was recorded.');
+        return;
+      }
+      await uploadCapturedBlob(step, blob, recordingStartedAtRef.current || new Date().toISOString());
+    };
+    recorder.start();
+    setRecording(true);
+  };
+
+  const stopRecording = () => {
+    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
   };
 
   const submitCase = async () => {
@@ -98,6 +299,7 @@ export function IdentityVerificationSettings() {
     setLoading(true);
     try {
       await identityVerification.submitCase(activeCase.id);
+      stopCamera();
       await loadStatus();
       setMessage('Identity verification submitted for review.');
     } catch (err: any) {
@@ -114,7 +316,7 @@ export function IdentityVerificationSettings() {
           <div>
             <h2 className="text-lg font-semibold text-foreground">Identity Verification</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Submit ID, selfie video, and address evidence for manual review before civic actions unlock.
+              Complete the live camera checks for superuser review before civic actions unlock.
             </p>
           </div>
           <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${statusBadge(userStatus)}`}>
@@ -143,8 +345,8 @@ export function IdentityVerificationSettings() {
                     {activeCase.status === 'PENDING'
                       ? 'Submitted and waiting for review.'
                       : activeCase.status === 'REJECTED'
-                        ? activeCase.decisionReason || 'Rejected. Upload updated evidence and resubmit.'
-                        : 'Upload the required evidence, then submit for review.'}
+                        ? activeCase.decisionReason || 'Rejected. Complete a fresh live capture and resubmit.'
+                        : 'Capture the required evidence live, then submit for review.'}
                   </p>
                 </div>
                 <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${statusBadge(activeCase.status)}`}>
@@ -153,37 +355,80 @@ export function IdentityVerificationSettings() {
               </div>
             </div>
 
-            {activeCase.status !== 'PENDING' ? (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {[...REQUIRED_EVIDENCE, ...OPTIONAL_EVIDENCE].map((item) => {
-                  const uploaded = uploadedTypes.has(item.type);
-                  return (
-                    <label key={item.type} className="block rounded-xl border border-border bg-muted/20 p-4">
-                      <div className="mb-3 flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-medium text-foreground">{item.label}</p>
-                          <p className="text-xs text-muted-foreground">{item.type}</p>
+            {canCapture ? (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
+                <div className="space-y-2">
+                  {CAPTURE_STEPS.map((step) => {
+                    const uploaded = uploadedTypes.has(step.type);
+                    const selectedStepClass = selectedStep === step.type ? 'border-primary bg-primary/5' : 'border-border bg-muted/20';
+                    return (
+                      <button
+                        key={step.type}
+                        type="button"
+                        onClick={() => startCamera(step)}
+                        className={`w-full rounded-xl border p-4 text-left transition-colors hover:bg-muted/40 ${selectedStepClass}`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-medium text-foreground">{step.label}</p>
+                            <p className="mt-1 text-xs text-muted-foreground">{step.required ? 'Required' : 'Optional'} - {step.mode === 'photo' ? 'still camera' : 'video camera'}</p>
+                          </div>
+                          {uploaded ? <CheckCircle2 className="h-5 w-5 text-[#309113]" /> : step.mode === 'photo' ? <Camera className="h-5 w-5 text-muted-foreground" /> : <Video className="h-5 w-5 text-muted-foreground" />}
                         </div>
-                        {uploaded ? <CheckCircle2 className="h-5 w-5 text-[#309113]" /> : <UploadCloud className="h-5 w-5 text-muted-foreground" />}
-                      </div>
-                      <input
-                        type="file"
-                        accept={item.accept}
-                        className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-sm file:font-medium file:text-primary-foreground"
-                        disabled={Boolean(uploadingType)}
-                        onChange={(event) => uploadEvidence(item.type, event.target.files?.[0])}
-                      />
-                      {uploadingType === item.type ? <p className="mt-2 text-xs text-muted-foreground">Uploading...</p> : null}
-                    </label>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-border bg-muted/10 p-4">
+                  <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-medium text-foreground">{selected.label}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{selected.prompt}</p>
+                    </div>
+                    <Button type="button" size="sm" variant="secondary" onClick={beginCaptureSession} isLoading={loading}>
+                      <RefreshCw className="mr-2 h-4 w-4" /> Session
+                    </Button>
+                  </div>
+
+                  <div className="overflow-hidden rounded-xl border border-border bg-black">
+                    <video ref={videoRef} muted playsInline className="aspect-video w-full object-contain" />
+                  </div>
+                  <canvas ref={canvasRef} className="hidden" />
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button type="button" variant="secondary" onClick={() => startCamera(selected)} isLoading={cameraLoading}>
+                      <Camera className="mr-2 h-4 w-4" /> Open Camera
+                    </Button>
+                    {selected.mode === 'photo' ? (
+                      <Button type="button" onClick={capturePhoto} disabled={!streamRef.current || Boolean(uploadingType)} isLoading={uploadingType === selected.type}>
+                        Capture Still
+                      </Button>
+                    ) : recording ? (
+                      <Button type="button" variant="danger" onClick={stopRecording}>
+                        <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
+                      </Button>
+                    ) : (
+                      <Button type="button" onClick={startRecording} disabled={Boolean(uploadingType)} isLoading={uploadingType === selected.type}>
+                        <Video className="mr-2 h-4 w-4" /> Record Video
+                      </Button>
+                    )}
+                    <Button type="button" variant="ghost" onClick={stopCamera}>Close Camera</Button>
+                  </div>
+
+                  {captureSession ? (
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      Session {captureSession.captureSessionId.slice(0, 8)} expires {new Date(captureSession.expiresAt).toLocaleTimeString()}.
+                    </p>
+                  ) : null}
+                </div>
               </div>
             ) : null}
 
             {activeCase.evidence?.length ? (
               <div className="rounded-xl bg-muted/20 p-4">
                 <p className="mb-3 flex items-center gap-2 text-sm font-medium text-foreground">
-                  <FileCheck2 className="h-4 w-4 text-[#30AD08]" /> Uploaded evidence
+                  <FileCheck2 className="h-4 w-4 text-[#30AD08]" /> Captured evidence
                 </p>
                 <div className="space-y-2 text-sm text-muted-foreground">
                   {activeCase.evidence.map((item) => (
@@ -196,7 +441,7 @@ export function IdentityVerificationSettings() {
               </div>
             ) : null}
 
-            {activeCase.status !== 'PENDING' ? (
+            {canCapture ? (
               <div className="flex justify-end">
                 <Button type="button" onClick={submitCase} disabled={!requiredComplete} isLoading={loading}>
                   Submit for Review

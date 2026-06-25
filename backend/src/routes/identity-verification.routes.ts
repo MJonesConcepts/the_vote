@@ -6,6 +6,7 @@ import {
   createOrResumeIdentityVerificationCase,
   getIdentityVerificationSummary,
   hashAuditValue,
+  startIdentityCaptureSession,
   submitIdentityVerificationCase,
   uploadIdentityEvidence,
 } from "../services/identity-verification.service.js";
@@ -23,6 +24,10 @@ const evidenceUpload = multer({
 
 function requestIpHash(req: Request) {
   return hashAuditValue(req.ip || req.headers["x-forwarded-for"]?.toString());
+}
+
+function requestUserAgentHash(req: Request) {
+  return hashAuditValue(req.headers["user-agent"]?.toString());
 }
 
 router.use(authenticate);
@@ -47,6 +52,17 @@ router.post(
 );
 
 router.post(
+  "/cases/:id/capture-session",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await startIdentityCaptureSession(req.user!.userId, req.params.id, {
+      ipHash: requestIpHash(req),
+      userAgentHash: requestUserAgentHash(req),
+    });
+    res.status(201).json(ApiResponse.success(result, "Live identity capture session started"));
+  })
+);
+
+router.post(
   "/cases/:id/evidence",
   evidenceUpload.single("evidence"),
   asyncHandler(async (req: Request, res: Response) => {
@@ -59,6 +75,14 @@ router.post(
       mimeType: req.file.mimetype,
       originalName: req.file.originalname,
       actorIpHash: requestIpHash(req),
+      captureSessionToken: req.body?.captureSessionToken ? String(req.body.captureSessionToken) : undefined,
+      clientCapturedAt: req.body?.clientCapturedAt ? String(req.body.clientCapturedAt) : undefined,
+      captureStep: req.body?.captureStep ? String(req.body.captureStep) : undefined,
+      userAgentHash: requestUserAgentHash(req),
+      clientTimezoneOffsetMinutes:
+        req.body?.clientTimezoneOffsetMinutes !== undefined
+          ? Number(req.body.clientTimezoneOffsetMinutes)
+          : undefined,
     });
 
     res.status(201).json(ApiResponse.success(result, "Identity evidence uploaded"));

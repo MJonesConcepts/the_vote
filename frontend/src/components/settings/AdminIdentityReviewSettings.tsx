@@ -34,6 +34,12 @@ export function AdminIdentityReviewSettings() {
   const [preview, setPreview] = useState<{ url: string; mimeType: string; label: string } | null>(null);
 
   const selectedEvidence = useMemo(() => selected?.evidence ?? [], [selected]);
+  const captureAuditEvents = useMemo(
+    () => (selected?.auditEvents ?? []).filter((event) =>
+      event.eventType === 'CAPTURE_SESSION_STARTED' || event.eventType === 'EVIDENCE_CAPTURED'
+    ),
+    [selected]
+  );
 
   const loadCases = async () => {
     setError('');
@@ -242,6 +248,28 @@ export function AdminIdentityReviewSettings() {
                     </div>
                   ))}
                 </div>
+
+                {captureAuditEvents.length ? (
+                  <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+                    <p className="text-sm font-medium text-foreground">Live capture log</p>
+                    {captureAuditEvents.map((event) => {
+                      const metadata = event.metadata || {};
+                      return (
+                        <div key={event.id} className="rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-medium text-foreground">{event.eventType.replace(/_/g, ' ')}</span>
+                            <span>{new Date(event.createdAt).toLocaleString()}</span>
+                          </div>
+                          {metadata.captureSessionId ? <p className="mt-1">Session: {String(metadata.captureSessionId).slice(0, 8)}</p> : null}
+                          {metadata.type ? <p className="mt-1">Evidence: {metadata.type}</p> : null}
+                          {metadata.clientCapturedAt ? <p className="mt-1">Client captured: {new Date(metadata.clientCapturedAt).toLocaleString()}</p> : null}
+                          {metadata.serverReceivedAt ? <p className="mt-1">Server received: {new Date(metadata.serverReceivedAt).toLocaleString()}</p> : null}
+                          {metadata.sha256 ? <p className="mt-1 break-all">SHA-256: {metadata.sha256}</p> : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
 
                 {preview ? (
                   <div className="rounded-xl border border-border bg-card p-3">
