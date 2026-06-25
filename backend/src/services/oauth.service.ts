@@ -5,8 +5,8 @@ import config from "../config/index.js";
 import { sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 
-function signAccessToken(userId: string) {
-  return jwt.sign({ userId }, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
+function signAccessToken(userId: string, tokenId: string) {
+  return jwt.sign({ userId, tokenId }, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
 }
 
 function signRefreshToken(userId: string, tokenId: string) {
@@ -73,7 +73,6 @@ export async function findOrCreateOAuthUser(profile: {
     }
   }
 
-  const accessToken = signAccessToken(user.id);
   const refreshRecord = await prisma.refreshToken.create({
     data: {
       userId: user.id,
@@ -81,6 +80,7 @@ export async function findOrCreateOAuthUser(profile: {
       expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
     },
   });
+  const accessToken = signAccessToken(user.id, refreshRecord.id);
   const refreshToken = signRefreshToken(user.id, refreshRecord.id);
 
   return { user: sanitizeUser(user), accessToken, refreshToken };

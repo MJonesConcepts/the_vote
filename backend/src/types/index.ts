@@ -339,6 +339,7 @@ export interface SocketEvents {
 
 export interface JWTPayload {
   userId: string;
+  tokenId?: string;
   email: string;
   username: string;
   role?: 'USER' | 'SUPERUSER';

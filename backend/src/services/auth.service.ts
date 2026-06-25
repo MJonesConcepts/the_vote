@@ -42,8 +42,8 @@ function normalizeUsername(username: string) {
   return username.trim().toLowerCase();
 }
 
-function signAccessToken(userId: string) {
-  return jwt.sign({ userId }, config.jwt.secret, {
+function signAccessToken(userId: string, tokenId: string) {
+  return jwt.sign({ userId, tokenId }, config.jwt.secret, {
     expiresIn: config.jwt.expiresIn,
   });
 }
@@ -260,8 +260,6 @@ export class AuthService {
       blockchain.zkidSignInVerified(user.id, identity.id, "password_plus_zkid");
     }
 
-    const accessToken = signAccessToken(user.id);
-
     const refreshRecord = await prisma.refreshToken.create({
       data: {
         userId: user.id,
@@ -270,6 +268,7 @@ export class AuthService {
       },
     });
 
+    const accessToken = signAccessToken(user.id, refreshRecord.id);
     const refreshToken = signRefreshToken(user.id, refreshRecord.id);
 
     return {
@@ -547,7 +546,6 @@ export class AuthService {
       data: { consumedAt: new Date(), status: "CONSUMED" },
     });
 
-    const accessToken = signAccessToken(challenge.user.id);
     const refreshRecord = await prisma.refreshToken.create({
       data: {
         userId: challenge.user.id,
@@ -555,6 +553,7 @@ export class AuthService {
         expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
       },
     });
+    const accessToken = signAccessToken(challenge.user.id, refreshRecord.id);
     const refreshToken = signRefreshToken(challenge.user.id, refreshRecord.id);
     blockchain.zkidSignInVerified(challenge.user.id, "mobile-login-approval", "mobile_push_approval");
 
@@ -573,7 +572,7 @@ export class AuthService {
     if (record.userId !== userId) throw new AppError("Invalid refresh token", 401);
     if (record.expiresAt.getTime() < Date.now()) throw new AppError("Refresh token expired", 401);
 
-    const accessToken = signAccessToken(userId);
+    const accessToken = signAccessToken(userId, tokenId);
 
     // optional: rotate refresh token (more secure) — keeping simple unless you want rotation
     return { accessToken };

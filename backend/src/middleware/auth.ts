@@ -29,6 +29,21 @@ const ACCESS_EXPIRES_IN: SignOptions["expiresIn"] =
 const REFRESH_EXPIRES_IN: SignOptions["expiresIn"] =
   config.jwt.refreshExpiresIn as unknown as SignOptions["expiresIn"];
 
+async function assertActiveRefreshSession(decoded: JWTPayload): Promise<void> {
+  if (!decoded.tokenId) return;
+
+  const session = await prisma.refreshToken.findFirst({
+    where: {
+      id: decoded.tokenId,
+      userId: decoded.userId,
+      expiresAt: { gt: new Date() },
+    },
+    select: { id: true },
+  });
+
+  if (!session) throw new AppError("Session revoked", 401);
+}
+
 export const authenticate = async (
   req: Request,
   res: Response,
@@ -44,6 +59,7 @@ export const authenticate = async (
     const token = authHeader.split(" ")[1];
 
     const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload;
+    await assertActiveRefreshSession(decoded);
 
     // Verify user still exists
     const user = await prisma.user.findUnique({
@@ -91,6 +107,7 @@ export const optionalAuth = async (
 
     const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload;
+    await assertActiveRefreshSession(decoded);
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },

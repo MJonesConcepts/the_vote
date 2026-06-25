@@ -73,6 +73,19 @@ class SocketService {
         }
 
         const decoded = jwt.verify(token, config.jwt.secret) as JWTPayload;
+        if (decoded.tokenId) {
+          const session = await prisma.refreshToken.findFirst({
+            where: {
+              id: decoded.tokenId,
+              userId: decoded.userId,
+              expiresAt: { gt: new Date() },
+            },
+            select: { id: true },
+          });
+          if (!session) {
+            return next(new Error('Session revoked'));
+          }
+        }
         socket.data.user = decoded;
         next();
       } catch (error) {
