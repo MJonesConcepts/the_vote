@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { io, type Socket } from "socket.io-client";
 
 import { API_URL, getToken, users } from "@/lib/api";
+import { showToast } from "@/lib/toast";
 import { useAuthStore } from "@/store/auth";
 import { Button } from "@/components/ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,7 +18,7 @@ type IncomingCall = {
 };
 
 export default function GlobalCallListener() {
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, clearLocalSession } = useAuthStore();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -108,6 +109,22 @@ export default function GlobalCallListener() {
           target.connect();
           return;
         }
+      });
+
+      target.on("auth:session-revoked", (data: { message?: string }) => {
+        stopRing();
+        setIncomingCall(null);
+        clearLocalSession();
+        showToast(
+          data?.message || "This session was ended because your account signed in on another device.",
+          5000
+        );
+        try {
+          target.disconnect();
+        } catch {
+          // ignore
+        }
+        router.replace("/auth/login");
       });
 
       target.on("call:invite", (data: IncomingCall) => {
@@ -213,7 +230,7 @@ export default function GlobalCallListener() {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [isAuthenticated, pathname, user?.id]);
+  }, [clearLocalSession, isAuthenticated, pathname, router, user?.id]);
 
   useEffect(() => {
     if (!incomingCall?.fromUserId) {

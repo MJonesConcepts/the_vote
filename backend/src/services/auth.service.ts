@@ -209,6 +209,10 @@ export class AuthService {
       });
       if (activeSessionCount > 0) {
         if (isAndroidAppUserAgent(meta.userAgent)) {
+          socketService.emitSessionRevoked(user.id, {
+            reason: "auth_device_handoff",
+            message: "Your session was ended because your authentication device signed back in.",
+          });
           await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
           blockchain.zkidSignOutVerified(user.id, identity.id, "android_auth_device_handoff");
           console.log("[auth] Android auth device cleared other active sessions", {
@@ -231,6 +235,11 @@ export class AuthService {
             delivery: challenge.delivery,
           });
         }
+
+        socketService.emitSessionRevoked(user.id, {
+          reason: "stale_session_replaced",
+          message: "Your previous session was ended before this sign-in continued.",
+        });
 
         await Promise.all([
           prisma.loginApprovalChallenge.update({
@@ -509,6 +518,10 @@ export class AuthService {
     });
 
     if (action === "APPROVED") {
+      socketService.emitSessionRevoked(userId, {
+        reason: "approved_new_device_login",
+        message: "Your session was ended because a new sign-in was approved.",
+      });
       await prisma.refreshToken.deleteMany({ where: { userId } });
       blockchain.zkidSignOutVerified(userId, null, "approved_new_device_login");
     }

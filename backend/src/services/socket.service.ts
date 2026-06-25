@@ -312,6 +312,17 @@ class SocketService {
     this.emitToUser(userId, 'notification:new', notification);
   }
 
+  emitSessionRevoked(
+    userId: string,
+    data: { reason: string; message?: string; revokedAt?: string }
+  ): void {
+    this.emitToUser(userId, 'auth:session-revoked', {
+      revokedAt: data.revokedAt ?? new Date().toISOString(),
+      reason: data.reason,
+      message: data.message,
+    });
+  }
+
   // Emit user online
   private emitUserOnline(userId: string): void {
     if (this.io) {

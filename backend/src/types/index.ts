@@ -326,6 +326,7 @@ export interface SocketEvents {
   
   // Notifications
   'notification:new': (notification: NotificationResponse) => void;
+  'auth:session-revoked': (data: { reason: string; message?: string; revokedAt: string }) => void;
   
   // User presence
   'user:online': (userId: string) => void;
