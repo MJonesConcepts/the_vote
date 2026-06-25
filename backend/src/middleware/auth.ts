@@ -129,6 +129,96 @@ export const optionalAuth = async (
   }
 };
 
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+export const requireApprovedIdentityForMutations = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  if (SAFE_METHODS.has(req.method)) {
+    next();
+    return;
+  }
+
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      throw new AppError("No token provided", 401);
+    }
+
+    const token = authHeader.split(" ")[1];
+    const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload;
+    await assertActiveRefreshSession(decoded);
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        role: true,
+        emailVerified: true,
+        identityVerificationStatus: true,
+        identityVerifiedAt: true,
+      },
+    });
+
+    if (!user) throw new AppError("User not found", 401);
+
+    req.user = {
+      userId: user.id,
+      email: user.email,
+      username: user.username,
+      role: (user as any).role,
+    };
+
+    if (user.role === "SUPERUSER") {
+      next();
+      return;
+    }
+
+    if (!user.emailVerified) {
+      throw new AppError("Email verification is required before you can interact.", 403, "EMAIL_NOT_VERIFIED");
+    }
+
+    if (user.identityVerificationStatus !== "APPROVED" || !user.identityVerifiedAt) {
+      throw new AppError(
+        "Identity verification must be submitted and approved before you can interact.",
+        403,
+        "IDENTITY_REVIEW_REQUIRED",
+        { identityVerificationStatus: user.identityVerificationStatus }
+      );
+    }
+
+    if (config.zkid.enabled && config.zkid.enrollmentRequired) {
+      const identity = await prisma.zkidIdentity.findFirst({
+        where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+        select: { id: true },
+      });
+      if (!identity) {
+        throw new AppError(
+          "Biometric ZKID setup is required before you can interact.",
+          403,
+          "ZKID_SETUP_REQUIRED"
+        );
+      }
+    }
+
+    next();
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      res.status(401).json({ success: false, message: "Invalid token" });
+      return;
+    }
+    if (error instanceof jwt.TokenExpiredError) {
+      res.status(401).json({ success: false, message: "Token expired" });
+      return;
+    }
+    next(error);
+  }
+};
+
 // Generate tokens
 export const generateTokens = (payload: JWTPayload) => {
   const accessToken = jwt.sign(payload, JWT_SECRET, {

@@ -275,6 +275,10 @@ export interface User {
   role?: "USER" | "SUPERUSER";
   isVerified?: boolean;
   isPrivate?: boolean;
+  emailVerified?: boolean;
+  identityVerificationStatus?: string | null;
+  identityVerifiedAt?: string | null;
+  identityReviewRequiredAt?: string | null;
   createdAt?: string;
   matrixUserId?: string;
   matrixDeviceId?: string;

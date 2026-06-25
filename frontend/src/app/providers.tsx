@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
 import AppThemeController from '@/components/ui/AppThemeController';
+import IdentityOnboardingGuard from '@/components/auth/IdentityOnboardingGuard';
 import { idbPersister, CACHE_MAX_AGE } from '@/lib/queryPersist';
 import { clearLegacyApiCache, updateActiveServiceWorker } from '@/lib/clearLegacyApiCache';
 
@@ -57,6 +58,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       <AppThemeController />
+      <IdentityOnboardingGuard />
       {children}
     </PersistQueryClientProvider>
   );

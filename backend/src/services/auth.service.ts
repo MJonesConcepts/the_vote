@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import { AppError, sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 import { sendVerificationEmail } from "./email.service.js";
-import { recordIdentityInteractionLockOnChain } from "./identity-verification.service.js";
+import { createOrResumeIdentityVerificationCase, recordIdentityInteractionLockOnChain } from "./identity-verification.service.js";
 import { blockchain } from "./blockchain.service.js";
 import { notificationService } from "./notification.service.js";
 import { sendLoginApprovalPush } from "./firebase.service.js";
@@ -82,6 +82,10 @@ function isAndroidAppUserAgent(userAgent?: string) {
   return ua.includes("android") && ua.includes("; wv)");
 }
 
+function isIdentityReviewApproved(user: { role?: string | null; identityVerificationStatus?: string | null; identityVerifiedAt?: Date | null }) {
+  return user.role === "SUPERUSER" || Boolean(user.identityVerificationStatus === "APPROVED" && user.identityVerifiedAt);
+}
+
 export class AuthService {
   async getLoginPolicy(identifier: string) {
     const key = identifier.trim().toLowerCase();
@@ -89,14 +93,14 @@ export class AuthService {
 
     const user = await prisma.user.findFirst({
       where: { OR: [{ email: key }, { username: key }] },
-      select: { role: true },
+      select: { role: true, identityVerificationStatus: true, identityVerifiedAt: true },
     });
 
     return {
       zkidRequired:
         config.zkid.enabled &&
         config.zkid.enrollmentRequired &&
-        user?.role !== "SUPERUSER",
+        Boolean(user && isIdentityReviewApproved(user)),
     };
   }
 
@@ -195,7 +199,9 @@ export class AuthService {
       throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
     }
 
-    if (config.zkid.enabled && config.zkid.enrollmentRequired && user.role !== "SUPERUSER") {
+    const identityApproved = isIdentityReviewApproved(user);
+
+    if (identityApproved && config.zkid.enabled && config.zkid.enrollmentRequired && user.role !== "SUPERUSER") {
       const identity = await prisma.zkidIdentity.findFirst({
         where: { userId: user.id, status: "ACTIVE", revokedAt: null },
         select: { id: true },
@@ -302,6 +308,12 @@ export class AuthService {
 
     if (user.role === "SUPERUSER") {
       return { needsZkidSetup: false, email: user.email };
+    }
+
+    if (!isIdentityReviewApproved(user)) {
+      throw new AppError("Identity verification must be approved before biometric setup.", 403, "IDENTITY_REVIEW_REQUIRED", {
+        identityVerificationStatus: user.identityVerificationStatus,
+      });
     }
 
     const identity = await prisma.zkidIdentity.findFirst({
@@ -696,6 +708,12 @@ export class AuthService {
 
     const needsIdentityVerification =
       user.role !== "SUPERUSER" && user.identityVerificationStatus !== "APPROVED";
+
+    if (needsIdentityVerification) {
+      await createOrResumeIdentityVerificationCase(user.id).catch((error) => {
+        console.error("Failed to prepare identity verification case after email verification:", error);
+      });
+    }
 
     const needsZkidSetup =
       !needsIdentityVerification &&

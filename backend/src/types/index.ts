@@ -143,6 +143,10 @@ export interface SafeUser {
   website: string | null;
   isVerified: boolean;
   isPrivate: boolean;
+  emailVerified?: boolean;
+  identityVerificationStatus?: string | null;
+  identityVerifiedAt?: Date | null;
+  identityReviewRequiredAt?: Date | null;
   role?: 'USER' | 'SUPERUSER';
   createdAt: Date;
 }
