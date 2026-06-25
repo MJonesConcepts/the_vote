@@ -89,6 +89,8 @@ type PlayIntegrityVerification = {
   requestPackageName?: string;
   appRecognitionVerdict?: string;
   deviceRecognitionVerdict: string[];
+  certificateSha256Digest?: string[];
+  versionCode?: string;
 };
 
 function addSeconds(date: Date, seconds: number) {
@@ -246,6 +248,8 @@ export class ZkidService {
       attestationVerified: attestation.verified,
       attestationReason: attestation.reason,
       appRecognitionVerdict: attestation.appRecognitionVerdict ?? "",
+      certificateSha256Digest: attestation.certificateSha256Digest ?? [],
+      appVersionCode: attestation.versionCode ?? "",
       deviceRecognitionVerdict: attestation.deviceRecognitionVerdict,
       reason,
       source: input.source ?? "unknown",
@@ -266,6 +270,8 @@ export class ZkidService {
         verified: attestation.verified,
         reason: attestation.reason,
         appRecognitionVerdict: attestation.appRecognitionVerdict,
+        certificateSha256Digest: attestation.certificateSha256Digest,
+        appVersionCode: attestation.versionCode,
         deviceRecognitionVerdict: attestation.deviceRecognitionVerdict,
       },
     };
@@ -315,7 +321,11 @@ export class ZkidService {
       const deviceRecognitionVerdict = payload?.deviceIntegrity?.deviceRecognitionVerdict ?? [];
       const requestPackageName = requestDetails?.requestPackageName ?? appIntegrity?.packageName;
       const appRecognitionVerdict = appIntegrity?.appRecognitionVerdict;
+      const certificateSha256Digest = appIntegrity?.certificateSha256Digest ?? [];
+      const versionCode = appIntegrity?.versionCode;
       const requiredDeviceVerdict = config.zkid.playIntegrity.requiredDeviceVerdict;
+      const allowedAppVerdicts = config.zkid.playIntegrity.allowedAppVerdicts;
+      const allowedCertificateDigests = config.zkid.playIntegrity.allowedCertificateDigests;
       const returnedNonce = requestDetails?.nonce;
 
       if (!returnedNonce) {
@@ -326,6 +336,8 @@ export class ZkidService {
           requestPackageName,
           appRecognitionVerdict,
           deviceRecognitionVerdict,
+          certificateSha256Digest,
+          versionCode,
         };
       }
 
@@ -337,6 +349,8 @@ export class ZkidService {
           requestPackageName,
           appRecognitionVerdict,
           deviceRecognitionVerdict,
+          certificateSha256Digest,
+          versionCode,
         };
       }
 
@@ -348,10 +362,12 @@ export class ZkidService {
           requestPackageName,
           appRecognitionVerdict,
           deviceRecognitionVerdict,
+          certificateSha256Digest,
+          versionCode,
         };
       }
 
-      if (appRecognitionVerdict !== "PLAY_RECOGNIZED") {
+      if (!appRecognitionVerdict || !allowedAppVerdicts.includes(appRecognitionVerdict)) {
         return {
           available: true,
           verified: false,
@@ -359,6 +375,24 @@ export class ZkidService {
           requestPackageName,
           appRecognitionVerdict,
           deviceRecognitionVerdict,
+          certificateSha256Digest,
+          versionCode,
+        };
+      }
+
+      if (
+        allowedCertificateDigests.length > 0 &&
+        !certificateSha256Digest.some((digest) => allowedCertificateDigests.includes(digest))
+      ) {
+        return {
+          available: true,
+          verified: false,
+          reason: "Android Play Integrity app certificate digest is not allowed.",
+          requestPackageName,
+          appRecognitionVerdict,
+          deviceRecognitionVerdict,
+          certificateSha256Digest,
+          versionCode,
         };
       }
 
@@ -370,6 +404,8 @@ export class ZkidService {
           requestPackageName,
           appRecognitionVerdict,
           deviceRecognitionVerdict,
+          certificateSha256Digest,
+          versionCode,
         };
       }
 
@@ -380,6 +416,8 @@ export class ZkidService {
         requestPackageName,
         appRecognitionVerdict,
         deviceRecognitionVerdict,
+        certificateSha256Digest,
+        versionCode,
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown Play Integrity verification error";

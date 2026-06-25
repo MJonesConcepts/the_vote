@@ -104,6 +104,14 @@ export const config = {
     playIntegrity: {
       packageName: process.env.ZKID_PLAY_INTEGRITY_PACKAGE_NAME || 'co.iswi_linc.app',
       requiredDeviceVerdict: process.env.ZKID_PLAY_INTEGRITY_REQUIRED_DEVICE_VERDICT || 'MEETS_DEVICE_INTEGRITY',
+      allowedAppVerdicts: (process.env.ZKID_PLAY_INTEGRITY_ALLOWED_APP_VERDICTS || 'PLAY_RECOGNIZED')
+        .split(',')
+        .map((verdict) => verdict.trim())
+        .filter(Boolean),
+      allowedCertificateDigests: (process.env.ZKID_PLAY_INTEGRITY_ALLOWED_CERTIFICATE_DIGESTS || '')
+        .split(',')
+        .map((digest) => digest.trim())
+        .filter(Boolean),
       credentialsJson: process.env.ZKID_PLAY_INTEGRITY_CREDENTIALS_JSON || '',
       credentialsFile: process.env.ZKID_PLAY_INTEGRITY_CREDENTIALS_FILE || process.env.GOOGLE_APPLICATION_CREDENTIALS || '',
     },
