@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, CheckCircle2, FileCheck2, RefreshCw, StopCircle, Video } from 'lucide-react';
+import { Camera, CheckCircle2, ChevronLeft, ChevronRight, FileCheck2, StopCircle, Video } from 'lucide-react';
 
 import { Button, Card } from '@/components/ui';
 import {
@@ -20,6 +20,7 @@ type CaptureStep = {
   required: boolean;
   cameraFacing: 'user' | 'environment';
   prompt: string;
+  actionLabel: string;
 };
 
 const CAPTURE_STEPS: CaptureStep[] = [
@@ -29,7 +30,8 @@ const CAPTURE_STEPS: CaptureStep[] = [
     mode: 'photo',
     required: true,
     cameraFacing: 'environment',
-    prompt: 'Place the ID in frame and capture it with the live camera.',
+    prompt: 'Place the front of your ID inside the camera frame.',
+    actionLabel: 'Capture ID front',
   },
   {
     type: 'SELFIE_VIDEO_WITH_ID',
@@ -37,7 +39,8 @@ const CAPTURE_STEPS: CaptureStep[] = [
     mode: 'video',
     required: true,
     cameraFacing: 'user',
-    prompt: 'Record yourself holding the ID beside your face for review.',
+    prompt: 'Hold your ID beside your face and record a short live video.',
+    actionLabel: 'Record selfie video',
   },
   {
     type: 'ADDRESS_PROOF',
@@ -45,7 +48,8 @@ const CAPTURE_STEPS: CaptureStep[] = [
     mode: 'photo',
     required: true,
     cameraFacing: 'environment',
-    prompt: 'Show the address or region evidence to the camera and capture it live.',
+    prompt: 'Show your address or region proof clearly in the camera frame.',
+    actionLabel: 'Capture proof',
   },
   {
     type: 'ID_BACK',
@@ -54,6 +58,7 @@ const CAPTURE_STEPS: CaptureStep[] = [
     required: false,
     cameraFacing: 'environment',
     prompt: 'Capture the back of the ID if it carries verification details.',
+    actionLabel: 'Capture ID back',
   },
   {
     type: 'OTHER',
@@ -62,15 +67,12 @@ const CAPTURE_STEPS: CaptureStep[] = [
     required: false,
     cameraFacing: 'environment',
     prompt: 'Capture any extra supporting document live through the camera.',
+    actionLabel: 'Capture support',
   },
 ];
 
-const VIDEO_MIME_OPTIONS = [
-  'video/webm;codecs=vp8,opus',
-  'video/webm;codecs=vp8',
-  'video/webm',
-  'video/mp4',
-];
+const REQUIRED_STEPS = CAPTURE_STEPS.filter((step) => step.required);
+const VIDEO_MIME_OPTIONS = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
 
 function statusBadge(status?: string) {
   if (status === 'APPROVED') return 'bg-[#DBFFE7] text-[#309113]';
@@ -93,7 +95,7 @@ function extensionForMime(mimeType: string) {
 export function IdentityVerificationSettings() {
   const [summary, setSummary] = useState<IdentityVerificationSummary | null>(null);
   const [captureSession, setCaptureSession] = useState<IdentityCaptureSession | null>(null);
-  const [selectedStep, setSelectedStep] = useState<IdentityEvidenceType>('ID_FRONT');
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
@@ -109,25 +111,49 @@ export function IdentityVerificationSettings() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recordingStartedAtRef = useRef<string>('');
+  const wizardRef = useRef<HTMLDivElement | null>(null);
 
   const activeCase = summary?.activeCase ?? null;
   const userStatus = summary?.user?.identityVerificationStatus ?? 'NOT_STARTED';
-  const selected = CAPTURE_STEPS.find((step) => step.type === selectedStep) || CAPTURE_STEPS[0];
+  const currentStep = CAPTURE_STEPS[currentStepIndex] || CAPTURE_STEPS[0];
   const uploadedTypes = useMemo(
     () => new Set((activeCase?.evidence ?? []).map((e) => e.type)),
     [activeCase]
   );
-  const requiredComplete = CAPTURE_STEPS.filter((item) => item.required).every((item) => uploadedTypes.has(item.type));
+  const requiredComplete = REQUIRED_STEPS.every((item) => uploadedTypes.has(item.type));
+  const completedRequiredCount = REQUIRED_STEPS.filter((item) => uploadedTypes.has(item.type)).length;
   const canCapture = Boolean(activeCase && activeCase.status !== 'PENDING' && userStatus !== 'APPROVED');
 
   const stopCamera = () => {
-    recorderRef.current?.state === 'recording' && recorderRef.current.stop();
+    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setCameraReady(false);
     setCameraMessage('');
     setRecording(false);
+  };
+
+  const moveToStep = (index: number) => {
+    const next = Math.max(0, Math.min(CAPTURE_STEPS.length - 1, index));
+    stopCamera();
+    setCurrentStepIndex(next);
+    setError('');
+    setMessage('');
+    setCameraMessage('Open the camera when you are ready.');
+    window.setTimeout(() => wizardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  };
+
+  const moveToNextNeededStep = (capturedType: IdentityEvidenceType) => {
+    const projected = new Set(uploadedTypes);
+    projected.add(capturedType);
+    const nextRequiredIndex = CAPTURE_STEPS.findIndex((step) => step.required && !projected.has(step.type));
+    if (nextRequiredIndex >= 0) {
+      moveToStep(nextRequiredIndex);
+      return;
+    }
+    const nextOptionalIndex = CAPTURE_STEPS.findIndex((step, index) => index > currentStepIndex && !projected.has(step.type));
+    if (nextOptionalIndex >= 0) moveToStep(nextOptionalIndex);
   };
 
   const loadStatus = async () => {
@@ -147,6 +173,14 @@ export function IdentityVerificationSettings() {
     loadStatus();
     return stopCamera;
   }, []);
+
+  useEffect(() => {
+    if (!activeCase) return;
+    const nextRequiredIndex = CAPTURE_STEPS.findIndex((step) => step.required && !uploadedTypes.has(step.type));
+    if (nextRequiredIndex >= 0 && currentStepIndex !== nextRequiredIndex) {
+      setCurrentStepIndex(nextRequiredIndex);
+    }
+  }, [activeCase?.id, uploadedTypes]);
 
   const startCase = async () => {
     setError('');
@@ -186,29 +220,27 @@ export function IdentityVerificationSettings() {
     return beginCaptureSession();
   };
 
-  const startCamera = async (step: CaptureStep) => {
+  const startCamera = async () => {
     if (!canCapture) return;
+    stopCamera();
     setError('');
     setMessage('');
     setCameraMessage('Opening camera...');
-    setCameraReady(false);
-    setSelectedStep(step.type);
     setCameraLoading(true);
-    stopCamera();
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error('This device does not expose camera capture to the app.');
       }
 
       const constraints: MediaStreamConstraints = {
-        video: { facingMode: { ideal: step.cameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: step.mode === 'video',
+        video: { facingMode: { ideal: currentStep.cameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: currentStep.mode === 'video',
       };
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia(constraints);
-      } catch (firstError) {
-        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: step.mode === 'video' });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: currentStep.mode === 'video' });
       }
 
       const videoTrack = stream.getVideoTracks()[0];
@@ -250,8 +282,10 @@ export function IdentityVerificationSettings() {
         clientTimezoneOffsetMinutes: new Date().getTimezoneOffset(),
         fileName: `${step.type.toLowerCase()}-${Date.now()}.${ext}`,
       });
+      stopCamera();
       await loadStatus();
       setMessage(`${step.label} captured and logged.`);
+      moveToNextNeededStep(step.type);
     } catch (err: any) {
       setError(err?.message || 'Unable to save live capture.');
     } finally {
@@ -261,8 +295,7 @@ export function IdentityVerificationSettings() {
 
   const capturePhoto = async () => {
     if (!videoRef.current || !canvasRef.current) return;
-    const step = selected;
-    if (step.mode !== 'photo') return;
+    if (currentStep.mode !== 'photo') return;
     const video = videoRef.current;
     const canvas = canvasRef.current;
     canvas.width = video.videoWidth || 1280;
@@ -276,14 +309,16 @@ export function IdentityVerificationSettings() {
       setError('Unable to capture still image from camera.');
       return;
     }
-    await uploadCapturedBlob(step, blob, capturedAt);
+    await uploadCapturedBlob(currentStep, blob, capturedAt);
   };
 
   const startRecording = async () => {
-    const step = selected;
-    if (step.mode !== 'video') return;
-    if (!streamRef.current) await startCamera(step);
-    if (!streamRef.current) return;
+    if (currentStep.mode !== 'video') return;
+    if (!streamRef.current) await startCamera();
+    if (!streamRef.current) {
+      setError('Camera is not ready yet. Open the camera and wait for the preview before recording.');
+      return;
+    }
     if (typeof MediaRecorder === 'undefined') {
       setError('This browser does not support live video recording.');
       return;
@@ -306,10 +341,11 @@ export function IdentityVerificationSettings() {
         setError('No video data was recorded.');
         return;
       }
-      await uploadCapturedBlob(step, blob, recordingStartedAtRef.current || new Date().toISOString());
+      await uploadCapturedBlob(currentStep, blob, recordingStartedAtRef.current || new Date().toISOString());
     };
     recorder.start();
     setRecording(true);
+    setCameraMessage('Recording... hold your ID beside your face, then stop and save.');
   };
 
   const stopRecording = () => {
@@ -370,7 +406,7 @@ export function IdentityVerificationSettings() {
                       ? 'Submitted and waiting for review.'
                       : activeCase.status === 'REJECTED'
                         ? activeCase.decisionReason || 'Rejected. Complete a fresh live capture and resubmit.'
-                        : 'Capture the required evidence live, then submit for review.'}
+                        : `${completedRequiredCount} of ${REQUIRED_STEPS.length} required checks complete.`}
                   </p>
                 </div>
                 <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${statusBadge(activeCase.status)}`}>
@@ -380,74 +416,74 @@ export function IdentityVerificationSettings() {
             </div>
 
             {canCapture ? (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
-                <div className="space-y-2">
-                  {CAPTURE_STEPS.map((step) => {
+              <div ref={wizardRef} className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <Button type="button" size="icon" variant="secondary" onClick={() => moveToStep(currentStepIndex - 1)} disabled={currentStepIndex === 0} aria-label="Previous step">
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <div className="min-w-0 flex-1 text-center">
+                    <p className="text-xs font-semibold uppercase text-muted-foreground">Step {currentStepIndex + 1} of {CAPTURE_STEPS.length}</p>
+                    <p className="truncate text-lg font-semibold text-foreground">{currentStep.label}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{currentStep.prompt}</p>
+                  </div>
+                  <Button type="button" size="icon" variant="secondary" onClick={() => moveToStep(currentStepIndex + 1)} disabled={currentStepIndex === CAPTURE_STEPS.length - 1} aria-label="Next step">
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <div className="overflow-hidden rounded-xl border border-border bg-black">
+                  <video ref={videoRef} muted playsInline autoPlay onCanPlay={() => setCameraReady(Boolean(streamRef.current))} className="aspect-video w-full object-contain" />
+                </div>
+                <canvas ref={canvasRef} className="hidden" />
+
+                <div className="rounded-xl bg-muted/30 p-3 text-sm text-muted-foreground">
+                  {cameraMessage || (uploadedTypes.has(currentStep.type) ? 'This step is already captured. You can recapture it if needed.' : 'Open the camera to begin this live check.')}
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <Button type="button" variant="secondary" onClick={startCamera} isLoading={cameraLoading}>
+                    <Camera className="mr-2 h-4 w-4" /> Open Camera
+                  </Button>
+                  {currentStep.mode === 'photo' ? (
+                    <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === currentStep.type}>
+                      {currentStep.actionLabel}
+                    </Button>
+                  ) : recording ? (
+                    <Button type="button" variant="danger" onClick={stopRecording}>
+                      <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
+                    </Button>
+                  ) : (
+                    <Button type="button" onClick={startRecording} disabled={Boolean(uploadingType)} isLoading={uploadingType === currentStep.type}>
+                      <Video className="mr-2 h-4 w-4" /> {currentStep.actionLabel}
+                    </Button>
+                  )}
+                </div>
+
+                {captureSession ? (
+                  <p className="text-xs text-muted-foreground">
+                    Session {captureSession.captureSessionId.slice(0, 8)} expires {new Date(captureSession.expiresAt).toLocaleTimeString()}.
+                  </p>
+                ) : null}
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                  {CAPTURE_STEPS.map((step, index) => {
                     const uploaded = uploadedTypes.has(step.type);
-                    const selectedStepClass = selectedStep === step.type ? 'border-primary bg-primary/5' : 'border-border bg-muted/20';
+                    const active = index === currentStepIndex;
                     return (
                       <button
                         key={step.type}
                         type="button"
-                        onClick={() => startCamera(step)}
-                        className={`w-full rounded-xl border p-4 text-left transition-colors hover:bg-muted/40 ${selectedStepClass}`}
+                        onClick={() => moveToStep(index)}
+                        className={`rounded-lg border p-3 text-left text-sm transition-colors ${active ? 'border-primary bg-primary/5' : 'border-border bg-muted/20 hover:bg-muted/40'}`}
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="font-medium text-foreground">{step.label}</p>
-                            <p className="mt-1 text-xs text-muted-foreground">{step.required ? 'Required' : 'Optional'} - {step.mode === 'photo' ? 'still camera' : 'video camera'}</p>
-                          </div>
-                          {uploaded ? <CheckCircle2 className="h-5 w-5 text-[#309113]" /> : step.mode === 'photo' ? <Camera className="h-5 w-5 text-muted-foreground" /> : <Video className="h-5 w-5 text-muted-foreground" />}
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-medium text-foreground">{step.label}</span>
+                          {uploaded ? <CheckCircle2 className="h-4 w-4 shrink-0 text-[#309113]" /> : null}
                         </div>
+                        <p className="mt-1 text-xs text-muted-foreground">{step.required ? 'Required' : 'Optional'}</p>
                       </button>
                     );
                   })}
-                </div>
-
-                <div className="min-w-0 rounded-xl border border-border bg-muted/10 p-4">
-                  <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <p className="font-medium text-foreground">{selected.label}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{selected.prompt}</p>
-                    </div>
-                    <Button type="button" size="sm" variant="secondary" onClick={beginCaptureSession} isLoading={loading}>
-                      <RefreshCw className="mr-2 h-4 w-4" /> Session
-                    </Button>
-                  </div>
-
-                  <div className="overflow-hidden rounded-xl border border-border bg-black">
-                    <video ref={videoRef} muted playsInline autoPlay onCanPlay={() => setCameraReady(Boolean(streamRef.current))} className="aspect-video w-full object-contain" />
-                  </div>
-                  <canvas ref={canvasRef} className="hidden" />
-                  {cameraMessage ? (
-                    <p className="mt-3 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{cameraMessage}</p>
-                  ) : null}
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Button type="button" variant="secondary" onClick={() => startCamera(selected)} isLoading={cameraLoading}>
-                      <Camera className="mr-2 h-4 w-4" /> Open Camera
-                    </Button>
-                    {selected.mode === 'photo' ? (
-                      <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === selected.type}>
-                        Capture Still
-                      </Button>
-                    ) : recording ? (
-                      <Button type="button" variant="danger" onClick={stopRecording}>
-                        <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
-                      </Button>
-                    ) : (
-                      <Button type="button" onClick={startRecording} disabled={Boolean(uploadingType)} isLoading={uploadingType === selected.type}>
-                        <Video className="mr-2 h-4 w-4" /> Record Video
-                      </Button>
-                    )}
-                    <Button type="button" variant="ghost" onClick={stopCamera}>Close Camera</Button>
-                  </div>
-
-                  {captureSession ? (
-                    <p className="mt-3 text-xs text-muted-foreground">
-                      Session {captureSession.captureSessionId.slice(0, 8)} expires {new Date(captureSession.expiresAt).toLocaleTimeString()}.
-                    </p>
-                  ) : null}
                 </div>
               </div>
             ) : null}
