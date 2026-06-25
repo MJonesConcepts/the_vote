@@ -8,9 +8,14 @@ import { useAppTheme } from '@/lib/appTheme';
 import { API_URL, getToken } from '@/lib/api';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 
-const CHAIN_URL = process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || 'http://localhost:4444';
+function defaultChainUrl() {
+  if (API_URL.includes('api-staging.iswi.co.za')) return 'https://staging-chain.iswi.co.za';
+  if (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) return 'http://localhost:4444';
+  return 'https://chain.iswi.co.za';
+}
 
-const EXPLORER_URL = process.env.NEXT_PUBLIC_EXPLORER_URL || 'https://staging-chain.iswi.co.za';
+const CHAIN_URL = process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || defaultChainUrl();
+const EXPLORER_URL = process.env.NEXT_PUBLIC_EXPLORER_URL || CHAIN_URL;
 
 type Block = {
   index: number;

@@ -37,7 +37,9 @@ const BLOCKCHAIN_URL =
   process.env.NEXT_PUBLIC_BLOCKCHAIN_URL ||
   (API_URL.includes("api-staging.iswi.co.za")
     ? "https://staging-chain.iswi.co.za"
-    : API_URL.replace(/\/api\/v1$/, "/blockchain"));
+    : API_URL.includes("localhost") || API_URL.includes("127.0.0.1")
+      ? API_URL.replace(/\/api\/v1$/, "/blockchain")
+      : "https://chain.iswi.co.za");
 
 // Registers the device FCM token with the backend when running inside the
 // Iswi-Linc Android app. Uses __iswiNative.getFcmToken() — a JavascriptInterface

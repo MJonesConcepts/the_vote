@@ -100,6 +100,8 @@ export function IdentityVerificationSettings() {
   const [cameraLoading, setCameraLoading] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraMessage, setCameraMessage] = useState('');
+  const [cameraLandscape, setCameraLandscape] = useState(true);
+  const [finalizingRecording, setFinalizingRecording] = useState(false);
   const [uploadingType, setUploadingType] = useState<string>('');
   const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState('');
@@ -123,6 +125,7 @@ export function IdentityVerificationSettings() {
   const requiredComplete = REQUIRED_STEPS.every((item) => uploadedTypes.has(item.type));
   const completedRequiredCount = REQUIRED_STEPS.filter((item) => uploadedTypes.has(item.type)).length;
   const canCapture = Boolean(activeCase && activeCase.status !== 'PENDING' && userStatus !== 'APPROVED');
+  const canRecordVideo = cameraReady && cameraLandscape && !finalizingRecording && !uploadingType;
 
   const stopCamera = () => {
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
@@ -131,7 +134,25 @@ export function IdentityVerificationSettings() {
     if (videoRef.current) videoRef.current.srcObject = null;
     setCameraReady(false);
     setCameraMessage('');
+    setCameraLandscape(true);
+    setFinalizingRecording(false);
     setRecording(false);
+  };
+
+  const updateCameraReadiness = () => {
+    const video = videoRef.current;
+    if (!video || !streamRef.current) return;
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+    const hasDimensions = width > 0 && height > 0;
+    const landscape = currentStep.mode === 'video' ? hasDimensions && width >= height : true;
+    setCameraReady(true);
+    setCameraLandscape(landscape);
+    if (currentStep.mode === 'video' && !landscape) {
+      setCameraMessage('Rotate your phone to landscape before recording the selfie video.');
+      return;
+    }
+    setCameraMessage('Camera ready. Frame the evidence, then capture it.');
   };
 
   const moveToStep = (index: number) => {
@@ -233,7 +254,12 @@ export function IdentityVerificationSettings() {
       }
 
       const constraints: MediaStreamConstraints = {
-        video: { facingMode: { ideal: currentStep.cameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: {
+          facingMode: { ideal: currentStep.cameraFacing },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          aspectRatio: { ideal: 16 / 9 },
+        },
         audio: currentStep.mode === 'video',
       };
       let stream: MediaStream;
@@ -253,8 +279,7 @@ export function IdentityVerificationSettings() {
         videoRef.current.playsInline = true;
         await videoRef.current.play().catch(() => undefined);
       }
-      setCameraReady(true);
-      setCameraMessage('Camera ready. Frame the evidence, then capture it.');
+      updateCameraReadiness();
     } catch (err: any) {
       stopCamera();
       const name = err?.name ? `${err.name}: ` : '';
@@ -319,6 +344,10 @@ export function IdentityVerificationSettings() {
       setError('Camera is not ready yet. Open the camera and wait for the preview before recording.');
       return;
     }
+    if (!cameraLandscape) {
+      setError('Rotate your phone to landscape before recording the selfie video.');
+      return;
+    }
     if (typeof MediaRecorder === 'undefined') {
       setError('This browser does not support live video recording.');
       return;
@@ -329,27 +358,51 @@ export function IdentityVerificationSettings() {
     recordingStartedAtRef.current = new Date().toISOString();
     const recorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
     recorderRef.current = recorder;
+    setFinalizingRecording(false);
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunksRef.current.push(event.data);
+    };
+    recorder.onerror = () => {
+      setRecording(false);
+      setFinalizingRecording(false);
+      setError('Video recording failed on this device. Open the camera and try again.');
+      setCameraMessage('Recording failed. Try again in landscape mode.');
     };
     recorder.onstop = async () => {
       const type = recorder.mimeType || mimeType || 'video/webm';
       const blob = new Blob(chunksRef.current, { type });
       chunksRef.current = [];
       setRecording(false);
+      setFinalizingRecording(true);
       if (blob.size === 0) {
         setError('No video data was recorded.');
+        setCameraMessage('No video was saved. Record again and wait a moment before stopping.');
+        setFinalizingRecording(false);
         return;
       }
-      await uploadCapturedBlob(currentStep, blob, recordingStartedAtRef.current || new Date().toISOString());
+      try {
+        await uploadCapturedBlob(currentStep, blob, recordingStartedAtRef.current || new Date().toISOString());
+      } finally {
+        recorderRef.current = null;
+        setFinalizingRecording(false);
+      }
     };
-    recorder.start();
+    recorder.start(1000);
     setRecording(true);
     setCameraMessage('Recording... hold your ID beside your face, then stop and save.');
   };
 
   const stopRecording = () => {
-    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+    if (recorderRef.current?.state === 'recording') {
+      setFinalizingRecording(true);
+      setCameraMessage('Finalizing and saving selfie video...');
+      try {
+        recorderRef.current.requestData();
+      } catch {
+        // Some Android WebView implementations do not support requestData reliably.
+      }
+      recorderRef.current.stop();
+    }
   };
 
   const submitCase = async () => {
@@ -432,7 +485,15 @@ export function IdentityVerificationSettings() {
                 </div>
 
                 <div className="overflow-hidden rounded-xl border border-border bg-black">
-                  <video ref={videoRef} muted playsInline autoPlay onCanPlay={() => setCameraReady(Boolean(streamRef.current))} className="aspect-video w-full object-contain" />
+                  <video
+                    ref={videoRef}
+                    muted
+                    playsInline
+                    autoPlay
+                    onLoadedMetadata={updateCameraReadiness}
+                    onCanPlay={updateCameraReadiness}
+                    className="aspect-video w-full object-contain"
+                  />
                 </div>
                 <canvas ref={canvasRef} className="hidden" />
 
@@ -449,11 +510,11 @@ export function IdentityVerificationSettings() {
                       {currentStep.actionLabel}
                     </Button>
                   ) : recording ? (
-                    <Button type="button" variant="danger" onClick={stopRecording}>
+                    <Button type="button" variant="danger" onClick={stopRecording} isLoading={finalizingRecording} disabled={finalizingRecording}>
                       <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
                     </Button>
                   ) : (
-                    <Button type="button" onClick={startRecording} disabled={Boolean(uploadingType)} isLoading={uploadingType === currentStep.type}>
+                    <Button type="button" onClick={startRecording} disabled={!canRecordVideo} isLoading={uploadingType === currentStep.type || finalizingRecording}>
                       <Video className="mr-2 h-4 w-4" /> {currentStep.actionLabel}
                     </Button>
                   )}
