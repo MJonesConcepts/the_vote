@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     static final String ACTION_OPEN_NOTIFICATIONS = "co.iswi_linc.app.login_approval.OPEN_NOTIFICATIONS";
     private static final String TAG = "IswiCall";
     private boolean nativeBridgeInstalled = false;
+    private boolean webDeliveryCacheCleared = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -20,6 +21,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         installNativeBridge();
         configureMediaCapture();
+        clearWebDeliveryCache();
         handleCallIntent(getIntent());
         handleLoginApprovalIntent(getIntent());
     }
@@ -46,6 +48,13 @@ public class MainActivity extends BridgeActivity {
         webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
     }
 
+    private void clearWebDeliveryCache() {
+        if (webDeliveryCacheCleared) return;
+        WebView webView = getBridge().getWebView();
+        if (webView == null) return;
+        webDeliveryCacheCleared = true;
+        webView.clearCache(true);
+    }
     private void installNativeBridge() {
         if (nativeBridgeInstalled) return;
         WebView webView = getBridge().getWebView();
