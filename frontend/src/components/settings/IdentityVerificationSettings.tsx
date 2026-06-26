@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, CheckCircle2, ChevronLeft, ChevronRight, FileCheck2, StopCircle, Video } from 'lucide-react';
+import { Camera, CheckCircle2, ChevronLeft, ChevronRight, FileCheck2, StopCircle, Video, X } from 'lucide-react';
 
 import { Button, Card } from '@/components/ui';
 import {
@@ -72,6 +72,9 @@ const CAPTURE_STEPS: CaptureStep[] = [
 ];
 
 const REQUIRED_STEPS = CAPTURE_STEPS.filter((step) => step.required);
+const LANDSCAPE_CAPTURE_WIDTH = 1280;
+const LANDSCAPE_CAPTURE_HEIGHT = 720;
+const LANDSCAPE_CAPTURE_FPS = 30;
 const VIDEO_MIME_OPTIONS = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
 
 function statusBadge(status?: string) {
@@ -100,7 +103,7 @@ export function IdentityVerificationSettings() {
   const [cameraLoading, setCameraLoading] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraMessage, setCameraMessage] = useState('');
-  const [cameraLandscape, setCameraLandscape] = useState(true);
+  const [captureOverlayOpen, setCaptureOverlayOpen] = useState(false);
   const [finalizingRecording, setFinalizingRecording] = useState(false);
   const [uploadingType, setUploadingType] = useState<string>('');
   const [recording, setRecording] = useState(false);
@@ -113,6 +116,8 @@ export function IdentityVerificationSettings() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recordingStartedAtRef = useRef<string>('');
+  const captureAnimationFrameRef = useRef<number | null>(null);
+  const recordingStreamRef = useRef<MediaStream | null>(null);
   const wizardRef = useRef<HTMLDivElement | null>(null);
 
   const activeCase = summary?.activeCase ?? null;
@@ -127,14 +132,23 @@ export function IdentityVerificationSettings() {
   const canCapture = Boolean(activeCase && activeCase.status !== 'PENDING' && userStatus !== 'APPROVED');
   const canRecordVideo = cameraReady && !finalizingRecording && !uploadingType;
 
+  const stopLandscapeCaptureLoop = () => {
+    if (captureAnimationFrameRef.current !== null) {
+      window.cancelAnimationFrame(captureAnimationFrameRef.current);
+      captureAnimationFrameRef.current = null;
+    }
+    recordingStreamRef.current?.getVideoTracks().forEach((track) => track.stop());
+    recordingStreamRef.current = null;
+  };
+
   const stopCamera = () => {
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+    stopLandscapeCaptureLoop();
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setCameraReady(false);
     setCameraMessage('');
-    setCameraLandscape(true);
     setFinalizingRecording(false);
     setRecording(false);
   };
@@ -145,11 +159,9 @@ export function IdentityVerificationSettings() {
     const width = video.videoWidth;
     const height = video.videoHeight;
     const hasDimensions = width > 0 && height > 0;
-    const landscape = currentStep.mode === 'video' ? hasDimensions && width >= height : true;
     setCameraReady(true);
-    setCameraLandscape(landscape);
-    if (currentStep.mode === 'video' && !landscape) {
-      setCameraMessage('Landscape is recommended for the selfie video. Rotate your phone if the preview is upright.');
+    if (currentStep.mode === 'video' && hasDimensions && height > width) {
+      setCameraMessage('Camera ready. The saved video will use the landscape review frame below.');
       return;
     }
     setCameraMessage('Camera ready. Frame the evidence, then capture it.');
@@ -171,10 +183,14 @@ export function IdentityVerificationSettings() {
     const nextRequiredIndex = CAPTURE_STEPS.findIndex((step) => step.required && !projected.has(step.type));
     if (nextRequiredIndex >= 0) {
       moveToStep(nextRequiredIndex);
-      return;
+      return true;
     }
     const nextOptionalIndex = CAPTURE_STEPS.findIndex((step, index) => index > currentStepIndex && !projected.has(step.type));
-    if (nextOptionalIndex >= 0) moveToStep(nextOptionalIndex);
+    if (nextOptionalIndex >= 0) {
+      moveToStep(nextOptionalIndex);
+      return true;
+    }
+    return false;
   };
 
   const loadStatus = async () => {
@@ -290,6 +306,75 @@ export function IdentityVerificationSettings() {
     }
   };
 
+  useEffect(() => {
+    if (!captureOverlayOpen || !canCapture) return;
+    const timer = window.setTimeout(() => {
+      void startCamera();
+    }, 75);
+    return () => window.clearTimeout(timer);
+  }, [captureOverlayOpen, currentStepIndex]);
+
+  const openCaptureOverlay = () => {
+    if (!canCapture || recording || finalizingRecording || uploadingType) return;
+    setError('');
+    setMessage('');
+    setCameraMessage('Opening camera...');
+    setCaptureOverlayOpen(true);
+  };
+
+  const closeCaptureOverlay = () => {
+    if (recording || finalizingRecording || uploadingType) return;
+    stopCamera();
+    setCaptureOverlayOpen(false);
+    setCameraMessage('');
+  };
+
+  const paintLandscapeFrame = () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return false;
+    const videoWidth = video.videoWidth || LANDSCAPE_CAPTURE_WIDTH;
+    const videoHeight = video.videoHeight || LANDSCAPE_CAPTURE_HEIGHT;
+    if (videoWidth <= 0 || videoHeight <= 0) return false;
+
+    if (canvas.width !== LANDSCAPE_CAPTURE_WIDTH) canvas.width = LANDSCAPE_CAPTURE_WIDTH;
+    if (canvas.height !== LANDSCAPE_CAPTURE_HEIGHT) canvas.height = LANDSCAPE_CAPTURE_HEIGHT;
+
+    const context = canvas.getContext('2d');
+    if (!context) return false;
+
+    context.fillStyle = '#000000';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    const scale = Math.min(canvas.width / videoWidth, canvas.height / videoHeight);
+    const drawWidth = videoWidth * scale;
+    const drawHeight = videoHeight * scale;
+    const offsetX = (canvas.width - drawWidth) / 2;
+    const offsetY = (canvas.height - drawHeight) / 2;
+    context.drawImage(video, offsetX, offsetY, drawWidth, drawHeight);
+    return true;
+  };
+
+  const startLandscapeCaptureLoop = () => {
+    stopLandscapeCaptureLoop();
+    const draw = () => {
+      paintLandscapeFrame();
+      captureAnimationFrameRef.current = window.requestAnimationFrame(draw);
+    };
+    draw();
+  };
+
+  const buildRecordingStream = () => {
+    const canvas = canvasRef.current;
+    const sourceStream = streamRef.current;
+    const captureStream = canvas?.captureStream?.(LANDSCAPE_CAPTURE_FPS);
+    if (!captureStream || !sourceStream) return sourceStream;
+
+    sourceStream.getAudioTracks().forEach((track) => captureStream.addTrack(track));
+    recordingStreamRef.current = captureStream;
+    startLandscapeCaptureLoop();
+    return captureStream;
+  };
   const uploadCapturedBlob = async (step: CaptureStep, blob: Blob, capturedAt: string) => {
     if (!activeCase) return;
     const session = await ensureCaptureSession();
@@ -310,7 +395,8 @@ export function IdentityVerificationSettings() {
       stopCamera();
       await loadStatus();
       setMessage(`${step.label} captured and logged.`);
-      moveToNextNeededStep(step.type);
+      const advanced = moveToNextNeededStep(step.type);
+      if (!advanced) setCaptureOverlayOpen(false);
     } catch (err: any) {
       setError(err?.message || 'Unable to save live capture.');
     } finally {
@@ -319,17 +405,14 @@ export function IdentityVerificationSettings() {
   };
 
   const capturePhoto = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
+    if (!canvasRef.current) return;
     if (currentStep.mode !== 'photo') return;
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    if (!paintLandscapeFrame()) {
+      setError('Unable to capture still image from camera.');
+      return;
+    }
     const capturedAt = new Date().toISOString();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    const blob = await new Promise<Blob | null>((resolve) => canvasRef.current?.toBlob(resolve, 'image/jpeg', 0.92));
     if (!blob) {
       setError('Unable to capture still image from camera.');
       return;
@@ -344,9 +427,6 @@ export function IdentityVerificationSettings() {
       setError('Camera is not ready yet. Open the camera and wait for the preview before recording.');
       return;
     }
-    if (!cameraLandscape) {
-      setCameraMessage('Recording is available. Rotate your phone to landscape if the preview is upright.');
-    }
     if (typeof MediaRecorder === 'undefined') {
       setError('This browser does not support live video recording.');
       return;
@@ -355,7 +435,12 @@ export function IdentityVerificationSettings() {
     const mimeType = supportedVideoMime();
     chunksRef.current = [];
     recordingStartedAtRef.current = new Date().toISOString();
-    const recorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
+    const recordingStream = buildRecordingStream();
+    if (!recordingStream) {
+      setError('Camera is not ready yet. Open the camera and wait for the preview before recording.');
+      return;
+    }
+    const recorder = new MediaRecorder(recordingStream, mimeType ? { mimeType } : undefined);
     recorderRef.current = recorder;
     setFinalizingRecording(false);
     recorder.ondataavailable = (event) => {
@@ -365,13 +450,15 @@ export function IdentityVerificationSettings() {
       setRecording(false);
       setFinalizingRecording(false);
       setError('Video recording failed on this device. Open the camera and try again.');
-      setCameraMessage('Recording failed. Try again in landscape mode.');
+      stopLandscapeCaptureLoop();
+      setCameraMessage('Recording failed. Open the camera and try again.');
     };
     recorder.onstop = async () => {
       const type = recorder.mimeType || mimeType || 'video/webm';
       const blob = new Blob(chunksRef.current, { type });
       chunksRef.current = [];
       setRecording(false);
+      stopLandscapeCaptureLoop();
       setFinalizingRecording(true);
       if (blob.size === 0) {
         setError('No video data was recorded.');
@@ -388,7 +475,7 @@ export function IdentityVerificationSettings() {
     };
     recorder.start(1000);
     setRecording(true);
-    setCameraMessage('Recording... hold your ID beside your face, then stop and save.');
+    setCameraMessage('Recording... hold your ID beside your face inside the landscape frame.');
   };
 
   const stopRecording = () => {
@@ -483,40 +570,22 @@ export function IdentityVerificationSettings() {
                   </Button>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-border bg-black">
-                  <video
-                    ref={videoRef}
-                    muted
-                    playsInline
-                    autoPlay
-                    onLoadedMetadata={updateCameraReadiness}
-                    onCanPlay={updateCameraReadiness}
-                    className="aspect-video w-full object-contain"
-                  />
-                </div>
-                <canvas ref={canvasRef} className="hidden" />
-
-                <div className="rounded-xl bg-muted/30 p-3 text-sm text-muted-foreground">
-                  {cameraMessage || (uploadedTypes.has(currentStep.type) ? 'This step is already captured. You can recapture it if needed.' : 'Open the camera to begin this live check.')}
-                </div>
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <Button type="button" variant="secondary" onClick={startCamera} isLoading={cameraLoading}>
-                    <Camera className="mr-2 h-4 w-4" /> Open Camera
-                  </Button>
-                  {currentStep.mode === 'photo' ? (
-                    <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === currentStep.type}>
-                      {currentStep.actionLabel}
+                <div className="rounded-xl bg-muted/30 p-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        {uploadedTypes.has(currentStep.type) ? 'Captured' : 'Ready for live capture'}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {currentStep.mode === 'video'
+                          ? 'The camera opens in a dedicated landscape review frame.'
+                          : 'The camera opens in a dedicated review frame for a live still image.'}
+                      </p>
+                    </div>
+                    <Button type="button" onClick={openCaptureOverlay} disabled={!canCapture}>
+                      <Camera className="mr-2 h-4 w-4" /> Continue live capture
                     </Button>
-                  ) : recording ? (
-                    <Button type="button" variant="danger" onClick={stopRecording} isLoading={finalizingRecording} disabled={finalizingRecording}>
-                      <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
-                    </Button>
-                  ) : (
-                    <Button type="button" onClick={startRecording} disabled={!canRecordVideo} isLoading={uploadingType === currentStep.type || finalizingRecording}>
-                      <Video className="mr-2 h-4 w-4" /> {currentStep.actionLabel}
-                    </Button>
-                  )}
+                  </div>
                 </div>
 
                 {captureSession ? (
@@ -574,6 +643,87 @@ export function IdentityVerificationSettings() {
           </div>
         ) : null}
       </Card>
+      {captureOverlayOpen && canCapture ? (
+        <div className="fixed inset-0 z-50 bg-background text-foreground">
+          <div className="flex h-[100dvh] flex-col overflow-hidden">
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
+              <Button type="button" size="icon" variant="ghost" onClick={closeCaptureOverlay} disabled={recording || finalizingRecording || Boolean(uploadingType)} aria-label="Close capture">
+                <X className="h-5 w-5" />
+              </Button>
+              <div className="min-w-0 flex-1 text-center">
+                <p className="text-xs font-semibold uppercase text-muted-foreground">Step {currentStepIndex + 1} of {CAPTURE_STEPS.length}</p>
+                <h3 className="truncate text-base font-semibold text-foreground">{currentStep.label}</h3>
+              </div>
+              <span className="w-9 text-right text-xs font-semibold text-muted-foreground">
+                {uploadedTypes.has(currentStep.type) ? 'Done' : currentStep.required ? 'Req' : 'Opt'}
+              </span>
+            </header>
+
+            <main className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3">
+              <div className="shrink-0 text-center">
+                <p className="text-sm text-muted-foreground">{currentStep.prompt}</p>
+              </div>
+
+              <div className="flex min-h-0 flex-1 items-center justify-center">
+                <div className="relative aspect-video w-full max-w-4xl overflow-hidden rounded-lg border border-border bg-black shadow-sm">
+                  <video
+                    ref={videoRef}
+                    muted
+                    playsInline
+                    autoPlay
+                    onLoadedMetadata={updateCameraReadiness}
+                    onCanPlay={updateCameraReadiness}
+                    className="h-full w-full object-contain"
+                  />
+                  {!cameraReady ? (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black text-sm text-white/80">
+                      {cameraLoading ? 'Opening camera...' : 'Camera preview'}
+                    </div>
+                  ) : null}
+                  {recording ? (
+                    <div className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white">
+                      REC
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <canvas ref={canvasRef} className="hidden" />
+
+              <div className="shrink-0 rounded-lg bg-muted/40 px-3 py-2 text-center text-sm text-muted-foreground">
+                {cameraMessage || 'Keep the evidence inside the landscape frame.'}
+              </div>
+            </main>
+
+            <footer className="shrink-0 border-t border-border bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3">
+              <div className="mx-auto grid max-w-4xl grid-cols-2 gap-2">
+                <Button type="button" variant="secondary" onClick={() => moveToStep(currentStepIndex - 1)} disabled={currentStepIndex === 0 || recording || finalizingRecording || Boolean(uploadingType)}>
+                  <ChevronLeft className="mr-2 h-4 w-4" /> Previous
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => moveToStep(currentStepIndex + 1)} disabled={currentStepIndex === CAPTURE_STEPS.length - 1 || recording || finalizingRecording || Boolean(uploadingType)}>
+                  Next <ChevronRight className="ml-2 h-4 w-4" />
+                </Button>
+                <Button type="button" variant="secondary" onClick={startCamera} isLoading={cameraLoading} disabled={recording || finalizingRecording || Boolean(uploadingType)} className="col-span-2">
+                  <Camera className="mr-2 h-4 w-4" /> Restart camera
+                </Button>
+                {currentStep.mode === 'photo' ? (
+                  <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === currentStep.type} className="col-span-2">
+                    {currentStep.actionLabel}
+                  </Button>
+                ) : recording ? (
+                  <Button type="button" variant="danger" onClick={stopRecording} isLoading={finalizingRecording} disabled={finalizingRecording} className="col-span-2">
+                    <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
+                  </Button>
+                ) : (
+                  <Button type="button" onClick={startRecording} disabled={!canRecordVideo} isLoading={uploadingType === currentStep.type || finalizingRecording} className="col-span-2">
+                    <Video className="mr-2 h-4 w-4" /> {currentStep.actionLabel}
+                  </Button>
+                )}
+              </div>
+            </footer>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
