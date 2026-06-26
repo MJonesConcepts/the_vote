@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { identityVerification } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
-const IDENTITY_ONBOARDING_PATH = '/settings?tab=identity&onboarding=1';
+const IDENTITY_ONBOARDING_PATH = '/identity-verification';
 const ALLOWED_PREFIXES = [
   '/auth',
-  '/settings',
+  '/identity-verification',
   '/transparency',
   '/iswi-linc',
   '/android-download',
@@ -29,17 +29,12 @@ function hasApprovedIdentity(user: { role?: string | null; identityVerificationS
 export default function IdentityOnboardingGuard() {
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user, isAuthenticated, isLoading, updateUser } = useAuthStore();
   const statusRequestInFlight = useRef(false);
 
   useEffect(() => {
     if (isLoading || !isAuthenticated || !user) return;
     if (user.role === 'SUPERUSER' || hasApprovedIdentity(user)) return;
-    if (pathname === '/settings') {
-      if (searchParams.get('tab') !== 'identity') router.replace(IDENTITY_ONBOARDING_PATH);
-      return;
-    }
     if (isAllowedOnboardingPath(pathname)) return;
 
     if (user.emailVerified === false) {
@@ -77,7 +72,7 @@ export default function IdentityOnboardingGuard() {
       .finally(() => {
         statusRequestInFlight.current = false;
       });
-  }, [isAuthenticated, isLoading, pathname, router, searchParams, updateUser, user]);
+  }, [isAuthenticated, isLoading, pathname, router, updateUser, user]);
 
   return null;
 }
