@@ -21,8 +21,12 @@ function formatBytes(bytes: number) {
 }
 function formatPacificTimestamp(date: Date) {
   return date.toLocaleString('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'medium',
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
     hour12: false,
     timeZone: 'America/Los_Angeles',
     timeZoneName: 'short',
