@@ -51,7 +51,7 @@ const REQUIRED_LIVE_CAPTURE_TYPES = [
 const EVIDENCE_MIME_ALLOWLIST: Record<IdentityVerificationEvidenceType, string[]> = {
   ID_FRONT: ["image/jpeg", "image/png"],
   ID_BACK: ["image/jpeg", "image/png"],
-  SELFIE_VIDEO_WITH_ID: ["video/mp4", "video/quicktime", "video/webm"],
+  SELFIE_VIDEO_WITH_ID: ["video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/3gpp2", "video/x-matroska"],
   ADDRESS_PROOF: ["image/jpeg", "image/png"],
   OTHER: ["image/jpeg", "image/png"],
 };
@@ -63,6 +63,9 @@ const EXTENSION_BY_MIME: Record<string, string> = {
   "video/mp4": ".mp4",
   "video/quicktime": ".mov",
   "video/webm": ".webm",
+  "video/3gpp": ".3gp",
+  "video/3gpp2": ".3g2",
+  "video/x-matroska": ".mkv",
 };
 
 export type VoiceActionUser = {
@@ -185,12 +188,42 @@ function normalizeMimeType(mimeType: string) {
   return mimeType.split(";")[0]?.trim().toLowerCase() || mimeType;
 }
 
+function hasIsoBaseMediaSignature(buffer: Buffer): boolean {
+  return buffer.length > 12 && buffer.subarray(4, 8).toString("ascii") === "ftyp";
+}
+
+function hasEbmlSignature(buffer: Buffer): boolean {
+  return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+}
+
+function resolveEvidenceMimeType(
+  type: IdentityVerificationEvidenceType,
+  buffer: Buffer,
+  declaredMimeType: string
+) {
+  const mimeType = normalizeMimeType(declaredMimeType);
+
+  if (type === "SELFIE_VIDEO_WITH_ID") {
+    if (hasIsoBaseMediaSignature(buffer)) {
+      if (mimeType === "video/quicktime" || mimeType === "video/3gpp" || mimeType === "video/3gpp2") {
+        return mimeType;
+      }
+      return "video/mp4";
+    }
+    if (hasEbmlSignature(buffer)) {
+      return mimeType === "video/x-matroska" ? "video/x-matroska" : "video/webm";
+    }
+  }
+
+  return mimeType;
+}
+
 function hasValidSignature(buffer: Buffer, mimeType: string): boolean {
   if (mimeType === "image/jpeg") return buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
   if (mimeType === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   if (mimeType === "application/pdf") return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
-  if (mimeType === "video/mp4" || mimeType === "video/quicktime") return buffer.length > 12 && buffer.subarray(4, 8).toString("ascii") === "ftyp";
-  if (mimeType === "video/webm") return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  if (["video/mp4", "video/quicktime", "video/3gpp", "video/3gpp2"].includes(mimeType)) return hasIsoBaseMediaSignature(buffer);
+  if (mimeType === "video/webm" || mimeType === "video/x-matroska") return hasEbmlSignature(buffer);
   return false;
 }
 
@@ -373,7 +406,7 @@ export async function uploadIdentityEvidence(
     throw new AppError("A current live capture timestamp is required", 400);
   }
 
-  const mimeType = normalizeMimeType(upload.mimeType);
+  const mimeType = resolveEvidenceMimeType(upload.type, upload.buffer, upload.mimeType);
   const allowedMimes = EVIDENCE_MIME_ALLOWLIST[upload.type];
   if (!allowedMimes.includes(mimeType)) {
     throw new AppError("File type is not allowed for this evidence", 400);
