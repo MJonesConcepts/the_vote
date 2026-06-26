@@ -19,6 +19,15 @@ function formatBytes(bytes: number) {
   if (kb < 1024) return `${kb.toFixed(1)} KB`;
   return `${(kb / 1024).toFixed(1)} MB`;
 }
+function formatPacificTimestamp(date: Date) {
+  return date.toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+    hour12: false,
+    timeZone: 'America/Los_Angeles',
+    timeZoneName: 'short',
+  });
+}
 
 export default function AndroidDownloadPage() {
   const apk = apkCandidates.find((candidate) =>
@@ -28,7 +37,7 @@ export default function AndroidDownloadPage() {
   const apkHref = apk ? `/android-download/${apk.fileName}` : null;
   const exists = Boolean(apkPath);
   const stat = apkPath ? fs.statSync(apkPath) : null;
-  const updated = stat ? stat.mtime.toLocaleString('en-ZA', { hour12: false }) : null;
+  const updated = stat ? formatPacificTimestamp(stat.mtime) : null;
   const appUrl = process.env.CAPACITOR_SERVER_URL || 'https://staging.iswi.co.za';
 
   return (
@@ -52,7 +61,7 @@ export default function AndroidDownloadPage() {
                 <div>
                   <p className="font-medium">{apk?.label} ready</p>
                   <p className="mt-1 text-sm text-slate-300">
-                    {formatBytes(stat?.size || 0)} · updated {updated}
+                    {formatBytes(stat?.size || 0)} - updated {updated}
                   </p>
                 </div>
               </div>
