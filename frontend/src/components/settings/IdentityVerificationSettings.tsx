@@ -125,7 +125,7 @@ export function IdentityVerificationSettings() {
   const requiredComplete = REQUIRED_STEPS.every((item) => uploadedTypes.has(item.type));
   const completedRequiredCount = REQUIRED_STEPS.filter((item) => uploadedTypes.has(item.type)).length;
   const canCapture = Boolean(activeCase && activeCase.status !== 'PENDING' && userStatus !== 'APPROVED');
-  const canRecordVideo = cameraReady && cameraLandscape && !finalizingRecording && !uploadingType;
+  const canRecordVideo = cameraReady && !finalizingRecording && !uploadingType;
 
   const stopCamera = () => {
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
@@ -149,7 +149,7 @@ export function IdentityVerificationSettings() {
     setCameraReady(true);
     setCameraLandscape(landscape);
     if (currentStep.mode === 'video' && !landscape) {
-      setCameraMessage('Rotate your phone to landscape before recording the selfie video.');
+      setCameraMessage('Landscape is recommended for the selfie video. Rotate your phone if the preview is upright.');
       return;
     }
     setCameraMessage('Camera ready. Frame the evidence, then capture it.');
@@ -345,8 +345,7 @@ export function IdentityVerificationSettings() {
       return;
     }
     if (!cameraLandscape) {
-      setError('Rotate your phone to landscape before recording the selfie video.');
-      return;
+      setCameraMessage('Recording is available. Rotate your phone to landscape if the preview is upright.');
     }
     if (typeof MediaRecorder === 'undefined') {
       setError('This browser does not support live video recording.');
