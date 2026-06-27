@@ -461,48 +461,96 @@ export async function uploadIdentityEvidence(
     throw new AppError("Evidence can only be uploaded before submission", 400);
   }
 
-  const existingSize = await prisma.identityVerificationEvidence.aggregate({
-    where: { caseId },
-    _sum: { sizeBytes: true },
-  });
-  if ((existingSize._sum.sizeBytes ?? 0) + upload.buffer.length > MAX_CASE_BYTES) {
+  const [existingSize, previousEvidence] = await Promise.all([
+    prisma.identityVerificationEvidence.aggregate({
+      where: { caseId },
+      _sum: { sizeBytes: true },
+    }),
+    prisma.identityVerificationEvidence.findMany({
+      where: { caseId, type: upload.type },
+      select: { id: true, storageKey: true, sizeBytes: true, sha256: true },
+    }),
+  ]);
+  const replacingBytes = previousEvidence.reduce((total, item) => total + item.sizeBytes, 0);
+  if ((existingSize._sum.sizeBytes ?? 0) - replacingBytes + upload.buffer.length > MAX_CASE_BYTES) {
     throw new AppError("Identity verification case upload limit exceeded", 400);
   }
 
   await ensurePrivateStorageRoot();
   const sha256 = crypto.createHash("sha256").update(upload.buffer).digest("hex");
-  const duplicate = await prisma.identityVerificationEvidence.findFirst({
-    where: { caseId, type: upload.type, sha256 },
-    select: { id: true },
-  });
-  if (duplicate) throw new AppError("This evidence file has already been uploaded for the case", 409);
+  const exactReplacement = previousEvidence.find((item) => item.sha256 === sha256);
+  if (exactReplacement) {
+    const staleEvidence = previousEvidence.filter((item) => item.id !== exactReplacement.id);
+    const evidence = await prisma.$transaction(async (tx) => {
+      const current = await tx.identityVerificationEvidence.findUnique({
+        where: { id: exactReplacement.id },
+        select: {
+          id: true,
+          type: true,
+          sha256: true,
+          mimeType: true,
+          sizeBytes: true,
+          scanStatus: true,
+          uploadedAt: true,
+        },
+      });
+      if (staleEvidence.length) {
+        await tx.identityVerificationEvidence.deleteMany({
+          where: { id: { in: staleEvidence.map((item) => item.id) } },
+        });
+      }
+      return current;
+    });
+    await Promise.all(
+      staleEvidence.map((item) =>
+        fs.unlink(resolveEvidenceStoragePath(item.storageKey)).catch(() => undefined)
+      )
+    );
+    if (evidence) return evidence;
+  }
 
   const evidenceId = crypto.randomUUID();
   const storageKey = buildStorageKey(userId, caseId, evidenceId, mimeType);
 
   await writeEvidenceFile(storageKey, upload.buffer);
 
-  const evidence = await prisma.identityVerificationEvidence.create({
-    data: {
-      id: evidenceId,
-      caseId,
-      type: upload.type,
-      storageKey,
-      sha256,
-      mimeType,
-      sizeBytes: upload.buffer.length,
-      scanStatus: "PENDING",
-    },
-    select: {
-      id: true,
-      type: true,
-      sha256: true,
-      mimeType: true,
-      sizeBytes: true,
-      scanStatus: true,
-      uploadedAt: true,
-    },
+  const evidence = await prisma.$transaction(async (tx) => {
+    const created = await tx.identityVerificationEvidence.create({
+      data: {
+        id: evidenceId,
+        caseId,
+        type: upload.type,
+        storageKey,
+        sha256,
+        mimeType,
+        sizeBytes: upload.buffer.length,
+        scanStatus: "PENDING",
+      },
+      select: {
+        id: true,
+        type: true,
+        sha256: true,
+        mimeType: true,
+        sizeBytes: true,
+        scanStatus: true,
+        uploadedAt: true,
+      },
+    });
+
+    if (previousEvidence.length) {
+      await tx.identityVerificationEvidence.deleteMany({
+        where: { id: { in: previousEvidence.map((item) => item.id) } },
+      });
+    }
+
+    return created;
   });
+
+  await Promise.all(
+    previousEvidence.map((item) =>
+      fs.unlink(resolveEvidenceStoragePath(item.storageKey)).catch(() => undefined)
+    )
+  );
 
   await prisma.identityVerificationAuditEvent.create({
     data: {
@@ -524,6 +572,7 @@ export async function uploadIdentityEvidence(
         clientTimezoneOffsetMinutes: upload.clientTimezoneOffsetMinutes,
         userAgentHash: upload.userAgentHash,
         source: "live_camera",
+        replacedEvidenceIds: previousEvidence.map((item) => item.id),
       },
       ipHash: upload.actorIpHash,
     },

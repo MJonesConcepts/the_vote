@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, CheckCircle2, ChevronLeft, ChevronRight, FileCheck2, StopCircle, Video, X } from 'lucide-react';
+import { Camera, CheckCircle2, ChevronLeft, ChevronRight, FileCheck2, RotateCcw, StopCircle, Video, X } from 'lucide-react';
 
 import { Button, Card } from '@/components/ui';
 import {
@@ -337,6 +337,17 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
     if (!canCapture || recording || finalizingRecording || uploadingType) return;
     setError('');
     setMessage('');
+    setCameraMessage('Opening camera...');
+    setCaptureOverlayOpen(true);
+  };
+
+  const redoCapture = (type: IdentityEvidenceType | string) => {
+    const stepIndex = CAPTURE_STEPS.findIndex((step) => step.type === type);
+    if (stepIndex < 0 || !canCapture || recording || finalizingRecording || uploadingType) return;
+    stopCamera();
+    setCurrentStepIndex(stepIndex);
+    setError('');
+    setMessage('Redo this live capture. The new capture will replace the existing one for clerk review.');
     setCameraMessage('Opening camera...');
     setCaptureOverlayOpen(true);
   };
@@ -726,7 +737,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
                       </p>
                     </div>
                     <Button type="button" onClick={openCaptureOverlay} disabled={!canCapture}>
-                      <Camera className="mr-2 h-4 w-4" /> Continue live capture
+                      <Camera className="mr-2 h-4 w-4" /> {uploadedTypes.has(currentStep.type) ? 'Redo capture' : 'Continue live capture'}
                     </Button>
                   </div>
                 </div>
@@ -766,12 +777,22 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
                   <FileCheck2 className="h-4 w-4 text-[#30AD08]" /> Captured evidence
                 </p>
                 <div className="space-y-2 text-sm text-muted-foreground">
-                  {activeCase.evidence.map((item) => (
-                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card p-3">
-                      <span>{item.type}</span>
-                      <span>{Math.round(item.sizeBytes / 1024)} KB - {item.scanStatus}</span>
-                    </div>
-                  ))}
+                  {activeCase.evidence.map((item) => {
+                    const step = CAPTURE_STEPS.find((entry) => entry.type === item.type);
+                    return (
+                      <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card p-3">
+                        <div className="min-w-0">
+                          <p className="font-medium text-foreground">{step?.label || item.type}</p>
+                          <p>{Math.round(item.sizeBytes / 1024)} KB - {item.scanStatus}</p>
+                        </div>
+                        {step ? (
+                          <Button type="button" size="sm" variant="secondary" onClick={() => redoCapture(item.type)} disabled={!canCapture || recording || finalizingRecording || Boolean(uploadingType)}>
+                            <RotateCcw className="mr-2 h-4 w-4" /> Redo
+                          </Button>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ) : null}
