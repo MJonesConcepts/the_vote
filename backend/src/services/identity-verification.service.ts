@@ -194,6 +194,37 @@ function hasIsoBaseMediaSignature(buffer: Buffer): boolean {
   return buffer.length > 12 && buffer.subarray(4, 8).toString("ascii") === "ftyp";
 }
 
+function readMp4BoxSize(buffer: Buffer, offset: number) {
+  if (offset + 8 > buffer.length) return null;
+  const size32 = buffer.readUInt32BE(offset);
+  if (size32 === 1) {
+    if (offset + 16 > buffer.length) return null;
+    const size64 = Number(buffer.readBigUInt64BE(offset + 8));
+    return Number.isSafeInteger(size64) ? { size: size64, header: 16 } : null;
+  }
+  if (size32 === 0) return { size: buffer.length - offset, header: 8 };
+  return { size: size32, header: 8 };
+}
+
+function mp4HasVideoTrack(buffer: Buffer): boolean {
+  const containers = new Set(["moov", "trak", "mdia", "minf", "stbl", "edts", "dinf"]);
+  const scan = (start: number, end: number): boolean => {
+    let offset = start;
+    while (offset + 8 <= end) {
+      const box = readMp4BoxSize(buffer, offset);
+      if (!box || box.size < box.header || offset + box.size > end) return false;
+      const type = buffer.subarray(offset + 4, offset + 8).toString("ascii");
+      if (type === "hdlr" && offset + box.header + 12 <= offset + box.size) {
+        const handler = buffer.subarray(offset + box.header + 8, offset + box.header + 12).toString("ascii");
+        if (handler === "vide") return true;
+      }
+      if (containers.has(type) && scan(offset + box.header, offset + box.size)) return true;
+      offset += box.size;
+    }
+    return false;
+  };
+  return scan(0, buffer.length);
+}
 function hasEbmlSignature(buffer: Buffer): boolean {
   return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
 }
@@ -228,7 +259,7 @@ function hasValidSignature(buffer: Buffer, mimeType: string): boolean {
   if (mimeType === "image/jpeg") return buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
   if (mimeType === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   if (mimeType === "application/pdf") return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
-  if (["video/mp4", "video/quicktime", "video/3gpp", "video/3gpp2"].includes(mimeType)) return hasIsoBaseMediaSignature(buffer);
+  if (["video/mp4", "video/quicktime", "video/3gpp", "video/3gpp2"].includes(mimeType)) return hasIsoBaseMediaSignature(buffer) && mp4HasVideoTrack(buffer);
   if (mimeType === "video/webm" || mimeType === "video/x-matroska") return hasEbmlSignature(buffer);
   return false;
 }

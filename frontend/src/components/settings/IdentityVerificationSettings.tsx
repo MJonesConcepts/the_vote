@@ -75,7 +75,7 @@ const REQUIRED_STEPS = CAPTURE_STEPS.filter((step) => step.required);
 const LANDSCAPE_CAPTURE_WIDTH = 1280;
 const LANDSCAPE_CAPTURE_HEIGHT = 720;
 const LANDSCAPE_CAPTURE_FPS = 30;
-const VIDEO_MIME_OPTIONS = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm'];
+const VIDEO_MIME_OPTIONS = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8', 'video/webm'];
 const CAPTURE_STAGE_CLASS = 'fixed inset-0 z-50 overflow-hidden bg-background text-foreground';
 const CAPTURE_FRAME_CLASS = 'grid h-[100dvh] w-[100dvw] grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-background text-foreground portrait:absolute portrait:left-1/2 portrait:top-1/2 portrait:h-[100dvw] portrait:w-[100dvh] portrait:-translate-x-1/2 portrait:-translate-y-1/2 portrait:rotate-90';
 const CAPTURE_MAIN_CLASS = 'col-start-1 row-start-2 flex min-h-0 flex-1 flex-col gap-3 px-4 py-3';

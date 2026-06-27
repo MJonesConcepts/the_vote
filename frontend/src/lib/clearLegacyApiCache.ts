@@ -1,5 +1,5 @@
 const LEGACY_API_CACHES = ["iswi-api-cache"];
-const NATIVE_DELIVERY_CACHE_VERSION = "2026-06-26-evidence-viewer-v5";
+const NATIVE_DELIVERY_CACHE_VERSION = "2026-06-26-webm-video-v6";
 const NATIVE_DELIVERY_CACHE_KEY = "iswi_native_delivery_cache_version";
 
 function isNativeIswiApp() {
