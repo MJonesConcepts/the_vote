@@ -181,7 +181,10 @@ export async function requireZkidLoginUnlock(emailOrUsername?: string) {
   );
   if (zkidRequired && emailOrUsername?.trim()) {
     const policy = await auth.loginPolicy(emailOrUsername).catch(() => null);
-    if (policy) zkidRequired = Boolean(policy.data.zkidRequired);
+    if (policy) {
+      if (policy.data.zkidSetupRequired) return;
+      zkidRequired = Boolean(policy.data.zkidRequired);
+    }
   }
   if (!zkidRequired) return;
 

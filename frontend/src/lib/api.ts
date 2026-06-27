@@ -782,6 +782,7 @@ export type RefreshPayload = {
 
 export type LoginPolicyPayload = {
   zkidRequired: boolean;
+  zkidSetupRequired?: boolean;
 };
 
 export type LoginApprovalChallengePayload = {
@@ -826,6 +827,12 @@ export const auth = {
     fetchAPI<ApiResponse<ZkidSetupTokenPayload>>("/auth/zkid-setup-token", {
       method: "POST",
       body: JSON.stringify({ emailOrUsername, password }),
+    }),
+
+  currentZkidSetupToken: () =>
+    fetchAPI<ApiResponse<ZkidSetupTokenPayload>>("/auth/me/zkid-setup-token", {
+      method: "POST",
+      body: JSON.stringify({}),
     }),
   loginApprovalStatus: (challengeId: string) =>
     fetchAPI<ApiResponse<LoginApprovalChallengePayload>>(`/auth/login-approval-challenges/${encodeURIComponent(challengeId)}`),

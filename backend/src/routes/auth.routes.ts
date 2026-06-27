@@ -16,6 +16,7 @@ router.post("/login-policy", authController.loginPolicy);
 
 // Password-verified ZKID setup recovery
 router.post("/zkid-setup-token", validate(loginSchema), authController.zkidSetupToken);
+router.post("/me/zkid-setup-token", authenticate, authController.currentZkidSetupToken);
 
 // Mobile enrolled device registration
 router.post("/mobile-devices", authenticate, validate(mobileDeviceRegistrationSchema), authController.registerMobileDevice);

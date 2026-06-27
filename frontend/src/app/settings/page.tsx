@@ -33,7 +33,7 @@ import {
   getZkidCapabilityStatus,
   isNativeZkidApp,
   reportZkidDeviceCheck,
-  requireZkidLoginUnlock,
+  completeZkidEnrollment,
   type ZkidBackendStatus,
   type ZkidCapabilityStatus,
 } from '@/lib/zkid';
@@ -108,7 +108,7 @@ const ZKID_LOCAL_ENROLLED_AT_KEY = 'iswi_zkid_local_enrolled_at_v1';
 export default function SettingsPage() {
   const router = useRouter();
   const { theme } = useAppTheme();
-  const { user, updateUser, logout, deleteAccount, isAuthenticated, isLoading: authLoading } = useAuthStore();
+  const { user, updateUser, logout, deleteAccount, checkAuth, isAuthenticated, isLoading: authLoading } = useAuthStore();
   const isDark = theme === 'dark';
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
@@ -301,12 +301,26 @@ export default function SettingsPage() {
       if (!isNativeZkidApp()) {
         throw new Error('ZKID biometric setup must be completed inside the Iswi-Linc Android app.');
       }
-      await loadZkidSetupStatus();
-      await requireZkidLoginUnlock();
+      const tokenResponse = await auth.currentZkidSetupToken();
+      if (!tokenResponse.data.needsZkidSetup) {
+        const enrolledAt = new Date().toISOString();
+        window.localStorage.setItem(ZKID_LOCAL_ENROLLED_AT_KEY, enrolledAt);
+        setZkidSetup((prev) => ({ ...prev, localEnrolledAt: enrolledAt }));
+        setSuccess('ZKID biometrics are already set up for this account.');
+        await loadZkidSetupStatus();
+        await checkAuth();
+        return;
+      }
+
+      const setupToken = tokenResponse.data.zkidSetupToken;
+      if (!setupToken) throw new Error('Unable to start biometric setup for this account.');
+      await completeZkidEnrollment(setupToken);
       const enrolledAt = new Date().toISOString();
       window.localStorage.setItem(ZKID_LOCAL_ENROLLED_AT_KEY, enrolledAt);
       setZkidSetup((prev) => ({ ...prev, localEnrolledAt: enrolledAt }));
-      setSuccess('ZKID biometric check completed on this device.');
+      setSuccess('ZKID biometric setup completed. Civic interactions are now unlocked on this account.');
+      await loadZkidSetupStatus();
+      await checkAuth();
     } catch (err: any) {
       setZkidError(err?.message || 'ZKID biometric setup was not completed.');
     } finally {

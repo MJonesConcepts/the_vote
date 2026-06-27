@@ -93,14 +93,21 @@ export class AuthService {
 
     const user = await prisma.user.findFirst({
       where: { OR: [{ email: key }, { username: key }] },
-      select: { role: true, identityVerificationStatus: true, identityVerifiedAt: true },
+      select: { id: true, role: true, identityVerificationStatus: true, identityVerifiedAt: true },
     });
 
+    const reviewApproved = Boolean(user && isIdentityReviewApproved(user));
+    const zkidPolicyActive = config.zkid.enabled && config.zkid.enrollmentRequired && reviewApproved;
+    const identity = zkidPolicyActive && user && user.role !== "SUPERUSER"
+      ? await prisma.zkidIdentity.findFirst({
+          where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+          select: { id: true },
+        })
+      : null;
+
     return {
-      zkidRequired:
-        config.zkid.enabled &&
-        config.zkid.enrollmentRequired &&
-        Boolean(user && isIdentityReviewApproved(user)),
+      zkidRequired: Boolean(zkidPolicyActive && (user?.role === "SUPERUSER" || identity)),
+      zkidSetupRequired: Boolean(zkidPolicyActive && user?.role !== "SUPERUSER" && !identity),
     };
   }
 
@@ -285,6 +292,35 @@ export class AuthService {
   }
 
 
+  async issueZkidSetupTokenForUser(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) throw new AppError("User not found", 404);
+    if (!user.emailVerified) {
+      throw new AppError("Please verify your email before setting up biometrics.", 403, "EMAIL_NOT_VERIFIED");
+    }
+    if (user.role === "SUPERUSER") {
+      return { needsZkidSetup: false, email: user.email };
+    }
+    if (!isIdentityReviewApproved(user)) {
+      throw new AppError("Identity verification must be approved before biometric setup.", 403, "IDENTITY_REVIEW_REQUIRED", {
+        identityVerificationStatus: user.identityVerificationStatus,
+      });
+    }
+
+    const identity = await prisma.zkidIdentity.findFirst({
+      where: { userId: user.id, status: "ACTIVE", revokedAt: null },
+      select: { id: true },
+    });
+
+    return {
+      needsZkidSetup: !identity,
+      email: user.email,
+      ...(!identity ? { zkidSetupToken: signZkidSetupToken(user.id) } : {}),
+    };
+  }
   async issueZkidSetupToken(input: LoginInput) {
     const key = (input.emailOrUsername ?? input.email ?? input.username ?? "")
       .trim()
