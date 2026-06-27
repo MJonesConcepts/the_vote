@@ -194,6 +194,58 @@ async function refreshAccessToken(): Promise<boolean> {
   return refreshInFlight;
 }
 
+function requestFormData<T>(endpoint: string, formData: FormData, retried = false): Promise<T> {
+  if (typeof XMLHttpRequest === "undefined") {
+    return fetchAPI<T>(endpoint, { method: "POST", body: formData });
+  }
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_URL}${endpoint}`);
+    xhr.timeout = 120000;
+
+    const token = getToken();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+
+    xhr.onload = async () => {
+      const body = xhr.responseText ? safeJsonParse(xhr.responseText) : null;
+      if (xhr.status === 401 && !retried) {
+        const refreshed = await refreshAccessToken();
+        if (refreshed) {
+          requestFormData<T>(endpoint, formData, true).then(resolve).catch(reject);
+          return;
+        }
+      }
+
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new ApiError(
+          xhr.status,
+          body?.message || body?.error || body?.msg || `Upload failed (${xhr.status})`,
+          body ?? { endpoint, rawText: xhr.responseText?.slice(0, 1000) || "" }
+        ));
+        return;
+      }
+
+      resolve(body as T);
+    };
+
+    xhr.onerror = () => reject(new ApiError(0, `Upload failed to reach the server (${endpoint})`, {
+      endpoint,
+      networkError: true,
+    }));
+    xhr.ontimeout = () => reject(new ApiError(0, `Upload timed out (${endpoint})`, {
+      endpoint,
+      networkError: true,
+    }));
+    xhr.onabort = () => reject(new ApiError(0, `Upload was aborted (${endpoint})`, {
+      endpoint,
+      networkError: true,
+    }));
+
+    xhr.send(formData);
+  });
+}
+
 export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_URL}${endpoint}`;
 
@@ -889,10 +941,10 @@ export const identityVerification = {
       formData.append("clientTimezoneOffsetMinutes", String(capture.clientTimezoneOffsetMinutes));
     }
     formData.append("evidence", file, capture.fileName || `${type.toLowerCase()}-${Date.now()}`);
-    return fetchAPI<ApiResponse<IdentityEvidence>>(`/identity-verification/cases/${encodeURIComponent(caseId)}/evidence`, {
-      method: "POST",
-      body: formData,
-    });
+    return requestFormData<ApiResponse<IdentityEvidence>>(
+      `/identity-verification/cases/${encodeURIComponent(caseId)}/evidence`,
+      formData
+    );
   },
 
   submitCase: (caseId: string) =>

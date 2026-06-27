@@ -74,8 +74,12 @@ const CAPTURE_STEPS: CaptureStep[] = [
 const REQUIRED_STEPS = CAPTURE_STEPS.filter((step) => step.required);
 const LANDSCAPE_CAPTURE_WIDTH = 1280;
 const LANDSCAPE_CAPTURE_HEIGHT = 720;
-const LANDSCAPE_CAPTURE_FPS = 30;
+const LANDSCAPE_CAPTURE_FPS = 24;
 const VIDEO_MIME_OPTIONS = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8', 'video/webm'];
+const VIDEO_BITS_PER_SECOND = 1_200_000;
+const AUDIO_BITS_PER_SECOND = 64_000;
+const MAX_VIDEO_RECORDING_MS = 12_000;
+const MAX_CAPTURE_UPLOAD_BYTES = 55 * 1024 * 1024;
 const CAPTURE_STAGE_CLASS = 'fixed inset-0 z-50 overflow-hidden bg-background text-foreground';
 const CAPTURE_FRAME_CLASS = 'grid h-[100dvh] w-[100dvw] grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-background text-foreground portrait:absolute portrait:left-1/2 portrait:top-1/2 portrait:h-[100dvw] portrait:w-[100dvh] portrait:-translate-x-1/2 portrait:-translate-y-1/2 portrait:rotate-90';
 const CAPTURE_MAIN_CLASS = 'col-start-1 row-start-2 flex min-h-0 flex-1 flex-col gap-3 px-4 py-3';
@@ -137,6 +141,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recordingStartedAtRef = useRef<string>('');
+  const recordingTimeoutRef = useRef<number | null>(null);
   const captureAnimationFrameRef = useRef<number | null>(null);
   const recordingStreamRef = useRef<MediaStream | null>(null);
   const wizardRef = useRef<HTMLDivElement | null>(null);
@@ -164,6 +169,10 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
   };
 
   const stopCamera = () => {
+    if (recordingTimeoutRef.current !== null) {
+      window.clearTimeout(recordingTimeoutRef.current);
+      recordingTimeoutRef.current = null;
+    }
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
     stopLandscapeCaptureLoop();
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -487,7 +496,12 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
       setError('Camera is not ready yet. Open the camera and wait for the preview before recording.');
       return;
     }
-    const recorder = new MediaRecorder(recordingStream, mimeType ? { mimeType } : undefined);
+    const recorderOptions: MediaRecorderOptions = {
+      ...(mimeType ? { mimeType } : {}),
+      videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
+      audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
+    };
+    const recorder = new MediaRecorder(recordingStream, recorderOptions);
     recorderRef.current = recorder;
     setFinalizingRecording(false);
     recorder.ondataavailable = (event) => {
@@ -513,6 +527,12 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
         setFinalizingRecording(false);
         return;
       }
+      if (blob.size > MAX_CAPTURE_UPLOAD_BYTES) {
+        setError('Video is too large to upload. Record a shorter clip and try again.');
+        setCameraMessage('Video was too large. Keep the clip short and record again.');
+        setFinalizingRecording(false);
+        return;
+      }
       try {
         await uploadCapturedBlob(currentStep, blob, recordingStartedAtRef.current || new Date().toISOString());
       } finally {
@@ -521,12 +541,19 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
       }
     };
     recorder.start(1000);
+    recordingTimeoutRef.current = window.setTimeout(() => {
+      if (recorderRef.current?.state === 'recording') stopRecording();
+    }, MAX_VIDEO_RECORDING_MS);
     setRecording(true);
     setCameraMessage('Recording... hold your ID beside your face inside the landscape frame.');
   };
 
   const stopRecording = () => {
     if (recorderRef.current?.state === 'recording') {
+      if (recordingTimeoutRef.current !== null) {
+        window.clearTimeout(recordingTimeoutRef.current);
+        recordingTimeoutRef.current = null;
+      }
       setFinalizingRecording(true);
       setCameraMessage('Finalizing and saving selfie video...');
       try {
