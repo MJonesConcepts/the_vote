@@ -734,6 +734,269 @@ export async function submitIdentityVerificationCase(userId: string, caseId: str
 
   return result;
 }
+const VOUCH_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+
+type IdentityVouchTokenRecord = {
+  id: string;
+  targetEmail: string;
+  status: string;
+  expiresAt: Date;
+  redeemedAt: Date | null;
+  revokedAt: Date | null;
+  revokedReason: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  caseId?: string | null;
+  voucher?: {
+    id: string;
+    username: string;
+    displayName: string | null;
+    email?: string;
+    verifiedRegion?: string | null;
+    verifiedNationality?: string | null;
+  } | null;
+};
+
+function normalizeVouchEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
+function hashVouchToken(token: string) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+function generateVouchToken() {
+  return crypto.randomBytes(24).toString("base64url");
+}
+
+function serializeVouchToken(record: IdentityVouchTokenRecord, rawToken?: string) {
+  return {
+    id: record.id,
+    targetEmail: record.targetEmail,
+    status: record.status,
+    expiresAt: record.expiresAt,
+    redeemedAt: record.redeemedAt,
+    revokedAt: record.revokedAt,
+    revokedReason: record.revokedReason,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+    caseId: record.caseId ?? null,
+    voucher: record.voucher
+      ? {
+          id: record.voucher.id,
+          username: record.voucher.username,
+          displayName: record.voucher.displayName,
+          email: record.voucher.email,
+          verifiedRegion: record.voucher.verifiedRegion,
+          verifiedNationality: record.voucher.verifiedNationality,
+        }
+      : null,
+    ...(rawToken ? { token: rawToken } : {}),
+  };
+}
+
+async function assertCanCreateVouch(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      emailVerified: true,
+      identityVerificationStatus: true,
+      identityVerifiedAt: true,
+    },
+  });
+  if (!user) throw new AppError("User not found", 404);
+  if (user.role === "SUPERUSER") return user;
+  if (!canUseVoiceActions(user)) {
+    throw new AppError("Only approved verified users can vouch for someone.", 403, "VOUCHER_NOT_VERIFIED");
+  }
+  return user;
+}
+
+export async function createIdentityVouchToken(voucherId: string, targetEmailInput: string) {
+  const voucher = await assertCanCreateVouch(voucherId);
+  const targetEmail = normalizeVouchEmail(targetEmailInput);
+  if (!targetEmail || !targetEmail.includes("@")) throw new AppError("A valid friend email is required", 400);
+  if (targetEmail === voucher.email.toLowerCase()) throw new AppError("You cannot vouch for your own email", 400);
+
+  const rawToken = generateVouchToken();
+  const tokenHash = hashVouchToken(rawToken);
+  const expiresAt = new Date(Date.now() + VOUCH_TOKEN_TTL_MS);
+  const record = await prisma.identityVouchToken.create({
+    data: {
+      voucherId,
+      targetEmail,
+      tokenHash,
+      expiresAt,
+    },
+    include: {
+      voucher: {
+        select: {
+          id: true,
+          username: true,
+          displayName: true,
+          email: true,
+          verifiedRegion: true,
+          verifiedNationality: true,
+        },
+      },
+    },
+  });
+
+  await prisma.identityVerificationAuditEvent.create({
+    data: {
+      userId: voucherId,
+      actorId: voucherId,
+      eventType: "VOUCH_TOKEN_CREATED",
+      metadata: { targetEmail, vouchTokenId: record.id, expiresAt: expiresAt.toISOString() },
+    },
+  });
+
+  return serializeVouchToken(record, rawToken);
+}
+
+export async function listIdentityVouchTokens(voucherId: string) {
+  await assertCanCreateVouch(voucherId);
+  const records = await prisma.identityVouchToken.findMany({
+    where: { voucherId },
+    orderBy: { createdAt: "desc" },
+    take: 25,
+    include: {
+      voucher: {
+        select: {
+          id: true,
+          username: true,
+          displayName: true,
+          email: true,
+          verifiedRegion: true,
+          verifiedNationality: true,
+        },
+      },
+    },
+  });
+  return records.map((record) => serializeVouchToken(record));
+}
+
+export async function revokeIdentityVouchToken(voucherId: string, tokenId: string, reason = "Revoked by voucher") {
+  await assertCanCreateVouch(voucherId);
+  const existing = await prisma.identityVouchToken.findFirst({ where: { id: tokenId, voucherId } });
+  if (!existing) throw new AppError("Vouch token not found", 404);
+  if (existing.redeemedAt) throw new AppError("Redeemed vouch tokens cannot be revoked", 400);
+  const record = await prisma.identityVouchToken.update({
+    where: { id: tokenId },
+    data: { status: "REVOKED", revokedAt: new Date(), revokedReason: reason },
+    include: {
+      voucher: {
+        select: {
+          id: true,
+          username: true,
+          displayName: true,
+          email: true,
+          verifiedRegion: true,
+          verifiedNationality: true,
+        },
+      },
+    },
+  });
+  return serializeVouchToken(record);
+}
+
+export async function redeemIdentityVouchToken(userId: string, rawToken: string) {
+  const token = rawToken.trim();
+  if (!token) throw new AppError("Vouch token is required", 400);
+  const tokenHash = hashVouchToken(token);
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true },
+  });
+  if (!user) throw new AppError("User not found", 404);
+
+  const record = await prisma.identityVouchToken.findUnique({
+    where: { tokenHash },
+    include: {
+      voucher: {
+        select: {
+          id: true,
+          username: true,
+          displayName: true,
+          email: true,
+          verifiedRegion: true,
+          verifiedNationality: true,
+        },
+      },
+    },
+  });
+  if (!record) throw new AppError("Vouch token not found", 404);
+  if (record.targetEmail !== user.email.toLowerCase()) throw new AppError("This vouch token is for a different email", 403);
+  if (record.revokedAt || record.status === "REVOKED") throw new AppError("This vouch token has been revoked", 400);
+  if (record.redeemedAt || record.status === "REDEEMED") throw new AppError("This vouch token has already been used", 400);
+  if (record.expiresAt.getTime() <= Date.now()) throw new AppError("This vouch token has expired", 400);
+
+  const identityCase = await prisma.identityVerificationCase.findFirst({
+    where: { userId, status: { in: IDENTITY_CASE_ACTIVE_STATUSES } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+  });
+
+  const updated = await prisma.identityVouchToken.update({
+    where: { id: record.id },
+    data: {
+      status: "REDEEMED",
+      redeemedAt: new Date(),
+      caseId: identityCase?.id,
+    },
+    include: {
+      voucher: {
+        select: {
+          id: true,
+          username: true,
+          displayName: true,
+          email: true,
+          verifiedRegion: true,
+          verifiedNationality: true,
+        },
+      },
+    },
+  });
+
+  await prisma.identityVerificationAuditEvent.create({
+    data: {
+      caseId: identityCase?.id,
+      userId,
+      actorId: userId,
+      eventType: "VOUCH_TOKEN_REDEEMED",
+      metadata: { vouchTokenId: record.id, voucherId: record.voucherId, targetEmail: record.targetEmail },
+    },
+  });
+
+  return serializeVouchToken(updated);
+}
+
+async function listVouchesForCaseUser(email: string, caseId: string) {
+  const targetEmail = normalizeVouchEmail(email);
+  const records = await prisma.identityVouchToken.findMany({
+    where: {
+      OR: [{ targetEmail }, { caseId }],
+    },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+    include: {
+      voucher: {
+        select: {
+          id: true,
+          username: true,
+          displayName: true,
+          email: true,
+          verifiedRegion: true,
+          verifiedNationality: true,
+        },
+      },
+    },
+  });
+  return records.map((record) => serializeVouchToken(record));
+}
 type AdminDecisionInput = {
   decisionReason?: string;
   reason?: string;
@@ -898,7 +1161,8 @@ export async function getAdminIdentityVerificationCase(caseId: string, actorId: 
     },
   });
 
-  return identityCase;
+  const vouchTokens = await listVouchesForCaseUser(identityCase.user.email, identityCase.id);
+  return { ...identityCase, vouchTokens };
 }
 
 export async function getIdentityEvidenceForAdmin(

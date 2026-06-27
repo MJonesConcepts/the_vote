@@ -20,12 +20,14 @@ import {
   BarChart2,
   Server,
   Trash2,
+  UserPlus,
+  Copy,
 } from 'lucide-react';
 
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { IdentityVerificationSettings } from '@/components/settings/IdentityVerificationSettings';
 import { AdminIdentityReviewSettings } from '@/components/settings/AdminIdentityReviewSettings';
-import { users, auth, adposts, adminUsers, type AdPost, type AdminUserDeleteReadiness } from '@/lib/api';
+import { users, auth, adposts, adminUsers, identityVerification, type AdPost, type AdminUserDeleteReadiness, type IdentityVouchToken } from '@/lib/api';
 import { useAppTheme } from '@/lib/appTheme';
 import { useAuthStore } from '@/store/auth';
 import {
@@ -65,7 +67,7 @@ const TIME_ZONES = [
   { value: 'Pacific/Auckland', label: 'Auckland' },
 ];
 
-type SettingsTab = 'profile' | 'account' | 'notifications' | 'identity' | 'zkid' | 'call-readiness' | 'node' | 'privacy' | 'ads' | 'identity-review' | 'user-reset';
+type SettingsTab = 'profile' | 'account' | 'notifications' | 'identity' | 'vouch' | 'zkid' | 'call-readiness' | 'node' | 'privacy' | 'ads' | 'identity-review' | 'user-reset';
 
 type AndroidCallReadiness = {
   notificationsEnabled?: boolean;
@@ -145,6 +147,12 @@ export default function SettingsPage() {
   const [adminUserLoading, setAdminUserLoading] = useState(false);
   const [adminUserMessage, setAdminUserMessage] = useState('');
   const [adminUserError, setAdminUserError] = useState('');
+  const [vouchEmail, setVouchEmail] = useState('');
+  const [vouchTokens, setVouchTokens] = useState<IdentityVouchToken[]>([]);
+  const [createdVouchToken, setCreatedVouchToken] = useState<IdentityVouchToken | null>(null);
+  const [vouchLoading, setVouchLoading] = useState(false);
+  const [vouchError, setVouchError] = useState('');
+
 
   // Profile form
   const [profileForm, setProfileForm] = useState({
@@ -176,7 +184,7 @@ export default function SettingsPage() {
     }
   }, [user]);
 
-  // Redirect if not authenticated — wait for auth check to finish first
+  // Redirect if not authenticated - wait for auth check to finish first
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.push('/auth/login');
@@ -187,7 +195,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab && ['profile', 'account', 'notifications', 'identity', 'zkid', 'call-readiness', 'node', 'privacy', 'ads', 'identity-review', 'user-reset'].includes(tab)) {
+    if (tab && ['profile', 'account', 'notifications', 'identity', 'vouch', 'zkid', 'call-readiness', 'node', 'privacy', 'ads', 'identity-review', 'user-reset'].includes(tab)) {
       setActiveTab(tab as SettingsTab);
     }
   }, []);
@@ -243,6 +251,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (activeTab === 'zkid') loadZkidSetupStatus();
+    if (activeTab === 'vouch') loadVouchTokens();
     if (activeTab === 'call-readiness') loadCallReadiness();
     if (activeTab === 'node') loadNodeStatus();
   }, [activeTab]);
@@ -561,6 +570,67 @@ export default function SettingsPage() {
     }
   };
 
+  const canCreateVouch = Boolean(
+    user?.role === 'SUPERUSER' ||
+      (user?.emailVerified && user?.identityVerificationStatus === 'APPROVED' && user?.identityVerifiedAt)
+  );
+
+  const loadVouchTokens = async () => {
+    setVouchError('');
+    setVouchLoading(true);
+    try {
+      const response = await identityVerification.listVouchTokens();
+      setVouchTokens(response.data || []);
+    } catch (err: any) {
+      setVouchError(err?.message || 'Unable to load vouch tokens.');
+    } finally {
+      setVouchLoading(false);
+    }
+  };
+
+  const createVouchToken = async () => {
+    const email = vouchEmail.trim();
+    if (!email) {
+      setVouchError('Enter your friend\'s email.');
+      return;
+    }
+    setVouchError('');
+    setCreatedVouchToken(null);
+    setVouchLoading(true);
+    try {
+      const response = await identityVerification.createVouchToken(email);
+      setCreatedVouchToken(response.data);
+      setVouchEmail('');
+      await loadVouchTokens();
+    } catch (err: any) {
+      setVouchError(err?.message || 'Unable to create vouch token.');
+    } finally {
+      setVouchLoading(false);
+    }
+  };
+
+  const copyVouchToken = async (token?: string) => {
+    if (!token) return;
+    try {
+      await navigator.clipboard.writeText(token);
+      setSuccess('Vouch token copied.');
+    } catch {
+      setVouchError('Unable to copy token on this device.');
+    }
+  };
+
+  const revokeVouchToken = async (tokenId: string) => {
+    setVouchError('');
+    setVouchLoading(true);
+    try {
+      await identityVerification.revokeVouchToken(tokenId);
+      await loadVouchTokens();
+    } catch (err: any) {
+      setVouchError(err?.message || 'Unable to revoke vouch token.');
+    } finally {
+      setVouchLoading(false);
+    }
+  };
   const deleteReusableTestUser = async () => {
     const identifier = adminUserIdentifier.trim();
     if (!identifier) return;
@@ -591,6 +661,7 @@ export default function SettingsPage() {
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'identity', label: 'Identity Verification', icon: IdCard },
+    { id: 'vouch', label: 'Vouch for a Friend', icon: UserPlus },
     { id: 'zkid', label: 'ZKID Biometrics', icon: Fingerprint },
     { id: 'call-readiness', label: 'Android Call Readiness', icon: Bell },
     { id: 'node', label: 'Iswi-Linc Verification Node', icon: Server },
@@ -820,7 +891,7 @@ export default function SettingsPage() {
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">
-                      Max 5MB • JPG, PNG, GIF
+                      Max 5MB - JPG, PNG, GIF
                     </p>
                   </div>
                 </div>
@@ -1059,6 +1130,110 @@ export default function SettingsPage() {
               <IdentityVerificationSettings />
             )}
 
+            {/* Vouch for a Friend Tab */}
+            {activeTab === 'vouch' && (
+              <div className="space-y-4">
+                <Card>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <h2 className="text-lg font-semibold text-foreground">Vouch for a Friend</h2>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Create a temporary token for someone who needs a regional vouch during identity review.
+                      </p>
+                    </div>
+                    <Button type="button" size="sm" variant="secondary" onClick={loadVouchTokens} isLoading={vouchLoading}>
+                      Refresh
+                    </Button>
+                  </div>
+
+                  {!canCreateVouch ? (
+                    <p className="mt-4 rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
+                      Your identity must be approved before you can vouch for another user.
+                    </p>
+                  ) : (
+                    <div className="mt-5 space-y-4">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                        <Input
+                          label="Friend email"
+                          type="email"
+                          value={vouchEmail}
+                          onChange={(event) => setVouchEmail(event.target.value)}
+                          placeholder="friend@example.com"
+                        />
+                        <Button type="button" onClick={createVouchToken} isLoading={vouchLoading}>
+                          <UserPlus className="mr-2 h-4 w-4" /> Create token
+                        </Button>
+                      </div>
+
+                      {vouchError ? (
+                        <p className="rounded-lg bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">
+                          {vouchError}
+                        </p>
+                      ) : null}
+
+                      {createdVouchToken?.token ? (
+                        <div className="rounded-xl border border-primary/25 bg-primary/10 p-4">
+                          <p className="text-sm font-medium text-foreground">Share this token once</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            It expires {new Date(createdVouchToken.expiresAt).toLocaleString()} and is shown only now.
+                          </p>
+                          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <code className="min-w-0 flex-1 break-all rounded-lg bg-background px-3 py-2 text-sm text-foreground">
+                              {createdVouchToken.token}
+                            </code>
+                            <Button type="button" size="sm" variant="secondary" onClick={() => copyVouchToken(createdVouchToken.token)}>
+                              <Copy className="mr-2 h-4 w-4" /> Copy
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+                </Card>
+
+                <Card>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-base font-semibold text-foreground">Your vouch tokens</h3>
+                    <span className="text-xs text-muted-foreground">{vouchTokens.length} total</span>
+                  </div>
+                  <div className="mt-4 space-y-2">
+                    {vouchTokens.length === 0 ? (
+                      <p className="rounded-lg bg-muted/30 p-3 text-sm text-muted-foreground">No vouch tokens yet.</p>
+                    ) : vouchTokens.map((token) => {
+                      const expired = new Date(token.expiresAt).getTime() <= Date.now();
+                      const active = token.status === 'ACTIVE' && !token.revokedAt && !token.redeemedAt && !expired;
+                      return (
+                        <div key={token.id} className="rounded-xl border border-border bg-muted/20 p-3">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0">
+                              <p className="font-medium text-foreground">{token.targetEmail}</p>
+                              <p className="text-xs text-muted-foreground">
+                                Created {new Date(token.createdAt).toLocaleString()} - Expires {new Date(token.expiresAt).toLocaleString()}
+                              </p>
+                              {token.redeemedAt ? <p className="text-xs text-primary">Redeemed {new Date(token.redeemedAt).toLocaleString()}</p> : null}
+                              {token.revokedAt ? <p className="text-xs text-red-500">Revoked {new Date(token.revokedAt).toLocaleString()}</p> : null}
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              <span className={clsx(
+                                'rounded-full px-2.5 py-1 text-xs font-semibold',
+                                active ? 'bg-[#DBFFE7] text-[#309113]' : 'bg-muted text-muted-foreground'
+                              )}>
+                                {expired && token.status === 'ACTIVE' ? 'EXPIRED' : token.status}
+                              </span>
+                              {active ? (
+                                <Button type="button" size="sm" variant="secondary" onClick={() => revokeVouchToken(token.id)} isLoading={vouchLoading}>
+                                  Revoke
+                                </Button>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Card>
+              </div>
+            )}
             {/* ZKID Biometrics Tab */}
             {activeTab === 'zkid' && (
               <div className="space-y-4">
@@ -1417,7 +1592,7 @@ export default function SettingsPage() {
                 </div>
 
                 {adsLoading && (
-                  <div className="text-sm text-muted-foreground">Loading analytics…</div>
+                  <div className="text-sm text-muted-foreground">Loading analyticsâ€¦</div>
                 )}
 
                 {!adsLoading && user?.role === 'SUPERUSER' && (
@@ -1441,7 +1616,7 @@ export default function SettingsPage() {
                                 {ad.title || 'Untitled Ad'}
                               </div>
                               <div className="text-xs text-muted-foreground">
-                                {ad.author?.displayName || 'Unknown'} · {ad.status || 'PENDING'}
+                                {ad.author?.displayName || 'Unknown'} Â· {ad.status || 'PENDING'}
                               </div>
                             </div>
                           </div>
@@ -1531,7 +1706,7 @@ export default function SettingsPage() {
                                 </span>
                               </div>
                               <div className="text-xs text-muted-foreground">
-                                Views: {ad.viewCount ?? 0} · Clicks: {ad.clickCount ?? 0}
+                                Views: {ad.viewCount ?? 0} Â· Clicks: {ad.clickCount ?? 0}
                               </div>
                               {ad.linkUrl && (
                                 <a

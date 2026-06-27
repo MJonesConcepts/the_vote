@@ -386,6 +386,34 @@ export function AdminIdentityReviewSettings() {
                   ))}
                 </div>
 
+                <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+                  <p className="text-sm font-medium text-foreground">Vouches</p>
+                  {selected.vouchTokens?.length ? selected.vouchTokens.map((token) => {
+                    const expired = new Date(token.expiresAt).getTime() <= Date.now();
+                    const active = token.status === 'ACTIVE' && !token.revokedAt && !token.redeemedAt && !expired;
+                    return (
+                      <div key={token.id} className="rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-medium text-foreground">
+                            {token.voucher?.displayName || token.voucher?.username || 'Unknown voucher'}
+                          </span>
+                          <span className={`rounded-full px-2.5 py-1 font-semibold ${active ? 'bg-[#DBFFE7] text-[#309113]' : 'bg-muted text-muted-foreground'}`}>
+                            {expired && token.status === 'ACTIVE' ? 'EXPIRED' : token.status}
+                          </span>
+                        </div>
+                        <p className="mt-1">For: {token.targetEmail}</p>
+                        {token.voucher?.verifiedRegion || token.voucher?.verifiedNationality ? (
+                          <p className="mt-1">Voucher region: {[token.voucher.verifiedRegion, token.voucher.verifiedNationality].filter(Boolean).join(' - ')}</p>
+                        ) : null}
+                        <p className="mt-1">Expires: {new Date(token.expiresAt).toLocaleString()}</p>
+                        {token.redeemedAt ? <p className="mt-1 text-primary">Redeemed: {new Date(token.redeemedAt).toLocaleString()}</p> : null}
+                        {token.revokedAt ? <p className="mt-1 text-red-500">Revoked: {new Date(token.revokedAt).toLocaleString()}</p> : null}
+                      </div>
+                    );
+                  }) : (
+                    <p className="rounded-lg bg-muted/30 p-3 text-sm text-muted-foreground">No vouches found for this applicant.</p>
+                  )}
+                </div>
                 {captureAuditEvents.length ? (
                   <div className="space-y-2 rounded-xl border border-border bg-card p-3">
                     <p className="text-sm font-medium text-foreground">Live capture log</p>

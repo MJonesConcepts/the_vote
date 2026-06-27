@@ -97,6 +97,7 @@ model User {
   identityVerificationCases       IdentityVerificationCase[]       @relation("IdentityVerificationSubject")
   identityReviews                 IdentityVerificationCase[]       @relation("IdentityVerificationReviewer")
   identityVerificationAuditEvents IdentityVerificationAuditEvent[] @relation("IdentityVerificationAuditActor")
+  identityVouchTokensCreated      IdentityVouchToken[]             @relation("IdentityVouchVoucher")
   webAuthnCredentials             WebAuthnCredential[]
   webAuthnChallenges              WebAuthnChallenge[]
   shares                          Share[]
@@ -707,6 +708,7 @@ model IdentityVerificationCase {
 
   evidence    IdentityVerificationEvidence[]
   auditEvents IdentityVerificationAuditEvent[]
+  vouchTokens IdentityVouchToken[]
 
   @@index([userId])
   @@index([status, submittedAt])
@@ -714,6 +716,27 @@ model IdentityVerificationCase {
   @@index([expiresAt])
 }
 
+model IdentityVouchToken {
+  id            String                    @id @default(cuid())
+  voucherId     String
+  voucher       User                      @relation("IdentityVouchVoucher", fields: [voucherId], references: [id], onDelete: Cascade)
+  targetEmail   String
+  tokenHash     String                    @unique
+  status        String                    @default("ACTIVE")
+  caseId        String?
+  case          IdentityVerificationCase? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  expiresAt     DateTime
+  redeemedAt    DateTime?
+  revokedAt     DateTime?
+  revokedReason String?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+
+  @@index([voucherId])
+  @@index([targetEmail])
+  @@index([status, expiresAt])
+  @@index([caseId])
+}
 model IdentityVerificationEvidence {
   id                String                   @id @default(cuid())
   caseId            String

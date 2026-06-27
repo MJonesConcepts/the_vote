@@ -149,7 +149,7 @@ function extractTokens(payload: any): { accessToken?: string; refreshToken?: str
   return {};
 }
 
-// normalize helpers (prevents “Expected array, got string”)
+// normalize helpers (prevents â€œExpected array, got stringâ€)
 function toStringArray(value: any): string[] {
   if (!value) return [];
   if (Array.isArray(value)) return value.map((v) => String(v)).filter(Boolean);
@@ -636,7 +636,7 @@ export type Proposition = {
   status?: PropositionStatus;
   votingEndsAt?: string;
 
-  // ✅ Backend interaction flags (formatProposition returns these)
+  // âœ… Backend interaction flags (formatProposition returns these)
   hasYayed?: boolean;
   hasNayed?: boolean;
   hasBookmarked?: boolean;
@@ -910,6 +910,23 @@ export type IdentityEvidence = {
   retentionDeleteAt?: string | null;
 };
 
+export type IdentityVouchToken = {
+  id: string;
+  targetEmail: string;
+  status: string;
+  expiresAt: string;
+  redeemedAt?: string | null;
+  revokedAt?: string | null;
+  revokedReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  caseId?: string | null;
+  token?: string;
+  voucher?: Pick<User, "id" | "username" | "displayName" | "email"> & {
+    verifiedRegion?: string | null;
+    verifiedNationality?: string | null;
+  } | null;
+};
 export type IdentityVerificationCase = {
   id: string;
   status: string;
@@ -918,6 +935,7 @@ export type IdentityVerificationCase = {
   decisionReason?: string | null;
   expiresAt?: string | null;
   evidence?: IdentityEvidence[];
+  vouchTokens?: IdentityVouchToken[];
   auditEvents?: {
     id: string;
     eventType: string;
@@ -1047,6 +1065,26 @@ export const identityVerification = {
       `/identity-verification/cases/${encodeURIComponent(caseId)}/submit`,
       { method: "POST" }
     ),
+
+  listVouchTokens: () =>
+    fetchAPI<ApiResponse<IdentityVouchToken[]>>("/identity-verification/vouch-tokens"),
+
+  createVouchToken: (targetEmail: string) =>
+    fetchAPI<ApiResponse<IdentityVouchToken>>("/identity-verification/vouch-tokens", {
+      method: "POST",
+      body: JSON.stringify({ targetEmail }),
+    }),
+
+  redeemVouchToken: (token: string) =>
+    fetchAPI<ApiResponse<IdentityVouchToken>>("/identity-verification/vouch-tokens/redeem", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
+
+  revokeVouchToken: (tokenId: string) =>
+    fetchAPI<ApiResponse<IdentityVouchToken>>(`/identity-verification/vouch-tokens/${encodeURIComponent(tokenId)}`, {
+      method: "DELETE",
+    }),
 };
 
 export const adminIdentityVerification = {
@@ -1956,7 +1994,7 @@ export const primers = {
   getById: (id: string) =>
     fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}`),
 
-  // ✅ FIXED: this was incorrectly calling /notifications
+  // âœ… FIXED: this was incorrectly calling /notifications
   getFeed: (page = 1, limit = 20, category?: string) =>
     fetchAPI<PaginatedResponse<Primer>>(
       `/primers?page=${page}&limit=${limit}${
@@ -2164,7 +2202,7 @@ export const posts = {
       `/posts/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
 
-      // ✅ Add these (so PropositionsPage can call them)
+      // âœ… Add these (so PropositionsPage can call them)
   getActive: async (page = 1, limit = 20) => {
     const raw = await fetchAPI<any>(
       `/propositions/status/active?page=${page}&limit=${limit}`
@@ -2179,7 +2217,7 @@ export const posts = {
     return normalizePaginated<Proposition>(raw, page, limit);
   },
 
-  // ✅ (optional but recommended) normalize getFeed too
+  // âœ… (optional but recommended) normalize getFeed too
   getFeed: async (page = 1, limit = 20, category?: string, status?: string) => {
     const raw = await fetchAPI<any>(
       `/propositions?page=${page}&limit=${limit}${
@@ -2652,7 +2690,7 @@ function normalizeTrendingHashtags(raw: any): ApiResponse<TrendingHashtag[]> {
 }
 
 /* =====================================================
-   ✅ INFINITE FEED TYPES (NEW)
+   âœ… INFINITE FEED TYPES (NEW)
 ===================================================== */
 export interface InfiniteFeedResponse {
   data: FeedItem[];
@@ -2733,7 +2771,7 @@ export const feed = {
       const raw = await fetchAPI<any>(`/search?${params.toString()}`);
 
       // normalize to your ApiResponse shape
-      // If your backend already returns { data: {...} } this will “just work”.
+      // If your backend already returns { data: {...} } this will â€œjust workâ€.
       const payload = raw?.data ?? raw;
 
       return {

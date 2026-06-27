@@ -3,8 +3,12 @@ import multer from "multer";
 
 import { authenticate } from "../middleware/auth.js";
 import {
+  createIdentityVouchToken,
   createOrResumeIdentityVerificationCase,
   getIdentityVerificationSummary,
+  listIdentityVouchTokens,
+  redeemIdentityVouchToken,
+  revokeIdentityVouchToken,
   hashAuditValue,
   startIdentityCaptureSession,
   submitIdentityVerificationCase,
@@ -31,6 +35,41 @@ function requestUserAgentHash(req: Request) {
 }
 
 router.use(authenticate);
+
+router.get(
+  "/vouch-tokens",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await listIdentityVouchTokens(req.user!.userId);
+    res.json(ApiResponse.success(result));
+  })
+);
+
+router.post(
+  "/vouch-tokens",
+  asyncHandler(async (req: Request, res: Response) => {
+    const targetEmail = req.body?.targetEmail ? String(req.body.targetEmail) : "";
+    const result = await createIdentityVouchToken(req.user!.userId, targetEmail);
+    res.status(201).json(ApiResponse.success(result, "Vouch token created"));
+  })
+);
+
+router.post(
+  "/vouch-tokens/redeem",
+  asyncHandler(async (req: Request, res: Response) => {
+    const token = req.body?.token ? String(req.body.token) : "";
+    const result = await redeemIdentityVouchToken(req.user!.userId, token);
+    res.json(ApiResponse.success(result, "Vouch token redeemed"));
+  })
+);
+
+router.delete(
+  "/vouch-tokens/:id",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await revokeIdentityVouchToken(req.user!.userId, req.params.id);
+    res.json(ApiResponse.success(result, "Vouch token revoked"));
+  })
+);
+
 
 router.get(
   "/status",
