@@ -1,4 +1,5 @@
 /* frontend/src/lib/api.ts */
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const DEFAULT_PROD_API_URL = "https://api.iswi.co.za/api/v1";
@@ -259,6 +260,54 @@ function requestFormData<T>(endpoint: string, formData: FormData, retried = fals
   });
 }
 
+function normalizeNativeHttpBody(data: any) {
+  if (typeof data === "string") return safeJsonParse(data) ?? data;
+  return data;
+}
+
+async function nativePostJson<T>(endpoint: string, data: Record<string, any>, retried = false): Promise<T> {
+  if (!Capacitor.isNativePlatform()) {
+    throw new ApiError(0, "Native HTTP is not available", { endpoint, networkError: true });
+  }
+
+  let response;
+  try {
+    const token = getToken();
+    response = await CapacitorHttp.post({
+      url: `${API_URL}${endpoint}`,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      data,
+      connectTimeout: 30000,
+      readTimeout: 120000,
+    });
+  } catch (error: any) {
+    const networkMessage = String(error?.message || "Native upload failed");
+    throw new ApiError(0, `${networkMessage} (${endpoint})`, {
+      endpoint,
+      networkError: true,
+      cause: networkMessage,
+    });
+  }
+
+  const body = normalizeNativeHttpBody(response.data);
+  if (response.status === 401 && !retried) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) return nativePostJson<T>(endpoint, data, true);
+  }
+
+  if (response.status < 200 || response.status >= 300) {
+    throw new ApiError(
+      response.status,
+      body?.message || body?.error || body?.msg || `Request failed (${response.status})`,
+      body ?? { endpoint }
+    );
+  }
+
+  return body as T;
+}
 export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_URL}${endpoint}`;
 
@@ -964,22 +1013,26 @@ export const identityVerification = {
     }
 
     const evidenceBase64 = await blobToBase64(file);
-    return fetchAPI<ApiResponse<IdentityEvidence>>(
-      `/identity-verification/cases/${encodeURIComponent(caseId)}/evidence-json`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          type,
-          evidenceBase64,
-          mimeType: file.type || "application/octet-stream",
-          fileName,
-          captureSessionToken: capture.captureSessionToken,
-          clientCapturedAt: capture.clientCapturedAt,
-          captureStep: capture.captureStep,
-          clientTimezoneOffsetMinutes: capture.clientTimezoneOffsetMinutes,
-        }),
-      }
-    );
+    const endpointJson = `/identity-verification/cases/${encodeURIComponent(caseId)}/evidence-json`;
+    const payload = {
+      type,
+      evidenceBase64,
+      mimeType: file.type || "application/octet-stream",
+      fileName,
+      captureSessionToken: capture.captureSessionToken,
+      clientCapturedAt: capture.clientCapturedAt,
+      captureStep: capture.captureStep,
+      clientTimezoneOffsetMinutes: capture.clientTimezoneOffsetMinutes,
+    };
+
+    if (Capacitor.isNativePlatform()) {
+      return nativePostJson<ApiResponse<IdentityEvidence>>(endpointJson, payload);
+    }
+
+    return fetchAPI<ApiResponse<IdentityEvidence>>(endpointJson, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 
   submitCase: (caseId: string) =>
