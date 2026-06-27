@@ -6,6 +6,11 @@ const config: CapacitorConfig = {
   appId: 'co.iswi_linc.app',
   appName: 'Iswi-Linc',
   webDir: 'capacitor-web',
+  plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
+  },
   server: serverUrl
     ? {
         url: serverUrl,
