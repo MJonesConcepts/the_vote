@@ -82,6 +82,8 @@ const CAPTURE_MAIN_CLASS = 'col-start-1 row-start-2 flex min-h-0 flex-1 flex-col
 const CAPTURE_FOOTER_CLASS = 'col-start-2 row-start-2 min-h-0 shrink-0 overflow-y-auto border-l border-border bg-background px-4 pb-3 pt-3';
 const CAPTURE_ACTION_GRID_CLASS = 'mx-auto grid max-w-4xl grid-cols-1 gap-2';
 const CAPTURE_CANVAS_CLASS = 'pointer-events-none fixed -left-[9999px] top-0 h-px w-px opacity-0';
+const EVIDENCE_EDITABLE_CASE_STATUSES = new Set(['DRAFT', 'PENDING', 'REJECTED']);
+const SUBMITTABLE_CASE_STATUSES = new Set(['DRAFT', 'REJECTED']);
 
 function statusBadge(status?: string) {
   if (status === 'APPROVED') return 'bg-[#DBFFE7] text-[#309113]';
@@ -148,7 +150,8 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
   );
   const requiredComplete = REQUIRED_STEPS.every((item) => uploadedTypes.has(item.type));
   const completedRequiredCount = REQUIRED_STEPS.filter((item) => uploadedTypes.has(item.type)).length;
-  const canCapture = Boolean(activeCase && activeCase.status !== 'PENDING' && userStatus !== 'APPROVED');
+  const canCapture = Boolean(activeCase && EVIDENCE_EDITABLE_CASE_STATUSES.has(activeCase.status) && userStatus !== 'APPROVED');
+  const canSubmitCase = Boolean(activeCase && SUBMITTABLE_CASE_STATUSES.has(activeCase.status) && userStatus !== 'APPROVED');
   const canRecordVideo = cameraReady && !finalizingRecording && !uploadingType;
 
   const stopLandscapeCaptureLoop = () => {
@@ -797,7 +800,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
               </div>
             ) : null}
 
-            {canCapture ? (
+            {canSubmitCase ? (
               <div className="flex justify-end">
                 <Button type="button" onClick={submitCase} disabled={!requiredComplete} isLoading={loading}>
                   Submit for Review

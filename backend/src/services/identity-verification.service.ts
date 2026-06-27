@@ -384,8 +384,8 @@ export async function startIdentityCaptureSession(
     select: { id: true, status: true },
   });
   if (!identityCase) throw new AppError("Identity verification case not found", 404);
-  if (identityCase.status !== "DRAFT" && identityCase.status !== "REJECTED") {
-    throw new AppError("Live capture can only be started before submission", 400);
+  if (identityCase.status !== "DRAFT" && identityCase.status !== "PENDING" && identityCase.status !== "REJECTED") {
+    throw new AppError("Live capture can only be started for an active identity case", 400);
   }
 
   const captureSessionId = crypto.randomUUID();
@@ -457,8 +457,8 @@ export async function uploadIdentityEvidence(
     select: { id: true, status: true },
   });
   if (!identityCase) throw new AppError("Identity verification case not found", 404);
-  if (identityCase.status !== "DRAFT" && identityCase.status !== "REJECTED") {
-    throw new AppError("Evidence can only be uploaded before submission", 400);
+  if (identityCase.status !== "DRAFT" && identityCase.status !== "PENDING" && identityCase.status !== "REJECTED") {
+    throw new AppError("Evidence can only be uploaded for an active identity case", 400);
   }
 
   const [existingSize, previousEvidence] = await Promise.all([
