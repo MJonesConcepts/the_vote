@@ -90,6 +90,36 @@ router.post(
 );
 
 router.post(
+  "/cases/:id/evidence-json",
+  asyncHandler(async (req: Request, res: Response) => {
+    if (!req.body?.type) throw new AppError("Evidence type is required", 400);
+    if (!req.body?.evidenceBase64) throw new AppError("Evidence content is required", 400);
+
+    const evidenceBase64 = String(req.body.evidenceBase64);
+    const buffer = Buffer.from(evidenceBase64, "base64");
+    if (!buffer.length) throw new AppError("Evidence content is empty", 400);
+
+    const result = await uploadIdentityEvidence(req.user!.userId, req.params.id, {
+      type: String(req.body.type) as any,
+      buffer,
+      mimeType: req.body?.mimeType ? String(req.body.mimeType) : "application/octet-stream",
+      originalName: req.body?.fileName ? String(req.body.fileName) : undefined,
+      actorIpHash: requestIpHash(req),
+      captureSessionToken: req.body?.captureSessionToken ? String(req.body.captureSessionToken) : undefined,
+      clientCapturedAt: req.body?.clientCapturedAt ? String(req.body.clientCapturedAt) : undefined,
+      captureStep: req.body?.captureStep ? String(req.body.captureStep) : undefined,
+      userAgentHash: requestUserAgentHash(req),
+      clientTimezoneOffsetMinutes:
+        req.body?.clientTimezoneOffsetMinutes !== undefined
+          ? Number(req.body.clientTimezoneOffsetMinutes)
+          : undefined,
+    });
+
+    res.status(201).json(ApiResponse.success(result, "Identity evidence uploaded"));
+  })
+);
+
+router.post(
   "/cases/:id/submit",
   asyncHandler(async (req: Request, res: Response) => {
     const result = await submitIdentityVerificationCase(

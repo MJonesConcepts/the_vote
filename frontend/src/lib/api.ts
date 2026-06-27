@@ -194,6 +194,19 @@ async function refreshAccessToken(): Promise<boolean> {
   return refreshInFlight;
 }
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      const commaIndex = result.indexOf(",");
+      resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+    };
+    reader.onerror = () => reject(new ApiError(0, "Unable to prepare evidence upload", { networkError: true }));
+    reader.readAsDataURL(blob);
+  });
+}
+
 function requestFormData<T>(endpoint: string, formData: FormData, retried = false): Promise<T> {
   if (typeof XMLHttpRequest === "undefined") {
     return fetchAPI<T>(endpoint, { method: "POST", body: formData });
@@ -920,7 +933,7 @@ export const identityVerification = {
       { method: "POST" }
     ),
 
-  uploadEvidence: (
+  uploadEvidence: async (
     caseId: string,
     type: IdentityEvidenceType,
     file: Blob,
@@ -932,6 +945,7 @@ export const identityVerification = {
       fileName?: string;
     }
   ) => {
+    const fileName = capture.fileName || `${type.toLowerCase()}-${Date.now()}`;
     const formData = new FormData();
     formData.append("type", type);
     formData.append("captureSessionToken", capture.captureSessionToken);
@@ -940,10 +954,31 @@ export const identityVerification = {
     if (capture.clientTimezoneOffsetMinutes !== undefined) {
       formData.append("clientTimezoneOffsetMinutes", String(capture.clientTimezoneOffsetMinutes));
     }
-    formData.append("evidence", file, capture.fileName || `${type.toLowerCase()}-${Date.now()}`);
-    return requestFormData<ApiResponse<IdentityEvidence>>(
-      `/identity-verification/cases/${encodeURIComponent(caseId)}/evidence`,
-      formData
+    formData.append("evidence", file, fileName);
+
+    const endpoint = `/identity-verification/cases/${encodeURIComponent(caseId)}/evidence`;
+    try {
+      return await requestFormData<ApiResponse<IdentityEvidence>>(endpoint, formData);
+    } catch (error: any) {
+      if (!(error instanceof ApiError) || error.status !== 0) throw error;
+    }
+
+    const evidenceBase64 = await blobToBase64(file);
+    return fetchAPI<ApiResponse<IdentityEvidence>>(
+      `/identity-verification/cases/${encodeURIComponent(caseId)}/evidence-json`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          type,
+          evidenceBase64,
+          mimeType: file.type || "application/octet-stream",
+          fileName,
+          captureSessionToken: capture.captureSessionToken,
+          clientCapturedAt: capture.clientCapturedAt,
+          captureStep: capture.captureStep,
+          clientTimezoneOffsetMinutes: capture.clientTimezoneOffsetMinutes,
+        }),
+      }
     );
   },
 
