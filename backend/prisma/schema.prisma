@@ -50,6 +50,11 @@ model User {
   googleId                   String?   @unique
   githubId                   String?   @unique
   fcmToken                   String?
+  suspendedAt                DateTime?
+  suspensionReason           String?
+  suspensionExplanation      String?
+  suspendedById              String?
+  suspensionEmailSentAt      DateTime?
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
 

@@ -148,6 +148,7 @@ export interface SafeUser {
   identityVerifiedAt?: Date | null;
   identityReviewRequiredAt?: Date | null;
   role?: 'USER' | 'SUPERUSER';
+  suspendedAt?: Date | null;
   createdAt: Date;
 }
 

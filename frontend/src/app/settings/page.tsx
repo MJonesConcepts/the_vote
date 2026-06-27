@@ -7,7 +7,6 @@ import {
   Settings,
   User,
   Bell,
-  ClipboardCheck,
   Fingerprint,
   IdCard,
   Shield,
@@ -19,15 +18,13 @@ import {
   EyeOff,
   BarChart2,
   Server,
-  Trash2,
   UserPlus,
   Copy,
 } from 'lucide-react';
 
 import { Card, Button, Input, Avatar } from '@/components/ui';
 import { IdentityVerificationSettings } from '@/components/settings/IdentityVerificationSettings';
-import { AdminIdentityReviewSettings } from '@/components/settings/AdminIdentityReviewSettings';
-import { users, auth, adposts, adminUsers, identityVerification, type AdPost, type AdminUserDeleteReadiness, type IdentityVouchToken } from '@/lib/api';
+import { users, auth, adposts, identityVerification, type AdPost, type IdentityVouchToken } from '@/lib/api';
 import { useAppTheme } from '@/lib/appTheme';
 import { useAuthStore } from '@/store/auth';
 import {
@@ -142,11 +139,6 @@ export default function SettingsPage() {
   });
   const [zkidLoading, setZkidLoading] = useState(false);
   const [zkidError, setZkidError] = useState('');
-  const [adminUserIdentifier, setAdminUserIdentifier] = useState('');
-  const [adminUserReadiness, setAdminUserReadiness] = useState<AdminUserDeleteReadiness | null>(null);
-  const [adminUserLoading, setAdminUserLoading] = useState(false);
-  const [adminUserMessage, setAdminUserMessage] = useState('');
-  const [adminUserError, setAdminUserError] = useState('');
   const [vouchEmail, setVouchEmail] = useState('');
   const [vouchTokens, setVouchTokens] = useState<IdentityVouchToken[]>([]);
   const [createdVouchToken, setCreatedVouchToken] = useState<IdentityVouchToken | null>(null);
@@ -195,7 +187,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab && ['profile', 'account', 'notifications', 'identity', 'vouch', 'zkid', 'call-readiness', 'node', 'privacy', 'ads', 'identity-review', 'user-reset'].includes(tab)) {
+    if (tab && ['profile', 'account', 'notifications', 'identity', 'vouch', 'zkid', 'call-readiness', 'node', 'privacy', 'ads'].includes(tab)) {
       setActiveTab(tab as SettingsTab);
     }
   }, []);
@@ -549,27 +541,6 @@ export default function SettingsPage() {
     router.push('/');
   };
 
-  const checkAdminUserDeletionReadiness = async () => {
-    const identifier = adminUserIdentifier.trim();
-    if (!identifier) {
-      setAdminUserError('Enter an email, username, or user ID.');
-      return;
-    }
-
-    setAdminUserLoading(true);
-    setAdminUserError('');
-    setAdminUserMessage('');
-    try {
-      const result = await adminUsers.deleteReadiness(identifier);
-      setAdminUserReadiness(result.data);
-    } catch (err: any) {
-      setAdminUserReadiness(null);
-      setAdminUserError(err?.message || 'Unable to check user reset readiness.');
-    } finally {
-      setAdminUserLoading(false);
-    }
-  };
-
   const canCreateVouch = Boolean(
     user?.role === 'SUPERUSER' ||
       (user?.emailVerified && user?.identityVerificationStatus === 'APPROVED' && user?.identityVerifiedAt)
@@ -631,45 +602,29 @@ export default function SettingsPage() {
       setVouchLoading(false);
     }
   };
-  const deleteReusableTestUser = async () => {
-    const identifier = adminUserIdentifier.trim();
-    if (!identifier) return;
-    if (!adminUserReadiness?.canDelete) {
-      setAdminUserError('This user cannot be reset/deleted.');
-      return;
-    }
-
-    setAdminUserLoading(true);
-    setAdminUserError('');
-    setAdminUserMessage('');
-    try {
-      const result = await adminUsers.deleteReusableTestUser(identifier);
-      setAdminUserReadiness(null);
-      setAdminUserIdentifier('');
-      setAdminUserMessage(
-        `${result.data.reusableEmail} (@${result.data.reusableUsername}) was deleted. That exact email and username can be used for a fresh signup test.`
-      );
-    } catch (err: any) {
-      setAdminUserError(err?.message || 'Unable to reset/delete this user.');
-    } finally {
-      setAdminUserLoading(false);
-    }
-  };
-
+  const isClerk = user?.role === 'SUPERUSER';
   const tabs = [
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'account', label: 'Account', icon: Shield },
     { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'identity', label: 'Identity Verification', icon: IdCard },
-    { id: 'vouch', label: 'Vouch for a Friend', icon: UserPlus },
-    { id: 'zkid', label: 'ZKID Biometrics', icon: Fingerprint },
-    { id: 'call-readiness', label: 'Android Call Readiness', icon: Bell },
+    ...(!isClerk ? [
+      { id: 'identity' as SettingsTab, label: 'Identity Verification', icon: IdCard },
+      { id: 'vouch' as SettingsTab, label: 'Vouch for a Friend', icon: UserPlus },
+      { id: 'zkid' as SettingsTab, label: 'ZKID Biometrics', icon: Fingerprint },
+      { id: 'call-readiness' as SettingsTab, label: 'Android Call Readiness', icon: Bell },
+    ] : []),
     { id: 'node', label: 'Iswi-Linc Verification Node', icon: Server },
     { id: 'privacy', label: 'Privacy', icon: Eye },
     { id: 'ads', label: 'Ads', icon: BarChart2 },
-    ...(user?.role === 'SUPERUSER' ? [{ id: 'identity-review' as SettingsTab, label: 'Identity Review', icon: ClipboardCheck }] : []),
-    ...(user?.role === 'SUPERUSER' ? [{ id: 'user-reset' as SettingsTab, label: 'User Reset', icon: Trash2 }] : []),
   ];
+
+  useEffect(() => {
+    if (!isClerk) return;
+    if (['identity', 'vouch', 'zkid', 'call-readiness', 'identity-review', 'user-reset'].includes(activeTab)) {
+      setActiveTab('profile');
+    }
+  }, [activeTab, isClerk]);
+
   const activeTabMeta = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
   const ActiveTabIcon = activeTabMeta.icon;
   const renderAndroidCallReadinessCard = () => (
@@ -1479,107 +1434,6 @@ export default function SettingsPage() {
               </Card>
             )}
 
-            {/* Identity Review Tab */}
-            {activeTab === 'identity-review' && user?.role === 'SUPERUSER' && (
-              <AdminIdentityReviewSettings />
-            )}
-
-            {/* User Reset Tab */}
-            {activeTab === 'user-reset' && user?.role === 'SUPERUSER' && (
-              <Card>
-                <div className="mb-6">
-                  <h2 className="text-lg font-semibold text-foreground">User Reset</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Delete test users with no interactions so their email can be reused through the full signup flow.
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  {adminUserMessage ? (
-                    <div className="rounded-lg bg-[#DBFFE7] p-3 text-sm text-[#309113]">
-                      {adminUserMessage}
-                    </div>
-                  ) : null}
-                  {adminUserError ? (
-                    <div className="rounded-lg bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">
-                      {adminUserError}
-                    </div>
-                  ) : null}
-
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <Input
-                      value={adminUserIdentifier}
-                      onChange={(event) => {
-                        setAdminUserIdentifier(event.target.value);
-                        setAdminUserReadiness(null);
-                      }}
-                      placeholder="Email, username, or user ID"
-                    />
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={checkAdminUserDeletionReadiness}
-                      isLoading={adminUserLoading}
-                    >
-                      Check
-                    </Button>
-                  </div>
-
-                  {adminUserReadiness ? (
-                    <div className="rounded-xl border border-border bg-muted/20 p-4">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                          <div className="font-medium text-foreground">
-                            @{adminUserReadiness.user.username}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            {adminUserReadiness.user.email}
-                          </div>
-                        </div>
-                        <span
-                          className={clsx(
-                            'w-fit rounded-full px-2.5 py-1 text-xs font-semibold',
-                            adminUserReadiness.canDelete
-                              ? 'bg-[#DBFFE7] text-[#309113]'
-                              : 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-200'
-                          )}
-                        >
-                          {adminUserReadiness.canDelete ? 'Ready to delete' : 'Blocked'}
-                        </span>
-                      </div>
-
-                      {adminUserReadiness.blockers.length ? (
-                        <div className="mt-4">
-                          <div className="text-sm font-medium text-foreground">Blocking interactions</div>
-                          <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-                            {adminUserReadiness.blockers.map((blocker) => (
-                              <li key={blocker}>{blocker}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : (
-                        <p className="mt-4 text-sm text-muted-foreground">
-                          This will remove profile, auth, notification, verification, ZKID, membership, and social graph data.
-                        </p>
-                      )}
-
-                      <div className="mt-4 flex justify-end">
-                        <Button
-                          type="button"
-                          variant="danger"
-                          disabled={!adminUserReadiness.canDelete}
-                          isLoading={adminUserLoading}
-                          onClick={deleteReusableTestUser}
-                        >
-                          Delete test user
-                        </Button>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              </Card>
-            )}
-
             {/* Ads Tab */}
             {activeTab === 'ads' && (
               <Card>
@@ -1592,7 +1446,7 @@ export default function SettingsPage() {
                 </div>
 
                 {adsLoading && (
-                  <div className="text-sm text-muted-foreground">Loading analyticsâ€¦</div>
+                  <div className="text-sm text-muted-foreground">Loading analytics...</div>
                 )}
 
                 {!adsLoading && user?.role === 'SUPERUSER' && (
@@ -1616,7 +1470,7 @@ export default function SettingsPage() {
                                 {ad.title || 'Untitled Ad'}
                               </div>
                               <div className="text-xs text-muted-foreground">
-                                {ad.author?.displayName || 'Unknown'} Â· {ad.status || 'PENDING'}
+                                {ad.author?.displayName || 'Unknown'} - {ad.status || 'PENDING'}
                               </div>
                             </div>
                           </div>
@@ -1706,7 +1560,7 @@ export default function SettingsPage() {
                                 </span>
                               </div>
                               <div className="text-xs text-muted-foreground">
-                                Views: {ad.viewCount ?? 0} Â· Clicks: {ad.clickCount ?? 0}
+                                Views: {ad.viewCount ?? 0} - Clicks: {ad.clickCount ?? 0}
                               </div>
                               {ad.linkUrl && (
                                 <a

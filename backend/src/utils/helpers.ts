@@ -21,6 +21,7 @@ const fallbackUser = (): SafeUser => ({
   identityVerifiedAt: null,
   identityReviewRequiredAt: null,
   role: 'USER',
+  suspendedAt: null,
   createdAt: new Date(0),
 });
 
@@ -42,6 +43,7 @@ export const makeAnonymousUser = (overrides: Partial<SafeUser> = {}): SafeUser =
   identityVerifiedAt: null,
   identityReviewRequiredAt: null,
   role: 'USER',
+  suspendedAt: null,
   createdAt: new Date(0),
   ...overrides,
 });
@@ -66,6 +68,7 @@ export const sanitizeUser = (user: User | null | undefined): SafeUser => {
     identityVerifiedAt: (user as any).identityVerifiedAt ?? null,
     identityReviewRequiredAt: (user as any).identityReviewRequiredAt ?? null,
     role: (user as any).role ?? 'USER',
+    suspendedAt: (user as any).suspendedAt ?? null,
     createdAt: user.createdAt,
   };
 };

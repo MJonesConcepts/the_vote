@@ -26,7 +26,7 @@ interface LeftSidebarProps {
     username: string;
     avatar: string;
 
-    // ✅ support both old + new naming
+    // Support both old + new naming
     followers?: number;
     following?: number;
     posts?: number;
@@ -64,6 +64,7 @@ const navIcons: Record<string, { active: string; inactive: string; darkActive?: 
   iswi_linc: { inactive: '/nav/blockchain_i.png', active: '/nav/blockchain_a.png', darkInactive: '/nav/blockchain_iw.png' },
   transparency: { inactive: '/nav/t&c_i.png', active: '/nav/t&c_a.png', darkActive: '/nav/t&c_a_drk.png', darkInactive: '/nav/t&c_iw.png' },
   activity_map: { inactive: '/nav/ram_i.png', active: '/nav/ram_a.png', darkActive: '/nav/ram_a_drk.png', darkInactive: '/nav/ram_iw.png' },
+  admin_dash: { inactive: '/nav/admin_i.png', active: '/nav/admin_a.png', darkActive: '/nav/admin_a_drk.png', darkInactive: '/nav/admin_i.png' },
 };
 
 const primaryNavItems = [
@@ -84,6 +85,7 @@ const secondaryNavItems = [
   { id: 'iswi_linc', label: 'The Chain', href: '/iswi-linc' },
   { id: 'transparency', label: 'Current Policies', href: '/transparency' },
   { id: 'activity_map', label: 'Activity Map', href: 'https://map.iswi.co.za', external: true },
+  { id: 'admin_dash', label: 'Dash', href: '/admin-dash', adminOnly: true },
   { id: 'settings', label: 'Settings', href: '/settings' },
 ];
 
@@ -95,7 +97,7 @@ export function LeftSidebar({
   unreadNotifications = 0,
 }: LeftSidebarProps) {
   const router = useRouter();
-  const { logout, isAuthenticated } = useAuthStore();
+  const { logout, isAuthenticated, user: authUser } = useAuthStore();
   const { theme } = useAppTheme();
   const isDark = theme === 'dark';
   const [showMore, setShowMore] = useState(false);
@@ -107,8 +109,9 @@ export function LeftSidebar({
   const [followError, setFollowError] = useState('');
   const [loadedFollowers, setLoadedFollowers] = useState(false);
   const [loadedFollowing, setLoadedFollowing] = useState(false);
+  const visibleSecondaryNavItems = secondaryNavItems.filter((item) => !(item as any).adminOnly || authUser?.role === 'SUPERUSER');
 
-  // ✅ FIX: normalize counts (supports both old + new API shapes)
+  // Normalize counts (supports both old + new API shapes)
   const followingCount = user.following ?? user.followingCount ?? 0;
   const followersCount = user.followers ?? user.followersCount ?? 0;
   const postsCount = user.posts ?? user.postsCount ?? 0;
@@ -319,7 +322,7 @@ export function LeftSidebar({
       {/* Navigation */}
       <div className="p-3 flex-1">
         <nav className="flex flex-col gap-2">
-          {(showMore ? [...primaryNavItems, ...secondaryNavItems] : primaryNavItems).map((item) => {
+          {(showMore ? [...primaryNavItems, ...visibleSecondaryNavItems] : primaryNavItems).map((item) => {
             const iconSet = navIcons[item.id];
             let iconSrc: string | null = null;
             if (iconSet) {

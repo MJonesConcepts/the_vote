@@ -141,4 +141,17 @@ router.delete(
   })
 );
 
+router.post(
+  "/users/:identifier/suspend",
+  asyncHandler(async (req: Request, res: Response) => {
+    const result = await adminUserService.suspendUser({
+      identifier: req.params.identifier,
+      reasonKey: req.body?.reasonKey || "",
+      otherReason: req.body?.otherReason || "",
+      clerkNote: req.body?.clerkNote || "",
+      clerkId: req.user!.userId,
+    });
+    res.json(ApiResponse.success(result, "Suspension email sent and user suspended"));
+  })
+);
 export default router;

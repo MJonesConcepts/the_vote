@@ -149,7 +149,7 @@ function extractTokens(payload: any): { accessToken?: string; refreshToken?: str
   return {};
 }
 
-// normalize helpers (prevents â€œExpected array, got stringâ€)
+// normalize helpers (prevents ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œExpected array, got stringÃƒÂ¢Ã¢â€šÂ¬Ã‚Â)
 function toStringArray(value: any): string[] {
   if (!value) return [];
   if (Array.isArray(value)) return value.map((v) => String(v)).filter(Boolean);
@@ -393,6 +393,7 @@ export interface User {
   identityVerificationStatus?: string | null;
   identityVerifiedAt?: string | null;
   identityReviewRequiredAt?: string | null;
+  suspendedAt?: string | null;
   createdAt?: string;
   matrixUserId?: string;
   matrixDeviceId?: string;
@@ -636,7 +637,7 @@ export type Proposition = {
   status?: PropositionStatus;
   votingEndsAt?: string;
 
-  // âœ… Backend interaction flags (formatProposition returns these)
+  // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Backend interaction flags (formatProposition returns these)
   hasYayed?: boolean;
   hasNayed?: boolean;
   hasBookmarked?: boolean;
@@ -1131,6 +1132,34 @@ export type AdminUserDeleteResult = {
   reusableUsername: string;
 };
 
+export type AdminUserSuspensionResult = {
+  user: Pick<User, "id" | "email" | "username" | "role" | "suspendedAt"> & {
+    suspensionReason?: string | null;
+    suspensionExplanation?: string | null;
+    suspensionEmailSentAt?: string | null;
+  };
+  reasonLabel: string;
+  emailSent: boolean;
+};
+
+export const adminSuspensionReasons = [
+  { key: "INAPPROPRIATE_LANGUAGE", label: "Inappropriate language or hate speech" },
+  { key: "HARASSMENT_BULLYING", label: "Harassment or bullying" },
+  { key: "THREATS_VIOLENCE", label: "Threats, violence, or incitement" },
+  { key: "PRIVACY_DOXXING", label: "Privacy violation or doxxing" },
+  { key: "IMPERSONATION_DECEPTIVE_IDENTITY", label: "Impersonation or deceptive identity" },
+  { key: "SPAM_PLATFORM_MANIPULATION", label: "Spam or platform manipulation" },
+  { key: "SCAMS_FRAUD", label: "Scams, fraud, or deceptive practices" },
+  { key: "SECURITY_ABUSE", label: "Security abuse, phishing, or malware" },
+  { key: "SEXUAL_EXPLOITATION", label: "Sexual exploitation or non-consensual intimate content" },
+  { key: "MINOR_SAFETY", label: "Minor safety violation" },
+  { key: "MISINFORMATION_CIVIC_HARM", label: "Harmful misinformation or civic manipulation" },
+  { key: "ILLEGAL_REGULATED_ACTIVITY", label: "Illegal or regulated activity" },
+  { key: "IP_COPYRIGHT_ABUSE", label: "Copyright, trademark, or intellectual property abuse" },
+  { key: "OTHER", label: "Other" },
+] as const;
+
+export type AdminSuspensionReasonKey = (typeof adminSuspensionReasons)[number]["key"];
 export const adminUsers = {
   deleteReadiness: (identifier: string) =>
     fetchAPI<ApiResponse<AdminUserDeleteReadiness>>(
@@ -1140,6 +1169,12 @@ export const adminUsers = {
   deleteReusableTestUser: (identifier: string) =>
     fetchAPI<ApiResponse<AdminUserDeleteResult>>(`/admin/users/${encodeURIComponent(identifier)}`, {
       method: "DELETE",
+    }),
+
+  suspend: (identifier: string, payload: { reasonKey: AdminSuspensionReasonKey; otherReason?: string; clerkNote?: string }) =>
+    fetchAPI<ApiResponse<AdminUserSuspensionResult>>(`/admin/users/${encodeURIComponent(identifier)}/suspend`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };
 
@@ -1994,7 +2029,7 @@ export const primers = {
   getById: (id: string) =>
     fetchAPI<ApiResponse<Primer>>(`/primers/${encodeURIComponent(id)}`),
 
-  // âœ… FIXED: this was incorrectly calling /notifications
+  // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ FIXED: this was incorrectly calling /notifications
   getFeed: (page = 1, limit = 20, category?: string) =>
     fetchAPI<PaginatedResponse<Primer>>(
       `/primers?page=${page}&limit=${limit}${
@@ -2202,7 +2237,7 @@ export const posts = {
       `/posts/user/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`
     ),
 
-      // âœ… Add these (so PropositionsPage can call them)
+      // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Add these (so PropositionsPage can call them)
   getActive: async (page = 1, limit = 20) => {
     const raw = await fetchAPI<any>(
       `/propositions/status/active?page=${page}&limit=${limit}`
@@ -2217,7 +2252,7 @@ export const posts = {
     return normalizePaginated<Proposition>(raw, page, limit);
   },
 
-  // âœ… (optional but recommended) normalize getFeed too
+  // ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ (optional but recommended) normalize getFeed too
   getFeed: async (page = 1, limit = 20, category?: string, status?: string) => {
     const raw = await fetchAPI<any>(
       `/propositions?page=${page}&limit=${limit}${
@@ -2690,7 +2725,7 @@ function normalizeTrendingHashtags(raw: any): ApiResponse<TrendingHashtag[]> {
 }
 
 /* =====================================================
-   âœ… INFINITE FEED TYPES (NEW)
+   ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ INFINITE FEED TYPES (NEW)
 ===================================================== */
 export interface InfiniteFeedResponse {
   data: FeedItem[];
@@ -2771,7 +2806,7 @@ export const feed = {
       const raw = await fetchAPI<any>(`/search?${params.toString()}`);
 
       // normalize to your ApiResponse shape
-      // If your backend already returns { data: {...} } this will â€œjust workâ€.
+      // If your backend already returns { data: {...} } this will ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œjust workÃƒÂ¢Ã¢â€šÂ¬Ã‚Â.
       const payload = raw?.data ?? raw;
 
       return {

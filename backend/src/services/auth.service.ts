@@ -202,6 +202,13 @@ export class AuthService {
     const ok = await bcrypt.compare(input.password, user.password);
     if (!ok) throw new AppError("Invalid credentials", 401);
 
+    if (user.suspendedAt) {
+      throw new AppError("This account is suspended. Please contact admin to resolve the issue.", 403, "ACCOUNT_SUSPENDED", {
+        suspendedAt: user.suspendedAt,
+        reason: user.suspensionReason,
+      });
+    }
+
     if (!user.emailVerified) {
       throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
     }
@@ -338,6 +345,13 @@ export class AuthService {
     const ok = await bcrypt.compare(input.password, user.password);
     if (!ok) throw new AppError("Invalid credentials", 401);
 
+    if (user.suspendedAt) {
+      throw new AppError("This account is suspended. Please contact admin to resolve the issue.", 403, "ACCOUNT_SUSPENDED", {
+        suspendedAt: user.suspendedAt,
+        reason: user.suspensionReason,
+      });
+    }
+
     if (!user.emailVerified) {
       throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
     }
@@ -431,6 +445,13 @@ export class AuthService {
 
     const ok = await bcrypt.compare(input.password, user.password);
     if (!ok) throw new AppError("Invalid credentials", 401);
+
+    if (user.suspendedAt) {
+      throw new AppError("This account is suspended. Please contact admin to resolve the issue.", 403, "ACCOUNT_SUSPENDED", {
+        suspendedAt: user.suspendedAt,
+        reason: user.suspensionReason,
+      });
+    }
 
     if (!user.emailVerified) {
       throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
@@ -622,7 +643,7 @@ export class AuthService {
 
     const accessToken = signAccessToken(userId, tokenId);
 
-    // optional: rotate refresh token (more secure) — keeping simple unless you want rotation
+    // optional: rotate refresh token (more secure) â€” keeping simple unless you want rotation
     return { accessToken };
   }
 
@@ -845,7 +866,7 @@ export class AuthService {
       await tx.refreshToken.deleteMany({ where: { userId } });
       await tx.emailVerificationToken.deleteMany({ where: { userId } });
 
-      // Anonymise the user row — keeps FK references intact for posts/votes/comments
+      // Anonymise the user row â€” keeps FK references intact for posts/votes/comments
       await tx.user.update({
         where: { id: userId },
         data: {

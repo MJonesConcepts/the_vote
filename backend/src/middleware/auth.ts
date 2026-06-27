@@ -64,11 +64,15 @@ export const authenticate = async (
     // Verify user still exists
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, username: true, role: true },
+      select: { id: true, email: true, username: true, role: true, suspendedAt: true },
     });
 
     if (!user) {
       throw new AppError("User not found", 401);
+    }
+
+    if (user.suspendedAt) {
+      throw new AppError("This account is suspended. Please contact admin to resolve the issue.", 403, "ACCOUNT_SUSPENDED");
     }
 
     req.user = {
@@ -111,10 +115,10 @@ export const optionalAuth = async (
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, username: true, role: true },
+      select: { id: true, email: true, username: true, role: true, suspendedAt: true },
     });
 
-    if (user) {
+    if (user && !user.suspendedAt) {
       req.user = {
         userId: user.id,
         email: user.email,
@@ -161,10 +165,14 @@ export const requireApprovedIdentityForMutations = async (
         emailVerified: true,
         identityVerificationStatus: true,
         identityVerifiedAt: true,
+        suspendedAt: true,
       },
     });
 
     if (!user) throw new AppError("User not found", 401);
+    if (user.suspendedAt) {
+      throw new AppError("This account is suspended. Please contact admin to resolve the issue.", 403, "ACCOUNT_SUSPENDED");
+    }
 
     req.user = {
       userId: user.id,

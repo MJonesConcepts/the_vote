@@ -103,6 +103,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     else if (pathname.startsWith("/iswi-linc")) setActiveNav("iswi_linc");
     else if (pathname.startsWith("/transparency")) setActiveNav("transparency");
     else if (pathname.startsWith("/profile")) setActiveNav("profile");
+    else if (pathname.startsWith("/admin-dash")) setActiveNav("admin_dash");
     else if (pathname.startsWith("/settings")) setActiveNav("settings");
     else if (pathname.startsWith("/communities")) setActiveNav("communities");
     else if (pathname.startsWith("/create")) setActiveNav("create");
@@ -283,7 +284,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     setShowNotificationPrompt(false);
   };
 
-  // ✅ tolerate backend field naming differences
+  // Tolerate backend field naming differences
   const profileCounts = profile as ProfileCounts | null;
   const primersCount =
     profileCounts?.primersCount ??
@@ -325,6 +326,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     iswi_linc: { inactive: "/nav/blockchain_i.png", active: "/nav/blockchain_a.png", darkInactive: "/nav/blockchain_iw.png" },
     transparency: { inactive: "/nav/t&c_i.png", active: "/nav/t&c_a.png", darkActive: "/nav/t&c_a_drk.png", darkInactive: "/nav/t&c_iw.png" },
     activity_map: { inactive: "/nav/ram_i.png", active: "/nav/ram_a.png", darkActive: "/nav/ram_a_drk.png", darkInactive: "/nav/ram_iw.png" },
+    admin_dash: { inactive: "/nav/admin_i.png", active: "/nav/admin_a.png", darkActive: "/nav/admin_a_drk.png", darkInactive: "/nav/admin_i.png" },
   };
 
   const navItems = [
@@ -342,6 +344,7 @@ export default function AppLayout({ children, showRightSidebar = true }: AppLayo
     { id: "iswi_linc", label: "The Chain", href: "/iswi-linc" },
     { id: "transparency", label: "Current Policies", href: "/transparency" },
     { id: "activity_map", label: "Activity Map", href: "https://map.iswi.co.za", external: true },
+    ...(user?.role === "SUPERUSER" ? [{ id: "admin_dash", label: "Dash", href: "/admin-dash" }] : []),
     { id: "settings", label: "Settings", href: "/settings" },
   ];
 
