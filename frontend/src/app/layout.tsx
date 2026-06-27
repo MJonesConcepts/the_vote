@@ -10,6 +10,7 @@ import OfflineSyncManager from '@/components/offline/OfflineSyncManager';
 import AndroidBridge from '@/components/android/AndroidBridge';
 import AndroidBackButton from '@/components/mobile/AndroidBackButton';
 import MobileShellProbe from '@/components/mobile/MobileShellProbe';
+import MobileDeepLinkHandler from '@/components/mobile/MobileDeepLinkHandler';
 
 // This app is highly user-specific (auth, sockets, notifications). If Next marks
 // segments as fully static, upstream caches/CDNs can serve stale HTML/RSC for a
