@@ -767,7 +767,7 @@ export const auth = {
 };
 
 
-export type IdentityEvidenceType = "ID_FRONT" | "ID_BACK" | "SELFIE_VIDEO_WITH_ID" | "ADDRESS_PROOF" | "OTHER";
+export type IdentityEvidenceType = "ID_FRONT" | "ID_BACK" | "SELFIE_VIDEO_WITH_ID" | "ADDRESS_PROOF" | "ADDRESS_VOICE_VIDEO";
 
 export type IdentityCaptureSession = {
   captureSessionId: string;

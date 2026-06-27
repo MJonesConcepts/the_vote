@@ -29,7 +29,7 @@ export const IDENTITY_VERIFICATION_EVIDENCE_TYPES = [
   "ID_BACK",
   "SELFIE_VIDEO_WITH_ID",
   "ADDRESS_PROOF",
-  "OTHER",
+  "ADDRESS_VOICE_VIDEO",
 ] as const;
 
 export type IdentityVerificationEvidenceType =
@@ -44,8 +44,10 @@ const MAX_CASE_BYTES = 120 * 1024 * 1024;
 const CAPTURE_SESSION_TTL_SECONDS = 30 * 60;
 const REQUIRED_LIVE_CAPTURE_TYPES = [
   "ID_FRONT",
+  "ID_BACK",
   "SELFIE_VIDEO_WITH_ID",
   "ADDRESS_PROOF",
+  "ADDRESS_VOICE_VIDEO",
 ] as const satisfies readonly IdentityVerificationEvidenceType[];
 
 const EVIDENCE_MIME_ALLOWLIST: Record<IdentityVerificationEvidenceType, string[]> = {
@@ -53,7 +55,7 @@ const EVIDENCE_MIME_ALLOWLIST: Record<IdentityVerificationEvidenceType, string[]
   ID_BACK: ["image/jpeg", "image/png"],
   SELFIE_VIDEO_WITH_ID: ["video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/3gpp2", "video/x-matroska"],
   ADDRESS_PROOF: ["image/jpeg", "image/png"],
-  OTHER: ["image/jpeg", "image/png"],
+  ADDRESS_VOICE_VIDEO: ["video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/3gpp2", "video/x-matroska"],
 };
 
 const EXTENSION_BY_MIME: Record<string, string> = {
@@ -196,6 +198,10 @@ function hasEbmlSignature(buffer: Buffer): boolean {
   return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
 }
 
+function isVideoEvidenceType(type: IdentityVerificationEvidenceType) {
+  return type === "SELFIE_VIDEO_WITH_ID" || type === "ADDRESS_VOICE_VIDEO";
+}
+
 function resolveEvidenceMimeType(
   type: IdentityVerificationEvidenceType,
   buffer: Buffer,
@@ -203,7 +209,7 @@ function resolveEvidenceMimeType(
 ) {
   const mimeType = normalizeMimeType(declaredMimeType);
 
-  if (type === "SELFIE_VIDEO_WITH_ID") {
+  if (isVideoEvidenceType(type)) {
     if (hasIsoBaseMediaSignature(buffer)) {
       if (mimeType === "video/quicktime" || mimeType === "video/3gpp" || mimeType === "video/3gpp2") {
         return mimeType;

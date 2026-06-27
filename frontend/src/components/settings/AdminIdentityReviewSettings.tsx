@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Eye, RefreshCw, XCircle } from 'lucide-react';
+import { CheckCircle2, Download, Eye, RotateCcw, X, XCircle, ZoomIn, ZoomOut, RefreshCw } from 'lucide-react';
 
 import { Button, Card, Input } from '@/components/ui';
 import {
@@ -76,6 +76,7 @@ export function AdminIdentityReviewSettings() {
   const [issueFlags, setIssueFlags] = useState<IssueKey[]>([]);
   const [otherIssue, setOtherIssue] = useState('');
   const [preview, setPreview] = useState<{ url: string; mimeType: string; label: string } | null>(null);
+  const [previewZoom, setPreviewZoom] = useState(1);
 
   const selectedEvidence = useMemo(() => selected?.evidence ?? [], [selected]);
   const captureAuditEvents = useMemo(
@@ -160,6 +161,16 @@ export function AdminIdentityReviewSettings() {
     } catch (err: any) {
       setError(err?.message || 'Unable to preview evidence.');
     }
+  };
+
+  const closePreview = () => {
+    if (preview?.url) URL.revokeObjectURL(preview.url);
+    setPreview(null);
+    setPreviewZoom(1);
+  };
+
+  const zoomPreview = (delta: number) => {
+    setPreviewZoom((current) => Math.min(4, Math.max(0.5, Number((current + delta).toFixed(2)))));
   };
 
   const approve = async () => {
@@ -397,21 +408,6 @@ export function AdminIdentityReviewSettings() {
                   </div>
                 ) : null}
 
-                {preview ? (
-                  <div className="rounded-xl border border-border bg-card p-3">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-sm font-medium text-foreground">{preview.label}</p>
-                      <Button type="button" size="sm" variant="ghost" onClick={() => setPreview(null)}>Close</Button>
-                    </div>
-                    {preview.mimeType.startsWith('image/') ? (
-                      <img src={preview.url} alt={preview.label} className="max-h-[420px] w-full rounded-lg object-contain" />
-                    ) : preview.mimeType.startsWith('video/') ? (
-                      <video key={preview.url} src={preview.url} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-lg bg-black object-contain" />
-                    ) : (
-                      <a href={preview.url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">Open document</a>
-                    )}
-                  </div>
-                ) : null}
 
                 <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
                   <Button type="button" variant="danger" onClick={reject} isLoading={loading}>
@@ -429,6 +425,57 @@ export function AdminIdentityReviewSettings() {
           </div>
         </div>
       </Card>
+      {preview ? (
+        <div className="fixed inset-0 z-[70] flex flex-col bg-black text-white">
+          <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/15 bg-black/95 px-4 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{preview.label}</p>
+              <p className="text-xs text-white/60">{preview.mimeType} - {Math.round(previewZoom * 100)}%</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" size="sm" variant="secondary" onClick={() => zoomPreview(-0.25)}>
+                <ZoomOut className="mr-2 h-4 w-4" /> Zoom out
+              </Button>
+              <Button type="button" size="sm" variant="secondary" onClick={() => zoomPreview(0.25)}>
+                <ZoomIn className="mr-2 h-4 w-4" /> Zoom in
+              </Button>
+              <Button type="button" size="sm" variant="secondary" onClick={() => setPreviewZoom(1)}>
+                <RotateCcw className="mr-2 h-4 w-4" /> Reset
+              </Button>
+              <a href={preview.url} download={`${preview.label.toLowerCase()}`} className="inline-flex h-9 items-center justify-center rounded-lg bg-white px-3 text-sm font-medium text-black">
+                <Download className="mr-2 h-4 w-4" /> Download
+              </a>
+              <Button type="button" size="sm" variant="ghost" onClick={closePreview}>
+                <X className="mr-2 h-4 w-4" /> Close
+              </Button>
+            </div>
+          </header>
+          <div className="min-h-0 flex-1 overflow-auto bg-black p-4">
+            <div className="flex min-h-full items-center justify-center">
+              {preview.mimeType.startsWith('image/') ? (
+                <img
+                  src={preview.url}
+                  alt={preview.label}
+                  style={{ transform: `scale(${previewZoom})` }}
+                  className="max-h-[86vh] max-w-[92vw] origin-center rounded bg-black object-contain transition-transform"
+                />
+              ) : preview.mimeType.startsWith('video/') ? (
+                <video
+                  key={preview.url}
+                  src={preview.url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  style={{ transform: `scale(${previewZoom})` }}
+                  className="max-h-[86vh] max-w-[92vw] origin-center rounded bg-black object-contain transition-transform"
+                />
+              ) : (
+                <a href={preview.url} target="_blank" rel="noreferrer" className="text-sm text-white underline">Open document</a>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
