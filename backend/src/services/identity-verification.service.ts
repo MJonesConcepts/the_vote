@@ -225,6 +225,74 @@ function mp4HasVideoTrack(buffer: Buffer): boolean {
   };
   return scan(0, buffer.length);
 }
+
+function readEbmlVint(buffer: Buffer, offset: number, maxLength: number, stripMarker: boolean) {
+  if (offset >= buffer.length) return null;
+  const first = buffer[offset];
+  let marker = 0x80;
+  let length = 1;
+  while (length <= maxLength && (first & marker) === 0) {
+    marker >>= 1;
+    length += 1;
+  }
+  if (length > maxLength || offset + length > buffer.length) return null;
+  let value = stripMarker ? first & (marker - 1) : first;
+  for (let index = 1; index < length; index += 1) {
+    value = value * 256 + buffer[offset + index];
+  }
+  return { value, length };
+}
+
+function readEbmlUnsigned(buffer: Buffer, start: number, end: number) {
+  let value = 0;
+  for (let offset = start; offset < end; offset += 1) value = value * 256 + buffer[offset];
+  return value;
+}
+
+function webmHasVideoTrack(buffer: Buffer): boolean {
+  const masterElementIds = new Set([0x1a45dfa3, 0x18538067, 0x1654ae6b, 0xae, 0xe0, 0x1f43b675, 0xa0]);
+  const readElement = (offset: number, end: number) => {
+    const id = readEbmlVint(buffer, offset, 4, false);
+    if (!id) return null;
+    const size = readEbmlVint(buffer, offset + id.length, 8, true);
+    if (!size) return null;
+    const dataStart = offset + id.length + size.length;
+    const declaredEnd = dataStart + size.value;
+    return {
+      id: id.value,
+      dataStart,
+      dataEnd: Math.min(declaredEnd, end, buffer.length),
+      nextOffset: Math.min(declaredEnd, end, buffer.length),
+    };
+  };
+
+  const trackEntryHasVideo = (start: number, end: number): boolean => {
+    let offset = start;
+    while (offset < end) {
+      const element = readElement(offset, end);
+      if (!element || element.nextOffset <= offset) return false;
+      if (element.id === 0x83 && readEbmlUnsigned(buffer, element.dataStart, element.dataEnd) === 1) {
+        return true;
+      }
+      offset = element.nextOffset;
+    }
+    return false;
+  };
+
+  const scan = (start: number, end: number): boolean => {
+    let offset = start;
+    while (offset < end) {
+      const element = readElement(offset, end);
+      if (!element || element.nextOffset <= offset) return false;
+      if (element.id === 0xae && trackEntryHasVideo(element.dataStart, element.dataEnd)) return true;
+      if (masterElementIds.has(element.id) && scan(element.dataStart, element.dataEnd)) return true;
+      offset = element.nextOffset;
+    }
+    return false;
+  };
+
+  return hasEbmlSignature(buffer) && scan(0, buffer.length);
+}
 function hasEbmlSignature(buffer: Buffer): boolean {
   return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
 }
@@ -260,7 +328,7 @@ function hasValidSignature(buffer: Buffer, mimeType: string): boolean {
   if (mimeType === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   if (mimeType === "application/pdf") return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
   if (["video/mp4", "video/quicktime", "video/3gpp", "video/3gpp2"].includes(mimeType)) return hasIsoBaseMediaSignature(buffer) && mp4HasVideoTrack(buffer);
-  if (mimeType === "video/webm" || mimeType === "video/x-matroska") return hasEbmlSignature(buffer);
+  if (mimeType === "video/webm" || mimeType === "video/x-matroska") return hasEbmlSignature(buffer) && webmHasVideoTrack(buffer);
   return false;
 }
 

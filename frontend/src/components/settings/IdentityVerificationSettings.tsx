@@ -81,7 +81,7 @@ const CAPTURE_FRAME_CLASS = 'grid h-[100dvh] w-[100dvw] grid-cols-[minmax(0,1fr)
 const CAPTURE_MAIN_CLASS = 'col-start-1 row-start-2 flex min-h-0 flex-1 flex-col gap-3 px-4 py-3';
 const CAPTURE_FOOTER_CLASS = 'col-start-2 row-start-2 min-h-0 shrink-0 overflow-y-auto border-l border-border bg-background px-4 pb-3 pt-3';
 const CAPTURE_ACTION_GRID_CLASS = 'mx-auto grid max-w-4xl grid-cols-1 gap-2';
-const CAPTURE_CANVAS_CLASS = 'pointer-events-none fixed -left-[9999px] top-0 h-px w-px opacity-0';
+const CAPTURE_CANVAS_CLASS = 'absolute inset-0 h-full w-full object-cover';
 const EVIDENCE_EDITABLE_CASE_STATUSES = new Set(['DRAFT', 'PENDING', 'REJECTED']);
 const SUBMITTABLE_CASE_STATUSES = new Set(['DRAFT', 'REJECTED']);
 
@@ -318,6 +318,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
         await videoRef.current.play().catch(() => undefined);
       }
       updateCameraReadiness();
+      startLandscapeCaptureLoop();
     } catch (err: any) {
       stopCamera();
       const name = err?.name ? `${err.name}: ` : '';
@@ -389,7 +390,10 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
   };
 
   const startLandscapeCaptureLoop = () => {
-    stopLandscapeCaptureLoop();
+    if (captureAnimationFrameRef.current !== null) {
+      window.cancelAnimationFrame(captureAnimationFrameRef.current);
+      captureAnimationFrameRef.current = null;
+    }
     const draw = () => {
       paintLandscapeFrame();
       captureAnimationFrameRef.current = window.requestAnimationFrame(draw);
@@ -401,12 +405,19 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
     const canvas = canvasRef.current;
     const sourceStream = streamRef.current;
     const captureStream = canvas?.captureStream?.(LANDSCAPE_CAPTURE_FPS);
-    if (!captureStream || !sourceStream) return sourceStream;
+    if (captureStream && captureStream.getVideoTracks().length > 0 && sourceStream) {
+      sourceStream.getAudioTracks().forEach((track) => captureStream.addTrack(track));
+      recordingStreamRef.current = captureStream;
+      startLandscapeCaptureLoop();
+      return captureStream;
+    }
 
-    sourceStream.getAudioTracks().forEach((track) => captureStream.addTrack(track));
-    recordingStreamRef.current = captureStream;
-    startLandscapeCaptureLoop();
-    return captureStream;
+    if (sourceStream?.getVideoTracks().length) {
+      setCameraMessage('Recording native camera video. Keep the phone steady in the landscape frame.');
+      return sourceStream;
+    }
+
+    return sourceStream;
   };
   const uploadCapturedBlob = async (step: CaptureStep, blob: Blob, capturedAt: string) => {
     if (!activeCase) return;
@@ -619,7 +630,8 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
             {error ? <p className="shrink-0 rounded-lg bg-red-100 p-2 text-center text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{error}</p> : null}
             <div className="flex min-h-0 flex-1 items-center justify-center">
               <div className="relative aspect-video w-full max-w-4xl overflow-hidden rounded-lg border border-border bg-black shadow-sm">
-                <video ref={videoRef} muted playsInline autoPlay onLoadedMetadata={updateCameraReadiness} onCanPlay={updateCameraReadiness} className="h-full w-full object-cover" />
+                <video ref={videoRef} muted playsInline autoPlay onLoadedMetadata={updateCameraReadiness} onCanPlay={updateCameraReadiness} className="absolute inset-0 h-full w-full object-cover" />
+                <canvas ref={canvasRef} className={CAPTURE_CANVAS_CLASS} />
                 {!cameraReady ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-black text-sm text-white/80">
                     {cameraLoading ? 'Opening camera...' : 'Camera preview'}
@@ -628,7 +640,6 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
                 {recording ? <div className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white">REC</div> : null}
               </div>
             </div>
-            <canvas ref={canvasRef} className={CAPTURE_CANVAS_CLASS} />
             <div className="shrink-0 rounded-lg bg-muted/40 px-3 py-2 text-center text-sm text-muted-foreground">
               {cameraMessage || 'Keep the evidence inside the landscape frame.'}
             </div>
@@ -840,8 +851,9 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
                     autoPlay
                     onLoadedMetadata={updateCameraReadiness}
                     onCanPlay={updateCameraReadiness}
-                    className="h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover"
                   />
+                  <canvas ref={canvasRef} className={CAPTURE_CANVAS_CLASS} />
                   {!cameraReady ? (
                     <div className="absolute inset-0 flex items-center justify-center bg-black text-sm text-white/80">
                       {cameraLoading ? 'Opening camera...' : 'Camera preview'}
@@ -854,8 +866,6 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
                   ) : null}
                 </div>
               </div>
-
-              <canvas ref={canvasRef} className={CAPTURE_CANVAS_CLASS} />
 
               <div className="shrink-0 rounded-lg bg-muted/40 px-3 py-2 text-center text-sm text-muted-foreground">
                 {cameraMessage || 'Keep the evidence inside the landscape frame.'}
