@@ -55,8 +55,32 @@ router.get(
       requestIpHash(req)
     );
     res.setHeader("Content-Type", evidence.mimeType);
-    res.setHeader("Content-Length", String(evidence.sizeBytes));
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Disposition", `inline; filename="${evidence.fileName}"`);
+
+    const range = req.headers.range;
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (match) {
+        const start = match[1] ? Number(match[1]) : 0;
+        const end = match[2] ? Math.min(Number(match[2]), evidence.sizeBytes - 1) : evidence.sizeBytes - 1;
+        if (Number.isFinite(start) && Number.isFinite(end) && start <= end && start < evidence.sizeBytes) {
+          const chunk = evidence.buffer.subarray(start, end + 1);
+          res.status(206);
+          res.setHeader("Content-Range", `bytes ${start}-${end}/${evidence.sizeBytes}`);
+          res.setHeader("Content-Length", String(chunk.length));
+          res.send(chunk);
+          return;
+        }
+      }
+      res.status(416);
+      res.setHeader("Content-Range", `bytes */${evidence.sizeBytes}`);
+      res.end();
+      return;
+    }
+
+    res.setHeader("Content-Length", String(evidence.sizeBytes));
     res.send(evidence.buffer);
   })
 );
@@ -81,7 +105,8 @@ router.post(
       req.params.id,
       req.user!.userId,
       req.body?.reason || req.body?.decisionReason || "",
-      requestIpHash(req)
+      requestIpHash(req),
+      req.body || {}
     );
     res.json(ApiResponse.success(result, "Identity verification rejected"));
   })

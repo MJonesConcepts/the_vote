@@ -75,7 +75,13 @@ const REQUIRED_STEPS = CAPTURE_STEPS.filter((step) => step.required);
 const LANDSCAPE_CAPTURE_WIDTH = 1280;
 const LANDSCAPE_CAPTURE_HEIGHT = 720;
 const LANDSCAPE_CAPTURE_FPS = 30;
-const VIDEO_MIME_OPTIONS = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+const VIDEO_MIME_OPTIONS = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm'];
+const CAPTURE_STAGE_CLASS = 'fixed inset-0 z-50 overflow-hidden bg-background text-foreground';
+const CAPTURE_FRAME_CLASS = 'grid h-[100dvh] w-[100dvw] grid-cols-[minmax(0,1fr)_18rem] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-background text-foreground portrait:absolute portrait:left-1/2 portrait:top-1/2 portrait:h-[100dvw] portrait:w-[100dvh] portrait:-translate-x-1/2 portrait:-translate-y-1/2 portrait:rotate-90';
+const CAPTURE_MAIN_CLASS = 'col-start-1 row-start-2 flex min-h-0 flex-1 flex-col gap-3 px-4 py-3';
+const CAPTURE_FOOTER_CLASS = 'col-start-2 row-start-2 min-h-0 shrink-0 overflow-y-auto border-l border-border bg-background px-4 pb-3 pt-3';
+const CAPTURE_ACTION_GRID_CLASS = 'mx-auto grid max-w-4xl grid-cols-1 gap-2';
+const CAPTURE_CANVAS_CLASS = 'pointer-events-none fixed -left-[9999px] top-0 h-px w-px opacity-0';
 
 function statusBadge(status?: string) {
   if (status === 'APPROVED') return 'bg-[#DBFFE7] text-[#309113]';
@@ -540,7 +546,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
             <div>
               <p className="text-xs font-semibold uppercase text-muted-foreground">Identity Verification</p>
               <h1 className="mt-2 text-2xl font-semibold text-foreground">Start live identity capture</h1>
-              <p className="mt-2 text-sm text-muted-foreground">Your camera will open in a dedicated live capture screen for superuser review.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Your camera will open in a dedicated live capture screen for clerk review.</p>
             </div>
             {error ? <p className="rounded-lg bg-red-100 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{error}</p> : null}
             <Button type="button" onClick={startCase} isLoading={loading} className="w-full">
@@ -567,18 +573,18 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
       return (
         <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 text-foreground">
           <div className="max-w-md text-center">
-            <FileCheck2 className="mx-auto h-10 w-10 text-[#30AD08]" />
+            <img src="/users/clerkbot.png" alt="Clerk avatar" className="mx-auto h-16 w-16 rounded-full border border-border object-cover" />
             <h1 className="mt-4 text-xl font-semibold">Submitted for review</h1>
-            <p className="mt-2 text-sm text-muted-foreground">A superuser needs to review your live captures before the account unlocks.</p>
+            <p className="mt-2 text-sm text-muted-foreground">A clerk will review your submission ASAP. Please continue to explore while it is under review. You will receive an email shortly pending clerk approval. If there is an issue, you will receive an email with an explanation.</p>
           </div>
         </div>
       );
     }
 
     return (
-      <div className="bg-background text-foreground">
-        <div className="flex h-[100dvh] flex-col overflow-hidden landscape:grid landscape:grid-cols-[minmax(0,1fr)_18rem] landscape:grid-rows-[auto_minmax(0,1fr)]">
-          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 landscape:col-span-2">
+      <div className={CAPTURE_STAGE_CLASS}>
+        <div className={CAPTURE_FRAME_CLASS}>
+          <header className="col-span-2 flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
             <Button type="button" size="icon" variant="ghost" onClick={() => moveToStep(currentStepIndex - 1)} disabled={currentStepIndex === 0 || recording || finalizingRecording || Boolean(uploadingType)} aria-label="Previous step">
               <ChevronLeft className="h-5 w-5" />
             </Button>
@@ -591,7 +597,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
             </span>
           </header>
 
-          <main className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3 landscape:col-start-1 landscape:row-start-2">
+          <main className={CAPTURE_MAIN_CLASS}>
             <div className="shrink-0 text-center">
               <p className="text-sm text-muted-foreground">{currentStep.prompt}</p>
             </div>
@@ -608,35 +614,35 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
                 {recording ? <div className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white">REC</div> : null}
               </div>
             </div>
-            <canvas ref={canvasRef} className="hidden" />
+            <canvas ref={canvasRef} className={CAPTURE_CANVAS_CLASS} />
             <div className="shrink-0 rounded-lg bg-muted/40 px-3 py-2 text-center text-sm text-muted-foreground">
               {cameraMessage || 'Keep the evidence inside the landscape frame.'}
             </div>
           </main>
 
-          <footer className="shrink-0 border-t border-border bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 landscape:col-start-2 landscape:row-start-2 landscape:min-h-0 landscape:overflow-y-auto landscape:border-l landscape:border-t-0 landscape:pb-3">
-            <div className="mx-auto grid max-w-4xl grid-cols-2 gap-2 landscape:grid-cols-1">
+          <footer className={CAPTURE_FOOTER_CLASS}>
+            <div className={CAPTURE_ACTION_GRID_CLASS}>
               <Button type="button" variant="secondary" onClick={() => moveToStep(currentStepIndex - 1)} disabled={currentStepIndex === 0 || recording || finalizingRecording || Boolean(uploadingType)}>
                 <ChevronLeft className="mr-2 h-4 w-4" /> Previous
               </Button>
               <Button type="button" variant="secondary" onClick={() => moveToStep(currentStepIndex + 1)} disabled={currentStepIndex === CAPTURE_STEPS.length - 1 || recording || finalizingRecording || Boolean(uploadingType)}>
                 Next <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
-              <Button type="button" variant="secondary" onClick={startCamera} isLoading={cameraLoading} disabled={recording || finalizingRecording || Boolean(uploadingType)} className="col-span-2 landscape:col-span-1">
+              <Button type="button" variant="secondary" onClick={startCamera} isLoading={cameraLoading} disabled={recording || finalizingRecording || Boolean(uploadingType)}>
                 <Camera className="mr-2 h-4 w-4" /> Restart camera
               </Button>
               {currentStep.mode === 'photo' ? (
-                <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === currentStep.type} className="col-span-2 landscape:col-span-1">{currentStep.actionLabel}</Button>
+                <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === currentStep.type}>{currentStep.actionLabel}</Button>
               ) : recording ? (
-                <Button type="button" variant="danger" onClick={stopRecording} isLoading={finalizingRecording} disabled={finalizingRecording} className="col-span-2 landscape:col-span-1">
+                <Button type="button" variant="danger" onClick={stopRecording} isLoading={finalizingRecording} disabled={finalizingRecording}>
                   <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
                 </Button>
               ) : (
-                <Button type="button" onClick={startRecording} disabled={!canRecordVideo} isLoading={uploadingType === currentStep.type || finalizingRecording} className="col-span-2 landscape:col-span-1">
+                <Button type="button" onClick={startRecording} disabled={!canRecordVideo} isLoading={uploadingType === currentStep.type || finalizingRecording}>
                   <Video className="mr-2 h-4 w-4" /> {currentStep.actionLabel}
                 </Button>
               )}
-              <Button type="button" onClick={submitCase} disabled={!requiredComplete || recording || finalizingRecording || Boolean(uploadingType)} isLoading={loading} className="col-span-2 landscape:col-span-1">
+              <Button type="button" onClick={submitCase} disabled={!requiredComplete || recording || finalizingRecording || Boolean(uploadingType)} isLoading={loading}>
                 Submit for Review
               </Button>
             </div>
@@ -652,7 +658,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
           <div>
             <h2 className="text-lg font-semibold text-foreground">Identity Verification</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Complete the live camera checks for superuser review before civic actions unlock.
+              Complete the live camera checks for clerk review before civic actions unlock.
             </p>
           </div>
           <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${statusBadge(userStatus)}`}>
@@ -781,9 +787,9 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
         ) : null}
       </Card>
       {captureOverlayOpen && canCapture ? (
-        <div className="fixed inset-0 z-50 bg-background text-foreground">
-          <div className="flex h-[100dvh] flex-col overflow-hidden landscape:grid landscape:grid-cols-[minmax(0,1fr)_18rem] landscape:grid-rows-[auto_minmax(0,1fr)]">
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 landscape:col-span-2">
+        <div className={CAPTURE_STAGE_CLASS}>
+          <div className={CAPTURE_FRAME_CLASS}>
+            <header className="col-span-2 flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
               <Button type="button" size="icon" variant="ghost" onClick={closeCaptureOverlay} disabled={recording || finalizingRecording || Boolean(uploadingType)} aria-label="Close capture">
                 <X className="h-5 w-5" />
               </Button>
@@ -796,7 +802,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
               </span>
             </header>
 
-            <main className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3 landscape:col-start-1 landscape:row-start-2">
+            <main className={CAPTURE_MAIN_CLASS}>
               <div className="shrink-0 text-center">
                 <p className="text-sm text-muted-foreground">{currentStep.prompt}</p>
               </div>
@@ -825,34 +831,34 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
                 </div>
               </div>
 
-              <canvas ref={canvasRef} className="hidden" />
+              <canvas ref={canvasRef} className={CAPTURE_CANVAS_CLASS} />
 
               <div className="shrink-0 rounded-lg bg-muted/40 px-3 py-2 text-center text-sm text-muted-foreground">
                 {cameraMessage || 'Keep the evidence inside the landscape frame.'}
               </div>
             </main>
 
-            <footer className="shrink-0 border-t border-border bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 landscape:col-start-2 landscape:row-start-2 landscape:min-h-0 landscape:overflow-y-auto landscape:border-l landscape:border-t-0 landscape:pb-3">
-              <div className="mx-auto grid max-w-4xl grid-cols-2 gap-2 landscape:grid-cols-1">
+            <footer className={CAPTURE_FOOTER_CLASS}>
+              <div className={CAPTURE_ACTION_GRID_CLASS}>
                 <Button type="button" variant="secondary" onClick={() => moveToStep(currentStepIndex - 1)} disabled={currentStepIndex === 0 || recording || finalizingRecording || Boolean(uploadingType)}>
                   <ChevronLeft className="mr-2 h-4 w-4" /> Previous
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => moveToStep(currentStepIndex + 1)} disabled={currentStepIndex === CAPTURE_STEPS.length - 1 || recording || finalizingRecording || Boolean(uploadingType)}>
                   Next <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>
-                <Button type="button" variant="secondary" onClick={startCamera} isLoading={cameraLoading} disabled={recording || finalizingRecording || Boolean(uploadingType)} className="col-span-2 landscape:col-span-1">
+                <Button type="button" variant="secondary" onClick={startCamera} isLoading={cameraLoading} disabled={recording || finalizingRecording || Boolean(uploadingType)}>
                   <Camera className="mr-2 h-4 w-4" /> Restart camera
                 </Button>
                 {currentStep.mode === 'photo' ? (
-                  <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === currentStep.type} className="col-span-2 landscape:col-span-1">
+                  <Button type="button" onClick={capturePhoto} disabled={!cameraReady || Boolean(uploadingType)} isLoading={uploadingType === currentStep.type}>
                     {currentStep.actionLabel}
                   </Button>
                 ) : recording ? (
-                  <Button type="button" variant="danger" onClick={stopRecording} isLoading={finalizingRecording} disabled={finalizingRecording} className="col-span-2 landscape:col-span-1">
+                  <Button type="button" variant="danger" onClick={stopRecording} isLoading={finalizingRecording} disabled={finalizingRecording}>
                     <StopCircle className="mr-2 h-4 w-4" /> Stop and Save
                   </Button>
                 ) : (
-                  <Button type="button" onClick={startRecording} disabled={!canRecordVideo} isLoading={uploadingType === currentStep.type || finalizingRecording} className="col-span-2 landscape:col-span-1">
+                  <Button type="button" onClick={startRecording} disabled={!canRecordVideo} isLoading={uploadingType === currentStep.type || finalizingRecording}>
                     <Video className="mr-2 h-4 w-4" /> {currentStep.actionLabel}
                   </Button>
                 )}

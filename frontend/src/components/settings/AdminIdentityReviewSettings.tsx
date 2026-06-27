@@ -12,12 +12,52 @@ import {
 } from '@/lib/api';
 
 const STATUS_OPTIONS = ['PENDING', 'APPROVED', 'REJECTED', 'REVOKED', 'DRAFT'];
+const REVIEW_CHECKS = [
+  { key: 'name', label: 'Name' },
+  { key: 'region', label: 'Region' },
+  { key: 'raceOrColor', label: 'Race or color' },
+  { key: 'age', label: 'Age' },
+] as const;
+const ISSUE_OPTIONS = [
+  { key: 'unreadableDocument', label: 'Unreadable document' },
+  { key: 'blurryPhoto', label: 'Blurry photo' },
+  { key: 'croppedPhoto', label: 'Cropped photo' },
+  { key: 'expiredId', label: 'Expired ID' },
+  { key: 'badAddress', label: 'Bad address' },
+  { key: 'idMismatch', label: 'ID mismatch' },
+  { key: 'blankCaptures', label: 'Blank captures' },
+  { key: 'other', label: 'Other' },
+] as const;
+
+type ReviewCheckKey = (typeof REVIEW_CHECKS)[number]['key'];
+type IssueKey = (typeof ISSUE_OPTIONS)[number]['key'];
+type ReviewChecks = Record<ReviewCheckKey, boolean>;
+type AgeStatus = '17_PLUS' | '16_PARENT' | 'UNDER_16';
+
+const DEFAULT_REVIEW_CHECKS: ReviewChecks = {
+  name: false,
+  region: false,
+  raceOrColor: false,
+  age: false,
+};
 
 function badgeClass(status?: string) {
   if (status === 'APPROVED') return 'bg-[#DBFFE7] text-[#309113]';
   if (status === 'REJECTED' || status === 'REVOKED') return 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-200';
   if (status === 'PENDING') return 'bg-[#fff7db] text-[#8a6400]';
   return 'bg-muted text-muted-foreground';
+}
+
+function buildDecisionReason(baseReason: string, issueFlags: IssueKey[], otherIssue: string) {
+  const issueLabels = ISSUE_OPTIONS.filter((item) => issueFlags.includes(item.key)).map((item) => item.label);
+  const parts = [baseReason.trim()];
+  if (issueLabels.length) parts.push(`Issues: ${issueLabels.join(', ')}`);
+  if (otherIssue.trim()) parts.push(`Other: ${otherIssue.trim()}`);
+  return parts.filter(Boolean).join('\n');
+}
+
+function ageRequirementMet(ageStatus: AgeStatus, parentVerified: boolean) {
+  return ageStatus === '17_PLUS' || (ageStatus === '16_PARENT' && parentVerified);
 }
 
 export function AdminIdentityReviewSettings() {
@@ -30,7 +70,11 @@ export function AdminIdentityReviewSettings() {
   const [decisionReason, setDecisionReason] = useState('');
   const [verifiedRegion, setVerifiedRegion] = useState('');
   const [verifiedNationality, setVerifiedNationality] = useState('');
-  const [ageOver18, setAgeOver18] = useState(true);
+  const [reviewChecks, setReviewChecks] = useState<ReviewChecks>(DEFAULT_REVIEW_CHECKS);
+  const [ageStatus, setAgeStatus] = useState<AgeStatus>('17_PLUS');
+  const [parentVerified, setParentVerified] = useState(false);
+  const [issueFlags, setIssueFlags] = useState<IssueKey[]>([]);
+  const [otherIssue, setOtherIssue] = useState('');
   const [preview, setPreview] = useState<{ url: string; mimeType: string; label: string } | null>(null);
 
   const selectedEvidence = useMemo(() => selected?.evidence ?? [], [selected]);
@@ -40,6 +84,7 @@ export function AdminIdentityReviewSettings() {
     ),
     [selected]
   );
+  const canApproveAge = ageRequirementMet(ageStatus, parentVerified);
 
   const loadCases = async () => {
     setError('');
@@ -66,6 +111,11 @@ export function AdminIdentityReviewSettings() {
       setDecisionReason(response.data.decisionReason || '');
       setVerifiedRegion(response.data.user?.verifiedRegion || response.data.user?.region || response.data.user?.location || '');
       setVerifiedNationality(response.data.user?.verifiedNationality || response.data.user?.nationality || '');
+      setReviewChecks(DEFAULT_REVIEW_CHECKS);
+      setAgeStatus('17_PLUS');
+      setParentVerified(false);
+      setIssueFlags([]);
+      setOtherIssue('');
     } catch (err: any) {
       setError(err?.message || 'Unable to load identity verification case.');
     } finally {
@@ -83,6 +133,16 @@ export function AdminIdentityReviewSettings() {
     };
   }, [preview?.url]);
 
+  const toggleReviewCheck = (key: ReviewCheckKey) => {
+    setReviewChecks((current) => ({ ...current, [key]: !current[key] }));
+  };
+
+  const toggleIssue = (key: IssueKey) => {
+    setIssueFlags((current) =>
+      current.includes(key) ? current.filter((item) => item !== key) : [...current, key]
+    );
+  };
+
   const previewEvidence = async (evidence: IdentityEvidence) => {
     if (!selected) return;
     setError('');
@@ -92,9 +152,11 @@ export function AdminIdentityReviewSettings() {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       if (!response.ok) throw new Error(`Unable to load evidence (${response.status})`);
-      const blob = await response.blob();
+      const mimeType = response.headers.get('content-type') || evidence.mimeType || 'application/octet-stream';
+      const arrayBuffer = await response.arrayBuffer();
+      const blob = new Blob([arrayBuffer], { type: mimeType });
       if (preview?.url) URL.revokeObjectURL(preview.url);
-      setPreview({ url: URL.createObjectURL(blob), mimeType: evidence.mimeType, label: evidence.type });
+      setPreview({ url: URL.createObjectURL(blob), mimeType, label: evidence.type });
     } catch (err: any) {
       setError(err?.message || 'Unable to preview evidence.');
     }
@@ -102,15 +164,24 @@ export function AdminIdentityReviewSettings() {
 
   const approve = async () => {
     if (!selected) return;
+    if (!canApproveAge) {
+      setError('Age requirement is not met. A 16-year-old needs verified parent approval before approval.');
+      return;
+    }
     setLoading(true);
     setError('');
     setMessage('');
     try {
       await adminIdentityVerification.approve(selected.id, {
-        decisionReason: decisionReason || 'Approved',
-        ageOver18,
+        decisionReason: buildDecisionReason(decisionReason || 'Approved', issueFlags, otherIssue),
+        ageRequirementMet: canApproveAge,
+        ageStatus,
+        parentVerified,
         verifiedRegion,
         verifiedNationality,
+        reviewChecks,
+        issueFlags,
+        otherIssue,
       });
       setMessage('Identity verification approved. User remains locked until authenticator/ZKID setup.');
       await loadCases();
@@ -124,15 +195,24 @@ export function AdminIdentityReviewSettings() {
 
   const reject = async () => {
     if (!selected) return;
-    if (!decisionReason.trim()) {
-      setError('Enter a decision reason before rejecting.');
+    const reason = buildDecisionReason(decisionReason, issueFlags, otherIssue);
+    if (!reason.trim()) {
+      setError('Enter a decision reason or choose at least one issue before rejecting.');
       return;
     }
     setLoading(true);
     setError('');
     setMessage('');
     try {
-      await adminIdentityVerification.reject(selected.id, decisionReason);
+      await adminIdentityVerification.reject(selected.id, {
+        reason,
+        ageRequirementMet: canApproveAge,
+        ageStatus,
+        parentVerified,
+        reviewChecks,
+        issueFlags,
+        otherIssue,
+      });
       setMessage('Identity verification rejected and user notified.');
       await loadCases();
       await loadDetail(selected.id);
@@ -145,7 +225,8 @@ export function AdminIdentityReviewSettings() {
 
   const revoke = async () => {
     if (!selected) return;
-    if (!decisionReason.trim()) {
+    const reason = buildDecisionReason(decisionReason, issueFlags, otherIssue);
+    if (!reason.trim()) {
       setError('Enter a reason before revoking.');
       return;
     }
@@ -153,7 +234,7 @@ export function AdminIdentityReviewSettings() {
     setError('');
     setMessage('');
     try {
-      await adminIdentityVerification.revoke(selected.id, decisionReason);
+      await adminIdentityVerification.revoke(selected.id, reason);
       setMessage('Identity verification revoked and user locked.');
       await loadCases();
       await loadDetail(selected.id);
@@ -170,7 +251,7 @@ export function AdminIdentityReviewSettings() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground">Identity Review</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Review submitted ID evidence and make manual verification decisions.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Review submitted ID evidence and make clerk verification decisions.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground">
@@ -224,10 +305,55 @@ export function AdminIdentityReviewSettings() {
                   <Input label="Verified region" value={verifiedRegion} onChange={(event) => setVerifiedRegion(event.target.value)} />
                   <Input label="Verified nationality" value={verifiedNationality} onChange={(event) => setVerifiedNationality(event.target.value)} />
                 </div>
-                <label className="flex items-center gap-2 text-sm text-foreground">
-                  <input type="checkbox" checked={ageOver18} onChange={(event) => setAgeOver18(event.target.checked)} className="h-4 w-4" />
-                  Age verified as 18+
-                </label>
+
+                <div className="rounded-xl border border-border bg-card p-3">
+                  <p className="text-sm font-medium text-foreground">Verified categories</p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {REVIEW_CHECKS.map((item) => (
+                      <label key={item.key} className="flex items-center gap-2 rounded-lg bg-muted/30 px-3 py-2 text-sm text-foreground">
+                        <input type="checkbox" checked={reviewChecks[item.key]} onChange={() => toggleReviewCheck(item.key)} className="h-4 w-4" />
+                        {item.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-border bg-card p-3">
+                  <p className="text-sm font-medium text-foreground">Age decision</p>
+                  <div className="mt-3 grid grid-cols-1 gap-2">
+                    <label className="flex items-center gap-2 text-sm text-foreground">
+                      <input type="radio" checked={ageStatus === '17_PLUS'} onChange={() => setAgeStatus('17_PLUS')} />
+                      17 years or older
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-foreground">
+                      <input type="radio" checked={ageStatus === '16_PARENT'} onChange={() => setAgeStatus('16_PARENT')} />
+                      16 years old with parent permission
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-foreground">
+                      <input type="radio" checked={ageStatus === 'UNDER_16'} onChange={() => setAgeStatus('UNDER_16')} />
+                      Under minimum age
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-foreground">
+                      <input type="checkbox" checked={parentVerified} onChange={(event) => setParentVerified(event.target.checked)} disabled={ageStatus !== '16_PARENT'} className="h-4 w-4" />
+                      Parent verified
+                    </label>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-border bg-card p-3">
+                  <p className="text-sm font-medium text-foreground">Verification issues</p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {ISSUE_OPTIONS.map((item) => (
+                      <label key={item.key} className="flex items-center gap-2 rounded-lg bg-muted/30 px-3 py-2 text-sm text-foreground">
+                        <input type="checkbox" checked={issueFlags.includes(item.key)} onChange={() => toggleIssue(item.key)} className="h-4 w-4" />
+                        {item.label}
+                      </label>
+                    ))}
+                  </div>
+                  {issueFlags.includes('other') ? (
+                    <textarea value={otherIssue} onChange={(event) => setOtherIssue(event.target.value)} rows={2} placeholder="Describe the issue" className="mt-3 w-full resize-none rounded-xl border border-border bg-input px-4 py-3 text-foreground" />
+                  ) : null}
+                </div>
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-foreground">Decision reason</label>
@@ -280,7 +406,7 @@ export function AdminIdentityReviewSettings() {
                     {preview.mimeType.startsWith('image/') ? (
                       <img src={preview.url} alt={preview.label} className="max-h-[420px] w-full rounded-lg object-contain" />
                     ) : preview.mimeType.startsWith('video/') ? (
-                      <video src={preview.url} controls className="max-h-[420px] w-full rounded-lg" />
+                      <video key={preview.url} src={preview.url} controls playsInline preload="metadata" className="max-h-[420px] w-full rounded-lg bg-black object-contain" />
                     ) : (
                       <a href={preview.url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">Open document</a>
                     )}
@@ -294,7 +420,7 @@ export function AdminIdentityReviewSettings() {
                   <Button type="button" variant="secondary" onClick={revoke} isLoading={loading}>
                     Revoke
                   </Button>
-                  <Button type="button" onClick={approve} isLoading={loading}>
+                  <Button type="button" onClick={approve} isLoading={loading} disabled={!canApproveAge}>
                     <CheckCircle2 className="mr-2 h-4 w-4" /> Approve
                   </Button>
                 </div>

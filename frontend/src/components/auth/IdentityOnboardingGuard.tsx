@@ -35,6 +35,7 @@ export default function IdentityOnboardingGuard() {
   useEffect(() => {
     if (isLoading || !isAuthenticated || !user) return;
     if (user.role === 'SUPERUSER' || hasApprovedIdentity(user)) return;
+    if (user.identityVerificationStatus === 'PENDING') return;
     if (isAllowedOnboardingPath(pathname)) return;
 
     if (user.emailVerified === false) {

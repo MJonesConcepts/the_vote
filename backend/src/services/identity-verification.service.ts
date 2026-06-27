@@ -582,10 +582,33 @@ export async function submitIdentityVerificationCase(userId: string, caseId: str
 }
 type AdminDecisionInput = {
   decisionReason?: string;
+  reason?: string;
   ageOver18?: boolean;
+  ageRequirementMet?: boolean;
+  ageStatus?: string;
+  parentVerified?: boolean;
   verifiedRegion?: string;
   verifiedNationality?: string;
+  reviewChecks?: Record<string, boolean>;
+  issueFlags?: string[];
+  otherIssue?: string;
 };
+
+function cleanStringList(value?: string[]) {
+  return Array.isArray(value) ? value.map((item) => String(item).trim()).filter(Boolean) : [];
+}
+
+function buildReviewMetadata(input: AdminDecisionInput) {
+  const issueFlags = cleanStringList(input.issueFlags);
+  return {
+    reviewChecks: input.reviewChecks || {},
+    issueFlags,
+    otherIssue: input.otherIssue?.trim() || undefined,
+    ageStatus: input.ageStatus?.trim() || undefined,
+    parentVerified: Boolean(input.parentVerified),
+    ageRequirementMet: Boolean(input.ageRequirementMet ?? input.ageOver18),
+  };
+}
 
 function resolveEvidenceStoragePath(storageKey: string) {
   const targetPath = path.resolve(STORAGE_ROOT, storageKey);
@@ -799,8 +822,8 @@ export async function approveIdentityVerificationCase(
         identityVerifiedAt: reviewedAt,
         identityRejectedAt: null,
         identityReviewRequiredAt: null,
-        ageVerified: input.ageOver18 !== undefined,
-        ageOver18: Boolean(input.ageOver18),
+        ageVerified: input.ageRequirementMet !== undefined || input.ageOver18 !== undefined,
+        ageOver18: Boolean(input.ageRequirementMet ?? input.ageOver18),
         regionVerified: Boolean(input.verifiedRegion?.trim()),
         verifiedRegion: input.verifiedRegion?.trim() || null,
         verifiedNationality: input.verifiedNationality?.trim() || null,
@@ -828,6 +851,7 @@ export async function approveIdentityVerificationCase(
         eventType: "CASE_APPROVED",
         metadata: {
           decisionReason: updatedCase.decisionReason,
+          ...buildReviewMetadata(input),
           ageOver18: user.ageOver18,
           verifiedRegion: user.verifiedRegion,
           verifiedNationality: user.verifiedNationality,
@@ -882,7 +906,8 @@ export async function rejectIdentityVerificationCase(
   caseId: string,
   actorId: string,
   reason: string,
-  ipHash?: string
+  ipHash?: string,
+  input: AdminDecisionInput = {}
 ) {
   const decisionReason = reason?.trim();
   if (!decisionReason) throw new AppError("Rejection reason is required", 400);
@@ -900,6 +925,7 @@ export async function rejectIdentityVerificationCase(
         reviewedAt,
         reviewedById: actorId,
         decisionReason,
+        riskFlags: cleanStringList(input.issueFlags),
       },
       select: { id: true, userId: true, status: true, reviewedAt: true, decisionReason: true },
     });
@@ -926,7 +952,7 @@ export async function rejectIdentityVerificationCase(
         userId: identityCase.userId,
         actorId,
         eventType: "CASE_REJECTED",
-        metadata: { decisionReason },
+        metadata: { decisionReason, ...buildReviewMetadata(input) },
         ipHash,
       },
     });

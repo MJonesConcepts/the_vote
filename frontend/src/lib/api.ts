@@ -843,6 +843,19 @@ export type AdminIdentityVerificationList = {
   cases: IdentityVerificationCase[];
   pagination: Pagination;
 };
+export type AdminIdentityDecisionPayload = {
+  decisionReason?: string;
+  reason?: string;
+  ageOver18?: boolean;
+  ageRequirementMet?: boolean;
+  ageStatus?: string;
+  parentVerified?: boolean;
+  verifiedRegion?: string;
+  verifiedNationality?: string;
+  reviewChecks?: Record<string, boolean>;
+  issueFlags?: string[];
+  otherIssue?: string;
+};
 
 export const identityVerification = {
   status: () => fetchAPI<ApiResponse<IdentityVerificationSummary>>("/identity-verification/status"),
@@ -901,16 +914,16 @@ export const adminIdentityVerification = {
   evidenceUrl: (caseId: string, evidenceId: string) =>
     `${API_URL}/admin/identity-verifications/${encodeURIComponent(caseId)}/evidence/${encodeURIComponent(evidenceId)}`,
 
-  approve: (caseId: string, payload: { decisionReason?: string; ageOver18?: boolean; verifiedRegion?: string; verifiedNationality?: string }) =>
+  approve: (caseId: string, payload: AdminIdentityDecisionPayload) =>
     fetchAPI<ApiResponse<any>>(`/admin/identity-verifications/${encodeURIComponent(caseId)}/approve`, {
       method: "POST",
       body: JSON.stringify(payload),
     }),
 
-  reject: (caseId: string, reason: string) =>
+  reject: (caseId: string, payload: string | AdminIdentityDecisionPayload) =>
     fetchAPI<ApiResponse<any>>(`/admin/identity-verifications/${encodeURIComponent(caseId)}/reject`, {
       method: "POST",
-      body: JSON.stringify({ reason }),
+      body: JSON.stringify(typeof payload === "string" ? { reason: payload } : payload),
     }),
 
   revoke: (caseId: string, reason: string) =>
