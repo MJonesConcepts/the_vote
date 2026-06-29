@@ -2,21 +2,6 @@ import { Resend } from "resend";
 import config from "../config/index.js";
 
 const resend = config.resendApiKey ? new Resend(config.resendApiKey) : null;
-
-const APP_DEEP_LINK_SCHEME = process.env.APP_DEEP_LINK_SCHEME || "co.iswi_linc.app";
-const ANDROID_APP_PACKAGE = process.env.ANDROID_APP_PACKAGE || "co.iswi_linc.app";
-
-function buildAppOpenLink(webUrl: string) {
-  try {
-    const parsed = new URL(webUrl);
-    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") return webUrl;
-    const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
-    const fallback = encodeURIComponent(webUrl);
-    return `intent://open${path}#Intent;scheme=${APP_DEEP_LINK_SCHEME};package=${ANDROID_APP_PACKAGE};S.browser_fallback_url=${fallback};end`;
-  } catch {
-    return webUrl;
-  }
-}
 function maskEmail(email: string) {
   const [name = '', domain = ''] = email.split('@');
   if (!domain) return 'unknown';
@@ -47,7 +32,7 @@ export async function sendVerificationEmail(to: string, verifyUrl: string, displ
       <p style="margin: 0 0 20px 0;">Your Iswi alpha account is pending. Click the button below to verify your profile and activate your account.</p>
 
       <p style="margin: 0 0 24px 0;">
-        <a href="${buildAppOpenLink(verifyUrl)}" style="display:inline-block;padding:12px 28px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
+        <a href="${verifyUrl}" style="display:inline-block;padding:12px 28px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
           Verify Iswi Profile
         </a>
       </p>
@@ -129,7 +114,7 @@ export async function sendIdentityVerificationApprovedEmail(to: string, displayN
       <p style="margin: 0 0 16px 0;">Your Iswi-Linc identity verification has been approved.</p>
       <p style="margin: 0 0 18px 0;">Your account is still protected until you complete the required authenticator/ZKID setup. This keeps civic actions locked until your approved identity is bound to your secure device unlock.</p>
       <p style="margin: 0 0 24px 0;">
-        <a href="${buildAppOpenLink(setupUrl)}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
+        <a href="${setupUrl}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
           Continue Setup
         </a>
       </p>
@@ -157,7 +142,7 @@ export async function sendIdentityVerificationRejectedEmail(to: string, reason: 
       </div>
       <p style="margin: 0 0 18px 0;">You can sign in and submit updated evidence. Civic actions remain locked until verification and authenticator/ZKID setup are complete.</p>
       <p style="margin: 0 0 24px 0;">
-        <a href="${buildAppOpenLink(retryUrl)}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
+        <a href="${retryUrl}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
           Review And Resubmit
         </a>
       </p>
@@ -195,7 +180,7 @@ export async function sendAccountSuspensionEmail(
       ${safeClerkNote ? `<p style="margin: 0 0 18px 0;"><strong>Clerk note:</strong> ${safeClerkNote}</p>` : ""}
       <p style="margin: 0 0 18px 0;">Please contact admin@iswi.co.za so we can review the issue and work toward a resolution that is fair to you and safe for the community.</p>
       <p style="margin: 0 0 24px 0;">
-        <a href="${buildAppOpenLink(contactUrl)}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
+        <a href="${contactUrl}" style="display:inline-block;padding:12px 28px;background:#30AD08;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">
           Open Iswi-Linc
         </a>
       </p>

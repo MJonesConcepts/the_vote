@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "co.iswi_linc.app",
+      "sha256_cert_fingerprints": [
+        "11:32:55:47:3A:C1:6F:6B:2B:A3:75:C4:F3:E6:A3:EE:59:FE:33:F2:85:37:32:1D:74:4E:50:52:63:29:B5:76"
+      ]
+    }
+  }
+]
