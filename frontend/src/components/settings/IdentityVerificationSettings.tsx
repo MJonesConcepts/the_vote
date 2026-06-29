@@ -7,6 +7,7 @@ import { Button, Card } from '@/components/ui';
 import {
   identityVerification,
   type IdentityCaptureSession,
+  type IdentityEvidence,
   type IdentityEvidenceType,
   type IdentityVerificationSummary,
 } from '@/lib/api';
@@ -224,17 +225,37 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
     return false;
   };
 
-  const loadStatus = async () => {
+  const loadStatus = async (options: { showLoading?: boolean } = {}) => {
+    const showLoading = options.showLoading ?? true;
     setError('');
-    setLoading(true);
+    if (showLoading) setLoading(true);
     try {
       const response = await identityVerification.status();
       setSummary(response.data);
     } catch (err: any) {
       setError(err?.message || 'Unable to load identity verification status.');
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
+  };
+
+  const mergeCapturedEvidence = (evidence: IdentityEvidence) => {
+    setSummary((current) => {
+      if (!current?.activeCase) return current;
+      const existingEvidence = current.activeCase.evidence ?? [];
+      const nextEvidence = [
+        ...existingEvidence.filter((item) => item.type !== evidence.type),
+        evidence,
+      ].sort((a, b) => Date.parse(a.uploadedAt) - Date.parse(b.uploadedAt));
+
+      return {
+        ...current,
+        activeCase: {
+          ...current.activeCase,
+          evidence: nextEvidence,
+        },
+      };
+    });
   };
 
   useEffect(() => {
@@ -256,7 +277,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
     setLoading(true);
     try {
       await identityVerification.createCase();
-      await loadStatus();
+      await loadStatus({ showLoading: false });
       setMessage('Identity verification case is ready.');
     } catch (err: any) {
       setError(err?.message || 'Unable to start identity verification.');
@@ -441,7 +462,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
       const ext = step.mode === 'photo' ? 'jpg' : extensionForMime(mimeType);
       const fileName = `${step.type.toLowerCase()}-${Date.now()}.${ext}`;
       const evidenceFile = captureFileFor(step, blob, fileName);
-      await identityVerification.uploadEvidence(activeCase.id, step.type, evidenceFile, {
+      const response = await identityVerification.uploadEvidence(activeCase.id, step.type, evidenceFile, {
         captureSessionToken: session.token,
         clientCapturedAt: capturedAt,
         captureStep: step.type,
@@ -449,10 +470,11 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
         fileName,
       });
       stopCamera();
-      await loadStatus();
+      mergeCapturedEvidence(response.data);
       setMessage(`${step.label} captured and logged.`);
       const advanced = moveToNextNeededStep(step.type);
       if (!advanced && !fullScreen) setCaptureOverlayOpen(false);
+      void loadStatus({ showLoading: false });
     } catch (err: any) {
       setError(err?.message || 'Unable to save live capture.');
     } finally {
@@ -573,7 +595,7 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
     try {
       await identityVerification.submitCase(activeCase.id);
       stopCamera();
-      await loadStatus();
+      await loadStatus({ showLoading: false });
       setMessage('Identity verification submitted for review.');
     } catch (err: any) {
       setError(err?.message || 'Unable to submit identity verification.');
