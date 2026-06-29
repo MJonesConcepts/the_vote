@@ -24,9 +24,13 @@ function normalizeChainUrl(value) {
   const normalized = trimSlash(value);
   if (
     normalized.includes('chain-staging.iswi.co.za') ||
-    normalized.includes('chain-stanging.iswi.co.za')
+    normalized.includes('chain-stanging.iswi.co.za') ||
+    normalized === 'https://staging-chain.iswi.co.za'
   ) {
-    return 'https://staging-chain.iswi.co.za';
+    return 'https://api-staging.iswi.co.za/blockchain';
+  }
+  if (normalized === 'https://chain.iswi.co.za') {
+    return 'https://api.iswi.co.za/blockchain';
   }
   return normalized;
 }
@@ -52,6 +56,7 @@ class DesktopNodeService {
     this._abortController = null;
     this._cachedHeaders = null;
     this.state = this.loadState();
+    this.migrateChainState();
   }
 
   loadState() {
@@ -67,6 +72,8 @@ class DesktopNodeService {
         headerCount: 0,
         tipIndex: -1,
         tampered: null,
+        chainUrl: this.chainUrl,
+        chainGenesisHash: null,
       };
     }
   }
@@ -101,6 +108,54 @@ class DesktopNodeService {
     } catch (err) {
       this.log('saveHeaders failed (non-fatal):', err.message);
     }
+  }
+
+  migrateChainState() {
+    const storedUrl = this.state.chainUrl ? normalizeChainUrl(this.state.chainUrl) : '';
+    const headers = this.loadHeaders();
+    if (storedUrl && storedUrl !== this.chainUrl) {
+      this.resetHeaderCache(`chain URL changed from ${storedUrl} to ${this.chainUrl}`);
+    } else if (!storedUrl && headers.length) {
+      this.resetHeaderCache('chain URL tracking was added');
+    }
+    this.state.chainUrl = this.chainUrl;
+    this.saveState();
+  }
+
+  resetHeaderCache(reason) {
+    this._cachedHeaders = [];
+    for (const file of [this.headersPath, `${this.headersPath}.tmp`]) {
+      try { fs.unlinkSync(file); } catch { /* absent or locked; safe to ignore */ }
+    }
+    this.state.valid = true;
+    this.state.headerCount = 0;
+    this.state.tipIndex = -1;
+    this.state.tampered = null;
+    this.state.lastError = '';
+    this.state.chainUrl = this.chainUrl;
+    this.state.chainGenesisHash = null;
+    this.log(`desktop node header cache reset: ${reason}`);
+  }
+
+  async fetchHeadersPage({ since, page, limit, signal }) {
+    const url = `${this.chainUrl}/headers?since=${since}&page=${page}&limit=${limit}`;
+    const res = await fetchWithTimeout(url, { signal });
+    if (!res.ok) throw new Error(`Header sync failed: HTTP ${res.status} - ${url}`);
+    const json = await res.json();
+    return {
+      json,
+      batch: Array.isArray(json.data) ? json.data : [],
+      url,
+    };
+  }
+
+  async getRemoteChainIdentity(signal) {
+    const { json, batch } = await this.fetchHeadersPage({ since: 0, page: 1, limit: 1, signal });
+    const genesis = batch[0] || null;
+    return {
+      total: Number(json.total || 0),
+      genesisHash: typeof genesis?.hash === 'string' ? genesis.hash : null,
+    };
   }
 
   getStatus() {
@@ -198,18 +253,28 @@ class DesktopNodeService {
   }
 
   async syncHeaders(signal) {
-    const headers = this.loadHeaders();
+    let headers = this.loadHeaders();
+    const identity = await this.getRemoteChainIdentity(signal);
+    const localGenesisHash = headers.length ? headers[0].hash : null;
+
+    if (headers.length && identity.genesisHash && localGenesisHash !== identity.genesisHash) {
+      this.resetHeaderCache('remote genesis does not match local cache');
+      headers = [];
+    } else if (headers.length && identity.total > 0 && headers.length > identity.total) {
+      this.resetHeaderCache('remote chain is shorter than local cache');
+      headers = [];
+    }
+
+    this.state.chainGenesisHash = identity.genesisHash;
+    this.state.chainUrl = this.chainUrl;
+
     const seen = new Set(headers.map((h) => h.idx));
     const tip = headers.length ? headers[headers.length - 1] : null;
     const since = tip ? tip.idx + 1 : 0;
     let page = 1;
 
     while (true) {
-      const url = `${this.chainUrl}/headers?since=${since}&page=${page}&limit=500`;
-      const res = await fetchWithTimeout(url, { signal });
-      if (!res.ok) throw new Error(`Header sync failed: HTTP ${res.status} — ${url}`);
-      const json = await res.json();
-      const batch = Array.isArray(json.data) ? json.data : [];
+      const { json, batch } = await this.fetchHeadersPage({ since, page, limit: 500, signal });
       if (!batch.length) break;
       for (const h of batch) {
         const idx = Number(h.index);

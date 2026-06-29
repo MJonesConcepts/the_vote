@@ -401,7 +401,7 @@ export default function SettingsPage() {
   const openNodeExplorer = () => {
     if (typeof window === 'undefined') return;
     const chainUrl = nodeStatus?.chainUrl || '';
-    const explorerBase = chainUrl.includes('staging-chain.iswi.co.za')
+    const explorerBase = chainUrl.includes('staging-chain.iswi.co.za') || chainUrl.includes('api-staging.iswi.co.za')
       ? 'https://staging-chain.iswi.co.za'
       : 'https://chain.iswi.co.za';
     const explorerUrl = `${explorerBase}/nodes`;

@@ -9,7 +9,7 @@ import { API_URL, getToken } from '@/lib/api';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 
 function defaultChainUrl() {
-  if (API_URL.includes('api-staging.iswi.co.za')) return 'https://staging-chain.iswi.co.za';
+  if (API_URL.includes('api-staging.iswi.co.za')) return 'https://api-staging.iswi.co.za/blockchain';
   if (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) return 'http://localhost:4444';
   return 'https://chain.iswi.co.za';
 }
