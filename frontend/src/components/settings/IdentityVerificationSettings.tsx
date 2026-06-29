@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, CheckCircle2, ChevronLeft, ChevronRight, FileCheck2, RotateCcw, StopCircle, Video, X } from 'lucide-react';
 
 import { Button, Card } from '@/components/ui';
+import { buttonVariants } from '@/components/ui/button';
 import {
   identityVerification,
   type IdentityCaptureSession,
@@ -650,6 +652,9 @@ export function IdentityVerificationSettings({ fullScreen = false }: { fullScree
             <img src="/users/clerkbot.png" alt="Clerk avatar" className="mx-auto h-16 w-16 rounded-full border border-border object-cover" />
             <h1 className="mt-4 text-xl font-semibold">Submitted for review</h1>
             <p className="mt-2 text-sm text-muted-foreground">A clerk will review your submission ASAP. Please continue to explore while it is under review. You will receive an email shortly pending clerk approval. If there is an issue, you will receive an email with an explanation.</p>
+            <Link href="/feed/explore" className={buttonVariants({ className: 'mt-5 w-full' })}>
+              Explore
+            </Link>
           </div>
         </div>
       );
