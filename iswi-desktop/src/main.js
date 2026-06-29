@@ -61,7 +61,7 @@ const isStaging   = !isDev && !isProd;
 const ISWI_URL    = process.env.ISWI_URL    || (isDev ? 'http://localhost:3000'          : (isProd ? 'https://home.iswi.co.za'              : 'https://staging.iswi.co.za'));
 const API_URL     = process.env.ISWI_API_URL || (isDev ? 'http://localhost:3001/api/v1'   : (isProd ? 'https://api.iswi.co.za/api/v1'        : 'https://api-staging.iswi.co.za/api/v1'));
 const SOCKET_URL  = process.env.ISWI_SOCKET_URL || API_URL.replace(/\/api\/v1$/, '');
-const CHAIN_URL    = process.env.ISWI_CHAIN_URL    || (isDev ? 'http://localhost:4444'   : 'https://api.iswi.co.za/blockchain');
+const CHAIN_URL    = process.env.ISWI_CHAIN_URL    || (isDev ? 'http://localhost:4444'   : (isProd ? 'https://api.iswi.co.za/blockchain' : 'https://staging-chain.iswi.co.za'));
 const EXPLORER_URL = process.env.ISWI_EXPLORER_URL || (isDev ? 'http://localhost:3002'   : (isProd ? 'https://chain.iswi.co.za'                 : 'https://staging-chain.iswi.co.za'));
 const FIRST_LAUNCH = path.join(__dirname, 'first-launch.html');
 

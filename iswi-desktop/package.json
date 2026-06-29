@@ -1,7 +1,7 @@
 {
   "name": "iswi-linc-desktop",
   "productName": "Iswi-Linc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Iswi-Linc - A Safe Place to use your Voice. 100% transparent social-civic platform.",
   "main": "src/main.js",
   "type": "commonjs",
