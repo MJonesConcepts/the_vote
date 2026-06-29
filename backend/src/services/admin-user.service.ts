@@ -1,6 +1,8 @@
+import crypto from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import prisma from "../config/database.js";
 import { sendAccountSuspensionEmail } from "./email.service.js";
+import { blockchain } from "./blockchain.service.js";
 import { AppError } from "../utils/helpers.js";
 
 type TxClient = Omit<
@@ -137,6 +139,11 @@ function formatBlockers(counts: Record<string, number>) {
     .map((blocker) => `${blocker.label}: ${counts[blocker.key]}`);
 }
 
+function auditFingerprint(value?: string | null) {
+  if (!value) return undefined;
+  return crypto.createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
+}
+
 async function deleteDisposableUserData(tx: TxClient, userId: string) {
   const zkidIdentityIds = await tx.zkidIdentity
     .findMany({ where: { userId }, select: { id: true } })
@@ -198,8 +205,9 @@ export class AdminUserService {
     };
   }
 
-  async deleteReusableTestUser(identifier: string) {
-    return prisma.$transaction(async (tx) => {
+  async deleteReusableTestUser(identifier: string, options: { clerkId?: string } = {}) {
+    const deletedAt = new Date().toISOString();
+    const result = await prisma.$transaction(async (tx) => {
       const normalized = identifier.trim().toLowerCase();
       const user = await tx.user.findFirst({
         where: { OR: [{ id: identifier }, { email: normalized }, { username: normalized }] },
@@ -222,8 +230,22 @@ export class AdminUserService {
         deleted: true,
         reusableEmail: user.email,
         reusableUsername: user.username,
+        interactionCounts,
       };
     });
+
+    blockchain.accountResetDeleted({
+      userId: result.deletedUser.id,
+      emailHash: auditFingerprint(result.reusableEmail),
+      usernameHash: auditFingerprint(result.reusableUsername),
+      mode: "CLERK_RESET_DELETE",
+      actorId: options.clerkId,
+      reason: "disposable_test_user_reset",
+      interactionCounts: result.interactionCounts,
+      deletedAt,
+    });
+
+    return result;
   }
 
   async suspendUser(input: { identifier: string; reasonKey: string; otherReason?: string; clerkNote?: string; clerkId: string }) {

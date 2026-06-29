@@ -836,6 +836,12 @@ export class AuthService {
    * Content (posts, votes, comments, etc.) is intentionally preserved.
    */
   async deleteAccount(userId: string) {
+    const deletedAt = new Date().toISOString();
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, username: true },
+    });
+
     await prisma.$transaction(async (tx) => {
       // Delete views of the user's own stories first, then the stories themselves
       const userStoryIds = await tx.story
@@ -894,6 +900,18 @@ export class AuthService {
         },
       });
     });
+
+    if (user) {
+      blockchain.accountResetDeleted({
+        userId: user.id,
+        emailHash: crypto.createHash("sha256").update(user.email.trim().toLowerCase()).digest("hex"),
+        usernameHash: crypto.createHash("sha256").update(user.username.trim().toLowerCase()).digest("hex"),
+        mode: "USER_SELF_DELETE",
+        actorId: user.id,
+        reason: "user_requested_account_deletion",
+        deletedAt,
+      });
+    }
   }
 }
 

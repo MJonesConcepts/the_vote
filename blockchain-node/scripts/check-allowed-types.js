@@ -7,6 +7,7 @@ const requiredTypes = [
   'IDENTITY_INTERACTIONS_UNLOCKED',
   'UZ_LOGON',
   'UZ_LOGOFF',
+  'ACCOUNT_RESET_DELETED',
 ];
 
 for (const type of requiredTypes) {

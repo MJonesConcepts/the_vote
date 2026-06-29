@@ -41,6 +41,7 @@ const TYPE_COLOURS: Record<string, string> = {
   YAY:                 'bg-green-100 text-green-800',
   NAY:                 'bg-rose-100 text-rose-800',
   SNAPSHOT:            'bg-indigo-100 text-indigo-800',
+  ACCOUNT_RESET_DELETED: 'bg-slate-100 text-slate-800',
 };
 
 function shortHash(h: string) { return `${h.slice(0, 8)}…${h.slice(-8)}`; }

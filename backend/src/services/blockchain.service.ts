@@ -22,6 +22,7 @@ type BlockType =
   | 'IDENTITY_INTERACTIONS_UNLOCKED'
   | 'UZ_LOGON'
   | 'UZ_LOGOFF'
+  | 'ACCOUNT_RESET_DELETED'
   | 'SNAPSHOT';
 
 async function record(type: BlockType, data: Record<string, unknown>): Promise<void> {
@@ -119,6 +120,27 @@ export const blockchain = {
       identityId,
       method,
       signedOutAt: new Date().toISOString(),
+    }),
+
+  accountResetDeleted: (input: {
+    userId: string;
+    emailHash?: string;
+    usernameHash?: string;
+    mode: 'CLERK_RESET_DELETE' | 'USER_SELF_DELETE';
+    actorId?: string;
+    reason?: string;
+    interactionCounts?: Record<string, number>;
+    deletedAt?: string;
+  }) =>
+    record('ACCOUNT_RESET_DELETED', {
+      userId: input.userId,
+      emailHash: input.emailHash,
+      usernameHash: input.usernameHash,
+      mode: input.mode,
+      actorId: input.actorId,
+      reason: input.reason,
+      interactionCounts: input.interactionCounts,
+      deletedAt: input.deletedAt ?? new Date().toISOString(),
     }),
 
   snapshot: (counts: Record<string, number>) =>

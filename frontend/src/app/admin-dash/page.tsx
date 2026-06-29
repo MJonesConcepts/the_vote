@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BarChart3, ClipboardCheck, Clock3, ShieldAlert, Trash2, Users } from 'lucide-react';
+import { BarChart3, ClipboardCheck, Clock3, Home, ShieldAlert, Users } from 'lucide-react';
 
 import { AdminIdentityReviewSettings } from '@/components/settings/AdminIdentityReviewSettings';
 import { AdminSuspensionPanel } from '@/components/admin/AdminSuspensionPanel';
 import { AdminUserResetPanel } from '@/components/admin/AdminUserResetPanel';
-import { Card } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { adminIdentityVerification, type IdentityVerificationCase } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
@@ -86,9 +86,14 @@ export default function AdminDashboardPage() {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
-            <Users className="h-4 w-4" />
-            Clerk workspace
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" onClick={() => router.push('/feed')}>
+              <Home className="mr-2 h-4 w-4" /> Home
+            </Button>
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
+              <Users className="h-4 w-4" />
+              Clerk workspace
+            </div>
           </div>
         </div>
 

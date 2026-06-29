@@ -136,7 +136,7 @@ router.get(
 router.delete(
   "/users/:identifier",
   asyncHandler(async (req: Request, res: Response) => {
-    const result = await adminUserService.deleteReusableTestUser(req.params.identifier);
+    const result = await adminUserService.deleteReusableTestUser(req.params.identifier, { clerkId: req.user!.userId });
     res.json(ApiResponse.success(result, "User profile reset/deleted"));
   })
 );
