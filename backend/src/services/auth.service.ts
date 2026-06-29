@@ -214,6 +214,12 @@ export class AuthService {
     }
 
     const identityApproved = isIdentityReviewApproved(user);
+    let loginIdentityId: string | null = null;
+    let loginMethod = user.role === "SUPERUSER"
+      ? "password_superuser"
+      : identityApproved
+        ? "password"
+        : "password_identity_pending";
 
     if (identityApproved && config.zkid.enabled && config.zkid.enrollmentRequired && user.role !== "SUPERUSER") {
       const identity = await prisma.zkidIdentity.findFirst({
@@ -223,6 +229,8 @@ export class AuthService {
       if (!identity) {
         throw new AppError("ZKID sign-in requires biometric setup for this account.", 403, "ZKID_SETUP_REQUIRED", { zkidSetupToken: signZkidSetupToken(user.id), email: user.email });
       }
+      loginIdentityId = identity.id;
+      loginMethod = "password_plus_zkid";
 
       const activeSessionCount = await prisma.refreshToken.count({
         where: { userId: user.id, expiresAt: { gt: new Date() } },
@@ -234,7 +242,7 @@ export class AuthService {
             message: "Your session was ended because your authentication device signed back in.",
           });
           await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
-          blockchain.zkidSignOutVerified(user.id, identity.id, "android_auth_device_handoff");
+          await blockchain.userLoggedOff({ userId: user.id, identityId: identity.id, method: "android_auth_device_handoff" });
           console.log("[auth] Android auth device cleared other active sessions", {
             userId: user.id,
             activeSessionCount,
@@ -268,6 +276,7 @@ export class AuthService {
           }).catch(() => null),
           prisma.refreshToken.deleteMany({ where: { userId: user.id } }),
         ]);
+        await blockchain.userLoggedOff({ userId: user.id, identityId: loginIdentityId, method: "stale_session_replaced" });
           console.log("[auth] Cleared stale sessions with no approval channel", {
             userId: user.id,
             activeSessionCount,
@@ -276,8 +285,6 @@ export class AuthService {
           });
         }
       }
-
-      blockchain.zkidSignInVerified(user.id, identity.id, "password_plus_zkid");
     }
 
     const refreshRecord = await prisma.refreshToken.create({
@@ -290,6 +297,12 @@ export class AuthService {
 
     const accessToken = signAccessToken(user.id, refreshRecord.id);
     const refreshToken = signRefreshToken(user.id, refreshRecord.id);
+    await blockchain.userLoggedOn({
+      userId: user.id,
+      identityId: loginIdentityId,
+      method: loginMethod,
+      sessionId: refreshRecord.id,
+    });
 
     return {
       user: sanitizeUser(user),
@@ -591,7 +604,7 @@ export class AuthService {
         message: "Your session was ended because a new sign-in was approved.",
       });
       await prisma.refreshToken.deleteMany({ where: { userId } });
-      blockchain.zkidSignOutVerified(userId, null, "approved_new_device_login");
+      await blockchain.userLoggedOff({ userId, method: "approved_new_device_login" });
     }
 
     return resolved;
@@ -624,7 +637,12 @@ export class AuthService {
     });
     const accessToken = signAccessToken(challenge.user.id, refreshRecord.id);
     const refreshToken = signRefreshToken(challenge.user.id, refreshRecord.id);
-    blockchain.zkidSignInVerified(challenge.user.id, "mobile-login-approval", "mobile_push_approval");
+    await blockchain.userLoggedOn({
+      userId: challenge.user.id,
+      identityId: "mobile-login-approval",
+      method: "mobile_push_approval",
+      sessionId: refreshRecord.id,
+    });
 
     return { user: sanitizeUser(challenge.user), accessToken, refreshToken };
   }
@@ -658,12 +676,12 @@ export class AuthService {
     if (refreshToken) {
       const { tokenId } = verifyRefreshToken(refreshToken);
       await prisma.refreshToken.deleteMany({ where: { id: tokenId, userId } });
-      blockchain.zkidSignOutVerified(userId, null, "refresh_token_logout");
+      await blockchain.userLoggedOff({ userId, method: "refresh_token_logout", sessionId: tokenId });
       return { ok: true };
     }
 
     await prisma.refreshToken.deleteMany({ where: { userId } });
-    blockchain.zkidSignOutVerified(userId, null, "all_sessions_logout");
+    await blockchain.userLoggedOff({ userId, method: "all_sessions_logout" });
     return { ok: true };
   }
 
@@ -689,6 +707,7 @@ export class AuthService {
 
     // revoke all sessions after password change
     await prisma.refreshToken.deleteMany({ where: { userId } });
+    await blockchain.userLoggedOff({ userId, method: "password_change_session_revoke" });
 
     return { ok: true };
   }
@@ -902,6 +921,7 @@ export class AuthService {
     });
 
     if (user) {
+      await blockchain.userLoggedOff({ userId: user.id, method: "account_deleted" });
       blockchain.accountResetDeleted({
         userId: user.id,
         emailHash: crypto.createHash("sha256").update(user.email.trim().toLowerCase()).digest("hex"),

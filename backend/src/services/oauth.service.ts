@@ -4,6 +4,7 @@ import prisma from "../config/database.js";
 import config from "../config/index.js";
 import { sanitizeUser } from "../utils/helpers.js";
 import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
+import { blockchain } from "./blockchain.service.js";
 
 function signAccessToken(userId: string, tokenId: string) {
   return jwt.sign({ userId, tokenId }, config.jwt.secret, { expiresIn: config.jwt.expiresIn });
@@ -82,6 +83,11 @@ export async function findOrCreateOAuthUser(profile: {
   });
   const accessToken = signAccessToken(user.id, refreshRecord.id);
   const refreshToken = signRefreshToken(user.id, refreshRecord.id);
+  await blockchain.userLoggedOn({
+    userId: user.id,
+    method: `${provider}_oauth`,
+    sessionId: refreshRecord.id,
+  });
 
   return { user: sanitizeUser(user), accessToken, refreshToken };
 }

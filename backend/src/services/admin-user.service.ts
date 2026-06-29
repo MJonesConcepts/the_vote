@@ -234,6 +234,7 @@ export class AdminUserService {
       };
     });
 
+    await blockchain.userLoggedOff({ userId: result.deletedUser.id, method: "clerk_reset_delete" });
     blockchain.accountResetDeleted({
       userId: result.deletedUser.id,
       emailHash: auditFingerprint(result.reusableEmail),
@@ -307,6 +308,7 @@ export class AdminUserService {
 
     await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
     await prisma.session.deleteMany({ where: { userId: user.id } });
+    await blockchain.userLoggedOff({ userId: user.id, method: "account_suspended" });
 
     return { user: updated, reasonLabel, emailSent: true };
   }

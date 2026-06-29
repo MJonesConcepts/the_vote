@@ -106,6 +106,24 @@ export const blockchain = {
       effectiveAt: options.effectiveAt ?? new Date().toISOString(),
     }),
 
+  userLoggedOn: (input: { userId: string; identityId?: string | null; method: string; sessionId?: string; occurredAt?: string }) =>
+    record('UZ_LOGON', {
+      userId: input.userId,
+      identityId: input.identityId ?? null,
+      method: input.method,
+      sessionId: input.sessionId,
+      signedInAt: input.occurredAt ?? new Date().toISOString(),
+    }),
+
+  userLoggedOff: (input: { userId: string; identityId?: string | null; method: string; sessionId?: string; occurredAt?: string }) =>
+    record('UZ_LOGOFF', {
+      userId: input.userId,
+      identityId: input.identityId ?? null,
+      method: input.method,
+      sessionId: input.sessionId,
+      signedOutAt: input.occurredAt ?? new Date().toISOString(),
+    }),
+
   zkidSignInVerified: (userId: string, identityId: string, method: string) =>
     record('UZ_LOGON', {
       userId,

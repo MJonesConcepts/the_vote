@@ -599,6 +599,14 @@ export class ZkidService {
         },
       },
     });
+    if (session.identity.userId) {
+      await blockchain.userLoggedOn({
+        userId: session.identity.userId,
+        identityId: session.identityId,
+        method: "zkid_session_verified",
+        sessionId: session.id,
+      });
+    }
 
     return {
       zkidSessionToken: token,
@@ -649,7 +657,7 @@ export class ZkidService {
       include: { identity: { select: { userId: true } } },
     });
     if (revoked.identity.userId) {
-      blockchain.zkidSignOutVerified(revoked.identity.userId, revoked.identityId, "zkid_session_logout");
+      await blockchain.userLoggedOff({ userId: revoked.identity.userId, identityId: revoked.identityId, method: "zkid_session_logout", sessionId: revoked.id });
     }
     return { revoked: true };
   }

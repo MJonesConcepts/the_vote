@@ -52,9 +52,19 @@ export const cleanupExpiredTokens = cron.schedule('0 0 * * *', async () => {
   console.log('Running: Cleanup expired tokens');
   
   try {
-    const result = await prisma.refreshToken.deleteMany({
-      where: { expiresAt: { lt: new Date() } },
+    const now = new Date();
+    const expiredTokens = await prisma.refreshToken.findMany({
+      where: { expiresAt: { lt: now } },
+      select: { id: true, userId: true },
     });
+    const result = expiredTokens.length
+      ? await prisma.refreshToken.deleteMany({ where: { id: { in: expiredTokens.map((token) => token.id) } } })
+      : { count: 0 };
+    await Promise.all(expiredTokens.map((token) => blockchain.userLoggedOff({
+      userId: token.userId,
+      sessionId: token.id,
+      method: "session_expired",
+    })));
     console.log(`Cleaned up ${result.count} expired tokens`);
   } catch (error) {
     console.error('Error in cleanupExpiredTokens cron:', error);
