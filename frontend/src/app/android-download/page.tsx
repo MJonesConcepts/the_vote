@@ -9,7 +9,7 @@ const apkCandidates = [
   {
     label: 'Release APK',
     fileName: 'iswi-release.apk',
-    description: 'Staging release install',
+    description: 'Release install',
   },
 ];
 
@@ -42,7 +42,7 @@ export default function AndroidDownloadPage() {
   const exists = Boolean(apkPath);
   const stat = apkPath ? fs.statSync(apkPath) : null;
   const updated = stat ? formatPacificTimestamp(stat.mtime) : null;
-  const appUrl = process.env.CAPACITOR_SERVER_URL || 'https://staging.iswi.co.za';
+  const appUrl = process.env.CAPACITOR_SERVER_URL || 'https://home.iswi.co.za';
 
   return (
     <main className="min-h-screen bg-[#0b0f0d] px-5 py-8 text-slate-100">
