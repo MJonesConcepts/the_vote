@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import config from "../config/index.js";
 import { zkidService } from "../services/zkid.service.js";
+import { getAuthOnboardingPolicy, requiresZkid } from "../services/auth-onboarding-policy.service.js";
 import { ApiResponse, AppError } from "../utils/helpers.js";
 
 const disabled = {
@@ -21,6 +22,16 @@ export const zkidController = {
         userAgent: _req.get("user-agent") ?? "",
         forwardedFor: _req.get("x-forwarded-for") ? "present" : "",
       });
+      const policy = await getAuthOnboardingPolicy();
+      if (!requiresZkid(policy)) {
+        res.json(ApiResponse.success({
+          ...zkidService.getStatus(),
+          enabled: false,
+          enrollmentRequired: false,
+          reason: "ZKID is not required by the current auth onboarding policy",
+        }));
+        return;
+      }
       res.json(ApiResponse.success(zkidService.getStatus()));
     } catch (error) {
       next(error);

@@ -2,8 +2,18 @@ import { Request, Response, NextFunction } from "express";
 import { authService } from "../services/auth.service.js";
 import { userService } from "../services/user.service.js";
 import { ApiResponse } from "../utils/helpers.js";
+import { describeAuthOnboardingPolicy, getAuthOnboardingPolicy } from "../services/auth-onboarding-policy.service.js";
 
 export const authController = {
+  async onboardingPolicy(req: Request, res: Response, next: NextFunction) {
+    try {
+      const policy = await getAuthOnboardingPolicy();
+      res.json(ApiResponse.success(describeAuthOnboardingPolicy(policy), "Onboarding policy loaded"));
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async loginPolicy(req: Request, res: Response, next: NextFunction) {
     try {
       const identifier = req.body.emailOrUsername || req.body.email || req.body.username || "";

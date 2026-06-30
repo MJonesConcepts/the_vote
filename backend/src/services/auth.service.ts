@@ -8,6 +8,7 @@ import { ensureSuperuserConnectionsForUser } from "../utils/superuser.js";
 import { sendVerificationEmail } from "./email.service.js";
 import { createOrResumeIdentityVerificationCase, recordIdentityInteractionLockOnChain } from "./identity-verification.service.js";
 import { blockchain } from "./blockchain.service.js";
+import { describeAuthOnboardingPolicy, getAuthOnboardingPolicy, isLegacyAuthorizedUser, requiresIdentityReview, requiresZkid } from "./auth-onboarding-policy.service.js";
 import { notificationService } from "./notification.service.js";
 import { sendLoginApprovalPush } from "./firebase.service.js";
 import { socketService } from "./socket.service.js";
@@ -93,11 +94,13 @@ export class AuthService {
 
     const user = await prisma.user.findFirst({
       where: { OR: [{ email: key }, { username: key }] },
-      select: { id: true, role: true, identityVerificationStatus: true, identityVerifiedAt: true },
+      select: { id: true, role: true, emailVerified: true, createdAt: true, identityVerificationStatus: true, identityVerifiedAt: true },
     });
 
-    const reviewApproved = Boolean(user && isIdentityReviewApproved(user));
-    const zkidPolicyActive = config.zkid.enabled && config.zkid.enrollmentRequired && reviewApproved;
+    const policy = await getAuthOnboardingPolicy();
+    const legacyAuthorized = Boolean(user && isLegacyAuthorizedUser(user, policy));
+    const reviewApproved = Boolean(user && (legacyAuthorized || isIdentityReviewApproved(user)));
+    const zkidPolicyActive = requiresZkid(policy) && reviewApproved && !legacyAuthorized;
     const identity = zkidPolicyActive && user && user.role !== "SUPERUSER"
       ? await prisma.zkidIdentity.findFirst({
           where: { userId: user.id, status: "ACTIVE", revokedAt: null },
@@ -108,9 +111,9 @@ export class AuthService {
     return {
       zkidRequired: Boolean(zkidPolicyActive && (user?.role === "SUPERUSER" || identity)),
       zkidSetupRequired: Boolean(zkidPolicyActive && user?.role !== "SUPERUSER" && !identity),
+      onboardingPolicy: describeAuthOnboardingPolicy(policy),
     };
   }
-
   /**
    * POST /auth/register
    */
@@ -169,7 +172,8 @@ export class AuthService {
       console.error("Failed to link superuser follows:", error);
     }
 
-    if (user.role !== "SUPERUSER") {
+    const onboardingPolicy = await getAuthOnboardingPolicy();
+    if (requiresIdentityReview(onboardingPolicy) && user.role !== "SUPERUSER") {
       recordIdentityInteractionLockOnChain(user.id, "NOT_STARTED", "signup_requires_email_and_identity", {
         actorId: user.id,
       });
@@ -213,15 +217,19 @@ export class AuthService {
       throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
     }
 
-    const identityApproved = isIdentityReviewApproved(user);
+    const onboardingPolicy = await getAuthOnboardingPolicy();
+    const legacyAuthorized = isLegacyAuthorizedUser(user, onboardingPolicy);
+    const identityApproved = legacyAuthorized || isIdentityReviewApproved(user);
     let loginIdentityId: string | null = null;
     let loginMethod = user.role === "SUPERUSER"
       ? "password_superuser"
-      : identityApproved
-        ? "password"
-        : "password_identity_pending";
+      : legacyAuthorized
+        ? "password_legacy_email"
+        : identityApproved
+          ? "password"
+          : "password_identity_pending";
 
-    if (identityApproved && config.zkid.enabled && config.zkid.enrollmentRequired && user.role !== "SUPERUSER") {
+    if (identityApproved && !legacyAuthorized && requiresZkid(onboardingPolicy) && user.role !== "SUPERUSER") {
       const identity = await prisma.zkidIdentity.findFirst({
         where: { userId: user.id, status: "ACTIVE", revokedAt: null },
         select: { id: true },
@@ -321,7 +329,8 @@ export class AuthService {
     if (!user.emailVerified) {
       throw new AppError("Please verify your email before setting up biometrics.", 403, "EMAIL_NOT_VERIFIED");
     }
-    if (user.role === "SUPERUSER") {
+    const onboardingPolicy = await getAuthOnboardingPolicy();
+    if (user.role === "SUPERUSER" || !requiresZkid(onboardingPolicy) || isLegacyAuthorizedUser(user, onboardingPolicy)) {
       return { needsZkidSetup: false, email: user.email };
     }
     if (!isIdentityReviewApproved(user)) {
@@ -369,7 +378,8 @@ export class AuthService {
       throw new AppError("Please verify your email before logging in. Check your inbox for the verification link.", 403, "EMAIL_NOT_VERIFIED");
     }
 
-    if (user.role === "SUPERUSER") {
+    const onboardingPolicy = await getAuthOnboardingPolicy();
+    if (user.role === "SUPERUSER" || !requiresZkid(onboardingPolicy) || isLegacyAuthorizedUser(user, onboardingPolicy)) {
       return { needsZkidSetup: false, email: user.email };
     }
 
@@ -767,14 +777,16 @@ export class AuthService {
 
     const user = record.user;
     const verifiedAt = new Date();
+    const onboardingPolicy = await getAuthOnboardingPolicy();
+    const identityRequired = requiresIdentityReview(onboardingPolicy) && user.role !== "SUPERUSER";
     await prisma.user.update({
       where: { id: user.id },
       data: {
         emailVerified: true,
-        identityReviewRequiredAt: user.role === "SUPERUSER" ? null : verifiedAt,
+        identityReviewRequiredAt: identityRequired ? verifiedAt : null,
       },
     });
-    if (user.role !== "SUPERUSER") {
+    if (identityRequired) {
       recordIdentityInteractionLockOnChain(user.id, "NOT_STARTED", "email_verified_identity_required", {
         actorId: user.id,
         effectiveAt: verifiedAt.toISOString(),
@@ -783,7 +795,7 @@ export class AuthService {
     await prisma.emailVerificationToken.delete({ where: { token } });
 
     const needsIdentityVerification =
-      user.role !== "SUPERUSER" && user.identityVerificationStatus !== "APPROVED";
+      identityRequired && user.identityVerificationStatus !== "APPROVED";
 
     if (needsIdentityVerification) {
       await createOrResumeIdentityVerificationCase(user.id).catch((error) => {
@@ -793,8 +805,7 @@ export class AuthService {
 
     const needsZkidSetup =
       !needsIdentityVerification &&
-      config.zkid.enabled &&
-      config.zkid.enrollmentRequired &&
+      requiresZkid(onboardingPolicy) &&
       user.role !== "SUPERUSER" &&
       !(await prisma.zkidIdentity.findFirst({
         where: { userId: user.id, status: "ACTIVE", revokedAt: null },

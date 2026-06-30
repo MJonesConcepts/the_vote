@@ -781,9 +781,20 @@ export type RefreshPayload = {
   refreshToken: string;
 };
 
+export type AuthOnboardingMode = "LEGACY_EMAIL" | "IDENTITY_REVIEW" | "IDENTITY_REVIEW_ZKID";
+
+export type AuthOnboardingPolicy = {
+  mode: AuthOnboardingMode;
+  grandfatherExistingAuthorizedUsers: boolean;
+  legacyAuthorizedBefore: string | null;
+  updatedAt?: string;
+  requiresIdentityReview: boolean;
+  requiresZkid: boolean;
+};
 export type LoginPolicyPayload = {
   zkidRequired: boolean;
   zkidSetupRequired?: boolean;
+  onboardingPolicy?: AuthOnboardingPolicy;
 };
 
 export type LoginApprovalChallengePayload = {
@@ -812,6 +823,7 @@ export type VerifyEmailPayload = {
 };
 
 export const auth = {
+  onboardingPolicy: () => fetchAPI<ApiResponse<AuthOnboardingPolicy>>("/auth/onboarding-policy"),
   loginPolicy: (emailOrUsername: string) =>
     fetchAPI<ApiResponse<LoginPolicyPayload>>("/auth/login-policy", {
       method: "POST",
@@ -1142,6 +1154,14 @@ export type AdminUserSuspensionResult = {
   emailSent: boolean;
 };
 
+export const adminAuthOnboardingPolicy = {
+  get: () => fetchAPI<ApiResponse<AuthOnboardingPolicy>>("/admin/auth-onboarding-policy"),
+  update: (payload: Pick<AuthOnboardingPolicy, "mode" | "grandfatherExistingAuthorizedUsers" | "legacyAuthorizedBefore">) =>
+    fetchAPI<ApiResponse<AuthOnboardingPolicy>>("/admin/auth-onboarding-policy", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+};
 export const adminSuspensionReasons = [
   { key: "INAPPROPRIATE_LANGUAGE", label: "Inappropriate language or hate speech" },
   { key: "HARASSMENT_BULLYING", label: "Harassment or bullying" },

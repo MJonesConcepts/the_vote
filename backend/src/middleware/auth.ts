@@ -6,6 +6,7 @@ import config from "../config/index.js";
 import prisma from "../config/database.js";
 import { JWTPayload } from "../types/index.js";
 import { AppError } from "../utils/helpers.js";
+import { getAuthOnboardingPolicy, isLegacyAuthorizedUser, requiresIdentityReview, requiresZkid } from "../services/auth-onboarding-policy.service.js";
 
 /**
  * Force correct runtime + TS types for secrets/options
@@ -165,6 +166,7 @@ export const requireApprovedIdentityForMutations = async (
         emailVerified: true,
         identityVerificationStatus: true,
         identityVerifiedAt: true,
+        createdAt: true,
         suspendedAt: true,
       },
     });
@@ -190,6 +192,12 @@ export const requireApprovedIdentityForMutations = async (
       throw new AppError("Email verification is required before you can interact.", 403, "EMAIL_NOT_VERIFIED");
     }
 
+    const onboardingPolicy = await getAuthOnboardingPolicy();
+    if (isLegacyAuthorizedUser(user, onboardingPolicy) || !requiresIdentityReview(onboardingPolicy)) {
+      next();
+      return;
+    }
+
     if (user.identityVerificationStatus !== "APPROVED" || !user.identityVerifiedAt) {
       throw new AppError(
         "Identity verification must be submitted and approved before you can interact.",
@@ -199,7 +207,7 @@ export const requireApprovedIdentityForMutations = async (
       );
     }
 
-    if (config.zkid.enabled && config.zkid.enrollmentRequired) {
+    if (requiresZkid(onboardingPolicy)) {
       const identity = await prisma.zkidIdentity.findFirst({
         where: { userId: user.id, status: "ACTIVE", revokedAt: null },
         select: { id: true },

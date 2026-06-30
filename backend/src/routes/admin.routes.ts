@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { authenticate } from "../middleware/auth.js";
 import { requireSuperuser } from "../middleware/permissions.js";
 import { adminUserService } from "../services/admin-user.service.js";
+import { AUTH_ONBOARDING_MODES, describeAuthOnboardingPolicy, getAuthOnboardingPolicy, setAuthOnboardingPolicy } from "../services/auth-onboarding-policy.service.js";
 import {
   approveIdentityVerificationCase,
   getAdminIdentityVerificationCase,
@@ -17,6 +18,31 @@ const router = Router();
 
 router.use(authenticate, requireSuperuser);
 
+router.get(
+  "/auth-onboarding-policy",
+  asyncHandler(async (_req: Request, res: Response) => {
+    const policy = await getAuthOnboardingPolicy();
+    res.json(ApiResponse.success(describeAuthOnboardingPolicy(policy)));
+  })
+);
+
+router.put(
+  "/auth-onboarding-policy",
+  asyncHandler(async (req: Request, res: Response) => {
+    const mode = req.body?.mode;
+    if (!AUTH_ONBOARDING_MODES.includes(mode)) {
+      res.status(400).json(ApiResponse.error("Invalid onboarding mode"));
+      return;
+    }
+
+    const policy = await setAuthOnboardingPolicy({
+      mode,
+      grandfatherExistingAuthorizedUsers: Boolean(req.body?.grandfatherExistingAuthorizedUsers),
+      legacyAuthorizedBefore: req.body?.legacyAuthorizedBefore || null,
+    });
+    res.json(ApiResponse.success(describeAuthOnboardingPolicy(policy), "Onboarding policy updated"));
+  })
+);
 function requestIpHash(req: Request) {
   return hashAuditValue(req.ip || req.headers["x-forwarded-for"]?.toString());
 }

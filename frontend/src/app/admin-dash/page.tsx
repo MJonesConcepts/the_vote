@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { BarChart3, ClipboardCheck, Clock3, Home, ShieldAlert, Users } from 'lucide-react';
 
 import { AdminIdentityReviewSettings } from '@/components/settings/AdminIdentityReviewSettings';
+import { AdminAuthOnboardingPolicyPanel } from '@/components/admin/AdminAuthOnboardingPolicyPanel';
 import { AdminSuspensionPanel } from '@/components/admin/AdminSuspensionPanel';
 import { AdminUserResetPanel } from '@/components/admin/AdminUserResetPanel';
 import { Button, Card } from '@/components/ui';
@@ -65,7 +66,7 @@ export default function AdminDashboardPage() {
     { label: 'Pending reviews', value: queues.pending.length, icon: Clock3, tone: 'text-amber-600' },
     { label: 'Approved cases', value: queues.approved.length, icon: ClipboardCheck, tone: 'text-[#309113]' },
     { label: 'Needs correction', value: queues.rejected.length, icon: ShieldAlert, tone: 'text-red-500' },
-    { label: 'Admin actions', value: 3, icon: BarChart3, tone: 'text-primary' },
+    { label: 'Admin actions', value: 4, icon: BarChart3, tone: 'text-primary' },
   ], [queues]);
 
   if (!user || user.role !== 'SUPERUSER') return null;

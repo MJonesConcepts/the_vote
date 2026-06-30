@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
-import { identityVerification } from '@/lib/api';
+import { auth, identityVerification, type AuthOnboardingPolicy } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 const IDENTITY_ONBOARDING_PATH = '/identity-verification';
@@ -31,9 +31,32 @@ export default function IdentityOnboardingGuard() {
   const router = useRouter();
   const { user, isAuthenticated, isLoading, updateUser } = useAuthStore();
   const statusRequestInFlight = useRef(false);
+  const [policy, setPolicy] = useState<AuthOnboardingPolicy | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    auth.onboardingPolicy()
+      .then((response) => {
+        if (!cancelled) setPolicy(response.data);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPolicy({
+            mode: 'IDENTITY_REVIEW',
+            grandfatherExistingAuthorizedUsers: false,
+            legacyAuthorizedBefore: null,
+            requiresIdentityReview: true,
+            requiresZkid: false,
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
-    if (isLoading || !isAuthenticated || !user) return;
+    if (isLoading || !isAuthenticated || !user || !policy) return;
+    if (!policy.requiresIdentityReview) return;
     if (user.role === 'SUPERUSER' || hasApprovedIdentity(user)) return;
     if (user.identityVerificationStatus === 'PENDING') return;
     if (isAllowedOnboardingPath(pathname)) return;
@@ -73,7 +96,7 @@ export default function IdentityOnboardingGuard() {
       .finally(() => {
         statusRequestInFlight.current = false;
       });
-  }, [isAuthenticated, isLoading, pathname, router, updateUser, user]);
+  }, [isAuthenticated, isLoading, pathname, policy, router, updateUser, user]);
 
   return null;
 }

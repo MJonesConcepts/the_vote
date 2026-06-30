@@ -118,6 +118,12 @@ model User {
   communityMemberships            CommunityMember[]
 }
 
+model AppSetting {
+  key       String   @id
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 model Post {
   id          String    @id @default(cuid())
   mongoId     String?   @unique

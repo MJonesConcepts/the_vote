@@ -11,6 +11,9 @@ router.post("/register", validate(registerSchema), authController.register);
 // Login
 router.post("/login", validate(loginSchema), authController.login);
 
+// Onboarding policy
+router.get("/onboarding-policy", authController.onboardingPolicy);
+
 // Login policy
 router.post("/login-policy", authController.loginPolicy);
 
