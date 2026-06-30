@@ -8,14 +8,30 @@ import { useAppTheme } from '@/lib/appTheme';
 import { API_URL, getToken } from '@/lib/api';
 import ThemeToggleInline from '@/components/ui/ThemeToggleInline';
 
+const PROD_HOSTS = new Set(['home.iswi.co.za', 'www.iswi.co.za', 'iswi.co.za']);
+
+function isProdHost() {
+  return typeof window !== 'undefined' && PROD_HOSTS.has(window.location.hostname);
+}
+
 function defaultChainUrl() {
   if (API_URL.includes('api-staging.iswi.co.za')) return 'https://api-staging.iswi.co.za/blockchain';
   if (API_URL.includes('localhost') || API_URL.includes('127.0.0.1')) return 'http://localhost:4444';
-  return 'https://chain.iswi.co.za';
+  return 'https://api.iswi.co.za/blockchain';
 }
 
-const CHAIN_URL = process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || defaultChainUrl();
-const EXPLORER_URL = process.env.NEXT_PUBLIC_EXPLORER_URL || CHAIN_URL;
+function resolveChainUrl() {
+  if (isProdHost()) return 'https://api.iswi.co.za/blockchain';
+  return process.env.NEXT_PUBLIC_BLOCKCHAIN_URL || defaultChainUrl();
+}
+
+function resolveExplorerUrl() {
+  if (isProdHost()) return 'https://chain.iswi.co.za';
+  return process.env.NEXT_PUBLIC_EXPLORER_URL || (API_URL.includes('api-staging.iswi.co.za') ? 'https://staging-chain.iswi.co.za' : 'https://chain.iswi.co.za');
+}
+
+const CHAIN_URL = resolveChainUrl();
+const EXPLORER_URL = resolveExplorerUrl();
 
 type Block = {
   index: number;

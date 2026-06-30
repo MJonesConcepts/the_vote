@@ -33,13 +33,21 @@ function getAndroidDeviceId() {
   window.localStorage.setItem(ANDROID_DEVICE_ID_KEY, generated);
   return generated;
 }
-const BLOCKCHAIN_URL =
-  process.env.NEXT_PUBLIC_BLOCKCHAIN_URL ||
-  (API_URL.includes("api-staging.iswi.co.za")
-    ? "https://staging-chain.iswi.co.za"
-    : API_URL.includes("localhost") || API_URL.includes("127.0.0.1")
-      ? API_URL.replace(/\/api\/v1$/, "/blockchain")
-      : "https://chain.iswi.co.za");
+const PROD_HOSTS = new Set(["home.iswi.co.za", "www.iswi.co.za", "iswi.co.za"]);
+
+function isProdHost() {
+  return typeof window !== "undefined" && PROD_HOSTS.has(window.location.hostname);
+}
+
+function resolveBlockchainUrl() {
+  if (isProdHost()) return "https://api.iswi.co.za/blockchain";
+  if (process.env.NEXT_PUBLIC_BLOCKCHAIN_URL) return process.env.NEXT_PUBLIC_BLOCKCHAIN_URL;
+  if (API_URL.includes("api-staging.iswi.co.za")) return "https://api-staging.iswi.co.za/blockchain";
+  if (API_URL.includes("localhost") || API_URL.includes("127.0.0.1")) return API_URL.replace(/\/api\/v1$/, "/blockchain");
+  return "https://api.iswi.co.za/blockchain";
+}
+
+const BLOCKCHAIN_URL = resolveBlockchainUrl();
 
 // Registers the device FCM token with the backend when running inside the
 // Iswi-Linc Android app. Uses __iswiNative.getFcmToken() — a JavascriptInterface

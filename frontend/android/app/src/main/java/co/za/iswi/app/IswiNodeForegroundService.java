@@ -243,7 +243,7 @@ public class IswiNodeForegroundService extends Service {
             }
             return normalized;
         }
-        return "https://chain.iswi.co.za";
+        return "https://api.iswi.co.za/blockchain";
     }
 
     static void migrateChainUrlForApi(Context context, String apiUrl) {
@@ -260,8 +260,8 @@ public class IswiNodeForegroundService extends Service {
     }
 
     private static String chainUrlForApiUrl(String apiUrl) {
-        if (apiUrl != null && apiUrl.contains("api-staging.iswi.co.za")) return "https://staging-chain.iswi.co.za";
-        if (apiUrl != null && apiUrl.contains("api.iswi.co.za")) return "https://chain.iswi.co.za";
+        if (apiUrl != null && apiUrl.contains("api-staging.iswi.co.za")) return "https://api-staging.iswi.co.za/blockchain";
+        if (apiUrl != null && apiUrl.contains("api.iswi.co.za")) return "https://api.iswi.co.za/blockchain";
         return "";
     }
 
@@ -269,9 +269,13 @@ public class IswiNodeForegroundService extends Service {
         String normalized = trimSlash(value == null ? "" : value);
         if (
             normalized.contains("chain-staging.iswi.co.za") ||
-            normalized.contains("chain-stanging.iswi.co.za")
+            normalized.contains("chain-stanging.iswi.co.za") ||
+            normalized.equals("https://staging-chain.iswi.co.za")
         ) {
-            return "https://staging-chain.iswi.co.za";
+            return "https://api-staging.iswi.co.za/blockchain";
+        }
+        if (normalized.equals("https://chain.iswi.co.za")) {
+            return "https://api.iswi.co.za/blockchain";
         }
         return normalized;
     }

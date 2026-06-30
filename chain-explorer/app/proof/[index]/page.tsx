@@ -4,7 +4,7 @@ import Link from 'next/link';
 // Falls back to the public NEXT_PUBLIC_CHAIN_URL if not set.
 const CHAIN_URL = process.env.CHAIN_API_URL
   || process.env.NEXT_PUBLIC_CHAIN_URL
-  || 'http://localhost:4444';
+  || 'https://api.iswi.co.za/blockchain';
 
 type Leaf       = { key: string; value: string; hash: string };
 type Step       = { position: 'left' | 'right'; hash: string };

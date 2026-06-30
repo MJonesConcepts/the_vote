@@ -1,7 +1,7 @@
 const CHAIN_API_URL = (
   process.env.CHAIN_API_URL ||
   process.env.NEXT_PUBLIC_CHAIN_URL ||
-  'http://localhost:4444'
+  'https://api.iswi.co.za/blockchain'
 ).replace(/\/+$/, '');
 
 export async function GET(request: Request) {
