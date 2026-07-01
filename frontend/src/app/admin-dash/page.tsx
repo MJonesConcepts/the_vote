@@ -117,6 +117,7 @@ export default function AdminDashboardPage() {
             <AdminIdentityReviewSettings />
           </div>
           <div className="grid min-w-0 grid-cols-1 gap-4">
+            <AdminAuthOnboardingPolicyPanel />
             <AdminSuspensionPanel />
             <AdminUserResetPanel />
           </div>
